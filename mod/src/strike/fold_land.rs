@@ -80,7 +80,7 @@ const FD_REACH: f64 = 0.92;
 pub(super) const FD_BOWL: f64 = 66.0;
 const FD_TERR: f64 = 1.5;
 /// The shaft's radius (it wanders); the funnel its mouth has fallen into, how deep and how far out.
-pub(super) const FD_SHAFT: f64 = 22.0;
+pub(crate) const FD_SHAFT: f64 = 22.0;
 const FD_FUNNEL: f64 = 34.0;
 const FD_FUNNEL_R: f64 = 56.0;
 /// The most a hollow is filled up under the floor.
@@ -89,12 +89,12 @@ const FD_FILL: i32 = 30;
 const FD_RIM: f64 = 1.14;
 const FD_HEAP: f64 = 28.0;
 /// The land flattened, the band past it of stripped crowns and knocked trees, blackened, rubble strewn.
-const FD_FLAT: f64 = 340.0;
+pub(crate) const FD_FLAT: f64 = 340.0;
 const FD_BAND: f64 = 26.0;
 /// Past this only rays of char: nothing is taken away, so nothing is left hanging.
 const FD_BLOWN: f64 = FD_FLAT * 1.09 + FD_BAND;
-const FD_CHAR: f64 = 396.0;
-const FD_RUBBLE: f64 = 404.0;
+pub(crate) const FD_CHAR: f64 = 396.0;
+pub(crate) const FD_RUBBLE: f64 = 404.0;
 /// How much of the land is read, in how many rings (each asked of the world on its own).
 const FD_READ: i32 = 410;
 const FD_GW: i32 = 2 * FD_READ + 1;

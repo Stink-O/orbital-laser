@@ -40,9 +40,9 @@ const VC_PARTS: i32 = 248;
 pub(super) const VC_LOAD: f64 = 576.0;
 /// What each reaches to: the rim, the ignimbrite (the sheet's edge; its dust goes on past it, the trees' fates are by VC_FELLED).
 const VC_RIM: f64 = 320.0;
-const VC_IGN: f64 = 440.0;
+pub(crate) const VC_IGN: f64 = 440.0;
 /// The dust reaches this far, where the world has the land loaded (past what's force-loaded, round the player).
-const VC_FAR: f64 = 1050.0;
+pub(crate) const VC_FAR: f64 = 1050.0;
 /// The depth of the caldera.
 const VC_DEEP: f64 = 90.0;
 /// Past this the chunks go in with the wall; inside it from the edge in, VC_RATE blocks a second (PK_RATE's class).
@@ -406,7 +406,7 @@ impl Shape {
         VC_RING_F + 9.0 * (3.0 * a + p[0]).sin() + 7.0 * (5.0 * a + p[1]).sin() + 4.5 * (11.0 * a + p[2]).sin() + 2.5 * (23.0 * a + p[3]).sin() - 12.0 * (7.0 * a + p[4]).sin().abs()
     }
 }
-const VC_RING_F: f64 = 284.0;
+pub(crate) const VC_RING_F: f64 = 284.0;
 
 /// A number from 0 to 1 for `k`, cheaply (a block's pick, thousands of them a stage).
 pub(super) fn pick(k: i32, seed: u32) -> f64 {
@@ -1196,7 +1196,7 @@ const VC_TWIG: &str = "minecraft:mangrove_roots";
 const VC_LEAF_RED: &str = "minecraft:red_poplar_leaves[persistent=true]";
 const VC_LEAF_ORANGE: &str = "minecraft:orange_poplar_leaves[persistent=true]";
 /// Felled up to about here, bare black trunks to VC_BARE, scorched to VC_SCORCH, the leaves browning to VC_GREEN.
-const VC_FELLED: f64 = 482.0;
+pub(crate) const VC_FELLED: f64 = 482.0;
 const VC_BARE: f64 = 526.0;
 const VC_SCORCH: f64 = 562.0;
 const VC_GREEN: f64 = 596.0;

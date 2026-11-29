@@ -26,17 +26,37 @@ use std::cell::RefCell;
 /// then two a slab).
 pub(crate) const EQ_TREES: usize = 21;
 pub(crate) const EQ_SLABS: usize = 10;
+/// How many of the slabs are blocks of the low side at most (`EqBay`).
+pub(crate) const EQ_BAYS: usize = 4;
 /// How long a slab takes to lean over and go under the lake's lava, seconds (the warp's EQ_SLAB_T).
-pub const EQ_SLAB_T: f32 = 2.4;
+pub const EQ_SLAB_T: f32 = 3.6;
+/// How long a block's pieces take to give way, one after another, and go under (the warp's EQ_BAY_T); a piece along
+/// the fault goes EQ_BAY_NEXT after the one beside it, the back row EQ_BAY_ROW after the front, each up to EQ_BAY_LATE
+/// more. A piece gives way with a jerk (it drops EQ_BAY_DROP over EQ_BAY_SET and leans a little), then goes: it
+/// sinks EQ_BAY_G times the square of the seconds since, leaning out over the lake as it does (`EqSlab::sunk`).
+pub const EQ_BAY_T: f32 = 4.8;
+pub const EQ_BAY_NEXT: f32 = 0.14;
+pub const EQ_BAY_ROW: f32 = 0.7;
+pub const EQ_BAY_LATE: f32 = 0.1;
+pub const EQ_BAY_SET: f32 = 0.45;
+pub const EQ_BAY_DROP: f32 = 1.2;
+pub const EQ_BAY_G: f32 = 6.5;
+/// The land in front of a block's piece (toward the trench) is cut with the trench this far: where the trench's edge
+/// bends away from the piece's straight front no sliver of land is left between them.
+pub const EQ_BAY_FRONT: i32 = 3;
 
 /// A slab of the low side's lip that comes away (strike/eq_land.rs's `slabs`): a box of the world's columns left
 /// standing in the main fault's trench as it is cut, one column of open trench all round it and one block of air over
 /// the lake's lava under it, so all its faces are real. It moves with the lip's plate; from `t0` it leans toward the
 /// fault about its foot's edge on that side by up to `amax` and drops `fall` under the lava (the warp's copy draws it
 /// so; the land's own picture leaves its blocks out from then). At rest its columns are the canyon's.
+///
+/// A block of the low side (`bay`): many times a slab's size, the land behind the trench's edge left standing over the
+/// lake's lava as a slab is, a column of open cut round it (strike/eq_land.rs widens the cut under it and round it:
+/// `cuts`). It goes at the climax or with the aftershock, in pieces (`piece`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EqSlab {
-    /// Its columns: from (lo) to (hi), world x and z, inclusive.
+    /// Its columns: from (lo) to (hi), world x and z, inclusive (a block's: the box round its pieces).
     pub lo: [i32; 2],
     pub hi: [i32; 2],
     /// Its lowest block's y: everything of its columns from there up is the slab.
@@ -45,13 +65,222 @@ pub struct EqSlab {
     pub dir: u8,
     pub plate: usize,
     pub t0: f32,
-    /// How far it leans at the most, degrees; how far it drops, blocks.
+    /// How far it leans at the most, degrees (no longer drawn). A block's: its pieces' fronts (`EqBay::fronts`).
     pub amax: f32,
+    /// How many of its layers have a seam over them (the rest, up to its land, go as its top piece). A block's: its
+    /// plan (`EqBay::pack`, a million and more).
     pub fall: f32,
+}
+/// A slab is cut into pieces as the crack passes: two halves along the fault, a column of air between them, each in
+/// layers EQ_SLAB_LAYER high with a block of air over each (the second half's set EQ_SLAB_STEP lower, as bricks are).
+/// The pieces go one by one from the foot up, each on its own (shaders/earthquake_warp.wgsl's `eq_slab_piece`).
+pub const EQ_SLAB_LAYER: i32 = 12;
+pub const EQ_SLAB_STEP: i32 = 6;
+
+/// A block's plan. Its pieces lie side by side along the fault (along the world axis the fault runs nearest: the one
+/// the block does not lean along), up to four, `w` columns each with a column of air between two; each in a front row
+/// (at the trench) `rows[0]` columns deep and a back row `rows[1]` deep (0: none) behind a seam of air (one column;
+/// two when the pieces are sheared, so no two pieces touch even at a corner), each row a column more or less by the
+/// piece (`rows_of`). A piece is sheared to follow the fault:
+/// its front column, `fronts[i]` from the box's first column across at the piece's first column along, moves
+/// `shear` columns across in 32 along. All of it whole numbers, so the land's cut (strike/eq_land.rs) and the warp
+/// (shaders/earthquake_warp.wgsl's `eq_bay_piece`) name the same blocks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EqBay {
+    pub w: i32,
+    pub shear: i32,
+    pub rows: [i32; 2],
+    /// How far over the block's lowest the lake's lava stands as it goes, in twos: its pieces turn about that height.
+    pub lava: i32,
+    pub fronts: [i32; 4],
+}
+impl EqBay {
+    /// The plan as the slab's `fall` and the warp's word: the lava, the rows, the shear and the pieces' length.
+    pub fn pack(&self) -> f32 {
+        (self.lava.clamp(0, 31) | self.rows[1].clamp(0, 15) << 5 | self.rows[0].clamp(1, 15) << 9 | (self.shear.clamp(-32, 32) + 32) << 13 | self.w.clamp(4, 15) << 20) as f32
+    }
+    /// The fronts as the slab's `amax` and the warp's word: six bits a piece.
+    pub fn pack_fronts(&self) -> f32 {
+        (0..4).map(|i| self.fronts[i].clamp(0, 63) << (6 * i)).sum::<i32>() as f32
+    }
+    fn unpack(fall: f32, fronts: f32) -> Option<EqBay> {
+        if fall < 1_048_576.0 {
+            return None;
+        }
+        let (p, f) = (fall as i32, fronts as i32);
+        Some(EqBay { w: p >> 20, shear: (p >> 13 & 127) - 32, rows: [p >> 9 & 15, p >> 5 & 15], lava: p & 31, fronts: [f & 63, f >> 6 & 63, f >> 12 & 63, f >> 18 & 63] })
+    }
+    /// How wide the seam between its rows is.
+    pub fn gap(&self) -> i32 {
+        if self.shear == 0 { 1 } else { 2 }
+    }
+    /// How deep its pieces reach from their fronts, both rows and the seam, before each piece's own jog.
+    pub fn deep(&self) -> i32 {
+        self.rows[0] + if self.rows[1] > 0 { self.gap() + self.rows[1] } else { 0 }
+    }
+    /// The rows' depths of its piece `i` along the fault: each a column more or less than `rows`, by the block's plan,
+    /// so the seam between the rows and the block's back are no ruled lines.
+    pub fn rows_of(&self, i: i32) -> [i32; 2] {
+        let h = self.w * 3 + i * 5 + self.shear.abs();
+        [self.rows[0] + h % 3 - 1, if self.rows[1] > 0 { self.rows[1] + (h / 3 + i) % 3 - 1 } else { 0 }]
+    }
+    /// How deep its piece `i` reaches from its front.
+    pub fn deep_of(&self, i: i32) -> i32 {
+        let r = self.rows_of(i);
+        r[0] + if r[1] > 0 { self.gap() + r[1] } else { 0 }
+    }
+    /// How far across a piece's front lies at its column `jr` along from its first.
+    pub fn sheared(&self, jr: i32) -> i32 {
+        (jr * self.shear).div_euclid(32)
+    }
 }
 impl EqSlab {
     pub fn holds(&self, x: i32, z: i32) -> bool {
         (self.lo[0]..=self.hi[0]).contains(&x) && (self.lo[1]..=self.hi[1]).contains(&z)
+    }
+    /// Whether it is a block of the low side.
+    pub fn is_bay(&self) -> bool {
+        self.fall >= 1_048_576.0
+    }
+    /// Its plan, if it is a block of the low side.
+    pub fn bay(&self) -> Option<EqBay> {
+        EqBay::unpack(self.fall, self.amax)
+    }
+    /// The world axes it lies by: (the one its pieces are counted along, the one it leans along), 0 x and 1 z; and
+    /// the way along the second its front faces (toward the trench), 1 or -1.
+    pub fn axes(&self) -> (usize, usize, i32) {
+        let ac = usize::from(self.dir >= 2);
+        (1 - ac, ac, if self.dir & 1 == 0 { 1 } else { -1 })
+    }
+    /// How many pieces a block has along the fault.
+    pub fn pieces(&self) -> i32 {
+        let (al, _, _) = self.axes();
+        self.bay().map_or(0, |b| (self.hi[al] - self.lo[al] + 2) / (b.w + 1))
+    }
+    /// The piece of a block column (x, z) is of: (its number along the fault, its row). None: no block's column, or
+    /// one of the seams between its pieces, or a column of its box no piece reaches.
+    pub fn piece(&self, x: i32, z: i32) -> Option<(i32, i32)> {
+        let b = self.bay()?;
+        if !self.holds(x, z) {
+            return None;
+        }
+        let (al, ac, e) = self.axes();
+        let c = [x, z];
+        let j = c[al] - self.lo[al];
+        let (i, jr) = (j / (b.w + 1), j % (b.w + 1));
+        if jr == b.w || i > 3 {
+            return None;
+        }
+        let dd = (self.lo[ac] + b.fronts[i as usize] + b.sheared(jr) - c[ac]) * e;
+        let rows = b.rows_of(i);
+        if (0..rows[0]).contains(&dd) {
+            Some((i, 0))
+        } else if rows[1] > 0 && (rows[0] + b.gap()..b.deep_of(i)).contains(&dd) {
+            Some((i, 1))
+        } else {
+            None
+        }
+    }
+    /// The piece of a block the level point p (world x, z) lies in or on, as the warp finds it for a vertex and for a
+    /// block's middle (shaders/earthquake_warp.wgsl's `eq_bay_piece`): a corner between two columns is of the piece
+    /// either column is of.
+    pub fn piece_at(&self, p: [f32; 2]) -> Option<(i32, i32)> {
+        let b = self.bay()?;
+        let (al, ac, e) = self.axes();
+        let (w, es) = (b.w as f32, e as f32);
+        let ja = p[al] - self.lo[al] as f32;
+        if ja < -0.001 || ja > (self.hi[al] - self.lo[al] + 1) as f32 + 0.001 {
+            return None;
+        }
+        let i = ((ja + 0.5) / (w + 1.0)).floor();
+        let r = ja - i * (w + 1.0);
+        if i > 3.5 || r < -0.001 || r > w + 0.001 {
+            return None;
+        }
+        let o = b.fronts[i as usize] as f32;
+        let gap = b.gap() as f32;
+        let rows = b.rows_of(i as i32);
+        let (d0, d1) = (rows[0] as f32, rows[1] as f32);
+        let mut row = None;
+        for q in [-0.001f32, 0.001] {
+            let jr = (r + q).floor().clamp(0.0, w - 1.0);
+            let front = self.lo[ac] as f32 + o + (jr * b.shear as f32 / 32.0).floor();
+            let dq = (front + if es > 0.0 { 1.0 } else { 0.0 } - p[ac]) * es;
+            if dq >= -0.001 && dq <= d0 + 0.001 {
+                row = Some(0);
+            } else if row.is_none() && d1 > 0.5 && dq >= d0 + gap - 0.001 && dq <= d0 + gap + d1 + 0.001 {
+                row = Some(1);
+            }
+        }
+        row.map(|r| (i as i32, r))
+    }
+    /// Whether column (x, z) is cut open with a block though it is none of its pieces': the seams between them, a
+    /// column all round each (corners too), and the land EQ_BAY_FRONT in front of each toward the trench.
+    pub fn cuts(&self, x: i32, z: i32) -> bool {
+        if self.bay().is_none() || self.piece(x, z).is_some() {
+            return false;
+        }
+        let (al, ac, e) = self.axes();
+        let f = EQ_BAY_FRONT + 1;
+        if x < self.lo[0] - f || x > self.hi[0] + f || z < self.lo[1] - f || z > self.hi[1] + f {
+            return false;
+        }
+        let at = |da: i32, dk: i32| {
+            let mut c = [x, z];
+            c[al] += da;
+            c[ac] += dk;
+            self.piece(c[0], c[1]).is_some()
+        };
+        (-1..=1).any(|da| (-1..=1).any(|dk| at(da, dk)) || (2..=EQ_BAY_FRONT).any(|t| at(da, -e * t)))
+    }
+    /// The column of air between its two halves (along the fault: the axis it does not lean along), as x or z.
+    fn mid(&self) -> i32 {
+        let (lo, hi) = if self.dir >= 2 { (self.lo[0], self.hi[0]) } else { (self.lo[1], self.hi[1]) };
+        lo + (hi + 1 - lo) / 2
+    }
+    /// Whether its column (x, z) is cut open as the trench is: the one between a slab's halves; a block's box's
+    /// columns that are no piece's.
+    pub fn split(&self, x: i32, z: i32) -> bool {
+        if self.bay().is_some() {
+            return self.piece(x, z).is_none();
+        }
+        (if self.dir >= 2 { x } else { z }) == self.mid()
+    }
+    /// Whether a block's column (x, z), a piece's, has a face: one of the four columns beside it is no column of
+    /// its piece.
+    pub fn faced(&self, x: i32, z: i32) -> bool {
+        let p = self.piece(x, z);
+        p.is_some() && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|&(dx, dz)| self.piece(x + dx, z + dz) != p)
+    }
+    /// Whether a block's column (x, z) is one of its front at the trench: of a piece of its front row, the column
+    /// before it none of that piece.
+    pub fn fronts(&self, x: i32, z: i32) -> bool {
+        let (_, ac, e) = self.axes();
+        let mut c = [x, z];
+        c[ac] += e;
+        self.piece(x, z).is_some_and(|p| p.1 == 0 && self.piece(c[0], c[1]) != Some(p))
+    }
+    /// Whether block (x, y, z) of its columns is the air over one of its layers.
+    pub fn seam(&self, x: i32, y: i32, z: i32) -> bool {
+        if self.bay().is_some() {
+            return false;
+        }
+        let h = i32::from((if self.dir >= 2 { x } else { z }) > self.mid());
+        let rel = y - self.yb + EQ_SLAB_STEP * h;
+        rel >= 0 && rel.rem_euclid(EQ_SLAB_LAYER) == EQ_SLAB_LAYER - 1 && rel / EQ_SLAB_LAYER < self.fall as i32
+    }
+    /// How far a block's piece has sunk `sx` seconds after it gave way (the warp's `eq_bay_move`).
+    pub fn sunk(sx: f32) -> f32 {
+        let u = (sx / EQ_BAY_SET).clamp(0.0, 1.0);
+        let q = (sx - EQ_BAY_SET).max(0.0);
+        EQ_BAY_DROP * (1.0 - (1.0 - u).powi(3)) + EQ_BAY_G * q * q
+    }
+    /// When the last of it has given way at the latest, and when it is drawn no more (all of it under the lava).
+    pub fn last(&self) -> (f32, f32) {
+        match self.bay() {
+            Some(_) => (self.t0 + EQ_BAY_NEXT * (self.pieces() - 1).max(0) as f32 + EQ_BAY_ROW + 2.0 * EQ_BAY_LATE, self.t0 + EQ_BAY_T),
+            None => (self.t0 + 0.13 * self.fall + 0.1, self.t0 + EQ_SLAB_T),
+        }
     }
 }
 /// A fall's length, seconds; the share of it before the crown hits the land; how far it bounces back, of the quarter turn.
@@ -226,9 +455,11 @@ impl EqTree {
 /// it: the warp's `eq_warp_origin`): (the count, a circle round every column of theirs standing and lying: x, z, radius),
 /// then two vec4 a tree: (hinge x, y, z, t0), (the box's reach toward -x and -z packed (x + 16 z), toward +x and +z the
 /// same, the way it falls + 4 x its plate, the crown's top over the hinge).
-/// The slabs come after the trees, two vec4 each: (the box's first column x, z and its last x, z, from the origin), (its
-/// lowest block's y from the origin, the second it starts to lean, the way it leans + 4 x its plate + 128 x the most it
-/// leans in whole degrees, how far it drops); the count is the trees' + 64 x the slabs'.
+/// The slabs come after the trees, two vec4 each: (the box's first column x, z and its last x, z, from the origin), (a
+/// block's pieces' fronts (`EqBay::pack_fronts`; a slab's: 0), the second it starts to go, the way it leans + 4 x its
+/// plate, how many of a slab's layers have a seam or a block's plan (`EqBay::pack`)); the count is the trees' + 64 x
+/// the slabs'. The last vec4: a circle round the trees alone (x, z, radius), and the slabs' lowest block's y from the
+/// origin (the same for all: two over the lake's lava).
 pub fn eq_tree_data(trees: &[EqTree], slabs: &[EqSlab], origin: [i32; 3]) -> Vec<f32> {
     let n = trees.len().min(EQ_TREES);
     let m = slabs.len().min(EQ_SLABS);
@@ -252,7 +483,7 @@ pub fn eq_tree_data(trees: &[EqTree], slabs: &[EqSlab], origin: [i32; 3]) -> Vec
     }
     for s in &slabs[..m] {
         v.extend([(s.lo[0] - origin[0]) as f32, (s.lo[1] - origin[2]) as f32, (s.hi[0] - origin[0]) as f32, (s.hi[1] - origin[2]) as f32]);
-        v.extend([(s.yb - origin[1]) as f32, s.t0, (u32::from(s.dir) + 4 * s.plate as u32 + 128 * s.amax.round().clamp(0.0, 89.0) as u32) as f32, s.fall]);
+        v.extend([if s.bay().is_some() { s.amax } else { 0.0 }, s.t0, (u32::from(s.dir) + 4 * s.plate as u32) as f32, s.fall]);
     }
     // (the last of the 64 vec4: a circle round the trees alone (x, z from the origin, radius; 0 with none), so what is
     // asked of every tree is asked only near them, not all along the lake where the slabs stand)
@@ -263,33 +494,44 @@ pub fn eq_tree_data(trees: &[EqTree], slabs: &[EqSlab], origin: [i32; 3]) -> Vec
             let r = t.rect();
             (x0, z0, x1, z1) = (x0.min(r[0]), z0.min(r[1]), x1.max(r[2] + 1), z1.max(r[3] + 1));
         }
+        let yb = slabs[..m].first().map_or(0.0, |s| (s.yb - origin[1]) as f32);
         if n == 0 {
-            v.extend([0.0; 4]);
+            v.extend([0.0, 0.0, 0.0, yb]);
         } else {
-            v.extend([(x0 + x1) as f32 * 0.5 - origin[0] as f32, (z0 + z1) as f32 * 0.5 - origin[2] as f32, 0.5 * ((x1 - x0) as f32).hypot((z1 - z0) as f32) + 2.0, 0.0]);
+            v.extend([(x0 + x1) as f32 * 0.5 - origin[0] as f32, (z0 + z1) as f32 * 0.5 - origin[2] as f32, 0.5 * ((x1 - x0) as f32).hypot((z1 - z0) as f32) + 2.0, yb]);
         }
     }
     v
 }
 
+/// A block's middle over its lowest block and how far up and down from it the copy holds it: from where the lava
+/// stands over its foot as it goes to over what stands on its land.
+const EQ_BAY_MID: i32 = 54;
+const EQ_BAY_TALL: i32 = 34;
 /// The copy's anchor (world) and radius for these trees: every column of theirs, standing and lying, and where their
 /// plates move them (`render.warp-on`; the game copies the sections whose middles lie within it and 12 more).
 pub fn eq_trees_copy(trees: &[EqTree], slabs: &[EqSlab], pl: &EqPlates) -> Option<([f64; 3], f32)> {
     if trees.is_empty() && slabs.is_empty() {
         return None;
     }
-    // (every tree's and every slab's columns: the middle of them all, and how far the farthest corner lies from it)
-    let rects: Vec<([i32; 4], i32)> = trees.iter().map(|t| (t.rect(), t.h[1])).chain(slabs.iter().map(|s| ([s.lo[0], s.lo[1], s.hi[0], s.hi[1]], s.yb + 20))).collect();
+    // (every tree's and every slab's columns: the middle of them all, and how far the farthest corner lies from it; a
+    // block's as high as it stands too, which is far over a slab)
+    let rects: Vec<([i32; 4], i32, i32)> = trees
+        .iter()
+        .map(|t| (t.rect(), t.h[1], 0))
+        .chain(slabs.iter().map(|s| ([s.lo[0], s.lo[1], s.hi[0], s.hi[1]], s.yb + if s.is_bay() { EQ_BAY_MID } else { 20 }, if s.is_bay() { EQ_BAY_TALL } else { 0 })))
+        .collect();
     let n = rects.len() as f64;
     let mid = [
-        rects.iter().map(|(r, _)| f64::from(r[0] + r[2]) * 0.5).sum::<f64>() / n,
-        rects.iter().map(|(_, y)| f64::from(*y)).sum::<f64>() / n,
-        rects.iter().map(|(r, _)| f64::from(r[1] + r[3]) * 0.5).sum::<f64>() / n,
+        rects.iter().map(|(r, _, _)| f64::from(r[0] + r[2]) * 0.5).sum::<f64>() / n,
+        rects.iter().map(|(_, y, _)| f64::from(*y)).sum::<f64>() / n,
+        rects.iter().map(|(r, _, _)| f64::from(r[1] + r[3]) * 0.5).sum::<f64>() / n,
     ];
     let mut r = 0.0f64;
-    for ([x0, z0, x1, z1], _) in &rects {
+    for ([x0, z0, x1, z1], y, tall) in &rects {
         for (x, z) in [(x0, z0), (&(x1 + 1), z0), (x0, &(z1 + 1)), (&(x1 + 1), &(z1 + 1))] {
-            r = r.max((f64::from(*x) - mid[0]).hypot(f64::from(*z) - mid[2]));
+            let level = (f64::from(*x) - mid[0]).hypot(f64::from(*z) - mid[2]);
+            r = r.max(if *tall > 0 { level.hypot((f64::from(*y) - mid[1]).abs() + f64::from(*tall)) } else { level });
         }
     }
     let far = (0..EQ_PLATES).map(|i| pl.offset(i)).map(|o| f64::from(o[0]).hypot(f64::from(o[2]))).fold(0.0, f64::max);
@@ -684,11 +926,103 @@ mod tests {
         let d2 = eq_tree_data(&[t], &[s, s], [0, 65, -10]);
         assert_eq!(d2.len(), 256);
         assert_eq!(d2[0], (1 + 64 * 2) as f32);
-        assert_eq!(&d2[12..20], &[3.0, 6.0, 9.0, 16.0, -62.0, 18.9, (2 + 4 * 13 + 128 * 41) as f32, 33.0]);
+        assert_eq!(&d2[12..20], &[3.0, 6.0, 9.0, 16.0, 0.0, 18.9, (2 + 4 * 13) as f32, 33.0]);
+        assert_eq!(d2[255], -62.0, "the slabs' lowest block in the last vec4");
+        // (a block of the low side: its fronts and its plan, whole numbers a float holds)
+        let b = bay(2);
+        let d3 = eq_tree_data(&[], &[b], [0, 65, -10]);
+        assert_eq!(&d3[4..12], &[b.lo[0] as f32, (b.lo[1] + 10) as f32, b.hi[0] as f32, (b.hi[1] + 10) as f32, b.amax, b.t0, (2 + 4 * 13) as f32, b.fall]);
+        assert!(b.fall >= 1_048_576.0 && b.fall < 16_777_216.0 && b.amax < 16_777_216.0 && s.bay().is_none());
         assert_eq!(&d[8..12], &[(2 + 16 * 3) as f32, (3 + 16) as f32, (2 + 16) as f32, 9.0]);
         let many = vec![t; 40];
         assert_eq!(eq_tree_data(&many, &[s; 20], [0; 3]).len(), 256, "the warp's 64 vec4");
         assert!(1 + 2 * EQ_TREES + 2 * EQ_SLABS <= 63, "the last vec4 is the trees' circle");
+    }
+
+    /// A block of the low side leaning the way `dir`: three pieces of seven, sheared, two rows.
+    fn bay(dir: u8) -> EqSlab {
+        let plan = EqBay { w: 7, shear: if dir & 1 == 0 { 13 } else { -21 }, rows: [4, 6], lava: 12, fronts: [20, 22, 24, 0] };
+        let (lo, hi) = if dir >= 2 { ([-20, 5], [2, 50]) } else { ([5, -20], [50, 2]) };
+        EqSlab { lo, hi, yb: 3, dir, plate: 13, t0: 18.7, amax: plan.pack_fronts(), fall: plan.pack() }
+    }
+
+    #[test]
+    fn eq_bay_plan_packs_and_its_pieces_never_touch() {
+        for (dir, shear) in [(0u8, 0), (0, 13), (1, -21), (2, 32), (3, -32), (2, -7), (3, 5)] {
+            let mut s = bay(dir);
+            let mut plan = s.bay().expect("a block");
+            assert_eq!(plan, EqBay { w: 7, shear: if dir & 1 == 0 { 13 } else { -21 }, rows: [4, 6], lava: 12, fronts: [20, 22, 24, 0] });
+            plan.shear = shear;
+            s.fall = plan.pack();
+            assert_eq!(s.bay(), Some(plan));
+            assert_eq!(s.pieces(), 3);
+            assert_eq!(plan.gap(), if shear == 0 { 1 } else { 2 });
+            let (al, ac, e) = s.axes();
+            assert_eq!((al, ac), if dir >= 2 { (0, 1) } else { (1, 0) });
+            let cols: Vec<(i32, i32)> = (s.lo[1] - 6..=s.hi[1] + 6).flat_map(|z| (s.lo[0] - 6..=s.hi[0] + 6).map(move |x| (x, z))).collect();
+            let of: std::collections::HashMap<(i32, i32), (i32, i32)> = cols.iter().filter_map(|&(x, z)| s.piece(x, z).map(|p| ((x, z), p))).collect();
+            // (six pieces, each of seven columns along by its row's depth)
+            for i in 0..3 {
+                let rows = plan.rows_of(i);
+                assert!((3..=5).contains(&rows[0]) && (5..=7).contains(&rows[1]) && plan.deep_of(i) == rows[0] + plan.gap() + rows[1]);
+                for row in 0..2 {
+                    assert_eq!(of.values().filter(|&&p| p == (i, row as i32)).count() as i32, 7 * rows[row], "dir {dir} shear {shear}: piece {i} row {row}");
+                }
+            }
+            assert!((0..3).any(|i| plan.rows_of(i) != plan.rows_of((i + 1) % 3)), "shear {shear}: every piece's rows alike");
+            assert!(of.keys().all(|&(x, z)| s.holds(x, z) && !s.split(x, z)), "dir {dir} shear {shear}: a piece's column outside the box");
+            for &(x, z) in &cols {
+                let p = s.piece(x, z);
+                // (no two pieces touch, even at a corner: every vertex is one piece's)
+                for (dx, dz) in [(1, 0), (0, 1), (1, 1), (1, -1)] {
+                    let q = s.piece(x + dx, z + dz);
+                    assert!(p.is_none() || q.is_none() || p == q, "dir {dir} shear {shear}: {x},{z} of {p:?} touches {q:?}");
+                }
+                // (the column round a piece is cut, the land before it too; nothing else)
+                let near = (-1..=1).any(|dx| (-1..=1).any(|dz| s.piece(x + dx, z + dz).is_some()));
+                assert!(!(p.is_none() && near) || s.cuts(x, z), "dir {dir} shear {shear}: {x},{z} beside a piece is not cut");
+                assert!(!(p.is_some() && s.cuts(x, z)));
+                if s.cuts(x, z) && !near {
+                    let c = [x, z];
+                    let back = |t: i32| {
+                        let mut b = c;
+                        b[ac] -= e * t;
+                        (-1..=1).any(|da| {
+                            let mut b = b;
+                            b[al] += da;
+                            s.piece(b[0], b[1]).is_some()
+                        })
+                    };
+                    assert!((2..=EQ_BAY_FRONT).any(back), "dir {dir} shear {shear}: {x},{z} cut though no piece stands behind it");
+                }
+                // (the warp's test: a block's middle is of its piece, and so is each of its corners; a column that is
+                // no piece's has its middle in none)
+                assert_eq!(s.piece_at([x as f32 + 0.5, z as f32 + 0.5]), p, "dir {dir} shear {shear}: the middle of {x},{z}");
+                if let Some(p) = p {
+                    for (cx, cz) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                        assert_eq!(s.piece_at([(x + cx) as f32, (z + cz) as f32]), Some(p), "dir {dir} shear {shear}: a corner of {x},{z}");
+                    }
+                    // (a plant's vertices, inside its block)
+                    assert_eq!(s.piece_at([x as f32 + 0.15, z as f32 + 0.85]), Some(p));
+                    // (its front row at the trench's side: no column of the back row has one of the front row behind it)
+                    let mut c = [x, z];
+                    c[ac] -= e;
+                    assert!(p.1 == 0 || s.piece(c[0], c[1]) != Some((p.0, 0)));
+                }
+            }
+            // (a vertex is of one piece at most: every corner of the grid, as each block round it has it)
+            for &(x, z) in &cols {
+                let round: std::collections::HashSet<(i32, i32)> = [(0, 0), (-1, 0), (0, -1), (-1, -1)].iter().filter_map(|&(dx, dz)| s.piece(x + dx, z + dz)).collect();
+                assert!(round.len() <= 1);
+                assert_eq!(s.piece_at([x as f32, z as f32]), round.into_iter().next(), "dir {dir} shear {shear}: the corner {x},{z}");
+            }
+            // (a slab of the lip is none of this)
+            let small = EqSlab { fall: 4.0, amax: 40.0, ..s };
+            assert!(small.bay().is_none() && small.piece(s.lo[0], s.lo[1]).is_none() && !small.cuts(s.lo[0] - 1, s.lo[1]) && small.pieces() == 0);
+        }
+        // (the last of a block has given way, and it is drawn no more, in time)
+        let s = bay(0);
+        assert!((s.last().0 - (18.7 + 2.0 * EQ_BAY_NEXT + EQ_BAY_ROW + 2.0 * EQ_BAY_LATE)).abs() < 1e-5 && s.last().1 == 18.7 + EQ_BAY_T);
     }
 
     #[test]
@@ -724,7 +1058,45 @@ mod tests {
         // (the count: the trees' + 64 x the slabs'; the slabs' numbers)
         assert!(src.contains("return i32(clamp(globals.warp_data[0].x, 0.0, 4095.0) + 0.5) % 64;") && src.contains("return i32(clamp(globals.warp_data[0].x, 0.0, 4095.0) + 0.5) / 64;"));
         assert!(EQ_TREES < 64 && src.contains(&format!("const EQ_SLAB_T: f32 = {EQ_SLAB_T};")));
-        for line in ["let k = 1 + 2 * eq_trees_n() + 2 * j;", "s.plate = i32((dp / 4u) % 32u);", "s.amax = f32(dp / 128u) * (EQ_PI / 180.0);", "let ang = s.amax * k * k * (0.4 + 0.6 * k);", "let q = clamp((u - 0.2) / 0.8, 0.0, 1.0);"] {
+        // (the blocks of the low side: their numbers, their plan's words, the piece a point is of, as `piece_at`)
+        for (name, v) in [("EQ_BAY_T", EQ_BAY_T), ("EQ_BAY_NEXT", EQ_BAY_NEXT), ("EQ_BAY_ROW", EQ_BAY_ROW), ("EQ_BAY_LATE", EQ_BAY_LATE), ("EQ_BAY_SET", EQ_BAY_SET), ("EQ_BAY_DROP", EQ_BAY_DROP), ("EQ_BAY_G", EQ_BAY_G)] {
+            assert!((val(name) - v).abs() < 1e-6, "{name}: the warp has {}, the plan {v}", val(name));
+        }
+        assert!(val("EQ_LAKE_V") >= super::super::eq_land::BAY_REACH + 4.0, "a block's cut lies within the lake as the warp has it");
+        for line in [
+            "s.lo = vec3<f32>(a.x, globals.warp_data[63].w, a.y);",
+            "if (b.w >= 1048576.0) {",
+            "s.w = f32(pw >> 20u);",
+            "s.shear = f32((pw >> 13u) & 127u) - 32.0;",
+            "s.d0 = f32((pw >> 9u) & 15u);",
+            "s.d1 = f32((pw >> 5u) & 15u);",
+            "s.lava = 2.0 * f32(pw & 31u);",
+            "s.fronts = u32(max(b.x, 0.0));",
+            "let i = floor((ja + 0.5) / (s.w + 1.0));",
+            "if (i > 3.5 || r < -0.001 || r > s.w + 0.001) {",
+            "let o = f32((s.fronts >> (6u * u32(i))) & 63u);",
+            "let h = u32(s.w * 3.0 + i * 5.0 + abs(s.shear));",
+            "return vec2<f32>(s.d0 + f32(h % 3u) - 1.0, select(0.0, s.d1 + f32((h / 3u + u32(i)) % 3u) - 1.0, s.d1 > 0.5));",
+            "let gap = select(1.0, 2.0, abs(s.shear) > 0.5);",
+            "let jr = clamp(floor(r + select(-0.001, 0.001, q == 1)), 0.0, s.w - 1.0);",
+            "let front = lk + o + floor(jr * s.shear / 32.0);",
+            "let dq = (front + select(0.0, 1.0, es > 0.0) - pk) * es;",
+            "if (dq >= -0.001 && dq <= rows.x + 0.001) {",
+            "} else if (row < 0.0 && rows.y > 0.5 && dq >= rows.x + gap - 0.001 && dq <= rows.x + gap + rows.y + 0.001) {",
+            "let sx = t - s.t0 - EQ_BAY_NEXT * abs(pc.x - first) - EQ_BAY_LATE * r1 - (EQ_BAY_ROW + EQ_BAY_LATE * r3) * pc.y;",
+            "let give = 1.0 - pow(1.0 - min(sx / EQ_BAY_SET, 1.0), 3.0);",
+            "let q = max(sx - EQ_BAY_SET, 0.0);",
+            "let ny = -sn * along + cs * d.y - EQ_BAY_DROP * give - EQ_BAY_G * q * q;",
+        ] {
+            assert!(src.contains(line), "the warp has no `{line}`");
+        }
+        for line in [
+            "let k = 1 + 2 * eq_trees_n() + 2 * j;",
+            "s.plate = i32((dp / 4u) % 32u);",
+            &format!("const EQ_SLAB_LAYER: f32 = {EQ_SLAB_LAYER}.0;"),
+            &format!("const EQ_SLAB_STEP: f32 = {EQ_SLAB_STEP}.0;"),
+            "return lo + floor((hi - lo) * 0.5);",
+        ] {
             assert!(src.contains(line), "the warp has no `{line}`");
         }
         assert!(src.contains("fn eq_trees_near(p: vec3<f32>) -> bool {\n    let d = globals.warp_data[0];\n    return length(p.xz - d.yz) <= d.w;"));

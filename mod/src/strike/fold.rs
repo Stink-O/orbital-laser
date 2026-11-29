@@ -100,11 +100,11 @@ pub const FD_TETHER_ON: f32 = 30.0;
 pub const FD_TETHER: f64 = 320.0;
 /// The crease pattern's rings: their outer radii, blocks from the target (fold_warp.wgsl's FW_RING in step). Each is a
 /// hinge of the fold; the crater is the pattern inside the fourth (strike/fold_land.rs), its fissures run out along the big creases.
-pub(super) const FD_RINGS: [f64; 5] = [44.0, 104.0, 176.0, 290.0, 480.0];
+pub(crate) const FD_RINGS: [f64; 5] = [44.0, 104.0, 176.0, 290.0, 480.0];
 
 /// The crease pattern as the mod needs it (fold_warp.wgsl's cp_dir and CP_INV, `the_pin_is_the_warps`; tools/foldview/pattern.py writes both): the creases' bearings, degrees, and
 /// one over how far out each ring meets each.
-pub(super) const FD_N: usize = 12;
+pub(crate) const FD_N: usize = 12;
 const FD_CREASES: [f32; 12] = [0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 210.0, 240.0, 270.0, 300.0, 330.0];
 const FD_INV: [[f32; 5]; 12] = [
     [0.022727, 0.010339, 0.005310, 0.004272, 0.001877],
@@ -122,13 +122,13 @@ const FD_INV: [[f32; 5]; 12] = [
 ];
 /// Bearing `a` (radians) in the pattern turned by `turn` degrees: its wedge's big creases k and k + 1, and the unit vector at `a` as u e_k + v e_k1.
 #[derive(Clone, Copy)]
-pub(super) struct FdWedge {
+pub(crate) struct FdWedge {
     pub k: usize,
     pub k1: usize,
     pub u: f64,
     pub v: f64,
 }
-pub(super) fn fd_wedge(a: f64, turn: f64) -> FdWedge {
+pub(crate) fn fd_wedge(a: f64, turn: f64) -> FdWedge {
     let x = (a.to_degrees() - turn).rem_euclid(360.0);
     let k = FD_CREASES.iter().rposition(|c| x >= f64::from(*c)).unwrap_or(FD_N - 1);
     let k1 = (k + 1) % FD_N;

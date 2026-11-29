@@ -61,15 +61,15 @@ pub(super) const NK_SPARKS: usize = 24;
 
 /// The crater's mean radius and depth, how far its rim's heap reaches (in its radii), the land flattened and the trees
 /// felled out to NK_FLAT, the grass charred out to NK_CHAR, the rubble strewn out to NK_RUBBLE.
-const NK_CRATER_R: f64 = 100.0;
+pub(crate) const NK_CRATER_R: f64 = 100.0;
 const NK_CRATER_D: f64 = 40.0;
-const NK_RIM: f64 = 1.4;
-const NK_FLAT: f64 = 230.0;
-const NK_CHAR: f64 = 290.0;
-const NK_RUBBLE: f64 = 280.0;
+pub(crate) const NK_RIM: f64 = 1.4;
+pub(crate) const NK_FLAT: f64 = 230.0;
+pub(crate) const NK_CHAR: f64 = 290.0;
+pub(crate) const NK_RUBBLE: f64 = 280.0;
 /// Past the flattened land, a band this wide where the blast only half did its work: crowns stripped of their leaves,
 /// many trees knocked flat, leaves and branches strewn.
-const NK_BAND: f64 = 70.0;
+pub(crate) const NK_BAND: f64 = 70.0;
 /// The land read: every column out to NK_READ, NK_BELOW under its top (a tall tree's top down to its ground).
 const NK_READ: i32 = 300;
 const NK_GW: i32 = 2 * NK_READ + 1;
@@ -1353,7 +1353,7 @@ fn nk_thrown(q: &mut Plan, land: &Land, s: &Shape, wave: &Wave, part: u64) {
 /// the odd fire lit; what the land, a tree or a wall hides from it is left as it was (the flash's shadows). Read as it
 /// starts (NK_FL_PARTS queries, NK_FL_BELOW under each column's top), worked out in parts of its ring after the blast's
 /// and put in as the wave reaches them, last of all.
-const NK_FLASH: i32 = 480;
+pub(crate) const NK_FLASH: i32 = 480;
 const NK_FL_W: i32 = 2 * NK_FLASH + 1;
 const NK_FL_PARTS: i32 = 96;
 const NK_FL_BELOW: u32 = 30;

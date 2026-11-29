@@ -381,10 +381,10 @@ fn seam_block(x: i32, z: i32, seed: u32) -> &'static str {
 /// The crater's mean radius and depth, how far its rim's heap reaches (in its radii), the land flattened and the trees
 /// felled out to CV_FLAT, the grass turned out to cv_char(), the rubble strewn out to CV_RUBBLE; past the flattened land
 /// a band CV_BAND wide of stripped crowns and some trees knocked flat.
-const CV_CRATER_R: f64 = 84.0;
+pub(crate) const CV_CRATER_R: f64 = 84.0;
 const CV_CRATER_D: f64 = 42.0;
-const CV_RIM: f64 = 1.5;
-const CV_FLAT: f64 = 190.0;
+pub(crate) const CV_RIM: f64 = 1.5;
+pub(crate) const CV_FLAT: f64 = 190.0;
 /// The numbers `/orbital tune` sets (tune.rs `KNOBS`, the "convergence" lines), taken as each strike is planned
 /// (`cv_take_tune`) and read by its stages: the crater's radius and depth, how far the land turns, the knockback's and
 /// the camera jolts' strengths, the islands left in the sky.
@@ -428,8 +428,8 @@ fn cv_char() -> f64 {
     tuned().turn
 }
 const CV_CHAR: f64 = 220.0;
-const CV_RUBBLE: f64 = 250.0;
-const CV_BAND: f64 = 40.0;
+pub(crate) const CV_RUBBLE: f64 = 250.0;
+pub(crate) const CV_BAND: f64 = 40.0;
 /// The land read: every column out to CV_READ, CV_BELOW under its top (a tall tree's top down to its ground).
 const CV_READ: i32 = 256;
 const CV_GW: i32 = 2 * CV_READ + 1;

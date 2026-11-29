@@ -52,7 +52,7 @@ const AT_COST: u64 = 1_100;
 pub(super) const SITE_R: f64 = 124.0;
 const PER_READ: usize = 3300;
 /// A trench: half its width, its depth (both wander).
-pub(super) const TR_W: f64 = 25.0;
+pub(crate) const TR_W: f64 = 25.0;
 pub(super) const TR_D: f64 = 25.0;
 
 /// What has happened to a column.

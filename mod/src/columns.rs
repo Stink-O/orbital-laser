@@ -47,6 +47,8 @@ struct Store {
     /// The queries read from each column's ground (`MotionBlockingNoLeaves`: its highest motion-blocking block, leaves
     /// left out) instead of its world surface: `by_ground`.
     ground: std::collections::HashSet<u32>,
+    /// The queries that name some blocks with their properties, and which blocks: `with_states`.
+    states: HashMap<u32, &'static [&'static str]>,
 }
 
 thread_local! {
@@ -68,6 +70,14 @@ pub fn by_ground(tag: u32) {
     STORE.with(|s| s.borrow_mut().ground.insert(tag));
 }
 
+/// Query `tag` is to name the blocks that match any of `states` (each as `fill ... replace` takes a block:
+/// `minecraft:iron_bars`, `#minecraft:stairs`, `#minecraft:logs[axis=x]`) with their properties, as commands write
+/// them (`minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]`), so an edit can set them
+/// down elsewhere as they were; every other block by its name alone. Said before the query is asked.
+pub fn with_states(tag: u32, states: &'static [&'static str]) {
+    STORE.with(|s| s.borrow_mut().states.insert(tag, states));
+}
+
 /// Ask the world for `columns`' blocks round their tops, as query `tag` (lib.rs, for `Act::Read`). A query over the
 /// game's limits is cut down to them.
 pub fn ask(tag: u32, columns: Vec<(i32, i32)>, below: u32, above: u32) {
@@ -75,7 +85,14 @@ pub fn ask(tag: u32, columns: Vec<(i32, i32)>, below: u32, above: u32) {
     let mut columns = columns;
     columns.truncate(MAX_COLUMNS.min(MAX_BLOCKS / per));
     let ground = STORE.with(|s| s.borrow_mut().ground.remove(&tag));
-    world::read_columns(tag, &columns, if ground { Heightmap::MotionBlockingNoLeaves } else { Heightmap::WorldSurface }, below, above);
+    let heightmap = if ground { Heightmap::MotionBlockingNoLeaves } else { Heightmap::WorldSurface };
+    match STORE.with(|s| s.borrow_mut().states.remove(&tag)) {
+        Some(states) => {
+            let states: Vec<String> = states.iter().map(|s| (*s).to_string()).collect();
+            world::read_column_states(tag, &columns, heightmap, below, above, &states);
+        }
+        None => world::read_columns(tag, &columns, heightmap, below, above),
+    }
     STORE.with(|s| s.borrow_mut().asked.insert(tag, (columns, below, above)));
 }
 

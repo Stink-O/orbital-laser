@@ -4,7 +4,8 @@
 //! The beats (strike seconds; the shaders keep the same in their `EQ_*`): 0 a deep blow underfoot; EQ_CRACK (0.8) the
 //! crack: the main fault cut open for real from the target both ways and on toward the player, then the side cracks
 //! branching off and racing out round the plates, every cut reached by EQ_CRACK_BY (5.5; strike/eq_land.rs cuts them,
-//! `fault_at` says where and when); the land still until it breaks; EQ_WARP_START (5.6) the world warp on; EQ_HEAVE (6)
+//! `fault_at` says where and when), the land beside each crack thrown up and falling back as the crack passes it (the
+//! world warp on from EQ_LIPS, 0.6); EQ_WARP_START (5.6) the plates drawn moved; EQ_HEAVE (6)
 //! the first heave: 35% of every plate's offset in about a second, the player lifted (on the up side) or thrown; lurches
 //! at 8.5, 11 and 13.5 (12, 10, 6%), each plate its own timing; 14 to 18.5 the build, every plate shuddering harder;
 //! EQ_CLIMAX (18.5) the last 37% in one thrust; EQ_STILL (21) every plate exactly on its final place; EQ_REST (31) the
@@ -41,12 +42,15 @@ pub(super) fn eq_pour(p: &mut Plan, pl: &EqPlates) {
 pub(crate) const EQ_CRACK: f32 = 0.8;
 pub(crate) const EQ_CRACK_V: f32 = 110.0;
 pub(crate) const EQ_CRACK_BY: f32 = 5.5;
+/// The world warp on: the land beside each crack heaves as the crack passes it (shaders/earthquake_warp.wgsl's `eq_lip`).
+pub const EQ_LIPS: f32 = 0.6;
 pub const EQ_WARP_START: f32 = 5.6;
 pub(crate) const EQ_HEAVE: f32 = 6.0;
 pub(crate) const EQ_CLIMAX: f32 = 18.5;
 /// Every plate exactly on its final place from here (and still: no shudder, no rock), the drawn land standing until
 /// the swap at EQ_REST.
 pub(crate) const EQ_STILL: f32 = 21.0;
+pub(crate) const EQ_AFTER: f32 = 25.5;
 /// The real land is in under the drawn land by here and the two are swapped (strike/eq_land.rs).
 pub(crate) const EQ_REST: f32 = 31.0;
 pub const EQ_WARP_END: f32 = 31.0;
@@ -55,19 +59,19 @@ pub const EQ_BACK_END: f32 = 43.0;
 // ---- the plates --------------------------------------------------------------------------------------------------------
 /// How many plates there are at most (a plate's number is under this): seven bands of three segments.
 pub const EQ_PLATES: usize = 21;
-pub(super) const EQ_CAP: f32 = 0.45;
-const EQ_SEG: f32 = 0.75;
+pub(crate) const EQ_CAP: f32 = 0.45;
+pub(crate) const EQ_SEG: f32 = 0.75;
 const EQ_ROCK: f32 = 0.026;
 const EQ_SHUD: f32 = 0.14;
 pub(crate) const EQ_OFF_SCALE: f32 = 1.0;
-const EQ_UP_E1: f32 = 0.2125;
-const EQ_UP_E2: f32 = 0.4625;
-const EQ_UP_E3: f32 = 0.73125;
-const EQ_DN_E1: f32 = 0.225;
-const EQ_DN_E2: f32 = 0.6;
+pub(crate) const EQ_UP_E1: f32 = 0.2125;
+pub(crate) const EQ_UP_E2: f32 = 0.4625;
+pub(crate) const EQ_UP_E3: f32 = 0.73125;
+pub(crate) const EQ_DN_E1: f32 = 0.225;
+pub(crate) const EQ_DN_E2: f32 = 0.6;
 /// The plates' rise (the up side's four bands from the fault out, then the down side's three), how far each moves away
 /// from the fault and along it (blocks, before the knobs; the end segments half).
-const EQ_RISE: [i32; 7] = [54, 38, 22, 8, -38, -14, -5];
+pub(crate) const EQ_RISE: [i32; 7] = [54, 38, 22, 8, -38, -14, -5];
 const EQ_AWAY: [i32; 7] = [10, 7, 4, 1, 9, 6, 3];
 const EQ_ALONG: i32 = 6;
 /// The lurches: when each starts (before each plate's own spread), its share of the offset, how long it takes: the
@@ -363,6 +367,10 @@ impl EqPlates {
         ]
     }
     /// A bent point in fault coordinates (the shaders' eq_uv).
+    /// The fault coordinates of the level point p from the target block's corner, the land's bending in them.
+    pub(crate) fn fault_uv(&self, p: [f32; 2]) -> [f32; 2] {
+        self.uv(self.bent(p))
+    }
     fn uv(&self, q: [f32; 2]) -> [f32; 2] {
         [q[0] * self.fdir[0] + q[1] * self.fdir[1] - self.shift[0] as f32, -q[0] * self.fdir[1] + q[1] * self.fdir[0] - self.shift[1] as f32]
     }
@@ -884,7 +892,7 @@ impl EqPlates {
         self.rider().unwrap_or(1)
     }
     /// The world warp's params (shaders/earthquake_warp.wgsl's header): (index, value) over the strike's own.
-    pub fn warp_params(&self) -> [(usize, f32); 8] {
+    pub fn warp_params(&self) -> [(usize, f32); 9] {
         let fp = ((self.fi[0] + 512) * 1024 + (self.fi[1] + 512)) as f32;
         let sh = ((self.shift[0] + 512) * 1024 + (self.shift[1] + 512)) as f32;
         [
@@ -897,6 +905,8 @@ impl EqPlates {
             (14, 0.0),
             // (the lake's lava block's y + 1024; 0: none)
             (7, self.lake().map_or(0.0, |l| (l + 1024) as f32)),
+            // (where the main crack ends toward the player: the lips heave along it to there)
+            (1, self.crack_end),
         ]
     }
 }
@@ -914,13 +924,13 @@ pub fn eq_plates(target: &Target, me: [f64; 3], seed: f32, terrain: bool) -> EqP
     EqPlates::new(target, me, seed as u32, terrain && EQ_REAL_LAND, &EqTune::now())
 }
 /// The params the world warp reads, set over the strike's own as it fires (lib.rs).
-pub fn eq_params(target: &Target, me: [f64; 3], seed: f32, terrain: bool) -> [(usize, f32); 8] {
+pub fn eq_params(target: &Target, me: [f64; 3], seed: f32, terrain: bool) -> [(usize, f32); 9] {
     eq_plates(target, me, seed, terrain).warp_params()
 }
 
 /// The jolts the player feels: (strike second it reaches them, how hard 0-1), in time order: the blow underfoot (small),
-/// the first heave, each lurch by its share, the climax the hardest; back home with the terrain left alone. Nothing
-/// between them: no running tremor.
+/// the first heave, each lurch by its share, the climax the hardest, the aftershock at EQ_AFTER; back home with the
+/// terrain left alone. Nothing between them: no running tremor.
 fn eq_jolts(pl: &EqPlates, me: [f64; 3]) -> Vec<(f32, f32)> {
     let late = (eq_jolt_dist(pl, me) / 1700.0) as f32;
     let n = pl.near();
@@ -928,6 +938,10 @@ fn eq_jolts(pl: &EqPlates, me: [f64; 3]) -> Vec<(f32, f32)> {
     let size = [0.85, 0.45, 0.4, 0.3, 1.0, 0.35, 0.25];
     for k in 0..pl.lurch_n() {
         out.push((pl.lurch(n, k).t + 0.05 + late, size[k]));
+    }
+    // (the aftershock, with the land moved for real: the plates stay still, the rift surges and the lip's last blocks go)
+    if pl.lake().is_some() {
+        out.push((EQ_AFTER + 0.05 + late, 0.6));
     }
     out.truncate(EQ_EV_MAX);
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -1000,6 +1014,8 @@ pub(crate) fn eq_table(pl: &EqPlates, me: [f64; 3], jolt: f32) -> Vec<u32> {
     }
     // (the dust's words: strike/eq_fx.rs)
     super::eq_fx::eq_fx_extend(&mut w, pl);
+    // (the eruption's: strike/eq_erupt.rs)
+    super::eq_erupt::eqe_extend(&mut w, pl, me);
     w.iter().map(|v| v.to_bits()).collect()
 }
 
@@ -1065,6 +1081,7 @@ pub(super) fn earthquake_plan(laser: &'static Laser, target: &Target, terrain: b
     }
     if terrain {
         eq_land(&mut p, &pl, me);
+        super::eq_erupt::eqe_land(&mut p, &pl, me);
     }
     p.ev.sort_by(|a, b| a.0.total_cmp(&b.0));
     p.ev
@@ -1103,6 +1120,7 @@ mod tests {
             ("EQ_CRACK", EQ_CRACK),
             ("EQ_CRACK_V", EQ_CRACK_V),
             ("EQ_CRACK_BY", EQ_CRACK_BY),
+            ("EQ_LIPS", EQ_LIPS),
             ("EQ_WARP_START", EQ_WARP_START),
             ("EQ_HEAVE", EQ_HEAVE),
             ("EQ_CLIMAX", EQ_CLIMAX),
@@ -1126,6 +1144,9 @@ mod tests {
             assert!((val(name) - v).abs() < 1e-6, "{name}: the shaders have {}, the plan {v}", val(name));
         }
         assert!(src.contains(&format!("const EQ_PLATES: i32 = {EQ_PLATES};")));
+        let warp = include_str!("../../shaders/earthquake_warp.wgsl");
+        assert!(warp.contains(&format!("const EQ_WIDE_W: f32 = {EQ_WIDE:?};")) && warp.contains(&format!("const EQ_CUT_HALF_W: f32 = {EQ_CUT_HALF:?};")), "the warp's trench");
+        assert!(warp.contains("let k = min(abs(u) / ((EQ_CAP + 0.6) * c.reach), 1.0);"), "the warp's main_half");
         assert!(src.contains(&format!("const EQ_K_CLIMAX: i32 = {EQ_K_CLIMAX};")) && src.contains(&format!("const EQ_K_HOME: i32 = {EQ_K_HOME};")));
         assert!(!src.contains("eq_wave") && !src.contains("EQ_WAVE"), "the ground waves are gone");
         let list = |a: &[f32]| a.iter().map(|b| format!("{b:?}")).collect::<Vec<_>>().join(", ");
@@ -1187,7 +1208,7 @@ mod tests {
         assert_eq!([(fp / 1024) as i32 - 512, (fp % 1024) as i32 - 512], pl.fi);
         let sh = wp[4].1 as u32;
         assert_eq!([(sh / 1024) as i32 - 512, (sh % 1024) as i32 - 512], pl.shift);
-        assert!(wp.iter().all(|w| w.0 != 1), "params[1] (the old wave knob) unused");
+        assert_eq!(wp.iter().find(|w| w.0 == 1).map(|w| w.1), Some(pl.crack_end), "params[1]: the main crack's end");
         assert_eq!(wp[3].1 as i32, pl.slip_q * 1000 + pl.heave_q);
         assert_eq!(wp[5].1 as i32 - 1, pl.ride);
     }
@@ -1598,8 +1619,9 @@ mod tests {
         }
     }
 
-    /// `CB_SEED=37 CB_OUT=FILE PL_ME=x,y,z [PL_HILLS=H] cargo test --release eq_write_table -- --ignored`: the pass's
-    /// table for tools/preview.py (the target at 0.5 65 0.5), with the land's heights on its hills.
+    /// `CB_SEED=37 CB_OUT=FILE PL_ME=x,y,z [PL_HILLS=H] [EQ_LAKE=1] cargo test --release eq_write_table -- --ignored`:
+    /// the pass's table for tools/preview.py (the target at 0.5 65 0.5), with the land's heights on its hills;
+    /// EQ_LAKE: as with the terrain damage on (the lake in the main fault's trench, the eruption along it).
     #[test]
     #[ignore]
     fn eq_write_table() {
@@ -1607,15 +1629,14 @@ mod tests {
         let me: Vec<f64> = std::env::var("PL_ME").map_or("0,65,250".into(), |v| v).split(',').map(|v| v.parse().unwrap()).collect();
         let me = [me[0], me[1], me[2]];
         let t = Target { block: [0, 64, 0], point: [0.5, 65.0, 0.5] };
-        let pl = EqPlates::new(&t, me, seed as u32, false, &tune0());
+        let pl = EqPlates::new(&t, me, seed as u32, std::env::var("EQ_LAKE").is_ok(), &tune0());
         let mut w = eq_table(&pl, me, 1.0);
         // (the land's shape, as tools/preview draws it: PL_HILLS=H its hills (main.rs's hills_h), level otherwise)
         let hills: f64 = std::env::var("PL_HILLS").map_or(0.0, |v| v.parse().unwrap());
         if hills != 0.0 {
             let f = |x: f64, z: f64| (hills * (0.5 * (x * 0.045 + 0.7).sin() * (z * 0.038).cos() + 0.5 * (x * 0.013 - z * 0.017).sin())) as f32;
             let h = super::super::eq_ground::eq_ground_words(&pl, f);
-            w.resize(super::super::eq_ground::EQ_H + h.len(), 0);
-            w[super::super::eq_ground::EQ_H..].copy_from_slice(&h);
+            w[super::super::eq_ground::EQ_H..super::super::eq_ground::EQ_H + h.len()].copy_from_slice(&h);
         }
         let text: String = w.iter().enumerate().map(|(i, v)| format!("{i} {v}u\n")).collect();
         std::fs::write(std::env::var("CB_OUT").unwrap(), text).unwrap();

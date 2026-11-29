@@ -132,7 +132,7 @@ pub(super) const SB_WORDS: usize = SB_HF + SB_HF_N * SB_HF_N;
 
 /// One sector: its radial's bearing, its whole chords, its fork and the chords either side of it.
 #[derive(Clone, Debug, Default)]
-pub(super) struct Sector {
+pub(crate) struct Sector {
     pub a: f64,
     pub full: Vec<(f64, f64)>,
     pub fork: u8,
@@ -143,7 +143,7 @@ pub(super) struct Sector {
 }
 /// A crack running straight out: where it starts, its bearing.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Line {
+pub(crate) struct Line {
     pub o: [f64; 2],
     pub d: [f64; 2],
 }
@@ -157,7 +157,7 @@ fn unit(a: f64) -> [f64; 2] {
 }
 
 /// The crack pattern.
-pub(super) struct Mesh {
+pub(crate) struct Mesh {
     pub sec: Vec<Sector>,
     pub t0: [f64; SB_K],
     pub dur: [f64; SB_K],
@@ -375,7 +375,7 @@ pub(super) fn cell_id(k: usize, part: u8, n: usize) -> usize {
 
 /// The panes that come down: cells of the pattern 110 to 380 out, the long ones first, where they land, when; in the
 /// order they break free.
-pub(super) fn sb_shards(mesh: &Mesh, seed: u32, me: [f64; 3]) -> Vec<Shard> {
+pub(crate) fn sb_shards(mesh: &Mesh, seed: u32, me: [f64; 3]) -> Vec<Shard> {
     // (every closed cell in reach, the long ones (daggers) ahead of the rest, mixed; each kept if it lands clear of the
     // player and of those already kept)
     let mut cand: Vec<(f64, usize, Vec<[f64; 2]>, [f64; 2], f64)> = Vec::new();

@@ -16,10 +16,16 @@
 //!
 //! The trees that fall on the moving plates (terrain on, strike/eq_trees.rs) each play one of three files as they are
 //! found (`eq_tree_cues`): placed at the trunk, its crash on the picture's crown hitting the land.
+//!
+//! With the terrain on the rift erupts after the climax (the lake of lava in the main fault's trench): `erupt` from
+//! `ERUPT_T` (the vents lighting, the curtain's roar, down to spatter), at `EQ_AFTER` the aftershock's blow through the
+//! ground (`aftershock`) and the eruption's `surge`, all over by 30.5 s; the eruption is played along the lake, the blow
+//! at the cliff. They have one set of files: both takes play them. A big block of the lip going into the lava plays one
+//! of three `calve` files (`eq_slab_cues`, by the block's size), the small slabs a fall of rock.
 
 use super::super::{Act, Plan};
 use super::super::eq_trees::{EQ_TREE_FALL, EqTree};
-use super::{EQ_BASE, EQ_CAP, EQ_CLIMAX, EQ_CRACK, EQ_REST, EQ_SEG, EqPlates, K_MAIN, K_SEG, eq_h};
+use super::{EQ_AFTER, EQ_BASE, EQ_CAP, EQ_CLIMAX, EQ_CRACK, EQ_REST, EQ_SEG, EQ_STILL, EqPlates, K_MAIN, K_SEG, eq_h};
 
 // ---- where each file's beat is in it (tools/sounds_earthquake.py: keep in step) ----------------------------------------
 /// The blow underfoot's hit.
@@ -40,6 +46,12 @@ const REAL_BUILD_LEN: f32 = 4.0;
 const CLIMAXBLOW_AT: f32 = 0.4;
 const CLIMAX_AT: f32 = 0.05;
 const SETTLE_AT: f32 = 0.2;
+/// The eruption's first vent lighting, its surge's start, the aftershock's blow (after the ground's lift).
+const ERUPT_AT: f32 = 0.1;
+const SURGE_AT: f32 = 0.1;
+const AFTERSHOCK_AT: f32 = 0.35;
+/// A big block of the lip breaking away, in its file.
+const CALVE_AT: f32 = 0.05;
 // ---- the schedule's own numbers -----------------------------------------------------------------------------------------
 /// Trees go over this long after the first heave (the earlier take only: no tree is seen to fall, they ride their
 /// plates).
@@ -54,6 +66,17 @@ const REAL_FALLS: [(usize, f32); 2] = [(2, 1.6), (3, 1.2)];
 /// The aftermath's slides (strike second, volume): louder first, the gaps growing, while the rubble and scree come
 /// down (eq_land's `post_swap`: from 0.3 s after the swap, most of it in the first three seconds, the last 9 s after).
 const SLIDES: [(f32, f32); 4] = [(31.5, 1.0), (33.4, 0.85), (35.7, 0.7), (38.3, 0.55)];
+/// The rift erupts from here (terrain on): the curtain lights along the lake of lava, out from the target.
+const ERUPT_T: f32 = EQ_CLIMAX + 0.4;
+/// A block of the lip of this many columns or more is one of the big ones (two dozen and more along the fault, eight and
+/// more back from it; a slab is 84 at the most): it plays one of the `CALVE_FILES` calves, a smaller one a fall of rock.
+const CALVE_FROM: i32 = 140;
+const CALVE_FILES: i32 = 3;
+/// A block that goes while the plates still move plays this much of its calve (the climax's own rock is at its
+/// loudest then); one that goes once they are still, as the land's work has them go, `CALVE_STILL` of it: up to
+/// four go one after another then, their sounds over one another and the last of them into the aftershock's blow.
+const CALVE_CLIMAX: f32 = 0.7;
+const CALVE_STILL: f32 = 0.5;
 /// Water pours into the canyon from here (only where the land finds water set flowing: `eq_pour`).
 const POUR_T: f32 = 33.0;
 /// The crack's opening round the target is heard from afar past this far from it.
@@ -76,7 +99,7 @@ const NM: [&str; 2] = ["near", "mid"];
 /// The synthesized take's prefix.
 const SYN: &str = "syn_";
 /// The synthesized take's events and the tiers each has files for (`syn_{event}_{tier}`).
-pub(crate) const EQ_SYN_EVENTS: [(&str, &[&str]); 29] = [
+pub(crate) const EQ_SYN_EVENTS: [(&str, &[&str]); 35] = [
     ("bed", &TIERS),
     ("blow", &TIERS),
     ("tear", &TIERS),
@@ -106,6 +129,12 @@ pub(crate) const EQ_SYN_EVENTS: [(&str, &[&str]); 29] = [
     ("tree1", &NM),
     ("tree2", &NM),
     ("tree3", &NM),
+    ("erupt", &TIERS),
+    ("surge", &TIERS),
+    ("aftershock", &TIERS),
+    ("calve1", &TIERS),
+    ("calve2", &TIERS),
+    ("calve3", &TIERS),
 ];
 /// The earlier take's events (`{event}_{tier}`); its `swell` (the ground waves, gone from the timeline) is not played.
 pub(crate) const EQ_REAL_EVENTS: [(&str, &[&str]); 27] = [
@@ -202,6 +231,19 @@ fn sources(pl: &EqPlates) -> ([[f64; 3]; 2], [[f64; 3]; 2], [[f64; 3]; 2]) {
     ([at(-zone), at(zone)], [at(-back), at(fore)], [target, target])
 }
 
+/// The lake of lava's line along the main fault (its ends), where the eruption's sounds are made, and how far it is
+/// from the player where they stood as the strike fired.
+fn lake_line(pl: &EqPlates) -> ([[f64; 3]; 2], f64) {
+    let end = pl.fault().1;
+    let y = f64::from(pl.block[1]) + 1.0;
+    let at = |u: f32| {
+        let [x, z] = pl.world_of([u, 0.0]);
+        [x + 0.5, y, z + 0.5]
+    };
+    let [u, v] = pl.me_uv;
+    ([at(-end), at(end)], f64::from((u.abs() - end).max(0.0).hypot(v)))
+}
+
 /// Which of the plates' lurches is the climax (the one at `EQ_CLIMAX`): the heave is the first, the plates' working
 /// ones lie between, those after it take the plates back home.
 fn climax_index() -> usize {
@@ -282,6 +324,15 @@ pub(super) fn eq_sounds(p: &mut Plan, pl: &EqPlates, dist: f64, _late: f32) {
             play(p, synth, c + after + al, &format!("fall{}", k + 3), *vol, dz, cliff);
         }
     }
+    // the rift erupting (the lake of lava: terrain on), in both takes: the curtain along the lake, the aftershock's blow
+    // through the ground with its bass on the picture, the eruption's surge with it
+    if pl.lake().is_some() {
+        let (lake, dl) = lake_line(pl);
+        let ll = (dl / AIR_V) as f32;
+        play(p, true, ERUPT_T - ERUPT_AT + ll, "erupt", 1.0, dl, Some(lake));
+        play(p, true, EQ_AFTER - AFTERSHOCK_AT + gl, "aftershock", 1.0, dz, cliff);
+        play(p, true, EQ_AFTER - SURGE_AT + ll, "surge", 1.0, dl, Some(lake));
+    }
     play(p, synth, EQ_REST - SETTLE_AT + gl, "settle", 1.0, dz, None);
     // the aftermath: rock off the scarps, water into the canyon; with the terrain left alone the plates grind back home
     // instead and only the first slides are heard
@@ -327,16 +378,35 @@ pub fn eq_tree_cues(trees: &[EqTree], me: [f64; 3]) -> Vec<(f32, Act)> {
     out
 }
 
-/// The sounds of the slabs of the lip that come away, for a player at `me`: for each one of the five falls of rock (by
-/// its place), placed at the slab, starting `d / 343` after it begins to go, each tier by how far it is from the
-/// player. In time order.
+/// The sounds of the slabs and blocks of the lip that come away, for a player at `me`, each placed at its middle, late
+/// by `d / 343`, each tier by how far it is from the player. A slab: one of the five falls of rock (by its place),
+/// 0.15 s after it begins to go. A big block (`CALVE_FROM` columns or more): one of the three calves in all three
+/// tiers, its break-away (`CALVE_AT` in) as it begins to go and its last piece under the lava a second before
+/// `EQ_BAY_T` on, louder
+/// the bigger it is and quieter with the climax (`CALVE_CLIMAX`); the take by its place among the big ones given (in
+/// the order they go), so two that go together never play the same file. In time order.
 pub fn eq_slab_cues(slabs: &[super::super::eq_trees::EqSlab], me: [f64; 3]) -> Vec<(f32, Act)> {
-    let mut out = Vec::with_capacity(slabs.len() * NM.len());
-    for s in slabs {
+    let mut out = Vec::with_capacity(slabs.len() * TIERS.len());
+    let columns = |s: &super::super::eq_trees::EqSlab| (s.hi[0] - s.lo[0] + 1) * (s.hi[1] - s.lo[1] + 1);
+    let place = |s: &super::super::eq_trees::EqSlab| s.lo[0].wrapping_mul(31) ^ s.lo[1].wrapping_mul(17);
+    let mut big: Vec<usize> = (0..slabs.len()).filter(|&i| columns(&slabs[i]) >= CALVE_FROM).collect();
+    big.sort_by(|&a, &b| slabs[a].t0.total_cmp(&slabs[b].t0).then(a.cmp(&b)));
+    let first = big.first().map_or(0, |&i| place(&slabs[i]).rem_euclid(CALVE_FILES));
+    for (i, s) in slabs.iter().enumerate() {
         let at = [f64::from(s.lo[0] + s.hi[0]) * 0.5 + 0.5, f64::from(s.yb) + 12.0, f64::from(s.lo[1] + s.hi[1]) * 0.5 + 0.5];
         let d = ((at[0] - me[0]).powi(2) + (at[1] - me[1]).powi(2) + (at[2] - me[2]).powi(2)).sqrt();
+        if let Some(rank) = big.iter().position(|&b| b == i) {
+            let t = (s.t0 - CALVE_AT + (d / AIR_V) as f32).max(0.0);
+            let k = 1 + (rank as i32 + first) % CALVE_FILES;
+            let volume = (0.75 + 0.25 * (columns(s) - CALVE_FROM) as f32 / 260.0).min(1.0) * if s.t0 < EQ_STILL { CALVE_CLIMAX } else { CALVE_STILL };
+            for (j, tr) in TIERS.iter().enumerate() {
+                let event = format!("orbital:earthquake.{SYN}calve{k}_{tr}");
+                out.push((t, Act::SoundFrom { event, from: at, to: at, volume, pitch: 1.0, band: BANDS[j] }));
+            }
+            continue;
+        }
         let t = s.t0 + 0.15 + (d / AIR_V) as f32;
-        let k = 1 + (s.lo[0].wrapping_mul(31) ^ s.lo[1].wrapping_mul(17)).rem_euclid(5);
+        let k = 1 + place(s).rem_euclid(5);
         for (i, tr) in NM.iter().enumerate() {
             let event = format!("orbital:earthquake.{SYN}fall{k}_{tr}");
             out.push((t, Act::SoundFrom { event, from: at, to: at, volume: 1.0, pitch: 0.85, band: BANDS[i] }));
@@ -349,8 +419,15 @@ pub fn eq_slab_cues(slabs: &[super::super::eq_trees::EqSlab], me: [f64; 3]) -> V
 #[cfg(test)]
 mod tests {
     use super::super::super::{Act, Target, plan};
+    use super::super::super::eq_trees::{EQ_BAY_T, EqSlab};
     use super::super::{EQ_CLIMAX, EQ_CRACK, EQ_REST};
     use super::*;
+
+    /// The eruption's and the aftershock's events: one set of files, played in both takes.
+    const BOTH: [&str; 3] = ["erupt", "surge", "aftershock"];
+    fn both(f: &str) -> bool {
+        BOTH.iter().any(|n| f.strip_prefix(SYN).and_then(|r| r.rsplit_once('_')).is_some_and(|r| r.0 == *n))
+    }
 
     fn root() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../orbital-sounds/assets/orbital")
@@ -404,7 +481,10 @@ mod tests {
     /// The sounds on the timeline, both takes: the bed first and the blow underfoot with it, the crack passing the
     /// player when the crack does, the first heave's and the climax's blows on their picture (late only by the ground),
     /// the build ending on the climax, a grind and a blow on every lurch, every cue in the strike and its volume in
-    /// (0, 1]; each event only in the tiers it has and only its take's files; terrain on or off.
+    /// (0, 1]; each event only in the tiers it has and only its take's files; terrain on or off. With the terrain on
+    /// (the lake of lava) the eruption from ERUPT_T, its surge and the aftershock's blow at EQ_AFTER, in both takes
+    /// (tools/sounds_earthquake.py's `--check` holds each file to be over by 30.5 s where it is made); none with the
+    /// terrain left alone.
     #[test]
     fn eq_sounds_keep_to_the_timeline() {
         let target = Target { block: [10, 64, -3], point: [10.5, 65.0, -2.5] };
@@ -430,9 +510,10 @@ mod tests {
                         _ => None,
                     }).collect();
                     for c in &s {
-                        assert_eq!(c.1.starts_with(SYN), synth, "{}: only the take's own files", c.1);
+                        assert!(c.1.starts_with(SYN) == synth || both(&c.1), "{}: only the take's own files", c.1);
                     }
-                    let when = |name: &str| s.iter().filter(|c| c.1[pre.len()..].rsplit_once('_').unwrap().0 == name).map(|c| c.0).collect::<Vec<f32>>();
+                    let pre_of = |f: &str| if both(f) { SYN.len() } else { pre.len() };
+                    let when = |name: &str| s.iter().filter(|c| c.1[pre_of(&c.1)..].rsplit_once('_').unwrap().0 == name).map(|c| c.0).collect::<Vec<f32>>();
                     let one = |name: &str| {
                         let w = when(name);
                         assert!(!w.is_empty(), "{d} {deg}: {name} never plays");
@@ -442,8 +523,8 @@ mod tests {
                     for (t, f, vol, _) in &s {
                         assert!(*t >= 0.0 && *t < crate::lasers::EARTHQUAKE.length - 3.0, "{f} at {t}");
                         assert!(*vol > 0.0 && *vol <= 1.0, "{f}: {vol}");
-                        let (name, tr) = f[pre.len()..].rsplit_once('_').unwrap();
-                        let has = list.iter().find(|e| e.0 == name).unwrap_or_else(|| panic!("{f}"));
+                        let (name, tr) = f[pre_of(f)..].rsplit_once('_').unwrap();
+                        let has = if both(f) { EQ_SYN_EVENTS.iter() } else { list.iter() }.find(|e| e.0 == name).unwrap_or_else(|| panic!("{f}"));
                         assert!(has.1.contains(&tr), "{f}: no such tier");
                     }
                     assert!((one("bed") - gl).abs() < 1e-5 && (one("blow") + BLOW_AT - (0.05 + gl)).abs() < 1e-5);
@@ -463,6 +544,17 @@ mod tests {
                     knocks.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
                     assert_eq!(knocks.len(), ci - 1, "a blow for each lurch");
                     assert!((one("settle") + SETTLE_AT - (EQ_REST + gl)).abs() < 1e-4);
+                    // (the rift erupting: only over the lake of lava, late by the air from the lake; the aftershock's
+                    // blow on its picture, late only by the ground)
+                    assert_eq!(pl.lake().is_some(), terrain);
+                    if terrain {
+                        let ll = (lake_line(&pl).1 / AIR_V) as f32;
+                        assert!((one("erupt") + ERUPT_AT - (ERUPT_T + ll)).abs() < 1e-4 && (one("surge") + SURGE_AT - (EQ_AFTER + ll)).abs() < 1e-4);
+                        assert!((one("aftershock") + AFTERSHOCK_AT - (EQ_AFTER + gl)).abs() < 1e-4);
+                        assert!(one("erupt") < one("aftershock") && one("aftershock") < one("settle"));
+                    } else {
+                        assert!(BOTH.iter().all(|n| when(n).is_empty()), "no eruption with the terrain left alone");
+                    }
                     if dz > 700.0 {
                         assert!(s.iter().all(|c| !c.3 || !c.1.ends_with("_near")), "{d}: nothing near in their ears at {dz}");
                     }
@@ -584,9 +676,120 @@ mod tests {
         }
     }
 
-    /// `EQ_CUES_OUT=FILE EQ_TARGET=x,y,z PL_ME=x,y,z CB_SEED=7 [EQ_TERRAIN=0] cargo test --release eq_write_cues --
-    /// --ignored`: a strike's sounds as the game is given them (`second event volume`), with the plates' fault line as
-    /// the mod logs it, the lurches of the plate nearest the player and the camera's jolts, to lay over a recording.
+    fn blocks_at(n: i32) -> Vec<EqSlab> {
+        (0..n)
+            .map(|i| {
+                // (every third a slab of the lip, 5 by 9; the others big blocks, 24 to 40 along the fault, 8 to 14 back)
+                let (lo, big) = ([(i * 53) % 301 - 150, (i * 29) % 173 - 86], i % 3 != 0);
+                let size = if big { [23 + (i * 7) % 17, 7 + (i * 5) % 7] } else { [4, 8] };
+                EqSlab { lo, hi: [lo[0] + size[0], lo[1] + size[1]], yb: 20, dir: (i % 4) as u8, plate: 0, t0: 18.7 + (i % 5) as f32 * 0.45, amax: 0.0, fall: 0.0 }
+            })
+            .collect()
+    }
+
+    /// The cues of the lip's slabs and blocks: a slab plays a fall of rock in near and mid, as before; a big block one
+    /// of the three calves in all three tiers at its middle, each tier with its band, its break-away heard as it begins
+    /// to go (late by the air only) and at full pitch (its file is the picture's length), louder the bigger it is; given
+    /// together, the big ones play different takes one after the other; one at a time, all three takes get played.
+    /// Every event has its file and is in sounds.json. In time order.
+    #[test]
+    fn eq_sound_blocks_go_in_on_the_picture() {
+        let json = std::fs::read_to_string(root().join("sounds.json")).unwrap();
+        let me = [3.5, 66.0, -20.5];
+        let blocks = blocks_at(60);
+        let cues = eq_slab_cues(&blocks, me);
+        assert!(cues.windows(2).all(|w| w[0].0 <= w[1].0), "in time order");
+        let columns = |b: &EqSlab| (b.hi[0] - b.lo[0] + 1) * (b.hi[1] - b.lo[1] + 1);
+        let mut takes = Vec::new();
+        let mut order: Vec<&EqSlab> = blocks.iter().filter(|b| columns(b) >= CALVE_FROM).collect();
+        order.sort_by(|a, b| a.t0.total_cmp(&b.t0));
+        assert_eq!(order.len(), 40);
+        for b in blocks.iter().filter(|b| columns(b) < CALVE_FROM).chain(order.iter().copied()) {
+            let at = [f64::from(b.lo[0] + b.hi[0]) * 0.5 + 0.5, f64::from(b.yb) + 12.0, f64::from(b.lo[1] + b.hi[1]) * 0.5 + 0.5];
+            let d = ((at[0] - me[0]).powi(2) + (at[1] - me[1]).powi(2) + (at[2] - me[2]).powi(2)).sqrt();
+            let mine: Vec<&(f32, Act)> = cues.iter().filter(|(_, a)| matches!(a, Act::SoundFrom { from, .. } if *from == at)).collect();
+            let big = columns(b) >= CALVE_FROM;
+            assert_eq!(mine.len(), if big { 3 } else { 2 }, "{:?}", b.lo);
+            for (i, (t, a)) in mine.iter().enumerate() {
+                let Act::SoundFrom { event, from, to, volume, pitch, band } = a else { unreachable!() };
+                let f = &event["orbital:earthquake.".len()..];
+                assert_eq!(from, to);
+                assert_eq!(*band, BANDS[i]);
+                assert!(f.ends_with(TIERS[i]) && json.contains(&format!("\n  \"earthquake.{f}\": {{")) && root().join(format!("sounds/earthquake/{f}.ogg")).exists(), "{f}");
+                let name = f[SYN.len()..].rsplit_once('_').unwrap().0;
+                assert!(EQ_SYN_EVENTS.iter().any(|e| e.0 == name && e.1.contains(&TIERS[i])), "{f}");
+                if big {
+                    assert!(name.starts_with("calve") && *pitch == 1.0 && *volume >= 0.75 * CALVE_CLIMAX && *volume <= CALVE_CLIMAX, "{f} {volume}");
+                    assert!((t + CALVE_AT - (b.t0 + (d / AIR_V) as f32)).abs() < 1e-4, "{:?}: the break-away as it begins to go", b.lo);
+                    if i == 0 {
+                        takes.push(name.to_string());
+                    }
+                } else {
+                    assert!(name.starts_with("fall") && *pitch == 0.85 && (t - (b.t0 + 0.15 + (d / AIR_V) as f32)).abs() < 1e-4, "{f}");
+                }
+            }
+        }
+        // (given together: in the order they go, never the same take twice running)
+        let rank = |b: &EqSlab| {
+            let at = [f64::from(b.lo[0] + b.hi[0]) * 0.5 + 0.5, f64::from(b.yb) + 12.0, f64::from(b.lo[1] + b.hi[1]) * 0.5 + 0.5];
+            cues.iter().find_map(|(_, a)| match a {
+                Act::SoundFrom { event, from, .. } if *from == at => Some(event.clone()),
+                _ => None,
+            })
+        };
+        let mut sorted: Vec<(usize, &EqSlab)> = blocks.iter().enumerate().filter(|(_, b)| columns(b) >= CALVE_FROM).collect();
+        sorted.sort_by(|a, b| a.1.t0.total_cmp(&b.1.t0).then(a.0.cmp(&b.0)));
+        assert!(sorted.windows(2).all(|w| rank(w[0].1) != rank(w[1].1)), "two that go together play different takes");
+        // (one at a time: by its place, all three takes over many)
+        let mut used = [0usize; 3];
+        for b in &order {
+            let one = eq_slab_cues(std::slice::from_ref(*b), me);
+            let Act::SoundFrom { event, .. } = &one[0].1 else { unreachable!() };
+            used[event[event.len() - 6..event.len() - 5].parse::<usize>().unwrap() - 1] += 1;
+        }
+        assert!(used.iter().all(|&u| u >= 5), "the three takes all played: {used:?}");
+        // (a bigger block is louder; one that goes with the climax quieter than one that goes with the aftershock)
+        let vol = |cols: i32, t0: f32| {
+            let b = EqSlab { lo: [0, 0], hi: [cols / 10 - 1, 9], yb: 20, dir: 0, plate: 0, t0, amax: 0.0, fall: 0.0 };
+            let Act::SoundFrom { volume, .. } = eq_slab_cues(&[b], me)[0].1 else { unreachable!() };
+            volume
+        };
+        assert!(vol(200, 25.8) < vol(300, 25.8) && vol(300, 25.8) < vol(400, 25.8) && vol(560, 25.8) == CALVE_STILL);
+        assert!((vol(560, 19.0) - CALVE_CLIMAX).abs() < 1e-6 && (vol(300, 20.4) * CALVE_STILL - vol(300, 25.5) * CALVE_CLIMAX).abs() < 1e-6);
+        assert!(eq_slab_cues(&[], me).is_empty());
+    }
+
+    /// The new events' beats in their files, and the size a block is big from, are the script's that makes the files
+    /// (its `--check` holds each file to its picture's length: a calve to EQ_BAY_T, the eruption and the aftershock
+    /// over by 30.5 s); the eruption lights 0.4 s after the climax.
+    #[test]
+    fn eq_sound_eruption_in_step() {
+        let py = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tools/sounds_earthquake.py")).unwrap();
+        assert!((ERUPT_T - 18.9).abs() < 1e-4 && (EQ_AFTER - 25.5).abs() < 1e-6);
+        for line in [
+            "ERUPT = 18.9 ".to_string(),
+            format!("AFTER = {EQ_AFTER} "),
+            format!("ERUPT_AT = {ERUPT_AT}\n"),
+            format!("SURGE_AT = {SURGE_AT}\n"),
+            format!("AFTERSHOCK_AT = {AFTERSHOCK_AT}\n"),
+            format!("CALVE_AT = {CALVE_AT}\n"),
+            format!("CALVE_T = {EQ_BAY_T} "),
+            format!("CALVE_FROM = {CALVE_FROM} "),
+            format!("CALVE_CLIMAX = {CALVE_CLIMAX} "),
+            format!("CALVE_STILL = {CALVE_STILL} "),
+        ] {
+            assert!(py.contains(&line), "tools/sounds_earthquake.py: {line}");
+        }
+        assert_eq!(py.matches("CALVE_KINDS = ((1, ").count(), 1);
+        assert_eq!(EQ_SYN_EVENTS.iter().filter(|e| e.0.starts_with("calve")).count() as i32, CALVE_FILES);
+    }
+
+    /// `EQ_CUES_OUT=FILE EQ_TARGET=x,y,z PL_ME=x,y,z CB_SEED=7 [EQ_TERRAIN=0] [EQ_BLOCKS="t0,x0,z0,x1,z1,yb;..."] cargo
+    /// test --release eq_write_cues -- --ignored`: a strike's sounds as the game is given them (`second event volume`,
+    /// a placed one with its line, its band and its pitch), with where the player stands, the plates' fault line as the
+    /// mod logs it, the lurches of the plate nearest the player and the camera's jolts, to lay over a recording or to mix
+    /// (tools/sounds_earthquake.py `--mix`). `EQ_BLOCKS`: slabs and blocks of the lip to give their cues too (when each
+    /// goes, its columns from (x0, z0) to (x1, z1), its lowest block).
     #[test]
     #[ignore]
     fn eq_write_cues() {
@@ -599,17 +802,23 @@ mod tests {
         let ev = plan(&crate::lasers::EARTHQUAKE, &target, terrain, "minecraft:overworld", seed, me, 0);
         let pl = super::super::eq_plates(&target, me, seed, terrain);
         let n = pl.near();
-        let mut text = format!("# fault {:.4} {:.4} shift {} {} rider {} crack_end {:.1} near {n}\n", pl.fdir[0], pl.fdir[1], pl.shift[0], pl.shift[1], pl.ride, pl.crack_end);
+        let mut text = format!("# me {} {} {}\n", me[0], me[1], me[2]);
+        text += &format!("# fault {:.4} {:.4} shift {} {} rider {} crack_end {:.1} near {n}\n", pl.fdir[0], pl.fdir[1], pl.shift[0], pl.shift[1], pl.ride, pl.crack_end);
         for k in 0..pl.lurch_n() {
             let l = pl.lurch(n, k);
             text += &format!("# lurch {k} {:.3} {:.3} {:.3}\n", l.t, l.d, l.w);
         }
-        for (t, a) in &ev {
+        let blocks: Vec<EqSlab> = std::env::var("EQ_BLOCKS").unwrap_or_default().split(';').filter(|b| !b.is_empty()).map(|b| {
+            let w: Vec<f32> = b.split(',').map(|x| x.trim().parse().unwrap()).collect();
+            EqSlab { lo: [w[1] as i32, w[2] as i32], hi: [w[3] as i32, w[4] as i32], yb: w[5] as i32, dir: 0, plate: 0, t0: w[0], amax: 0.0, fall: 0.0 }
+        }).collect();
+        let more = eq_slab_cues(&blocks, me);
+        for (t, a) in ev.iter().chain(more.iter()) {
             match a {
                 Act::Shake { strength, seconds } => text += &format!("# shake {t:.3} {strength:.4} {seconds:.2}\n"),
-                Act::Sound { event, volume, .. } => text += &format!("{t:.3} {} {volume:.4}\n", &event["orbital:earthquake.".len()..]),
-                Act::SoundFrom { event, volume, from, to, band, .. } => {
-                    text += &format!("{t:.3} {} {volume:.4} from {:.1} {:.1} {:.1} to {:.1} {:.1} {:.1} band {} {} {} {}\n", &event["orbital:earthquake.".len()..], from[0], from[1], from[2], to[0], to[1], to[2], band[0], band[1], band[2], band[3]);
+                Act::Sound { event, volume, .. } if event.starts_with("orbital:earthquake.") => text += &format!("{t:.3} {} {volume:.4}\n", &event["orbital:earthquake.".len()..]),
+                Act::SoundFrom { event, volume, from, to, band, pitch } => {
+                    text += &format!("{t:.3} {} {volume:.4} from {:.1} {:.1} {:.1} to {:.1} {:.1} {:.1} band {} {} {} {} pitch {pitch}\n", &event["orbital:earthquake.".len()..], from[0], from[1], from[2], to[0], to[1], to[2], band[0], band[1], band[2], band[3]);
                 }
                 _ => {}
             }

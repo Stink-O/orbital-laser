@@ -33,8 +33,8 @@ const MESH0: usize = 16;
 /// How far out the giants stand, and the scale they are (CL_K, shaders/colossi.wgsl: 4.4 times the 50 blocks of the first
 /// design's mesh): about 220 blocks, half the Planet Killer's towers and the most a block statue can be under the build limit.
 const CL_K: f64 = 4.4;
-const RING_R: f64 = 68.0 * CL_K;
-const RING_DEG: [f64; 5] = [-90.0, -18.0, 54.0, 126.0, 198.0];
+pub(crate) const RING_R: f64 = 68.0 * CL_K;
+pub(crate) const RING_DEG: [f64; 5] = [-90.0, -18.0, 54.0, 126.0, 198.0];
 const T_RISE0: f32 = 0.2;
 const T_RISE_STEP: f32 = 0.2;
 /// The first giant's hammer hits the ground here, the others `SLAM_STEP` apart round the ring (`slam1`); then all five lift
@@ -57,7 +57,7 @@ const CL_SWEEP: f32 = 4.5;
 /// How far the land is forceloaded, and how far the blast kills mobs.
 const LOAD_R: i32 = 400;
 const KILL_R: i32 = 470;
-const CRATER_R: f64 = 36.0 * CL_K;
+pub(crate) const CRATER_R: f64 = 36.0 * CL_K;
 const CRATER_D: f64 = 14.0 * CL_K;
 /// How far out the trees are at least felled or snapped (the blast field, `BD_*`, takes them; a bound for the tests).
 const TREE_R: f64 = 70.0 * CL_K;
@@ -1459,8 +1459,8 @@ const CR_INNER: f64 = CRATER_R * 0.93 - 2.0;
 const CR_AIR: &str = "minecraft:air";
 /// The crater's edge pulled out along each of the five crack lines (lobes): at most this share of `CRATER_R`, about this
 /// wide (radians), with a smaller one off to one side of each (so none is a round bulge).
-const CR_LOBE: f64 = 0.16;
-const CR_LOBE_W: f64 = 0.17;
+pub(crate) const CR_LOBE: f64 = 0.16;
+pub(crate) const CR_LOBE_W: f64 = 0.17;
 
 // ---- the blast field past the rim, out to the giants and past them ------------------------------------------------------
 /// The field the blast leaves round the crater, worked out with it a column at a time from the same reads (`cr_column`,
@@ -1470,9 +1470,9 @@ const CR_LOBE_W: f64 = 0.17;
 /// scoured and scorched in tongues (`BdZone::scorch`), ejecta and boulders strewn in rays (`Crater::rays`), thinning out
 /// past the giants; the fissures run on out of the crater, shallower and narrower, faintly green low down. None of it
 /// within a statue's box or a giant's torn land (`Crater::clear`): those are the statues' and the heaves'.
-const BD_R: f64 = 384.0;
-const BD_FELL: f64 = 82.0;
-const BD_SNAP: f64 = 150.0;
+pub(crate) const BD_R: f64 = 384.0;
+pub(crate) const BD_FELL: f64 = 82.0;
+pub(crate) const BD_SNAP: f64 = 150.0;
 /// How fast the field's edits run on out past `CR_READ` (blocks a second): the outer land goes in over a second and a
 /// half, not all on a few ticks.
 const BD_WAVE: f64 = 110.0;

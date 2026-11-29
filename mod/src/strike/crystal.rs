@@ -9,9 +9,9 @@ use crate::lasers::Laser;
 use std::f64::consts::PI;
 
 const TAU: f64 = 2.0 * PI;
-pub(super) const CB_N: usize = 46;
+pub(crate) const CB_N: usize = 46;
 pub(super) const CB_LEADS: usize = 6;
-const CB_FIELD: f64 = 150.0;
+pub(crate) const CB_FIELD: f64 = 150.0;
 const CB_SINK: f64 = 40.0;
 const CB_STUMP: f64 = 0.5;
 const CB_PUNCH0: f32 = 3.5;
@@ -25,29 +25,29 @@ pub(super) const CB_DET: f32 = 22.0;
 const CB_G: f64 = 22.0;
 /// The crater: CB_BOWL round (its edge wandering), CB_BOWL_D deep in the middle, a well CB_WELL round down to bedrock
 /// where the heart stood; dug a chunk column at a time from the middle out at CB_DIG_V blocks a second (cb_dig_t).
-pub(super) const CB_BOWL: f64 = 88.0;
+pub(crate) const CB_BOWL: f64 = 88.0;
 pub(super) const CB_BOWL_D: f64 = 28.0;
 /// How deep the crater is, at most, where its floor is built only into the ground and lined again on the ground as it
 /// lies once dug (the land round it may lie lower than the target).
 const CB_RIM_D: i32 = 14;
-const CB_WELL: f64 = 10.0;
+pub(crate) const CB_WELL: f64 = 10.0;
 const CB_DIG_V: f64 = 70.0;
 /// How far behind cb_dig_t a chunk column may be dug (as blocks further out): strike.wgsl waits for that and the chunk
 /// round a point (CB_SLACK + 12 out) before it shows it open.
 const CB_SLACK: f64 = 8.0;
 /// The fissures: CB_CRACKS from the crater out to CB_CRACK_R at most, opening as the shock (CB_SHOCK_V) reaches them.
-pub(super) const CB_CRACKS: usize = 9;
+pub(crate) const CB_CRACKS: usize = 9;
 const CB_CRACK_R: f64 = 205.0;
 const CB_SHOCK_V: f64 = 170.0;
 /// The land blown clear out to CB_BLAST, CB_ABOVE up (to the sky over the middle, out to CB_CORE); frosted with crystal
 /// out to CB_FROST; shards strewn out to CB_STREW; the chunks out to CB_LOAD kept loaded while it works.
-pub(super) const CB_BLAST: f64 = 130.0;
+pub(crate) const CB_BLAST: f64 = 130.0;
 const CB_ABOVE: i32 = 24;
 /// How far over that the crowns of trees cut off under it are cleared.
 const CB_CROWN: i32 = 14;
 const CB_CORE: f64 = 16.0;
 const CB_FROST: f64 = 165.0;
-pub(super) const CB_STREW: f64 = 235.0;
+pub(crate) const CB_STREW: f64 = 235.0;
 const CB_LOAD: f64 = 240.0;
 
 /// Each crystal colour's blocks: its body, its glassy skin, the bands across it, and the glowing heart down its middle.
@@ -71,7 +71,7 @@ fn smoothstep(a: f64, b: f64, x: f64) -> f64 {
 }
 
 /// Spire i: its foot off the target (x, z), when it sets off, how tall it grows (strike.wgsl's cb_place).
-pub(super) fn cb_place(i: usize, seed: f32) -> [f64; 4] {
+pub(crate) fn cb_place(i: usize, seed: f32) -> [f64; 4] {
     let s = seed as u32;
     let u = i as u32;
     if i < 5 {
@@ -102,7 +102,7 @@ pub(super) fn cb_place(i: usize, seed: f32) -> [f64; 4] {
     [x, z, t, h]
 }
 /// Spire i's radius, lean off upright, which way it leans, and its turn about its axis (strike.wgsl's cb_form).
-pub(super) fn cb_form(i: usize, seed: f32, p: [f64; 4]) -> [f64; 4] {
+pub(crate) fn cb_form(i: usize, seed: f32, p: [f64; 4]) -> [f64; 4] {
     let s = seed as u32;
     let u = i as u32;
     let out = p[1].atan2(p[0]);
@@ -125,7 +125,7 @@ pub(super) fn cb_form(i: usize, seed: f32, p: [f64; 4]) -> [f64; 4] {
 }
 /// Where spire i breaks as they burst: the height up its axis (0: it shatters whole), and the break's tilt across it
 /// (strike.wgsl's cb_break).
-pub(super) fn cb_break(i: usize, seed: f32, h: f64) -> [f64; 3] {
+pub(crate) fn cb_break(i: usize, seed: f32, h: f64) -> [f64; 3] {
     let s = seed as u32;
     let u = i as u32;
     if i == 5 {
@@ -165,12 +165,12 @@ pub(super) fn cb_dig_t(r: f64) -> f32 {
     CB_DET + 0.1 + (r / CB_DIG_V) as f32
 }
 /// Fissure i: its heading, how far out it runs, and its heading `r` out as it wanders (strike.wgsl's cb_crack).
-pub(super) fn cb_crack(i: usize, seed: f32) -> (f64, f64) {
+pub(crate) fn cb_crack(i: usize, seed: f32) -> (f64, f64) {
     let s = seed as u32;
     let a = (i as f64 + 0.7 * mh(i as u32, s, 31)) * TAU / CB_CRACKS as f64 + mh(99, s, 32) * TAU;
     (a, CB_BOWL + 50.0 + (CB_CRACK_R - CB_BOWL - 50.0) * mh(i as u32, s, 33))
 }
-pub(super) fn cb_crack_a(i: usize, r: f64, seed: f32) -> f64 {
+pub(crate) fn cb_crack_a(i: usize, r: f64, seed: f32) -> f64 {
     let fi = i as f64;
     cb_crack(i, seed).0 + 0.08 * (r * 0.05 + fi * 3.0).sin() + 0.04 * (r * 0.13 + fi).sin()
 }
@@ -219,7 +219,7 @@ fn cb_bowl_dep(r: f64) -> f64 {
 }
 /// A piece of a spire as it breaks off (strike.wgsl's cb_chunk).
 #[derive(Clone, Copy)]
-pub(super) struct CbChunk {
+pub(crate) struct CbChunk {
     /// Its middle as it breaks off, off the target.
     pub c0: [f64; 3],
     /// How fast it is thrown.
@@ -253,9 +253,9 @@ const CB_WEDGE_K: f64 = 0.003;
 /// come to rest (strike.wgsl's CB_WEDGE_MAX, CB_IMPACT).
 const CB_WEDGE_MAX: f64 = 0.4;
 const CB_IMPACT: f64 = 0.15;
-const CB_LAND_SCALE: f64 = 0.5;
+pub(crate) const CB_LAND_SCALE: f64 = 0.5;
 /// strike.wgsl's rot_axis: v turned `ang` about the axis `a`.
-fn rot_axis(v: [f64; 3], a: [f64; 3], ang: f64) -> [f64; 3] {
+pub(crate) fn rot_axis(v: [f64; 3], a: [f64; 3], ang: f64) -> [f64; 3] {
     let (c, s) = (ang.cos(), ang.sin());
     let x = cross(a, v);
     let d = dot(a, v) * (1.0 - c);
@@ -345,7 +345,7 @@ fn cb_cut_at(i: usize, k: usize, nseg: usize, h: f64, span: f64, r: f64, seed: f
     ([(hc[0] - 0.5) * m, 1.0, (hc[1] - 0.5) * m], h)
 }
 /// Every piece the spires break into, as strike.wgsl throws them.
-pub(super) fn cb_chunks(seed: f32) -> Vec<CbChunk> {
+pub(crate) fn cb_chunks(seed: f32) -> Vec<CbChunk> {
     let mut out = Vec::new();
     for i in 0..CB_N {
         let s = seed as u32;

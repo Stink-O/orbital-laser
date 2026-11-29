@@ -49,9 +49,9 @@ struct EqdCtx {
     hu: vec2<f32>,      // their grid's two ends along the fault
     hy: vec2<f32>,      // the lowest and the highest of them
     wind: vec2<f32>,
-    cv: f32,            // the cracks' speed, blocks a second
     cend: f32,          // where the main crack ends toward the player (u)
     amt: f32,           // the knob `dust`
+    clear: f32,         // how far the main fault's own dust has thinned for the eruption (0 none, 1 all it does)
 }
 struct EqdPl {
     dy: f32,            // how far its ground has gone up (or down) at t
@@ -98,9 +98,11 @@ fn eqd_ctx(v: EqView) -> EqdCtx {
     x.rest_one = (c.rest && v.t >= EQ_STILL) || v.t >= EQ_BACK_END;
     let a = 6.2831853 * eq_u(eq_h(c.seed, 300u, 1u));
     x.wind = vec2<f32>(cos(a), sin(a)) * 2.2;
-    x.cv = max(EQ_CRACK_V, 2.6 * c.reach / (EQ_CRACK_BY - 0.3 - EQ_CRACK));
     x.cend = eq_w(16u);
     x.amt = eq_k_dust();
+    // (with the lake erupting the cliff's foot stands in lava: what the last thrust grinds up there is the eruption's
+    // smoke, and the lip's blocks go into the lake in the open)
+    x.clear = select(0.0, smoothstep(EQ_CLIMAX - 0.9, EQ_CLIMAX + 0.1, v.t), eq_w(EQE) > 0.5);
     // (the land's own heights, once the world has answered: until then level)
     x.hon = eq_w(EQD_H) > 0.5;
     x.hu = vec2<f32>(eq_w(EQD_H + 1u), eq_w(EQD_H + 2u));
@@ -163,25 +165,7 @@ fn eqd_pl(x: EqdCtx, i: i32) -> EqdPl {
 }
 // When the crack reaches fault point w on a boundary of kind `kind` (strike/earthquake.rs's `arrive`).
 fn eqd_arrive(x: EqdCtx, w: vec2<f32>, kind: i32) -> f32 {
-    let v = x.cv;
-    let R = x.c.reach;
-    let s = EQ_SEG * R;
-    let uz = (EQ_CAP + 1.07) * R;
-    var path = 0.0;
-    if (kind == 0) {
-        let u = abs(w.x);
-        if (u > uz) {
-            let tz = EQ_CRACK + uz / v;
-            let v2 = max(v, (x.cend - uz) / (EQ_CRACK_BY - 0.3 - tz));
-            return min(tz + (u - uz) / v2, EQ_CRACK_BY - 0.3);
-        }
-        path = u;
-    } else if (kind == 2) {
-        path = s + abs(w.y);
-    } else {
-        path = s + abs(w.y) + abs(abs(w.x) - s);
-    }
-    return EQ_CRACK + path / v;
+    return eq_arrive(x.c, x.cend, w, kind);
 }
 // The band (0-3 the up side from the fault out, 4-6 the down side) and the segment (0-2 along) of fault point w, as
 // eq_cell finds them, the rim aside.
@@ -291,7 +275,7 @@ fn eqd_density(x: EqdCtx, P: vec3<f32>) -> vec3<f32> {
             let hl2 = P.y - g_hi;
             let lip = select(0.0, 0.45, !low_side) * exp(-e / 6.0) * smoothstep(4.0 + 3.0 * grow, 0.5, hl2) * smoothstep(-1.0, 0.5, hl2) * min(cliff / 10.0, 1.0);
             let k = act * min(0.35 + cliff / 30.0, 1.1) * select(0.6, 1.0, is_main) * (0.5 + boil);
-            let d = k * (prof + lip);
+            let d = k * (prof * select(1.0, 1.0 - 0.75 * x.clear, is_main) + lip);
             dens = dens + d;
             lit = lit + d * (0.35 + 0.65 * saturate((P.y - g_lo) / max(cliff, 6.0)));
             wsum = wsum + d;
@@ -322,7 +306,8 @@ fn eqd_density(x: EqdCtx, P: vec3<f32>) -> vec3<f32> {
             let h = P.y - ground;
             let ht = 18.0 * (1.0 - 0.4 * smoothstep(EQ_CLIMAX + 5.5, EQ_LEN - 2.0, t));
             let life = smoothstep(EQ_CLIMAX + 1.5, EQ_CLIMAX + 5.5, t) * (1.0 - smoothstep(EQ_CLIMAX + 9.5, EQ_LEN, t));
-            let d = 0.09 * canyon * life * smoothstep(ht, 0.0, h - 0.8 * bil * ht) * smoothstep(-4.0, 0.0, h) * (1.0 - smoothstep(0.85 * R, 1.05 * R, abs(w.x)));
+            // (thinner while the lake erupts: the fountains and the land going into the lava are seen through it)
+            let d = 0.09 * (1.0 - 0.5 * x.clear * (1.0 - smoothstep(EQE_DEAD, EQE_DEAD + 2.5, t))) * canyon * life * smoothstep(ht, 0.0, h - 0.8 * bil * ht) * smoothstep(-4.0, 0.0, h) * (1.0 - smoothstep(0.85 * R, 1.05 * R, abs(w.x)));
             dens = dens + d;
             lit = lit + d * 0.45;
             wsum = wsum + d;

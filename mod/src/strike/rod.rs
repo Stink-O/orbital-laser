@@ -57,15 +57,15 @@ pub(super) const RD_FR: usize = 560;
 
 /// The crater's mean radius and depth, how far its rim's heap reaches (in its radii), the land flattened and the trees
 /// felled out to RD_FLAT, the ground dusted out to RD_CHAR, the rubble strewn out to RD_RUBBLE.
-const RD_CRATER_R: f64 = 60.0;
+pub(crate) const RD_CRATER_R: f64 = 60.0;
 const RD_CRATER_D: f64 = 50.0;
-const RD_RIM: f64 = 1.5;
-const RD_FLAT: f64 = 200.0;
+pub(crate) const RD_RIM: f64 = 1.5;
+pub(crate) const RD_FLAT: f64 = 200.0;
 const RD_CHAR: f64 = 160.0;
-const RD_RUBBLE: f64 = 250.0;
+pub(crate) const RD_RUBBLE: f64 = 250.0;
 /// Past the flattened land, a band this wide where the blast only half did its work: crowns stripped of their leaves,
 /// some trees knocked flat.
-const RD_BAND: f64 = 40.0;
+pub(crate) const RD_BAND: f64 = 40.0;
 /// The land read: every column out to RD_READ, RD_BELOW under its top (a tall tree's top down to its ground).
 const RD_READ: i32 = 256;
 const RD_GW: i32 = 2 * RD_READ + 1;
@@ -85,7 +85,7 @@ const RD_RAYS: f64 = 17.0;
 /// it the same, so its cap and bands stay whole (rod.wgsl's `rd_top_end`).
 const RD_ROD_UP: i32 = 130;
 const RD_ROD_DOWN: i32 = 40;
-const RD_ROD_R2: i32 = 37;
+pub(crate) const RD_ROD_R2: i32 = 37;
 /// The highest block the world takes (the overworld's build height, less one).
 const RD_ROD_MAX: i32 = 318;
 /// The ring of light round its foot: the columns past the rod out to this (squared).
@@ -1141,7 +1141,7 @@ fn rd_rod_base(g: i32) -> i32 {
 /// moat round it) out to RD_HEAVE_R from its axis, the floor broken into RD_HEAVE_N slabs round it, cracked apart, each
 /// tilted up against the rod (its inner edge raised) or away from it (its outer edge turned up), some split again
 /// across, a few blocks high, their edges ragged, the lifted edge standing clear of the floor under it.
-const RD_HEAVE_R: f64 = 22.0;
+pub(crate) const RD_HEAVE_R: f64 = 22.0;
 const RD_HEAVE_N: i64 = 11;
 /// What the heave makes of the column `dx`, `dz` from the rod's axis: how high the top of its slab stands over the
 /// floor, and how high its underside (0: resting on the floor); None in a crack, by the rod's foot or past it.

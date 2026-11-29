@@ -24,7 +24,8 @@ const EQ_LEN: f32 = 50.0;          // the strike's length (lasers.rs)
 const EQ_CRACK: f32 = 0.8;         // the main fault's crack starts racing out from the target
 const EQ_CRACK_V: f32 = 110.0;     // blocks a second (faster when the zone is too big to be cut through by EQ_CRACK_BY)
 const EQ_CRACK_BY: f32 = 5.5;      // every cut reached by now
-const EQ_WARP_START: f32 = 5.6;    // the world warp on (nothing moves before the first heave)
+const EQ_LIPS: f32 = 0.6;          // the world warp on: the land beside each crack heaves as the crack passes it
+const EQ_WARP_START: f32 = 5.6;    // the plates drawn moved from here (the first heave is at EQ_HEAVE)
 const EQ_HEAVE: f32 = 6.0;         // the first heave: 35% of every plate's offset in about a second
 const EQ_CLIMAX: f32 = 18.5;       // THE CLIMAX: the last 37% of the rise in one thrust
 const EQ_STILL: f32 = 21.0;        // every plate exactly on its final place, still
@@ -195,6 +196,31 @@ fn eq_cell(c: EqCfg, w: vec2<f32>, rim: f32) -> EqWhere {
         kind = 3;
     }
     return EqWhere(band * 3 + seg, e, kind);
+}
+// When the crack reaches fault point w on a boundary of kind `kind` (strike/earthquake.rs's `arrive`): the main fault from
+// the target both ways, and past the zone toward the player faster, to its end `cend` (u); a segment's edge from where
+// it leaves the main fault; a band's edge (and the rim) from where it leaves a segment's, those at the side cracks'
+// speed.
+fn eq_arrive(c: EqCfg, cend: f32, w: vec2<f32>, kind: i32) -> f32 {
+    let R = c.reach;
+    let sv = 2.6 * R / (EQ_CRACK_BY - 0.3 - EQ_CRACK);
+    let s = EQ_SEG * R;
+    if (kind == 0) {
+        let v = max(EQ_CRACK_V, sv);
+        let uz = (EQ_CAP + 1.07) * R;
+        let u = abs(w.x);
+        if (u > uz) {
+            let tz = EQ_CRACK + uz / v;
+            let v2 = max(v, (cend - uz) / (EQ_CRACK_BY - 0.3 - tz));
+            return min(tz + (u - uz) / v2, EQ_CRACK_BY - 0.3);
+        }
+        return EQ_CRACK + u / v;
+    }
+    var path = s + abs(w.y);
+    if (kind != 2) {
+        path = path + abs(abs(w.x) - s);
+    }
+    return EQ_CRACK + path / sv;
 }
 // Which plate the level point p (blocks from the target block's corner) lies on, and how far (in fault coordinates)
 // it is from the nearest boundary.

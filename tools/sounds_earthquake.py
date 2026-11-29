@@ -5,7 +5,8 @@ script only reads those files, for the listening mixes and the checks, and plays
 
 Rock breaking heard in the air and the blows' stone are real: breaks cut from two CC0 recordings
 (tools/sound_sources/earthquake/, `grains`, `fracture`), played as recorded, with distortion on their mids (`distort`,
-`CRUNCH_*`). Every other layer is made from noise and oscillators at 44.1 kHz. Each event was measured on a
+`CRUNCH_*`); what lands in the lava (`slap`) is the same breaks, eased in and darkened. Every other layer is made from
+noise and oscillators at 44.1 kHz. Each event was measured on a
 reference recording (`MEAS`: its third-octave spectrum; the numbers in each event's notes: how many breaks a second, how
 they cluster, how fast a body dies, where its weight sits) and is built to those numbers; `match` pulls a layer's long
 spectrum toward its reference's from 60 Hz to 2.5 kHz (at most `MATCH_DB` either way), where the references are clean.
@@ -45,6 +46,15 @@ Strike clock (strike/earthquake.rs's constants win; `cues` mirrors strike/eq_sou
   syn_climaxblow   18.5   the climax's blow through the ground: the biggest sub, the stone's body, the longest roll
   syn_climax       18.5   the climax in the air: rock tearing across the fault, the cliff's thrust stopping dead at the
                           thrust's end (CLIMAX_LONG in), a cliff face letting go
+  syn_erupt        18.9   the rift erupting (terrain on): the vents lighting along the lava lake out from the target
+                          (the first ERUPT_AT in, the last by 20.5), the curtain's roar swelling to its full at 22.7 and
+                          holding to 23.5, down to low spatter by 24.3, gone under the surge by 26.2
+  syn_calve1-3     each   a big block of the lip going into the lava (strike/eq_sounds.rs's `eq_slab_cues`, a block of
+                          CALVE_FROM columns or more; the small slabs play the falls): the break-away CALVE_AT in, its
+                          pieces into the lava one by one from 2 s on, the last a second before CALVE_T on (the
+                          picture's EQ_BAY_T), the lava's surge; the blocks go one after another from 21.8 s
+  syn_aftershock   25.5   the aftershock's blow through the ground (AFTERSHOCK_AT in): second only to the climax's
+  syn_surge        25.5   the eruption surging for 2.5 s (SURGE_AT in), dying, silent by 30.2
   syn_settle       31     the last settle
   syn_slideK       31.5-42 scree and boulders off the scarps, louder first, the gaps growing (near and mid)
   syn_pour         33     water pouring into the canyon, a low roar (near and mid); only where water runs in
@@ -59,6 +69,8 @@ Strike clock (strike/earthquake.rs's constants win; `cues` mirrors strike/eq_sou
                                                           # blocks (WAV and PNG)
     python3 tools/sounds_earthquake.py --page DIR [--refs RECORDINGS]  # each event and layer alone (WAV), with the
                                                           # reference it was measured on beside it when given
+    python3 tools/sounds_earthquake.py --mix CUES OUT.wav # a strike's cues (strike/eq_sounds.rs's eq_write_cues) as the game
+                                                          # plays the shipped files for a player standing still
     python3 tools/sounds_earthquake.py --check            # the checks (hashes, levels, tiers, the dip)
 """
 import argparse
@@ -87,6 +99,9 @@ SHARE = (0.12, 0.10, 0.06)
 CLIMAX = 18.5        # EQ_CLIMAX
 CLIMAX_LONG = 1.4    # how long the climax's thrust moves the plates (EQ_LONG's)
 STILL = 21.0         # EQ_STILL: every plate on its rest offset
+ERUPT = 18.9         # the rift erupts (strike/eq_sounds.rs's ERUPT_T: EQ_CLIMAX + 0.4), terrain on
+AFTER = 25.5         # EQ_AFTER: the aftershock, the eruption's surge, the last big blocks of land going in
+QUIET = 30.5         # the eruption, the aftershock and the land going in are over, in picture and in sound
 REST = 31.0          # EQ_REST
 BACK = (33.5, 38.4)  # the plates back home with the terrain left alone
 TREMORS = (34.5, 40.2)
@@ -111,6 +126,15 @@ BUILD_LEN = 4.5
 CLIMAXBLOW_AT = 0.4
 CLIMAX_AT = 0.05
 SETTLE_AT = 0.2
+ERUPT_AT = 0.1
+SURGE_AT = 0.1
+AFTERSHOCK_AT = 0.35
+CALVE_AT = 0.05
+CALVE_T = 4.8                        # a block takes this long to go under (strike/eq_trees.rs's EQ_BAY_T)
+CALVE_FROM = 140                     # columns: a block of the lip this big or bigger plays a calve, a smaller one a fall
+CALVE_CLIMAX = 0.7                   # how much of its calve a block that goes while the plates still move plays
+CALVE_STILL = 0.5                    # and one that goes once they are still, one after another (strike/eq_sounds.rs)
+CALVE_KINDS = ((1, 1.0, 401), (2, 1.12, 402), (3, 0.9, 403))   # (file, size, seed)
 TREES_AFTER = 0.5
 FALL1_AFTER = 1.2                    # after the second lurch
 FALL2_BEFORE = 2.2                   # in the build, before the climax
@@ -681,15 +705,19 @@ def roll_layer(n, t0, length, g, size=1.0, rate=8.0):
     return match(y * env, "roll") * size
 
 
-def blow_layers(e, n, t0, size, seed):
+def blow_layers(e, n, t0, size, seed, roll=None, sub=None, f0=None):
     """A blow through the ground: the ground's lift first, the sub hit, the stone's body (a cluster of big breaks within
     60-120 ms, as the stone hits measured: a main break, followers 40-400 ms on, bodies dying in 120-220 ms), the air's
-    push, the long roll."""
+    push, the long roll. `roll` and `sub`: how long the roll and the sub's decay are (by the size when not given), `f0`
+    where the sub starts."""
     g = R(seed)
+    roll = 3.5 + 2.5 * size if roll is None else roll
+    sub = 0.9 + 1.0 * size if sub is None else sub
+    f0 = 52 + 8 * size if f0 is None else f0
     lead = 0.25 + 0.15 * size
     lift = smooth((T(n) - (t0 - lead)) / lead) * (1 - smooth((T(n) - t0) / 0.08))
     e.add("the ground's lift before it: low noise 25-90 Hz swelling", "sub", "", low_noise(n, 25, 90, g) * lift, 0.12 * size)
-    e.add("the sub hit: a sine falling from 60 to 23 Hz", "sub", "", sub_thump(n, t0, 52 + 8 * size, 23, 0.9 + 1.0 * size), 0.5)
+    e.add(f"the sub hit: a sine falling from {f0:.0f} to 23 Hz", "sub", "", sub_thump(n, t0, f0, 23, sub), 0.5)
     acc = np.zeros(n)
     for dt, s in ((0.0, 2.6 + 0.6 * size), (g.uniform(0.03, 0.06), 2.0 + 0.4 * size), (g.uniform(0.08, 0.13), 1.6 + 0.5 * size),
                   (g.uniform(0.25, 0.45), 1.4 + 0.3 * size)):
@@ -698,7 +726,7 @@ def blow_layers(e, n, t0, size, seed):
     e.add("the stone's body: four big breaks in 0.45 s, low-passed at 1.8 kHz", "break", "stone_hit", unit(acc), 0.65)
     e.add("the air's push: low noise 40-220 Hz", "body", "", push(n, t0 + 0.1, 0.3 + 0.2 * size, g), 0.18 + 0.08 * size)
     e.add("the long roll after: a deep rumble and big dark breaks through the ground", "body", "roll",
-          roll_layer(n, t0 + 0.05, 3.5 + 2.5 * size, g), 0.12 * size)
+          roll_layer(n, t0 + 0.05, roll, g), 0.12 * size)
 
 
 def ev_blow():
@@ -1063,6 +1091,183 @@ def ev_bed():
     return e
 
 
+# ---- the rift erupting, the land going into the lava, the aftershock ----------------------------------------------------
+# Not measured on a recording (there is none here): the eruption's roar is built as the turbulence of a jet and held, by
+# `--check`, to where a deep roar's energy lies (most of it 60-250 Hz, next to nothing over 2 kHz) and to how it moves
+# (no one envelope on every pitch, no flicker). Everything that strikes in these (a clot landing, a block of land
+# breaking away and going in, the blow's stone) is a real break from the two recordings.
+def boil(n, rate, depth, g):
+    """A level that boils: smooth random movement, about `rate` changes a second and a third as fast under it, `depth`
+    dB deep, its rare swell rounded off."""
+    w = 0.7 * wander(n, rate, g) + 0.5 * wander(n, rate * 0.3, g)
+    return 10 ** (depth * 1.5 * np.tanh(w / 1.5) / 20)
+
+
+def jet(n, g, f0=42.0, f1=2000.0, peak=110.0, fall=3.2, depth=7.0, per_oct=3, drive=None, lift=0.25):
+    """Gas and melt driven out of a vent, unit RMS: noise in third-octave bands from f0 to f1, each boiling on its own at
+    a rate that goes with its pitch (slow heaves at the bottom, finer above, never past 8 a second: no flicker) and
+    less deep the higher it is, so no one envelope runs through the roar; its weight round `peak` Hz, falling `fall` dB
+    an octave above it and 4 below; over f1 it rolls off as its last band does (no wall). `drive` (a level round 1: the
+    bursts it is let go in) opens it up as it swells: each octave over `peak` swells `lift` more than the one under it."""
+    k = int(np.log2(f1 / f0) * per_oct) + 1
+    wide = 2 ** (0.6 / per_oct)
+    y = np.zeros(n)
+    for i in range(k):
+        fc = f0 * 2 ** (i / per_oct)
+        o = np.log2(fc / peak)
+        b = bp(g.standard_normal(n), fc / wide, fc * wide, 2)
+        b = b / rms(b) * boil(n, min(fc / 20.0, 8.0), depth * (1 - 0.6 * i / max(k - 1, 1)), g) * 10 ** ((-fall * o if o > 0 else 4.0 * o) / 20)
+        y += b if drive is None else b * drive ** (1 + lift * max(o, 0.0))
+    return y / rms(y)
+
+
+def pulses(n, g, mean=0.5, rise=0.06, fall=0.22, floor=0.4):
+    """Gas let go in uneven bursts: one every `mean` seconds or so (never evenly), their strengths uneven, each swelling
+    over `rise` and dying over `fall`: a level round 1 that never falls under `floor` nor climbs past about 1.5 (no one
+    burst stands out of the roar)."""
+    train = np.zeros(n)
+    t = g.uniform(0, mean)
+    while t < n / SR:
+        train[min(N(t), n - 1)] += min(np.exp(g.normal(0, 0.5)), 2.5)
+        t += mean * g.uniform(0.35, 1.9)
+    u = T(N(fall * 6))
+    y = signal.fftconvolve(train, (1 - np.exp(-u / rise)) * np.exp(-u / fall))[:n]
+    return floor + (1 - floor) * 1.7 * np.tanh(y / (np.mean(y) + 1e-12) / 1.7)
+
+
+def slap(size, g, top=1300.0):
+    """Something heavy landing in lava: real breaks with no crack on them (each eased in over 12 ms, rolled off over
+    `top` Hz), a main one and two or three smaller 15-70 ms on as it spreads, the low push of the melt it lands in
+    (70-500 Hz) and a thud under it (a tone falling from about 110 Hz to 65 with low noise, dead in a tenth of a second):
+    its weight 60-800 Hz, not in the sub. Nothing rings."""
+    acc = np.zeros(N(0.9))
+    t = 0.0
+    for k in range(int(g.integers(3, 5))):
+        q = real_break(size * (1.0 if k == 0 else g.uniform(0.5, 0.8)), g, None, False)
+        place(acc, q * (1.0 if k == 0 else g.uniform(0.4, 0.7)), t)
+        t += g.uniform(0.015, 0.035)
+    y = soft_front(lp(acc, top, 2), 12)
+    tt = T(len(y))
+    ref = rms(y[:N(0.12)])
+    y += low_noise(len(y), 70, 500, g, 2) * smooth(tt / 0.02) * np.exp(-tt / 0.14) * ref * 1.6
+    f = (155 / max(size, 0.5) ** 0.3) * (0.6 + 0.4 * np.exp(-tt / 0.06))
+    low = lp(hp(g.standard_normal(len(y)), 35, 2), 170, 4)
+    y += (0.6 * np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * low / rms(low)) * smooth(tt / 0.008) * np.exp(-tt / 0.09) * ref * 0.6
+    y = fade(y, 0.0, 0.05)
+    return y / (rms(y) + 1e-12) * size ** 1.5 * 0.02
+
+
+def slaps(n, rate, g, lo, hi, apart=0.28):
+    """Clots landing over n samples at `rate` a second (per 10 ms), sizes lo..hi: few and heavy, never two within
+    `apart` seconds (no patter), the big ones only a little louder than the small (each is heard, none stands out)."""
+    acc = np.zeros(n)
+    ts = times_from(rate, g, 0.0)
+    last = -1.0
+    for (t0, _), sz in zip(ts, sizes(len(ts), g, lo, hi, 2.2)):
+        if t0 - last < apart:
+            continue
+        last = t0
+        place(acc, slap(sz, g) * sz ** -0.75, t0)
+    return acc
+
+
+def erupt_layers(e, n, lvl, clots, seed, vents=()):
+    """The eruption's layers under a level `lvl` ((seconds, dB) points; 0 the full curtain): the curtain's roar (a jet's
+    turbulence let go in uneven bursts), the pressure under it, each vent lighting ((seconds, size) in `vents`: a low
+    push of air and a sub thud, the roar lifting a little with it), and clots landing at `clots` ((seconds, a second) points)."""
+    g = R(seed)
+    L = n / SR
+    env = curve(n, lvl)
+    kick = np.zeros(n)
+    t = T(n)
+    for t0, sz in vents:
+        kick = np.maximum(kick, sz * smooth((t - t0) / 0.03) * np.exp(-np.maximum(t - t0, 0) / 0.3))
+    roar = jet(n, g, drive=pulses(n, g)) * boil(n, 0.7, 2.5, g) * env * (1 + 0.5 * kick)
+    e.add("the curtain's roar: noise in third-octave bands 42 Hz-2 kHz, each boiling on its own, its weight round 110 Hz, let go in uneven bursts that open it up as they swell", "body", "", roar, 0.5)
+    press = jet(n, g, 24.0, 75.0, 40.0, 6.0, 3.5) * env * (1 + 0.4 * kick)
+    e.add("the pressure under it: low noise 24-75 Hz heaving, 11 dB under the roar (the sub is the blows')", "sub", "", press / rms(press) * rms(roar) * 0.28, 0.5)
+    if vents:
+        acc = np.zeros(n)
+        for t0, sz in vents:
+            acc += push(n, t0, 0.28, g, 40, 240, attack=0.03) * sz
+            acc += sub_thump(n, t0, g.uniform(58, 76), 38, 0.2, attack=0.02) * sz * 0.5
+        e.add("the vents lighting one after another: each a low push of air (40-240 Hz) and a sub thud", "body", "", acc / (np.abs(acc).max() + 1e-12), 0.5)
+    # (fewer and smaller as the fountains fall: half the roar's fall, in dB)
+    sl = slaps(n, rate_of(L, clots), g, 1.7, 3.0) * env ** 0.5
+    e.add("clots landing: real rock breaks eased in over 12 ms and rolled off over 1.3 kHz, each with a low push (70-500 Hz) and a thud under it, never two within 0.28 s", "detail", "", sl / (np.abs(sl).max() + 1e-12), 1.5)
+
+
+def ev_erupt():
+    n = N(AFTER + 0.7 - (ERUPT - ERUPT_AT))
+    e = Event("erupt", n, line="the rift erupting (18.9 s): the vents lighting along the lake, the curtain's roar swelling to its full at 22.7 s and holding to 23.5, down to low spatter by 24.3")
+    a = ERUPT_AT
+    g = R(300)
+    vents, t0, sz = [(a, 1.0)], a, 1.0
+    while t0 < a + 1.45:
+        t0 += g.uniform(0.12, 0.3)
+        sz *= g.uniform(0.78, 0.96)
+        vents.append((t0, sz * g.uniform(0.8, 1.1)))
+    end = AFTER - ERUPT + a
+    # (every vent is lit by 20.5 s; the roar goes on swelling as the fountains climb, full from 22.7 s to 23.5, when the
+    # rock the climax brought down has stopped falling and it is heard alone)
+    lvl = [(0, -60), (a - 0.02, -60), (a + 0.05, -14), (a + 0.6, -11), (a + 1.2, -8), (a + 1.9, -5.5), (a + 3.1, -2.5), (a + 3.8, 0), (a + 4.6, 0), (a + 5.4, -5), (end, -5.5),
+           (end + 0.6, -40), (n / SR, -60)]
+    clots = [(0, 0), (a + 1.0, 0), (a + 1.8, 3.0), (a + 4.6, 3.0), (a + 5.4, 2.0), (end, 2.0), (end + 0.3, 0), (n / SR, 0)]
+    erupt_layers(e, n, lvl, clots, 306, vents)
+    return e
+
+
+def ev_surge():
+    n = N(QUIET - 0.3 - (AFTER - SURGE_AT))
+    e = Event("surge", n, line="the eruption surging with the aftershock (25.5 s) for 2.5 s, then dying: silent by 30.2 s")
+    a = SURGE_AT
+    lvl = [(0, -60), (a - 0.02, -60), (a + 0.25, -3), (a + 2.5, -3.5), (a + 3.3, -13), (a + 4.0, -26), (a + 4.5, -45), (n / SR, -60)]
+    clots = [(0, 0), (a + 0.7, 0), (a + 1.0, 3.0), (a + 2.8, 2.6), (a + 3.6, 0.8), (a + 3.9, 0), (n / SR, 0)]
+    erupt_layers(e, n, lvl, clots, 314, ((a, 0.5), (a + 0.21, 0.3)))
+    return e
+
+
+def ev_aftershock():
+    n = N(QUIET - 0.35 - (AFTER - AFTERSHOCK_AT))
+    e = Event("aftershock", n, line="THE AFTERSHOCK's blow through the ground (25.5 s): one hard blow, shorter than the climax's, the roll over by 30 s")
+    blow_layers(e, n, AFTERSHOCK_AT, 1.3, 320, roll=3.6, sub=1.0, f0=54.0)
+    return e
+
+
+def ev_calve(k, big, seed):
+    """A big block of the lip going into the lava, timed to the picture: it breaks away along its seam CALVE_AT in (a long
+    tear of big real breaks), its pieces go into the lava one by one (each a heavy slap of real breaks with the lava's
+    surge after it), the last a little bigger as the last of it goes under, 1.2 s before CALVE_T on. Three takes: their sizes, tears and pieces differ."""
+    n = N(CALVE_AT + CALVE_T + 0.25)
+    e = Event(f"calve{k}", n, line=f"a big block of land going into the lava (take {k}): the break-away, its pieces going in, the lava's surge")
+    g = R(seed)
+    L = n / SR
+    a = CALVE_AT
+    long = (1.1, 1.4, 0.9)[k - 1]
+    rate = rate_of(L, [(0, 0), (a, 0), (a + 0.02, 15), (a + long * 0.5, 10), (a + long, 4), (a + long + 0.7, 1.5), (a + CALVE_T - 0.9, 1.0), (a + CALVE_T - 0.6, 0), (L, 0)])
+    tear = field(n, rate, g, 1.2 * big, 3.6 * big, 1.3, top=lambda t, s: 3000 / s ** 0.5)
+    place(tear, fracture(3.6 * big, g, top=2800), a - 0.004, 1.0)
+    e.add("the break-away: a long tear of big real breaks along its seam, thinning as it tips", "break", "", unit(tear), 0.6)
+    e.add("the mass under the tear: low noise following the breaks", "body", "", glue(tear, 45, 400, 0.7, g) / (np.abs(tear).max() + 1e-12), 0.6)
+    # (the picture: its pieces give way over the first second and a little, each sinks slowly at first; the front row is
+    # going under from 2 s on, the back row from 2.9 s, the last of it under by 3.6 s)
+    pieces = sorted(a + CALVE_T * u for u in ((0.43, 0.54, 0.66), (0.42, 0.5, 0.58, 0.69), (0.45, 0.56, 0.67))[k - 1]) + [a + CALVE_T - 1.2]
+    acc, surge = np.zeros(n), np.zeros(n)
+    t = T(n)
+    for i, t0 in enumerate(pieces):
+        last = i + 1 == len(pieces)
+        t0 += 0.0 if last else g.uniform(-0.06, 0.06)
+        sz = (3.1 if last else g.uniform(2.4, 3.0)) * big
+        place(acc, slap(sz, g, 1100.0), t0, 1.2 if last else 1.0)
+        surge += (1.2 if last else g.uniform(0.6, 1.0)) * smooth((t - t0 - 0.02) / 0.09) * np.exp(-np.maximum(t - t0 - 0.11, 0) / (0.2 if last else 0.3))
+    e.add("its pieces going into the lava: real breaks eased in over 12 ms and rolled off over 1.1 kHz, each with a low push and a thud under it, the last the biggest", "break", "", unit(acc), 0.5)
+    e.add("the lava surging over each: a jet's roar in bands 42 Hz-2 kHz, rising in 90 ms, dying in 0.3 s", "body", "", jet(n, g, depth=3.5) * surge / surge.max(), 0.12)
+    tip = swell(n, a + 0.2, a + CALVE_T, g, 30, 75)
+    e.add("its weight in the ground: a sub thud as it breaks away, low noise 30-75 Hz while it tips, a thud as it goes under", "sub", "",
+          0.3 * sub_thump(n, a, 44 / big ** 0.3, 26, 0.5) + 0.4 * tip + 0.4 * sub_thump(n, pieces[-1], 50 / big ** 0.3, 27, 0.16), 0.3)
+    return e
+
+
 def events():
     out = [ev_bed(), ev_blow(), ev_tear(), ev_tearclose(), ev_rip(), ev_branch(), ev_heaveblow(), ev_heave()]
     out += [ev_grind(k) for k in (1, 2, 3)] + [ev_knock()]
@@ -1071,18 +1276,26 @@ def events():
     out += [fall_event(f"fall{k}", 199 + k, "rock still coming off the standing cliff (21-31 s)", (1.0, 0.9, 0.8)[k - 3]) for k in (3, 4, 5)]
     out += [ev_build(), ev_climaxblow(), ev_climax(), ev_settle()] + [ev_slide(k) for k in range(1, 5)] + [ev_pour()]
     out += [ev_tree(k, big, seed) for k, big, seed in TREE_KINDS]
+    out += [ev_erupt(), ev_surge(), ev_aftershock()] + [ev_calve(k, big, seed) for k, big, seed in CALVE_KINDS]
     return out
 
 
-# Each file's peak (dBFS) in its first tier: the climax's the loudest. The other tiers sit 1 dB (mid) and 3 dB (far)
-# under it by RMS. A trim over all of them keeps the loudest mix's peak at -1.5 dBFS.
+# Each file's peak (dBFS) in its first tier (but `PLATEAU`): the climax's the loudest. The other tiers sit 1 dB (mid) and
+# 3 dB (far) under it by RMS (but `TIER_DB`). A trim over all of them keeps the loudest mix's peak at -1.5 dBFS.
 LEVEL = {"bed": -7.0, "blow": -8.0, "tear": -3.0, "tearclose": -3.0, "rip": -12.0, "branch": -6.0, "heaveblow": -5.5,
          "heave": -6.5, "trees": -11.0, "grind1": -8.5, "grind2": -9.0, "grind3": -9.5, "knock": -8.5, "fall1": -10.0,
          "fall2": -11.0, "fall3": -10.5, "fall4": -11.5, "fall5": -12.5, "build": -5.0, "climaxblow": -1.5, "climax": -1.0,
          "settle": -13.0, "slide1": -11.0, "slide2": -12.0, "slide3": -13.0, "slide4": -14.0, "pour": -15.0,
-         "tree1": -5.0, "tree2": -5.0, "tree3": -5.0}
+         "tree1": -5.0, "tree2": -5.0, "tree3": -5.0,
+         "aftershock": -4.2, "calve1": -1.5, "calve2": -1.5, "calve3": -1.5}
 MID_DB, FAR_DB = -1.0, -3.0
-SOFT = {"climaxblow": 6.0, "heaveblow": 4.0, "climax": 3.0, "tear": 5.0, "tearclose": 5.0}
+# The eruption's files sit by their roar, not by a peak: (from, to, dB RMS) of the first tier over that stretch, the
+# surge 3.5 dB under the full curtain.
+PLATEAU = {"erupt": (ERUPT_AT + 3.8, ERUPT_AT + 4.6, -15.0), "surge": (SURGE_AT + 0.4, SURGE_AT + 2.5, -18.5)}
+# Other tiers (mid, far) than the usual: the aftershock's, set so that from every distance it stays under the climax
+# and over the eruption's curtain; the eruption's a little lower.
+TIER_DB = {"aftershock": (-1.7, -3.7), "erupt": (-1.5, -3.5), "surge": (-1.5, -3.5)}
+SOFT = {"climaxblow": 6.0, "heaveblow": 4.0, "climax": 3.0, "tear": 5.0, "tearclose": 5.0, "aftershock": 5.0}
 
 
 def soft(x, drive_db):
@@ -1091,21 +1304,32 @@ def soft(x, drive_db):
     return y * (np.abs(x).max() / (np.abs(y).max() + 1e-12))
 
 
+def leveled(e):
+    """An event's files (name without the prefix -> samples), each tier at its level."""
+    files, ref = {}, None
+    for tr in e.tiers:
+        x, _ = e.render(tr)
+        if ref is None:
+            if e.name in PLATEAU:
+                a, b, db = PLATEAU[e.name]
+                x = x * (10 ** (db / 20) / rms(x[N(a):N(b)]))
+            else:
+                x = x * (10 ** (LEVEL[e.name] / 20) / (np.abs(x).max() + 1e-12))
+            ref = rms(x)
+        else:
+            mid, far = TIER_DB.get(e.name, (MID_DB, FAR_DB))
+            x = x * (ref * 10 ** ((mid if tr == "mid" else far) / 20) / (rms(x) + 1e-12))
+        if e.name in SOFT:
+            x = soft(x, SOFT[e.name])
+        files[f"{e.name}_{tr}"] = fade(x, 0.005, 0.03)
+    return files
+
+
 def build():
     """Every synth file (name without the prefix -> samples) and the events (for the page)."""
     files, evs = {}, events()
     for e in evs:
-        ref = None
-        for tr in e.tiers:
-            x, _ = e.render(tr)
-            if ref is None:
-                x = x * (10 ** (LEVEL[e.name] / 20) / (np.abs(x).max() + 1e-12))
-                ref = rms(x)
-            else:
-                x = x * (ref * 10 ** ((MID_DB if tr == "mid" else FAR_DB) / 20) / (rms(x) + 1e-12))
-            if e.name in SOFT:
-                x = soft(x, SOFT[e.name])
-            files[f"{e.name}_{tr}"] = fade(x, 0.005, 0.03)
+        files.update(leveled(e))
     return files, evs
 
 
@@ -1124,8 +1348,9 @@ class Listener:
     """A player as the game places them: `dz` from the fault in the zone, `dc` from the crack where it passes them, `dt`
     from the target, the crack passing them at `tp` (the strike's `arrive`)."""
 
-    def __init__(self, dz, dc=30.0, dt=None, u=None, terrain=True, water=False):
-        self.dz, self.dc, self.terrain, self.water = dz, dc, terrain, water
+    def __init__(self, dz, dc=30.0, dt=None, u=None, terrain=True, water=False, blocks=((21.8, 1, CALVE_STILL), (22.4, 2, 0.9 * CALVE_STILL), (23.0, 3, CALVE_STILL), (23.6, 1, 0.9 * CALVE_STILL))):
+        # (`blocks`: the big blocks of the lip that go into the lava, each (when, which calve, volume))
+        self.dz, self.dc, self.terrain, self.water, self.blocks = dz, dc, terrain, water, blocks
         self.dt = dt if dt is not None else dz + (CAP + 1.0) * REACH
         u = u if u is not None else self.dt
         self.u = u
@@ -1151,8 +1376,10 @@ REAL_BUILD_LEN = 4.0     # the earlier set's build file ends on the climax this 
 REAL_FALLS = ((2, 1.6), (3, 1.2))
 
 
-def cues(L, take="synth", files=None):
-    """(start on the strike clock, file, volume) as eq_sounds plays them for listener L, take `synth` or `real`."""
+def cues(L, take="synth", files=None, new=True):
+    """(start on the strike clock, file, volume) as eq_sounds plays them for listener L, take `synth` or `real`; `new`
+    off: without the eruption, the aftershock and the big blocks going in (the levels of everything else were set on
+    that mix: `main`'s trim)."""
     out = []
     pre = PRE if take == "synth" else ""
     has = HAS_SYN if take == "synth" else HAS_REAL
@@ -1200,6 +1427,14 @@ def cues(L, take="synth", files=None):
     if take == "synth" and L.terrain:
         for k, (after, vol) in enumerate(STANDS, 3):
             play(CLIMAX + after + al, f"fall{k}", vol, wz, gz)
+    if L.terrain and new:   # (the lake of lava is there only with the terrain on; both takes play these files)
+        pre, has = PRE, HAS_SYN
+        play(ERUPT - ERUPT_AT + al, "erupt", 1.0, wz, gz)
+        play(AFTER - AFTERSHOCK_AT + gl, "aftershock", 1.0, wz, gz)
+        play(AFTER - SURGE_AT + al, "surge", 1.0, wz, gz)
+        for t0, k, v in L.blocks:
+            play(t0 - CALVE_AT + al, f"calve{k}", v, wz, gz)
+        pre, has = (PRE, HAS_SYN) if take == "synth" else ("", HAS_REAL)
     play(REST - SETTLE_AT + gl, "settle", 1.0, wz, gz)
     for k, (t, v) in enumerate(SLIDES if L.terrain else SLIDES[:2], 1):
         play(t + al, f"slide{k}", v, wz, gz)
@@ -1309,6 +1544,61 @@ def facts(files, L, take):
             "peak": float(20 * np.log10(np.abs(x).max() + 1e-12)), "hit": hit}, x
 
 
+# ---- a strike's cues as the game plays them (lib.rs's playback of Act::Sound and Act::SoundFrom; the game's mixer) ---------
+SOUND_LEAN = 60.0        # strike.rs's SOUND_LEAN
+CENTRE = 0.596           # what the game's mixer gives each side of a voice straight ahead or in the ears
+
+
+def sound_from_line(ear, a, b):
+    """strike.rs's `sound_from_line`: where a sound made along a to b is played for `ear`, and how far the line is."""
+    ear, a, b = np.array(ear), np.array(a), np.array(b)
+    ab = b - a
+    l2 = float(ab @ ab)
+    k = float(np.clip((ear - a) @ ab / l2, 0, 1)) if l2 > 1e-9 else 0.0
+    d = float(np.linalg.norm(a + ab * k - ear))
+    if l2 > 1e-9:
+        k += min(SOUND_LEAN / np.sqrt(l2), abs(0.5 - k)) * np.sign(0.5 - k)
+    return a + ab * k, d
+
+
+def band_weight(band, d):
+    """strike.rs's `band_weight`: how much of a tier's file is heard d blocks from where it is made."""
+    def s(a, b):
+        t = float(np.clip((d - a) / (b - a), 0, 1))
+        return t * t * (3 - 2 * t) * np.pi / 2
+    return (np.sin(s(band[0], band[1])) if band[1] > band[0] else 1.0) * (np.cos(s(band[2], band[3])) if band[3] > band[2] else 1.0)
+
+
+def game_mix(path, files, length=END + 3.0):
+    """The cue sheet at `path` (strike/eq_sounds.rs's `eq_write_cues`: `# me x y z`, then `second event volume [from x y z
+    to x y z band a b c d pitch p]`) as the game plays it for a player standing still at `me`: a sound with no place in
+    the ears at its volume; a placed one from its line's nearest point leant toward the line's middle, as much of its
+    tier's file as the line's distance gives, fading to nothing over RANGE blocks from that point; every voice CENTRE a
+    side, nothing limited under full scale. One channel of the two. And each voice ((start, event, gain))."""
+    acc, me, voices = np.zeros(N(length)), None, []
+    for ln in Path(path).read_text().splitlines():
+        w = ln.split()
+        if ln.startswith("# me "):
+            me = [float(v) for v in w[2:5]]
+        if not w or w[0] == "#":
+            continue
+        t0, ev, vol = float(w[0]), w[1], float(w[2])
+        pitch = float(w[w.index("pitch") + 1]) if "pitch" in w else 1.0
+        if "from" in w:
+            i, j, k = w.index("from"), w.index("to"), w.index("band")
+            at, d = sound_from_line(me, [float(v) for v in w[i + 1:i + 4]], [float(v) for v in w[j + 1:j + 4]])
+            vol *= band_weight([float(v) for v in w[k + 1:k + 5]], d)
+            if vol <= 0.002:
+                continue
+            vol *= max(1.0 - float(np.linalg.norm(at - np.array(me))) / RANGE, 0.0)
+        x = files[ev]
+        if abs(pitch - 1.0) > 1e-6:
+            x = signal.resample(x, int(len(x) / pitch))
+        place(acc, x, t0, min(vol, 1.0) * CENTRE)
+        voices.append((t0, ev, min(vol, 1.0) * CENTRE))
+    return acc, voices
+
+
 # ---- output --------------------------------------------------------------------------------------------------------------
 def write_wav(path, x):
     with wave.open(str(path), "wb") as w:
@@ -1340,7 +1630,8 @@ def real_files(snd):
 COL = {"bed": (110, 110, 110), "blow": (40, 40, 40), "tear": (190, 90, 30), "tearclose": (190, 90, 30), "rip": (200, 140, 60),
        "branch": (160, 120, 60), "heaveblow": (120, 0, 0), "heave": (220, 40, 40), "trees": (30, 150, 30),
        "grind": (80, 80, 160), "knock": (140, 40, 140), "fall": (150, 150, 60), "build": (40, 120, 200),
-       "climaxblow": (255, 0, 120), "climax": (255, 90, 0), "settle": (90, 90, 90), "slide": (130, 100, 70), "pour": (30, 120, 220), "tree": (20, 110, 20)}
+       "climaxblow": (255, 0, 120), "climax": (255, 90, 0), "settle": (90, 90, 90), "slide": (130, 100, 70), "pour": (30, 120, 220), "tree": (20, 110, 20),
+       "erupt": (230, 120, 0), "surge": (230, 60, 0), "aftershock": (200, 0, 200), "calve": (120, 70, 20)}
 
 
 def picture(files, L, name, take, path):
@@ -1450,6 +1741,7 @@ def checks(files, evs, snd, real):
         ok &= good
         print(f"{'OK  ' if good else 'FAIL'} a tree from {d:.0f} blocks: its loudest {top:.1f} dB (400 ms windows), a lurch's grind from "
               f"{L.dz:.0f} {grind_st:.1f} dB, the climax {f['climax_st']:.1f} dB (wanted: within 4 dB of the grind or over it, 6 under the climax)")
+    ok &= new_checks(files)
     hs = []
     for nm, x in files.items():
         if nm.endswith("_near"):
@@ -1459,6 +1751,79 @@ def checks(files, evs, snd, real):
     hs.sort(reverse=True)
     print("energy above 2 kHz, near files (a warning past 0.3%: listen first): " + ", ".join(f"{nm} {100 * s:.2f}%" for s, nm in hs[:10]))
     print("== " + ("all checks OK" if ok else "SOME CHECKS FAILED"))
+    return ok
+
+
+def shares(x, edges=(0, 60, 250, 2500, 8000, SR / 2)):
+    """The share of x's energy in each band between the edges (Hz), %."""
+    F = np.abs(np.fft.rfft(x)) ** 2
+    fr = np.fft.rfftfreq(len(x), 1 / SR)
+    return [100 * float(F[(fr >= a) & (fr < b)].sum() / (F.sum() + 1e-20)) for a, b in zip(edges, edges[1:])]
+
+
+def loudest(x, win=0.4):
+    """x's loudest `win` seconds (dB RMS) and where its window starts."""
+    ts, db = short_term(x, win, 0.01)
+    k = int(np.argmax(db))
+    return float(db[k]), float(ts[k] - win / 2)
+
+
+def new_checks(files):
+    """The eruption, the aftershock and the big blocks going in: each file over with its picture; the roar a deep roar
+    (where its energy lies, how it moves); a calve heavier than a fall; and in the mix the climax still the loudest, the
+    aftershock second."""
+    ok = True
+
+    def say(good, text):
+        nonlocal ok
+        ok &= bool(good)
+        print(f"{'OK  ' if good else 'FAIL'} {text}")
+    tail = lambda x, sec: 10 * np.log10(np.mean(x[-N(sec):] ** 2) + 1e-20) - loudest(x)[0]
+    for tr in TIERS:
+        for nm, t0, by in (("erupt", ERUPT - ERUPT_AT, AFTER + 0.8), ("surge", AFTER - SURGE_AT, QUIET - 0.25), ("aftershock", AFTER - AFTERSHOCK_AT, QUIET - 0.25)):
+            x = files[f"{PRE}{nm}_{tr}"]
+            end, tl = t0 + len(x) / SR, tail(x, 0.3)
+            # (the eruption's first file ends under its surge: it need not be as far down)
+            say(end <= by + 1e-6 and tl <= (-20.0 if nm == "erupt" else -25.0), f"{nm}_{tr}: over at {end:.2f} s where it is made (by {by:.2f}), its last 0.3 s {tl:.1f} dB under its loudest 0.4 s")
+        for k, _, _ in CALVE_KINDS:
+            x = files[f"{PRE}calve{k}_{tr}"]
+            tl = tail(x, 0.25)
+            say(len(x) / SR <= CALVE_AT + CALVE_T + 0.3 and tl <= -15.0,
+                f"calve{k}_{tr}: {len(x) / SR:.2f} s long (a block is under {CALVE_T} s after it breaks away, {CALVE_AT} in), its last 0.25 s {tl:.1f} dB under its loudest 0.4 s")
+    # (the roar: most of it 60-250 Hz, next to nothing over 2 kHz, moving, no one envelope on every pitch)
+    for nm, (a, b) in (("erupt", (ERUPT_AT + 2.4, ERUPT_AT + 4.6)), ("surge", PLATEAU["surge"][:2])):
+        x = files[f"{PRE}{nm}_near"][N(a):N(b)]
+        sh = shares(x)
+        _, lv = short_term(x, 0.02, 0.01)
+        es = [short_term(bp(x, lo, lo * 2, 4), 0.05, 0.025)[1] for lo in (63, 125, 250, 500)]
+        corr = float((np.corrcoef(np.array(es)).sum() - 4) / 12)
+        top = shares(x, (0, 2000, SR / 2))[1]
+        good = sh[1] >= 40 and sh[1] == max(sh) and sh[0] <= 35 and 8 <= sh[2] <= 35 and top < 1.0 and 2.0 <= np.std(lv) <= 6.0 and corr < 0.9
+        say(good, f"{nm}_near's roar: {sh[0]:.0f}% under 60 Hz, {sh[1]:.0f}% 60-250, {sh[2]:.0f}% 250-2.5k, {top:.2f}% over 2 kHz; its 20 ms level moves {np.std(lv):.1f} dB (std), "
+                  f"its octaves' levels alike {corr:.2f} (1: one envelope on all)")
+    fall = max(loudest(files[f"{PRE}fall{k}_near"])[0] for k in range(1, 6))
+    for k, _, _ in CALVE_KINDS:
+        c = loudest(files[f"{PRE}calve{k}_near"])[0]
+        say(c >= fall + 2.0, f"calve{k}_near heavier than the falls: its loudest 0.4 s {c:.1f} dB, the loudest fall's {fall:.1f}")
+    b0, a0 = loudest(files[f"{PRE}climaxblow_near"])[0], loudest(files[f"{PRE}aftershock_near"])[0]
+    h0 = loudest(files[f"{PRE}heaveblow_near"])[0]
+    say(h0 < a0 <= b0 - 1.0, f"the aftershock's blow between the first heave's and the climax's: loudest 0.4 s {h0:.1f} < {a0:.1f} < {b0:.1f} dB")
+    # (in the mix: the climax's first second still the loudest, the aftershock second: over everything before the climax)
+    for name, L in LISTENERS.items():
+        x = mix(files, cues(L, "synth", files))
+        ts, db = short_term(x)
+        gl, al = L.dz / GROUND_V, L.dz / AIR_V
+        top = float(ts[int(np.argmax(db))])
+        cl = float(db[(ts >= CLIMAX + gl - 0.1) & (ts < CLIMAX + al + 1.3)].max())
+        af = float(db[(ts >= AFTER + gl - 0.1) & (ts < AFTER + al + 1.3)].max())
+        before = float(db[ts < CLIMAX + gl - 0.2].max())
+        between = float(db[(ts >= CLIMAX + al + 2.3) & (ts < AFTER + gl - 0.3)].max())
+        far = L.dz > 650
+        # (the blocks of the lip are going into the lava as the aftershock comes: their slaps are in its window)
+        blocks = bool(L.blocks) and L.terrain
+        good = CLIMAX + gl - 0.2 <= top <= CLIMAX + al + 1.3 and af <= cl - ((0.15 if far else 0.5) if blocks else (0.3 if far else 1.0)) and (far or af >= before + 0.5) and af >= between
+        say(good, f"synth {name}: the loudest 0.4 s at {top:.2f} s (the climax {cl:.1f} dB); the aftershock {af:.1f} dB, {cl - af:.1f} under it, {af - before:.1f} over everything before it, "
+                  f"{af - between:.1f} over the curtain's loudest")
     return ok
 
 
@@ -1547,7 +1912,8 @@ SUBTITLE = {"bed": "The ground rumbles", "blow": "The ground jolts", "tear": "Th
             "rip": "The ground tears open", "branch": "The ground cracks", "swell": "The ground heaves", "heaveblow": "The ground lurches",
             "heave": "Rock tears", "trees": "Trees fall", "grind": "Rock grinds", "knock": "The ground jolts", "fall": "Rock falls",
             "build": "Rock grinds", "climaxblow": "The ground heaves", "climax": "The cliff thrusts up", "settle": "The ground settles",
-            "slide": "Rock slides", "pour": "Water pours", "tree": "Tree falls"}
+            "slide": "Rock slides", "pour": "Water pours", "tree": "Tree falls",
+            "erupt": "Lava erupts", "surge": "Lava surges", "aftershock": "Aftershock", "calve": "Land falls into lava"}
 
 
 def base_of(nm):
@@ -1561,7 +1927,14 @@ def main():
     ap.add_argument("--page", help="each event and each layer alone (WAV), spectrograms and LIST.txt here")
     ap.add_argument("--refs", help="the reference recordings, for the page's pairs (read only)")
     ap.add_argument("--check", action="store_true", help="run the checks")
+    ap.add_argument("--mix", nargs=2, metavar=("CUES", "OUT"), help="a strike's cues (eq_write_cues) as the game plays the shipped files, into OUT (WAV); nothing is built")
     a = ap.parse_args()
+    if a.mix:
+        snd = Path(a.out) / "assets" / "orbital" / "sounds" / TH
+        x, voices = game_mix(a.mix[0], {p.stem: read_audio(p) for p in sorted(snd.glob("*.ogg"))})
+        write_wav(a.mix[1], x)
+        print(f"{len(voices)} voices; peak {20 * np.log10(np.abs(x).max() + 1e-12):.2f} dBFS; {a.mix[1]}")
+        return
     files, evs = build()
     files = {PRE + k: v for k, v in files.items()}
     snd = Path(a.out) / "assets" / "orbital" / "sounds" / TH
@@ -1570,11 +1943,11 @@ def main():
     for L in LISTENERS.values():
         for terrain in (True, False):
             L.terrain = terrain
-            worst = max(worst, 20 * np.log10(np.abs(mix(files, cues(L, "synth", files))).max()))
+            worst = max(worst, 20 * np.log10(np.abs(mix(files, cues(L, "synth", files, new=False))).max()))
         L.terrain = True
     trim = min(0.0, -1.5 - worst)
     files = {k: v * 10 ** (trim / 20) for k, v in files.items()}
-    print(f"{len(files)} files; trim {trim:+.2f} dB (the loudest mix's peak to -1.5 dBFS)")
+    print(f"{len(files)} files; trim {trim:+.2f} dB (the loudest mix's peak, without the eruption, the aftershock and the big blocks, to -1.5 dBFS)")
     snd.mkdir(parents=True, exist_ok=True)
     for old in snd.glob(f"{PRE}*.ogg"):
         if old.stem not in files:
@@ -1584,10 +1957,14 @@ def main():
     path = Path(a.out) / "assets" / "orbital" / "sounds.json"
     text = path.read_text()
     sounds = json.loads(text)
-    for k in [k for k in sounds if k.startswith(f"{TH}.{PRE}")]:
-        del sounds[k]
-    for nm in sorted(files):
-        sounds[f"{TH}.{nm}"] = {"sounds": [{"name": f"orbital:{TH}/{nm}", "attenuation_distance": RANGE}], "subtitle": f"subtitles.orbital.{TH}.{base_of(nm)}"}
+    mine = {f"{TH}.{nm}": {"sounds": [{"name": f"orbital:{TH}/{nm}", "attenuation_distance": RANGE}], "subtitle": f"subtitles.orbital.{TH}.{base_of(nm)}"}
+            for nm in sorted(files)}
+    # (where the take's events were in the file, or at its end)
+    keys = list(sounds)
+    first = next((i for i, k in enumerate(keys) if k.startswith(f"{TH}.{PRE}")), len(keys))
+    rest = [k for k in keys if not k.startswith(f"{TH}.{PRE}")]
+    at = len([k for k in keys[:first] if k in rest])
+    sounds = {**{k: sounds[k] for k in rest[:at]}, **mine, **{k: sounds[k] for k in rest[at:]}}
     path.write_text(json.dumps(sounds, indent=2) + ("\n" if text.endswith("\n") else ""))
     lang = ROOT / "orbital-laser-mod" / "assets" / "orbital" / "lang" / "en_us.json"
     names = json.loads(lang.read_text())

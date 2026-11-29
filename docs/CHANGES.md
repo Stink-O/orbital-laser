@@ -1,6 +1,50 @@
 # Changes
 
-What each release of Orbital Laser added, newest first. The current release is in the [README](../README.md#new-in-0518); each release's notes are in [docs/releases](releases).
+What each release of Orbital Laser added, newest first. The current release is in the [README](../README.md#new-in-0519); each release's notes are in [docs/releases](releases).
+
+## 0.5.19
+
+A new laser wheel. It shows one class of lasers at a time as blades round a hub (BEAMS, ORBIT, BOMBS, STORMS, EARTH),
+turned by the arrows either side, the scroll wheel or the arrow keys. The hub shows what the laser you point at does to
+the land, from above and to scale, with that laser's own settings under it, and a plate under the wheel has its picture,
+what it does to you, its crater, how far it flattens, how long it runs, its range and how often you have fired it.
+TERRAIN DAMAGE is at its top left, and SETTINGS at its top right opens a page with QUALITY, SHOW LOADED LASER, FLY SPEED
+and SEED. Your settings carry over and every command works as it did. On the fork it needs the new release
+`orbital-mod-api-14`. There is no native file. See [Playing](PLAYING.md#the-wheel).
+
+- **Over the game:** the loaded laser's icon and name over the hotbar while you hold the Designator, with
+  `TERRAIN DAMAGE ON` or `OFF`, and a ring round the crosshair that fills as the designator charges, in place of the
+  status panel and the action bar's countdown.
+- **LOADING:** a laser's effects are built in the background when it is loaded, so the game no longer freezes for them
+  (most of a minute for the World Eater's the first time). `LOADING` shows until they are ready, and the designator
+  fires nothing until then.
+- **Your view settings:** the wheel, the mark and the countdown say when your render distance and LOD Distance won't
+  show a strike: `NEEDS LOD DISTANCE ON` for the Fold, `LOD DISTANCE OR A HIGHER RENDER DISTANCE RECOMMENDED` for the
+  others it applies to.
+- **Fired counts:** the wheel keeps how often you have fired each laser, and marks the ones you never have `UNFIRED`.
+- **Rows renamed:** IMPACT FX is IMPACT FRAMES, FOLD is PATTERN, FOLLOW is FOLLOW CAMERA, PANEL is SHOW LOADED LASER,
+  LOCK SEED is SEED's LOCKED or RANDOM. `/orbital hud on|off` now shows or hides the loaded laser's mark.
+- **The Earthquake erupts:** with terrain damage on, a curtain of lava fountains lights along the trench from 18.9
+  seconds and throws lava bombs that leave magma, blackstone or basalt where they land. From 21.8 seconds, with the
+  land still, up to four big blocks of the low side's edge break loose one after another, lean out over the trench and
+  sink into the lava, each leaving a bay; an aftershock at 25.5 seconds jolts the land and the fountains surge once
+  more. A fracture line races ahead of each crack and throws the land beside it up in slabs. Thin pillars and sheets of
+  land left standing where two cracks met are cut with them, trees and water at a cliff's face stand on a ledge, and
+  each waterfall takes its water's own tint. See [The lasers](LASERS.md#the-earthquake).
+- **What you built keeps its shape:** stairs, slabs, fences, walls, panes, doors, trapdoors, beds, signs, rails and
+  crops on land the Earthquake moves are set down as they stood (they used to come back in their plain shape, stairs
+  all facing one way), and a wall or a roof's edge is no longer taken for a cliff's face and filled in with rock.
+  What a chest holds and what a sign says are still lost.
+- **Setup in one command:** unzip the download and run `./play.sh`. The first time it sets everything up: it
+  downloads the Orbital Laser build of Horizon after asking, has Horizon's resources made from your own Minecraft (or
+  uses the ones a Horizon you already have has made), installs the mod and starts the game. After that it just starts
+  the game, and for a new version of the mod it updates what is installed. `python3 orbital-setup.py --check` says
+  what is missing without changing anything. See [Setup](SETUP.md#fork-version).
+- **No ping:** `play.sh` and the setup start the game with Horizon's once-a-minute "someone is playing" ping switched
+  off.
+- **The fork's download prepares by itself:** `orbital-mod-api-14` carries what `horizon-prepare` needs beside it, with
+  the Minecraft 26.3 files Mojang has republished since October; earlier downloads could only borrow another Horizon's
+  resources.
 
 ## 0.5.18
 

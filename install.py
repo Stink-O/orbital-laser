@@ -5,9 +5,11 @@
   python3 install.py --uninstall  remove it (and anything the 0.1 setup installed)
   python3 install.py --legacy     the 0.1 setup instead, for stock Horizon: a shader pack, a sound pack and an item
                                   mod, run by strike.py from outside the game (see "Stock Horizon" in docs/HOW-IT-WORKS.md)
-  --home PATH                     Horizon's game folder (default: $HORIZON_HOME, then the usual place for your OS)
+  --home PATH                     Horizon's game folder (default: $HORIZON_HOME, then the usual place for your OS;
+                                  made if it isn't there yet, as the game would make it)
 
 Run it with the game CLOSED: Horizon rewrites its settings when it exits.
+orbital-setup.py, beside this script, does the whole setup (the game build, its resources, this, and starting it).
 
 The mod is one folder: its code (mod.wasm), the items, their textures and the sounds. It needs the Orbital Laser build
 of Horizon (https://github.com/Stink-O/horizon/releases), which ./play.sh starts. In a release download the folder is
@@ -41,8 +43,8 @@ def find_home():
     else:
         cands += [Path(os.environ.get("XDG_DATA_HOME", h / ".local/share")) / "horizon"]
     for explicit in cands[:2]:                                      # a folder you named always wins
-        if explicit and Path(explicit).is_dir():
-            return Path(explicit)
+        if explicit:
+            return Path(explicit).expanduser()
     cands = [Path(c) for c in cands if c]
     for c in cands:
         if c.is_dir() and ((c / "options.txt").exists() or (c / "saves").is_dir() or (c / "shaderpacks").is_dir()):
@@ -50,8 +52,10 @@ def find_home():
     for c in cands:
         if c.is_dir():
             return c
-    sys.exit("Can't find Horizon's game folder (the one with options.txt and saves/). Tried:\n  "
-             + "\n  ".join(map(str, cands)) + "\nRun Horizon once, then pass --home PATH or set HORIZON_HOME.")
+    if args.uninstall or args.legacy:
+        sys.exit("Can't find Horizon's game folder (the one with options.txt and saves/). Tried:\n  "
+                 + "\n  ".join(map(str, cands)) + "\nRun Horizon once, then pass --home PATH or set HORIZON_HOME.")
+    return cands[0]             # Horizon hasn't run here yet: the folder play.sh starts the game in
 
 
 def set_line(path, key, value):
@@ -156,7 +160,7 @@ undo_legacy(home)              # the mod draws and sounds by itself: the 0.1 pac
 set_line(home / "horizon-mods.txt", "mod.orbital", "true")
 print("switched on in horizon-mods.txt")
 print("\nNext: ./play.sh            (in a terminal, from this folder: starts the Orbital Laser build of Horizon on a\n"
-      "                           creative test world)\n"
+      "                           creative test world, and sets up the build and its resources if they are missing)\n"
       "      /orbital give       in the game: the Orbital Laser Designator (R with it in hand: the wheel)\n"
       "\nAlways start the game with ./play.sh. Stock Horizon (its launcher, or its own horizon-client) can't run the mod:\n"
       "its Mods screen would say \"Can't be read: horizon-mod.toml: capability world is for server mods\".\n"

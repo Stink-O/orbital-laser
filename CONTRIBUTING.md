@@ -24,7 +24,9 @@ any size is welcome: a bug report, a test on your PC, a fix, or taking over a wh
   like the Downfall or the Planet Killer, its own pass appended to it, as `mod/shaders/downfall.wgsl`, with an entry in
   `pass_of` in `mod/src/lib.rs`, `tools/check-shader.sh` and `tools/preview.py`: one pass with everything in it is
   harder for the GPU's compiler to fit and slows every laser), what it leaves behind in `mod/src/strike.rs`, sounds in
-  `tools/sounds_themes.py` and an icon in `tools/make_item_textures.py`. The wheel takes five a page.
+  `tools/sounds_themes.py` and an icon in `tools/make_item_textures.py`. The wheel takes it from that list; give it its
+  class and its plate's facts in `mod/src/catalog.rs` (and its `marks`), its footprint in `mod/src/diagram.rs` and its
+  picture in `tools/uplink_art.py`.
 - **Shader cost.** It's one full-screen pass with a lot of noise in it, Plasma traces a volume, and the Black Hole
   marches rays through its gravity and tests 160 pieces of debris per pixel, the Meteor Storm traces 72 meteors'
   trails and a fireball volume, and the Mothership's arrival and departure average its hull over a shutter. Cheaper versions that
@@ -33,12 +35,14 @@ any size is welcome: a bug report, a test on your PC, a fix, or taking over a wh
 ## How it fits together
 
 - **`mod/`** is the mod: Rust for WebAssembly (`src/lib.rs` the hooks, the designator and the strike's playback;
-  `src/lasers.rs` the lasers; `src/strike.rs` a strike's plan of commands and sounds; `src/wheel.rs` the laser wheel),
-  its post pass (`shaders/strike.wgsl`) and its manifest.
+  `src/lasers.rs` the lasers; `src/strike.rs` a strike's plan of commands and sounds; `src/uplink/` the laser wheel
+  and what is drawn over the game, from `src/catalog.rs`, each laser's class and facts, and `src/diagram.rs`, what it
+  does to the land, to scale), its post pass (`shaders/strike.wgsl`) and its manifest.
 - **`orbital-laser-mod/`** holds the mod's content: the items, their models, textures and names. **`orbital-sounds/`**
   holds the sounds. `tools/build_mod.py` puts the code and both into one mod folder, `dist/orbital`.
 - **`install.py`** installs that folder into Horizon's game folder; **`play.sh`** starts the Orbital Laser build of
-  Horizon on it.
+  Horizon on it. **`orbital-setup.py`** is a player's whole setup: it gets that build, has its resources prepared,
+  runs `install.py` and starts the game. A release's zip holds those three and the mod folder as `orbital/`.
 - **Stock Horizon:** `orbital-laser-shader/` (the same effects as a shader pack), `strike.py` and `themes.py` (the driver
   that runs a strike from outside the game) are 0.1's setup, kept for stock Horizon (`install.py --legacy`).
 - **`tools/`** has the sound generator, the texture and logo generators, the shader validator, the offscreen
@@ -51,6 +55,7 @@ python3 tools/build_mod.py                    # build the mod into dist/orbital 
 python3 tools/build_mod.py --install ~/.local/share/horizon
 python3 tools/synth_sounds.py                 # regenerate the sounds in orbital-sounds/
 python3 tools/make_item_textures.py           # redraw the item and wheel icon textures
+python3 tools/uplink_art.py                   # the wheel's picture of each laser, cut from the pictures in docs/
 python3 tools/make_branding.py                # the dark logos, icon PNG and social card, from the traced logos in docs/branding
 tools/check-shader.sh                         # validate the post passes (a tenth of a second)
 python3 tools/preview.py downfall 14 30 45    # render a strike offscreen at those moments, onto dist/preview/downfall.jpg
@@ -59,8 +64,9 @@ python3 tools/preview.py downfall 14 30 45    # render a strike offscreen at tho
 `tools/build_mod.py` builds the code with `cargo horizon-mod build` from the fork
 (`cargo install --git https://github.com/Stink-O/horizon --branch mod-api-input-ui-render-world cargo-horizon-mod`,
 plus `rustup target add wasm32-unknown-unknown`), then adds the items, textures and sounds. The mod it builds needs the
-fork's release `orbital-mod-api-13` or newer (the first with `render.set-view-offset`, `world.shift-player` and
-`render.set-warp-data`, after `orbital-mod-api-12`'s `render.set-hand-tint`) to run.
+fork's release `orbital-mod-api-14` or newer to run: the first with `ui.paint`, `ui.overlay`, `ui.backdrop`,
+`ui.text-width`, `ui.metrics` and `input.poll-scroll`, which the wheel is drawn with, `render.post-ready` and
+`render.warp-ready`, `render.distances` and `world.read-column-states`.
 
 `tools/preview.py` renders the real post pass on your GPU over a synthetic scene, from several views at once, so a
 change to a strike's look can be seen in seconds without the game (`--bench` adds its GPU time). In the game,
@@ -77,6 +83,10 @@ effect is drawn and how the sounds are made.
 - **Mod:** `python3 tools/build_mod.py --install ~/.local/share/horizon`, then `./play.sh` in a throwaway world. Switch
   terrain damage off (`/orbital terrain off`) for the first strike, then check a full strike: the chat stays empty, the
   shaft reaches bedrock, and a second strike right after looks the same as the first.
+- **The wheel:** `cargo test --lib uplink::` in `mod/` lays it out at every GUI size and fails on a label that leaves
+  its backing or lies over another, and on a frame that costs too much.
+  `UPLINK_PICS=DIR cargo test --lib uplink::tests::pictures -- --ignored` draws it in every state as SVG (and PNG, with
+  ImageMagick), without the game.
 - **Sounds:** regenerate with `python3 tools/synth_sounds.py`, rebuild the mod, and listen to all of them at the volume
   you'd actually play at.
 

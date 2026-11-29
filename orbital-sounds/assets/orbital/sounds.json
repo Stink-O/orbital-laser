@@ -6978,6 +6978,33 @@
     ],
     "subtitle": "subtitles.orbital.earthquake.trees"
   },
+  "earthquake.syn_aftershock_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_aftershock_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.aftershock"
+  },
+  "earthquake.syn_aftershock_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_aftershock_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.aftershock"
+  },
+  "earthquake.syn_aftershock_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_aftershock_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.aftershock"
+  },
   "earthquake.syn_bed_far": {
     "sounds": [
       {
@@ -7077,6 +7104,87 @@
     ],
     "subtitle": "subtitles.orbital.earthquake.build"
   },
+  "earthquake.syn_calve1_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve1_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve1_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve1_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve1_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve1_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve2_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve2_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve2_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve2_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve2_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve2_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve3_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve3_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve3_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve3_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
+  "earthquake.syn_calve3_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_calve3_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.calve"
+  },
   "earthquake.syn_climax_far": {
     "sounds": [
       {
@@ -7130,6 +7238,33 @@
       }
     ],
     "subtitle": "subtitles.orbital.earthquake.climaxblow"
+  },
+  "earthquake.syn_erupt_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_erupt_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.erupt"
+  },
+  "earthquake.syn_erupt_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_erupt_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.erupt"
+  },
+  "earthquake.syn_erupt_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_erupt_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.erupt"
   },
   "earthquake.syn_fall1_mid": {
     "sounds": [
@@ -7490,6 +7625,33 @@
       }
     ],
     "subtitle": "subtitles.orbital.earthquake.slide"
+  },
+  "earthquake.syn_surge_far": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_surge_far",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.surge"
+  },
+  "earthquake.syn_surge_mid": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_surge_mid",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.surge"
+  },
+  "earthquake.syn_surge_near": {
+    "sounds": [
+      {
+        "name": "orbital:earthquake/syn_surge_near",
+        "attenuation_distance": 1200
+      }
+    ],
+    "subtitle": "subtitles.orbital.earthquake.surge"
   },
   "earthquake.syn_tear_far": {
     "sounds": [

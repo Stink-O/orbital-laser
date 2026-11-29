@@ -18,7 +18,7 @@ use std::rc::Rc;
 
 const TAU: f64 = 2.0 * PI;
 /// The pit's mean radius at the top (its edge wanders about 15% either way, `rim`).
-pub(super) const SH_R: f64 = 112.0;
+pub(crate) const SH_R: f64 = 112.0;
 /// The first give (the middle drops 4 blocks), the sag after it (3 more), and the collapse setting out from the middle.
 pub(super) const SH_GIVE: f32 = 6.0;
 pub(super) const SH_SAG: f32 = 7.3;

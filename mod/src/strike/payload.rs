@@ -50,15 +50,15 @@ pub(super) const PL_SPARKS: usize = 16;
 
 /// The crater's mean radius and depth, how far its rim's heap reaches (in its radii), the land flattened and the trees
 /// felled out to PL_FLAT, the grass charred out to PL_CHAR, the rubble strewn out to PL_RUBBLE.
-const PL_CRATER_R: f64 = 21.0;
+pub(crate) const PL_CRATER_R: f64 = 21.0;
 const PL_CRATER_D: f64 = 9.0;
-const PL_RIM: f64 = 1.65;
-const PL_FLAT: f64 = 85.0;
-const PL_CHAR: f64 = 100.0;
-const PL_RUBBLE: f64 = 105.0;
+pub(crate) const PL_RIM: f64 = 1.65;
+pub(crate) const PL_FLAT: f64 = 85.0;
+pub(crate) const PL_CHAR: f64 = 100.0;
+pub(crate) const PL_RUBBLE: f64 = 105.0;
 /// Past the flattened land, a band this wide where the blast only half did its work: crowns stripped of their leaves
 /// (wholly near it, their tops further out), some trees knocked flat, leaves and branches strewn.
-const PL_BAND: f64 = 24.0;
+pub(crate) const PL_BAND: f64 = 24.0;
 /// The land read: every column out to PL_READ, PL_BELOW under its top (a tall tree's top down to its ground).
 const PL_READ: i32 = 120;
 const PL_GW: i32 = 2 * PL_READ + 1;

@@ -43,9 +43,9 @@ pub(crate) fn we_length(option: usize) -> f32 {
 }
 
 /// The holes: P0's (the breach's) and every other knot's (a bite's, with its funnel).
-const R_BREACH: f64 = 40.0;
-const R_BITE: f64 = 45.0;
-const RF_BITE: f64 = 60.0;
+pub(crate) const R_BREACH: f64 = 40.0;
+pub(crate) const R_BITE: f64 = 45.0;
+pub(crate) const RF_BITE: f64 = 60.0;
 /// How long a hole takes to dig, from the middle out (under the body first: the body fills it the while).
 const DIG_T: f32 = 2.6;
 /// How far round a hole and along each arch's line mobs and items are killed.

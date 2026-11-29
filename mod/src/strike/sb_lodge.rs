@@ -55,7 +55,7 @@ const SB_HOLD: f32 = 1.6;
 const SB_LATEST: f32 = SB_HEAL - 5.0;
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Pose {
+pub(crate) struct Pose {
     pub r: [[f64; 3]; 3],
     pub c: [f64; 3],
 }
@@ -137,7 +137,7 @@ const BACK: &str = "minecraft:obsidian";
 const BACK_FLECK: &str = "minecraft:crying_obsidian";
 
 /// A pane that comes down.
-pub(super) struct Shard {
+pub(crate) struct Shard {
     pub i: usize,
     pub cell: usize,
     /// Its corners (x, z) from its middle, counter-clockwise, as it was in the sky (its own frame: y up through it, its
@@ -1145,7 +1145,7 @@ pub(super) fn qnoise(x: f64, z: f64, scale: f64, seed: u32) -> f64 {
 // ---- the land as read ------------------------------------------------------------------------------------------------
 /// A column as read: its ground's Y, the highest block over it, whether water stands on it, its trunk.
 #[derive(Clone, Copy, Debug, Default)]
-pub(super) struct Col {
+pub(crate) struct Col {
     pub g: i32,
     pub top: i32,
     pub fluid: bool,

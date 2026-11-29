@@ -230,8 +230,8 @@ fn map_cell(s: f64, u: f64) -> Option<usize> {
 
 // ---- the land's swath ------------------------------------------------------------------------------------------------
 /// How far across (half) the land's work reaches, how far upstream of the target and how far it is let fade.
-const TS_HALF: f64 = 345.0;
-const TS_UP: f64 = 300.0;
+pub(crate) const TS_HALF: f64 = 345.0;
+pub(crate) const TS_UP: f64 = 300.0;
 /// How strongly the wave's work reaches (s, u): the share of its columns changed, 1 in the middle, fading out at its flanks
 /// and at both ends.
 fn mask(geo: &TsGeo, s: f64, u: f64) -> f64 {

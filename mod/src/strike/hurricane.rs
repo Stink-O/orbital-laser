@@ -44,13 +44,13 @@ pub(super) const HU_CLEAR: f64 = 54.0;
 /// The eye (calm: nothing in it is touched or carried), the inner edge of what the wind tears at, the eyewall (the
 /// strongest wind), how far out trees are uprooted, and how far out plants and leaves are stripped.
 pub(crate) const HU_R_EYE: f64 = 26.0;
-pub(super) const HU_R_IN: f64 = 32.0;
-pub(super) const HU_R_W: f64 = 62.0;
-pub(super) const HU_R_LIFT: f64 = 150.0;
-pub(super) const HU_R_PLANTS: f64 = 175.0;
+pub(crate) const HU_R_IN: f64 = 32.0;
+pub(crate) const HU_R_W: f64 = 62.0;
+pub(crate) const HU_R_LIFT: f64 = 150.0;
+pub(crate) const HU_R_PLANTS: f64 = 175.0;
 /// The band whose ground is torn up (one to three blocks deep, deepest under the eyewall).
-const HU_DIG0: f64 = 34.0;
-const HU_DIG1: f64 = 105.0;
+pub(crate) const HU_DIG0: f64 = 34.0;
+pub(crate) const HU_DIG1: f64 = 105.0;
 /// The wind at the eyewall at its height, blocks a second; the storm turns cyclonically (seen from above, the way
 /// from east to north: its angle round from +x towards +z falls).
 pub(super) const HU_V: f64 = 40.0;

@@ -11,9 +11,14 @@ struct Counted;
 thread_local! {
     static LIVE: Cell<usize> = const { Cell::new(0) };
     static PEAK: Cell<usize> = const { Cell::new(0) };
+    /// How many times this thread has asked for memory (the tests': `allocs`).
+    #[cfg(test)]
+    static ASKED: Cell<u64> = const { Cell::new(0) };
 }
 #[inline]
 fn add(n: usize) {
+    #[cfg(test)]
+    let _ = ASKED.try_with(|a| a.set(a.get() + 1));
     let _ = LIVE.try_with(|l| {
         let v = l.get().saturating_add(n);
         l.set(v);
@@ -58,6 +63,12 @@ unsafe impl GlobalAlloc for Counted {
 #[cfg_attr(any(target_arch = "wasm32", test), global_allocator)]
 static COUNTED: Counted = Counted;
 
+/// How many times this thread has asked the allocator for memory (or for more of it) so far: an allocation is a few
+/// hundred of a mod's instructions, so a test can hold a frame's work to how many it makes.
+#[cfg(test)]
+pub fn allocs() -> u64 {
+    ASKED.with(Cell::get)
+}
 /// Bytes held now.
 pub fn live() -> usize {
     LIVE.with(Cell::get)

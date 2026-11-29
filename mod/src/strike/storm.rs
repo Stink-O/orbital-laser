@@ -48,7 +48,7 @@ pub(super) const SC_CLEAR: f32 = 32.5;
 /// strike before they draw in.
 pub(super) const SC_NB: usize = 140;
 pub(super) const SC_CAP: usize = 5;
-pub(super) const SC_REACH: f64 = 120.0;
+pub(crate) const SC_REACH: f64 = 120.0;
 /// The flickers in the cloud (no bolt to the ground).
 pub(super) const SC_NK: usize = 56;
 /// The table (`mod_data`): a header (bolts, finale time, funnels, flickers, the middle's ground), the bolts from SC_B
@@ -292,10 +292,10 @@ fn pit(b: &mut Blocks, rng: &mut Rng, x: i32, z: i32, r_pit: f64, r_char: f64, s
 
 // ---- the finale's land: a crater ~70 across and 24 deep, fulgurite veins branching out from it, an overturned rim,
 // the trees round it blasted and set alight, the land scorched in a wide ring, blocks thrown out --------------------------
-const FC_R: f64 = 35.0;
+pub(crate) const FC_R: f64 = 35.0;
 const FC_D: f64 = 24.0;
-const FC_RIM: f64 = 13.0;
-const FC_SCORCH: f64 = 112.0;
+pub(crate) const FC_RIM: f64 = 13.0;
+pub(crate) const FC_SCORCH: f64 = 112.0;
 const FC_BANDS: usize = 40;
 const FC_VEINS: usize = 9;
 const FC_KILL: i32 = 80;

@@ -1,7 +1,7 @@
 # The lasers
 
-Every laser in Orbital Laser, in the order of the wheel, five to a page. The [README](../README.md#the-lasers) has the
-short list. [How it works](HOW-IT-WORKS.md#the-lasers-in-detail) describes each one from start to finish, and
+Every laser in Orbital Laser. The wheel shows them a class at a time (BEAMS, ORBIT, BOMBS, STORMS, EARTH), and each
+laser's class is under its name here. The [README](../README.md#the-lasers) has the short list. [How it works](HOW-IT-WORKS.md#the-lasers-in-detail) describes each one from start to finish, and
 [What each strike destroys](HOW-IT-WORKS.md#what-each-strike-destroys) what it leaves.
 
 **Contents:** [Plasma](#plasma) · [Godly](#godly) · [Black Hole](#black-hole) · [Meteor Storm](#meteor-storm) · [Mothership](#mothership) · [Downfall](#downfall) · [Planet Killer](#planet-killer) · [Crystal Bloom](#crystal-bloom) · [Sinkhole](#sinkhole) · [Payload](#payload) · [Nuke](#nuke) · [Rod from God](#rod-from-god) · [Supercell](#supercell) · [Hurricane](#hurricane) · [Tsunami](#tsunami) · [The Fold](#the-fold) · [Supervolcano](#supervolcano) · [The Sky Breaks](#the-sky-breaks) · [The Carpet Bomb](#the-carpet-bomb) · [The World Eater](#the-world-eater) · [The Convergence](#the-convergence) · [The Earthquake](#the-earthquake) · [The Six Stars](#the-six-stars) · [The Colossi](#the-colossi)
@@ -10,7 +10,7 @@ Plasma, Godly, the Black Hole and the Meteor Storm reach 200 blocks; the Mothers
 
 ## Plasma
 
-*On the wheel's first page.*
+*On the wheel under BEAMS.*
 
 A raging beam with forked lightning. The crater fuses into glass, obsidian and magma, ringed in fire.
 
@@ -20,7 +20,7 @@ A raging beam with forked lightning. The crater fuses into glass, obsidian and m
 
 ## Godly
 
-*On the wheel's first page.*
+*On the wheel under BEAMS.*
 
 The clouds part and a pillar of light comes down. The crater turns to quartz and gold, with flowers.
 
@@ -30,14 +30,14 @@ The clouds part and a pillar of light comes down. The crater turns to quartz and
 
 ## Black Hole
 
-*On the wheel's first page.*
+*On the wheel under BEAMS.*
 
 A singularity opens over the target and bends the light round it. It tears the ground up into orbit,
 swallows it and drags the land into spiral arms.
 
 ## Meteor Storm
 
-*On the wheel's first page.*
+*On the wheel under ORBIT.*
 
 72 meteors pound the land round the target, then one the size of a hill hits it: a crater about 125
 blocks across.
@@ -48,7 +48,7 @@ blocks across.
 
 ## Mothership
 
-*On the wheel's first page.*
+*On the wheel under ORBIT.*
 
 A kilometre-long ship drops in over the target, drills a shaft to bedrock and cuts a molten trench
 with its beam. You pick where it comes in from, how it arrives and its colour.
@@ -59,7 +59,7 @@ with its beam. You pick where it comes in from, how it arrives and its colour.
 
 ## Downfall
 
-*On the wheel's second page.*
+*On the wheel under ORBIT.*
 
 The Mothership again, but a meteor brings it down. It crashes into the land and buries itself,
 and then its black hole engine ruptures and swallows the wreck.
@@ -70,7 +70,7 @@ and then its black hole engine ruptures and swallows the wreck.
 
 ## Planet Killer
 
-*On the wheel's second page.*
+*On the wheel under BEAMS.*
 
 Seven towers out on the horizon strike a ring in the sky with lightning, and its beam
 leaves a crater 480 blocks across.
@@ -81,7 +81,7 @@ leaves a crater 480 blocks across.
 
 ## Crystal Bloom
 
-*On the wheel's second page.*
+*On the wheel under BEAMS.*
 
 A forest of crystal spires bursts out of the land, hums as one and shatters into pieces
 that land as real blocks, leaving a geode crater with a well to bedrock, broken crystal pillars and shards.
@@ -92,7 +92,7 @@ that land as real blocks, leaving a geode crater with a well to bedrock, broken 
 
 ## Sinkhole
 
-*On the wheel's second page.*
+*On the wheel under EARTH.*
 
 Nothing from the sky: the land cracks and caves in, slab by slab, each slab carrying its
 real ground and trees as it falls, into a sheer pit about 225 blocks across and down to bedrock.
@@ -103,7 +103,7 @@ real ground and trees as it falls, into a sheer pit about 225 blocks across and 
 
 ## Payload
 
-*On the wheel's second page.*
+*On the wheel under BOMBS.*
 
 A bright point high in the sky comes down on one long arc from orbit, slow at first, then fast as a fireball,
 crackling and shedding burning chunks, its lumpy smoke trail hanging in the sky: a column of smoke boils up, a wall of dust
@@ -115,7 +115,7 @@ races out over the land and debris rains down, and the column slowly melts into 
 
 ## Nuke
 
-*On the wheel's third page.*
+*On the wheel under BOMBS.*
 
 A bomb comes in from orbit, a white-hot streak across the sky, cools and
 dives onto the target, faster and faster, then bursts over the land: a blinding white flash, a fireball
@@ -131,7 +131,7 @@ shockwave racing out in a wall of dust. The boom arrives late with the distance.
 
 ## Rod from God
 
-*On the wheel's third page.*
+*On the wheel under ORBIT.*
 
 A colossal rod of dark forged metal dropped from orbit, kinetic, no explosive, and
 holy: it comes straight down onto the target, a golden-white star high overhead that grows fast, god rays streaming
@@ -147,7 +147,7 @@ the land, polished blackstone banded in gold and capped with light; the crater l
 veins of glowstone, rays of white and gold over pale grass round it, rubble out to about 250, the trees felled out to
 about 200, and every mob within 200 killed.
 **Photosensitivity:** its impact frames are a fifth of a second of hard cuts over the whole picture;
-`/orbital impactframes off` (or OFF on the wheel's IMPACT FX row) leaves them out.
+`/orbital impactframes off` (or OFF on the wheel's IMPACT FRAMES row) leaves them out.
 
 | Rod from God | The impact frames | The burst | What it leaves |
 |---|---|---|---|
@@ -155,7 +155,7 @@ about 200, and every mob within 200 killed.
 
 ## Supercell
 
-*On the wheel's third page.*
+*On the wheel under STORMS.*
 
 A storm called down: the sky darkens and a turning wall cloud and an anvil-topped storm
 cloud boil up over the target, rain pouring out of them; lightning strikes all over the land under it, faster
@@ -170,7 +170,7 @@ through the ground round it; the fires it lights are left burning, and can sprea
 
 ## Hurricane
 
-*On the wheel's third page.*
+*On the wheel under STORMS.*
 
 A hurricane spun up over the target, some 3,500 blocks across: towering storms gather
 and wind into spiral rain bands round a dense core, the eye opens into a stadium of cloud with clear sky overhead,
@@ -190,7 +190,7 @@ in them. **Photosensitivity:** its lightning is bright flashes over much of the 
 
 ## Tsunami
 
-*On the wheel's third page.*
+*On the wheel under STORMS.*
 
 The horizon stands up: over three seconds a line, a swell, then a dark wall 320 blocks high and over five kilometres
 wide lies across the whole of it, spray blowing off its top, and the sky goes grey. It comes in at about 100 blocks a
@@ -210,7 +210,7 @@ about a fifth of a second.
 
 ## The Fold
 
-*On the wheel's fourth page. Fork version only for now: greyed out in the native version.*
+*On the wheel under EARTH. Fork version only for now: greyed out in the native version.*
 
 A glint high in the sky. You hear it long before you see it: a drop of liquid metal, 3,600 blocks up, falling for
 seven seconds on a rope of smoke. Right over the target it brakes over a second, the fire and the smoke pouring on past it, hangs, and is let
@@ -220,7 +220,7 @@ hole overhead boils shut in metal, a bead forms, and one drop falls the length o
 ring, outermost first, the land slams down, each bang showing that ring's real damage as the old land crumbles away inward. With the last
 the crater falls in, panel by panel, and fire runs out over the land from the middle to the edges, knocking you back. What stays is a crater
 about 530 across on the crease pattern, a shaft to bedrock, the land past it charred out to about 400, mobs dead out to 360. The wheel's
-**FOLD** row or `/orbital foldpattern a|b|c` picks the pattern. Chests and the like go with the land. **Photosensitivity:** it bends the whole
+**PATTERN** row or `/orbital foldpattern a|b|c` picks the pattern. Chests and the like go with the land. **Photosensitivity:** it bends the whole
 world round you for half a minute, then one bright flash and hard jolts at the end. It is strongly distorting: skip it if you are sensitive to those.
 It took four days, about 190 commits and 11 rounds of sound review to get right: [how it was made](HOW-IT-WORKS.md#making-the-fold).
 
@@ -230,7 +230,7 @@ It took four days, about 190 commits and 11 rounds of sound review to get right:
 
 ## Supervolcano
 
-*On the wheel's fourth page.*
+*On the wheel under EARTH.*
 
 A small orbital laser satellite comes down over the vent on its jets, righting
 itself as it brakes, unrolls its solar arrays, aims a red targeting beam and fires: a white-hot beam melts a glowing
@@ -250,7 +250,7 @@ from about 26 to 80 seconds.
 
 ## The Sky Breaks
 
-*On the wheel's fourth page.*
+*On the wheel under ORBIT.*
 
 No beam. A disc of land some 14 blocks across round the target cracks
 round its rim, tears free and rises into the sky, dirt pouring off its underside, and sinks into the sky, which rings like a
@@ -273,7 +273,7 @@ as the slam's shockwave passes you the picture greys over with dust for under a 
 
 ## The Carpet Bomb
 
-*On the wheel's fourth page.*
+*On the wheel under BOMBS.*
 
 No beam. A heavy bomber comes out of the haze far beyond
 the target, high and steady, its four contrails trailing it, and lets a stick of thirteen bombs go one after another
@@ -297,7 +297,7 @@ races across the land with its shockwave.
 
 ## The World Eater
 
-*On the wheel's fourth page.*
+*On the wheel under EARTH.*
 
 No beam, and it
 comes after you. A rumble grows under your feet as something ploughs through the ground towards the target from some
@@ -328,7 +328,7 @@ thrown.
 
 ## The Convergence
 
-*On the wheel's fifth page.*
+*On the wheel under BEAMS.*
 
 No beam: two worlds
 break into this one and fight over the target. For five seconds the ground trembles, cracks of fire run out from the
@@ -351,7 +351,7 @@ islands of the Aether growing in the sky over it with a tree on each, and every 
 along your line of sight from where you fired, so the two halves lie left and right of the target.
 **Photosensitivity:** the impact frames at 26 seconds are a fifth of
 a second of hard full-screen cuts in black, white and the two sides' colours, followed by a white flash
-(`/orbital impactframes off`, or OFF on the wheel's IMPACT FX row, leaves them out); the columns meeting at 13
+(`/orbital impactframes off`, or OFF on the wheel's IMPACT FRAMES row, leaves them out); the columns meeting at 13
 seconds is a short bright flash; the camera jolts at each surge and hard at the blast.
 
 | The Convergence | The clash | The blast | What it leaves |
@@ -360,26 +360,37 @@ seconds is a short bright flash; the camera jolts at each surge and hard at the 
 
 ## The Earthquake
 
-*On the wheel's fifth page. Fork version only for now: greyed out in the native version.*
+*On the wheel under EARTH. Fork version only for now: greyed out in the native version.*
 
 No beam: the land itself breaks. A deep blow sounds underfoot, and from under a second in the ground splits open along a
 main fault through the target, the crack racing out both ways and on toward you, side cracks branching off it and
-running out round the land in about five seconds. The main fault opens into a trench up to 20 blocks wide with a lake
-of lava far down in it. At 6 seconds the land heaves: the land within about 250 blocks of the target is broken into 21
+running out round the land in about five seconds. A fracture line races ahead of the cut, and the land beside each
+crack is thrown up in slabs as it passes and falls back broken. The main fault opens into a trench up to 20 blocks wide
+with a lake of lava far down in it. At 6 seconds the land heaves: the land within about 250 blocks of the target is broken into 21
 plates, and the ones on your side of the main fault lurch upward while the far side drops away. They lurch again at 8.5,
 11 and 13.5 seconds, grind and shudder harder from 14, and at 18.5 seconds the climax thrusts your side up into a cliff
 in one last heave. By 21 seconds the land is still. Trees near you fall over as the ground jolts under them (up to 21,
-lying as real logs where they come down), slabs of the low side's edge break away and topple into the lava, and the lava
-crusts over in dark rafts. At 31 seconds the moved land is swapped in for real: cliffs of banded rock up to about 90
-blocks high, a canyon with lava at its foot along the main fault, smaller steps and gaps along the side faults, scree
-heaped at the foot of every step, and water that ran to the new edges pouring over them.
+lying as real logs where they come down) and slabs of the low side's edge break away and topple into the lava.
+
+With terrain damage on the trench then erupts. From 18.9 seconds a curtain of lava fountains lights along the lake, out
+from the target both ways, standing some 30 blocks over the trench's edge with its highest clots twice that; lava bombs
+fly out of it (up to 30) and each leaves a block of magma, blackstone or basalt where it lands. The curtain falls to
+spatter by 24 seconds. From 21.8 seconds, with the land still, up to four big blocks of the low side's edge (each about
+30 long by the fault and 10 back from it) give way one after another: each breaks into pieces that jerk loose, lean out
+over the trench and sink into the lava, the fountains in front of it dropping as it goes and bursting where it goes
+under. At 25.5 seconds an aftershock jolts the land and the fountains surge once more; the vents die by 29 seconds and
+the lava crusts over in dark rafts.
+
+At 31 seconds the moved land is swapped in for real: cliffs of banded rock up to about 90 blocks high, a canyon with
+lava at its foot along the main fault, a bay in its low edge where each big block went, smaller steps and gaps along the
+side faults, scree heaped at the foot of every step, and water that ran to the new edges pouring over them.
 
 If you stand on your side of the fault inside the moving land as it fires, you ride your plate up and can walk, jump
 and fly on it while it moves; anyone else is knocked by the heaves (KNOCKBACK). A survival player on a moving plate gets
 Resistance V for the strike, and no mob is killed. With terrain damage off the land moves just the same and then settles
-back where it was by 43 seconds, nothing changed.
-**Motion:** the camera jolts at each heave and hard at the climax, and the land you stand on moves under you for about
-fifteen seconds.
+back where it was by 43 seconds, nothing changed; there is no lake then, so no eruption and no blocks going into it.
+**Motion:** the camera jolts at each heave, hard at the climax and once more at the aftershock, and the land you stand
+on moves under you for about fifteen seconds.
 
 | The crack | A lurch | The climax | What it leaves |
 |---|---|---|---|
@@ -387,7 +398,7 @@ fifteen seconds.
 
 ## The Six Stars
 
-*On the wheel's fifth page.*
+*On the wheel under ORBIT.*
 
 A nod to GTA 6's six-star wanted level, in our own design. No beam: a wanted level climbs on your screen and its last
 star comes down on the target. A row of six empty stars fades in at the top right of the picture, and from 1.2 seconds
@@ -427,7 +438,7 @@ drawn by the strike's own picture, so F1 does not hide them.
 
 ## The Colossi
 
-*On the wheel's fifth page.*
+*On the wheel under EARTH.*
 
 Five stone giants rise and hammer the land until it blows. No beam: from the moment you fire, the ground cracks in a
 ring 300 blocks round the target, glowing green, and five giants about 220 blocks tall heave themselves up out of it,

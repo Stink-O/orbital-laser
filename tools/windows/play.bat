@@ -8,6 +8,8 @@ if not exist "%HORIZON_RESOURCES%\horizon-resources.json" (
   pause
   exit /b 1
 )
+rem Horizon's game pings Horizon's own telemetry server once a minute. That server isn't this project's: send nothing.
+if not defined HORIZON_TELEMETRY_URL set "HORIZON_TELEMETRY_URL=off"
 cd /d "%HERE%game"
 set "WORLD=%~1"
 if "%WORLD%"=="" set "WORLD=OrbitalTest"

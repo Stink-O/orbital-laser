@@ -188,12 +188,20 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
     // (`holet=T`: from T on, the columns in $PREVIEW_HOLE (a line `x z y` each) dug down to y: a strike's hole, as the
     // Sky Breaks' island leaves it, strike/sb_lift.rs's lf_preview)
     let mut hole: HashMap<(i32, i32), f32> = Default::default();
+    // (a line `x z y r g b`: that column's top in that colour, and every such file's steps drawn as rock: the
+    // Earthquake's land at rest, its lake, strike/eq_erupt.rs's eqe_write_scene)
+    let mut hole_top: HashMap<(i32, i32), [f32; 3]> = Default::default();
+    let mut hole_walls = false;
     if let (Some(ht), Ok(path)) = (kv.get("holet"), std::env::var("PREVIEW_HOLE")) {
         if time >= *ht {
             for l in std::fs::read_to_string(path).unwrap_or_default().lines() {
                 let v: Vec<f32> = l.split_whitespace().filter_map(|x| x.parse().ok()).collect();
-                if v.len() == 3 {
+                if v.len() == 3 || v.len() == 6 {
                     hole.insert((v[0] as i32, v[1] as i32), v[2]);
+                }
+                if v.len() == 6 {
+                    hole_top.insert((v[0] as i32, v[1] as i32), [v[3], v[4], v[5]]);
+                    hole_walls = true;
                 }
             }
         }
@@ -318,7 +326,7 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
             let mut hit_t = -1.0f32;
             // the ground: march
             // (looking up higher too where the rod stands over the land: 80 high; the march left once over its top)
-            if d[1] < if rdpit { 0.7 } else { 0.2 } {
+            if d[1] < if rdpit || hole_walls { 0.7 } else { 0.2 } {
                 let mut t = 0.5;
                 let crater = g("crater", 0.0) > 0.5;
                 let mut prev = cam[1] - ground(cam[0], cam[2], crater);
@@ -367,6 +375,17 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
                             let h2 = hash(p[0].floor() as i32 * 7 + p[1].floor() as i32 * 131, p[2].floor() as i32);
                             let k = if h2 > 0.93 { [0.85, 0.65, 0.2] } else if h2 > 0.91 { [1.6, 1.3, 0.7] } else if h2 < 0.25 { [0.62, 0.6, 0.56] } else { [0.78, 0.76, 0.72] };
                             c = [k[0] * (0.6 + 0.4 * lit), k[1] * (0.6 + 0.4 * lit), k[2] * (0.6 + 0.4 * lit)];
+                        } else if hole_walls && hole.contains_key(&(bx, bz)) {
+                            // (the land at rest: a step's face rock in bands, soil at its top; a top given a colour in it)
+                            let top = hole[&(bx, bz)];
+                            let band = hash((p[1] / 3.0).floor() as i32, 7);
+                            if top - p[1] > 1.0 {
+                                let k = if top - p[1] < 4.0 { [0.27, 0.19, 0.13] } else { [0.36, 0.35, 0.35] };
+                                let side = 0.62 + 0.3 * hash(bx, bz + 31);
+                                c = [k[0] * (0.85 + 0.3 * band) * lit * side, k[1] * (0.85 + 0.3 * band) * lit * side, k[2] * (0.85 + 0.3 * band) * lit * side];
+                            } else if let Some(k) = hole_top.get(&(bx, bz)) {
+                                c = [k[0] * (0.85 + 0.3 * n), k[1] * (0.85 + 0.3 * n), k[2] * (0.85 + 0.3 * n)];
+                            }
                         } else if p[1] < tgt[1] - 1.5 && hills == 0.0 {
                             // (rock laid open: dirt near the top, stone in bands, deepslate deep down)
                             let band = hash((p[1] / 3.0).floor() as i32, 7);

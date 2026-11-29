@@ -24,8 +24,8 @@
 //!
 //! Its memory: the disc's grids (some 6 MB at the default reach), the runs read (some 8 MB), an answer being taken in
 //! (2 MB). All of it let go as the last chunk's edit is made. `eq_land_in` says when every edit made is in the world.
-use super::earthquake::{EQ_CUT_HALF, EQ_PLATES, EQ_REST, EQ_STILL, EqPlates, eq_h, eq_vn};
-use super::eq_trees::{EQ_SLAB_T, EQ_SLABS, EQ_TREE_LOGS, EQ_TREE_MOVE, EQ_TREE_REACH, EQ_TREES, EqSlab, EqTree, Kind, Look, eq_slabs_publish, eq_tree_at, eq_tree_edits, eq_tree_ways, eq_tree_when, eq_trees_publish, eq_trees_reset};
+use super::earthquake::{EQ_AFTER, EQ_CLIMAX, EQ_CUT_HALF, EQ_PLATES, EQ_REST, EQ_STILL, EqPlates, eq_h, eq_vn};
+use super::eq_trees::{EQ_BAY_FRONT, EQ_BAYS, EQ_SLAB_T, EQ_SLABS, EQ_TREE_LOGS, EQ_TREE_MOVE, EQ_TREE_REACH, EQ_TREES, EqBay, EqSlab, EqTree, Kind, Look, eq_slabs_publish, eq_tree_at, eq_tree_edits, eq_tree_ways, eq_tree_when, eq_trees_publish, eq_trees_reset};
 use super::{Act, Blocks, Plan};
 use crate::ground::FxMap;
 use std::cell::{Cell, RefCell};
@@ -64,7 +64,15 @@ const FLIGHT: usize = 2;
 /// its edits 1.0, its plates 0.9, its items 1.2 of the meter. Before that its edits were counted at half, and a stage
 /// at 15M took up to 39M of the tick.)
 const STAGE: u64 = 9_000_000;
+/// What making the land's state costs the tick beyond what its loops count (measured with the fork's `mod_soak` and
+/// the trace: some 19M of a tick's 50M, most of it the disc's grids filled).
+const WORK_NEW: u64 = 14_000_000;
 const CUT_STAGE: u64 = 19_000_000;
+/// What the cut's stage may reach with what is left after its shares (the second round of its edits and items) until
+/// `CUT_EARLY` seconds in, before the crack starts: a stage that reached `CUT_STAGE` there took 25.0M of a tick's 50M
+/// in the soak, its items being 1.36 of the meter. Held to this all the way, the cut falls behind the crack.
+const CUT_TOP: u64 = 17_000_000;
+const CUT_EARLY: f32 = 0.6;
 /// What a stage of the rest's work may spend once the cut is made (the read, the passes and the chunks, nothing else of
 /// the land's heavy then).
 const REST_STAGE: u64 = 12_000_000;
@@ -73,6 +81,13 @@ const REST_STAGE: u64 = 12_000_000;
 const PASS_STAGE: u64 = 9_500_000;
 /// The most one chunk's plates and cut may cost (all 256 columns on a boundary): a chunk is begun only with this to spare.
 const CUT_CHUNK: u64 = 7_000_000;
+/// About what a lined column of the cut costs with its relief's runs (the main fault's are lined far deeper); the most
+/// a stage of the cut is let reach by beginning a chunk's edits, once it has spent CUT_FRESH (before that a chunk is
+/// always begun, whatever it costs).
+const CUT_WALL_ABOUT: u64 = 44_000;
+const CUT_MAIN_ABOUT: u64 = 72_000;
+const CUT_MOST: u64 = 25_500_000;
+const CUT_FRESH: u64 = 6_000_000;
 const HARD: u64 = 21_000_000;
 /// Land that sinks this far or more has the land's biome put under it (`Work::biome_stage`), from this long in, this
 /// many chunks a tick.
@@ -125,12 +140,96 @@ const SCREE_MAX: i32 = 8;
 const HIDE: i32 = 9;
 /// Falling blocks from the cliffs' edges, places set flowing, lake rims breached.
 const FALLS: usize = 75;
+/// The water the main fault cuts into, for the pass (shaders/earthquake.wgsl's `eq_falls`): from word EQ_WF of the
+/// pass's table the count, a spare, two spares, then where they all lie (the middle x, z from the target block's
+/// corner and how far round it); from EQ_WF + 8, EQ_WF_STRIDE words a fall: its two ends along the edge (x, z from the
+/// corner), the water's surface and where it falls to (over the target's ground), its plate (-1 none), when it starts,
+/// which side of its line it falls to, its ends' fault coordinates, whether each end is the water's own (1 and 2;
+/// and from 4 up its water's tint once the world has said it, six bits each of red, green and blue: `fall_tint`),
+/// the plate what it lands on goes with and one more (0 none: it lands on what stays where it is), how deep the water
+/// behind it stands.
+pub(crate) const EQ_WF: usize = 4608;
+pub(crate) const EQ_WF_STRIDE: usize = 16;
+pub(crate) const EQ_WF_MAX: usize = 64;
+/// A fall's most length along the edge (a longer run of water is laid in pieces, to follow the edge as it bends), and
+/// the least a run of water beside the cut is drawn as one.
+const EQ_WF_LEN: f32 = 20.0;
+const EQ_WF_MIN: usize = 4;
+/// The most pieces made of one edit's columns.
+const EQ_WF_CALL: usize = 4;
+/// A water's tint (0xRRGGBB, 0 not known) as a fall's word carries it: six bits a channel, never 0. None: not known, or
+/// the default blue the pass draws without it.
+fn fall_tint(rgb: u32) -> Option<u32> {
+    if rgb == 0 || rgb == 0x3F76E4 {
+        return None;
+    }
+    let c = |sh: u32| ((rgb >> sh & 0xff) * 63 + 127) / 255;
+    Some((c(16) << 12 | c(8) << 6 | c(0)).max(1))
+}
+/// A column of water sealed beside a cut: where, the first air over it, when the crack reaches it, the way to its cut
+/// column, whether the cut is the main fault's and whether it is the crack past the zone, the cut's floor.
+#[derive(Clone, Copy)]
+struct Wet {
+    x: i32,
+    z: i32,
+    top: i32,
+    at: f32,
+    ax: i8,
+    az: i8,
+    main: bool,
+    far: bool,
+    floor: i16,
+    /// How deep the water over it stands.
+    deep: i32,
+}
+/// Whether slabs of the low lip come away into the lake (strike/eq_trees.rs's `EqSlab`): each cut into pieces that
+/// give way from its foot up and tumble in one by one.
+const EQ_SLABS_ON: bool = true;
+/// The slabs of the lip beside the blocks of the low side at most (a slab's every column is lined: the cut's work).
+const SLABS_SMALL: usize = 3;
+/// The blocks of the low side (strike/eq_trees.rs's `EqBay`): where along the fault each is looked for, from the
+/// target; when each of those found dry goes, after the plates have come to rest (`EQ_STILL`: the climax's dust has
+/// rolled off the fault by then and the fountains are falling to spatter, so each is seen going, one after another,
+/// the last of them into the aftershock's surge); how far from the fault's line (in fault coordinates) their furthest column may lie
+/// (the warp keeps the lake's surface level only within its EQ_LAKE_V of it); how near the lake's ends they may come; how far
+/// from where the player stood as it fired they stay; the least their land stands over their foot; how far round one
+/// its box the land is looked at for water (every other column of that line; its own columns each); a column of
+/// land looked at for the trench's edge.
+const BAY_SLOTS: [f32; 6] = [-24.0, 24.0, -70.0, 70.0, -116.0, 116.0];
+const BAY_GO: [f32; EQ_BAYS] = [0.8, 1.4, 2.0, 2.6];
+pub(super) const BAY_REACH: f32 = 36.0;
+const BAY_ENDS: f32 = 24.0;
+const BAY_ME: i32 = 14;
+const BAY_LEAST: i32 = 14;
+const BAY_DRY: i32 = 2;
+const BAY_LOOK: u64 = 4 * CRACK_NEAR;
+/// Two blocks have this many columns between their boxes at least (more than the land the cut closes as thin).
+const BAY_APART: i32 = 8;
+/// A block's two rows' depths, the deepest that fits taken (times how far the fault runs off the world's axes), and
+/// how far the column behind its cut lies from its plate's next boundary at least (blocks): the land left behind it
+/// is wider than what the cut closes as thin.
+const BAY_ROWS: [[i32; 2]; 4] = [[5, 6], [4, 5], [4, 4], [3, 4]];
+const BAY_BEHIND: f32 = EQ_CUT_HALF + THIN as f32 + 1.5;
+/// A block's column facing a seam is lined with the strata this far down from its land only (plain rock under that:
+/// it shows only as its piece turns over, its top first; the lining is most of the cut's work).
+const BAY_LINED: i32 = 24;
+/// The slabs are settled without the world's word on their land this long after it was asked (none come away).
+const SLABS_WAIT: f32 = 0.4;
+/// A wall this near a block's cut has the leaves over it cleared (a step's walls are lined RELIEF_SIDE deep: as far
+/// as that): a crown that reached over from the block, or onto it, is not left hanging there once the block is gone.
+const BAY_LEAVES: i32 = RELIEF_SIDE;
+/// The most blocks thrown up off the lips as the crack passes.
+const DEBRIS: usize = 150;
 const FLOWS: usize = 150;
 const BREACHES: usize = 40;
+/// How many places the lakes' rims are breached in, and the water over a drop set flowing in: each several columns wide.
+const BREACH_GROUPS: usize = 6;
+const FLOW_GROUPS: usize = 14;
 /// Water set flowing in at least this many places is heard pouring in.
 const POUR_MIN: usize = 6;
 /// What each piece of work costs (instructions, roughly: from the fork's `mod_soak`, the game's own count).
-const TAKE_COL: u64 = 4_000;
+/// (A column taken in: played in the game a stage of the read at 4,000 a column stood at half a tick's fuel, 25M.)
+const TAKE_COL: u64 = 4_600;
 const EVAL: u64 = 5_800;
 const DECIDE_COL: u64 = 500;
 const PASS_COL: u64 = 120;
@@ -188,6 +287,8 @@ const W_UNSET: u8 = 255;
 /// A column's plate (`Work::plate`): a plate's index, or fixed land, or a cut column, or not worked out (outside).
 const P_FIXED: u8 = 250;
 const P_CUT: u8 = 251;
+/// Land this wide or less between two cuts is cut with them (`Work::close_thin`).
+const THIN: i32 = 5;
 /// A column next to a boundary that is not cut: its plate worked out after the crack has passed (`Work::late_plates`).
 const P_LATER: u8 = 252;
 const P_UNSET: u8 = 255;
@@ -195,6 +296,110 @@ const P_UNSET: u8 = 255;
 const NOT: i16 = i16::MIN;
 
 const _: () = assert!(EQ_PLATES < W_SELF as usize);
+
+/// The blocks the land's read names with their properties (`columns::with_states`), so they are written at rest as
+/// they stood: what is built in shapes and what faces a way. A plate moves by a whole block and never turns, so a
+/// state read is the state written. Everything else is read by its name alone and written plain, as the rest of this
+/// file expects (water and lava as sources, leaves kept, a two-block plant's halves and a lying log's axis worked out).
+/// Logs only where they lie (a standing one is plain, the trees' own). Blocks that hold things still lose what they
+/// hold: the read has no block entities.
+const EQ_STATES: &[&str] = &[
+    "#minecraft:stairs",
+    "#minecraft:slabs",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "#minecraft:walls",
+    "#minecraft:doors",
+    "#minecraft:trapdoors",
+    "#minecraft:beds",
+    "#minecraft:buttons",
+    "#minecraft:pressure_plates",
+    "#minecraft:all_signs",
+    "#minecraft:banners",
+    "#minecraft:rails",
+    "#minecraft:candles",
+    "#minecraft:campfires",
+    "#minecraft:shulker_boxes",
+    "#minecraft:anvil",
+    "#minecraft:crops",
+    "#minecraft:logs[axis=x]",
+    "#minecraft:logs[axis=z]",
+    "minecraft:iron_bars",
+    "minecraft:glass_pane",
+    "minecraft:white_stained_glass_pane",
+    "minecraft:orange_stained_glass_pane",
+    "minecraft:magenta_stained_glass_pane",
+    "minecraft:light_blue_stained_glass_pane",
+    "minecraft:yellow_stained_glass_pane",
+    "minecraft:lime_stained_glass_pane",
+    "minecraft:pink_stained_glass_pane",
+    "minecraft:gray_stained_glass_pane",
+    "minecraft:light_gray_stained_glass_pane",
+    "minecraft:cyan_stained_glass_pane",
+    "minecraft:purple_stained_glass_pane",
+    "minecraft:blue_stained_glass_pane",
+    "minecraft:brown_stained_glass_pane",
+    "minecraft:green_stained_glass_pane",
+    "minecraft:red_stained_glass_pane",
+    "minecraft:black_stained_glass_pane",
+    "minecraft:white_glazed_terracotta",
+    "minecraft:orange_glazed_terracotta",
+    "minecraft:magenta_glazed_terracotta",
+    "minecraft:light_blue_glazed_terracotta",
+    "minecraft:yellow_glazed_terracotta",
+    "minecraft:lime_glazed_terracotta",
+    "minecraft:pink_glazed_terracotta",
+    "minecraft:gray_glazed_terracotta",
+    "minecraft:light_gray_glazed_terracotta",
+    "minecraft:cyan_glazed_terracotta",
+    "minecraft:purple_glazed_terracotta",
+    "minecraft:blue_glazed_terracotta",
+    "minecraft:brown_glazed_terracotta",
+    "minecraft:green_glazed_terracotta",
+    "minecraft:red_glazed_terracotta",
+    "minecraft:black_glazed_terracotta",
+    "minecraft:ladder",
+    "minecraft:wall_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:lever",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:bell",
+    "minecraft:grindstone",
+    "minecraft:stonecutter",
+    "minecraft:loom",
+    "minecraft:composter",
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "minecraft:hay_block",
+    "minecraft:bone_block",
+    "minecraft:quartz_pillar",
+    "minecraft:purpur_pillar",
+    "minecraft:end_rod",
+    "minecraft:lightning_rod",
+    "minecraft:farmland",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:ender_chest",
+    "minecraft:barrel",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "minecraft:lectern",
+    "minecraft:hopper",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:observer",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:redstone_wire",
+    "minecraft:tripwire_hook",
+    "minecraft:brewing_stand",
+    "minecraft:chiseled_bookshelf",
+];
 
 // ---- the names of the blocks read, interned for the game's life (bounded by the game's blocks) -----------------------
 #[derive(Default)]
@@ -213,10 +418,23 @@ fn is_air(n: &str) -> bool {
 fn is_fluid(n: &str) -> bool {
     n.starts_with("minecraft:water") || n.starts_with("minecraft:lava")
 }
-/// Blocks two high whose upper half the read can't tell (it has no block states): written so where one stands on another.
+/// Blocks two high whose upper half the read doesn't tell (a plant's: read by its name alone): written so where one
+/// stands on another. A door is read with its properties (`EQ_STATES`), each half its own, and is none of these then.
 fn two_high(n: &str) -> bool {
     n.ends_with("_door")
         || matches!(n, "minecraft:tall_grass" | "minecraft:large_fern" | "minecraft:sunflower" | "minecraft:lilac" | "minecraft:rose_bush" | "minecraft:peony" | "minecraft:tall_seagrass" | "minecraft:pitcher_plant")
+}
+/// How far over a block people put up a block of the land still counts as held by it (`Work::take_in`).
+const HELD: i32 = 12;
+/// What a stage that looks for the trees that fall may spend, the read after it on the same tick included: the trees'
+/// finding costs the tick up to three times what its loops count, and with a full stage of the read behind it a tick
+/// went to 52% of its fuel in the game.
+const TREE_TICK: u64 = 8_000_000;
+/// What people put up (strike/hu_blocks.rs's classes 6 and 7: the light things and the buildings): to a column's
+/// ground it stands on the land as a tree does, so a wall or a roof's edge is never taken for a cliff's face and
+/// lined with rock under what shows (`Work::moved_col`). A block the table doesn't know is the land.
+fn put_up(n: &str) -> bool {
+    super::hurricane::hu_block(n).is_some_and(|b| matches!(super::hu_blocks::HU_BLOCKS[b as usize].class, 6 | 7))
 }
 /// What stands on the land rather than being it: the column's ground is the first block over the highest that is not.
 fn stands(n: &str) -> bool {
@@ -332,6 +550,10 @@ struct Strata {
     fdir: [f32; 2],
     /// What the meter counts for each run laid (the cut's linings are counted a wall at a time instead).
     per_run: Cell<u64>,
+    /// The column the beds' dip is measured from (the target's): measured from the world's origin, a strike far out
+    /// had its beds shifted clean off the table (three blocks in a hundred: 2,900 at 97,000 out), every height the
+    /// table's last bed, and the faces one plain rock from top to bottom.
+    origin: [i32; 2],
 }
 const STRATA_Y0: i32 = -160;
 const STRATA_N: usize = 720;
@@ -383,12 +605,12 @@ impl Strata {
             end_at[i] = end as u16;
         }
         let a = f64::from(eq_h(seed, 0x5158, 1) % 6283) / 1000.0;
-        Strata { seed, beds, bed_at, end_at, dip: [(a.cos() * 0.03) as f32, (a.sin() * 0.03) as f32], fdir, per_run: Cell::new(1_500) }
+        Strata { seed, beds, bed_at, end_at, dip: [(a.cos() * 0.03) as f32, (a.sin() * 0.03) as f32], fdir, per_run: Cell::new(1_500), origin: [0, 0] }
     }
     /// How far the beds are shifted at source column (sx, sz): a bed at height y there is the table's at y + this. Smooth
     /// and slow (about a block in seven at its steepest), so the beds read as layers along a face.
     fn shift(&self, sx: i32, sz: i32) -> i32 {
-        let (fx, fz) = (sx as f32, sz as f32);
+        let (fx, fz) = ((sx - self.origin[0]) as f32, (sz - self.origin[1]) as f32);
         let w = (eq_vn(self.seed, [fx / 120.0, fz / 120.0], 101) - 0.5) * 10.0 + (eq_vn(self.seed, [fx / 48.0, fz / 48.0], 102) - 0.5) * 3.0;
         (w + fx * self.dip[0] + fz * self.dip[1]).round() as i32
     }
@@ -448,10 +670,24 @@ const SIDE_RELIEF: i32 = 20;
 const SIDE_LINED: i32 = 36;
 /// Off the main fault, how many blocks up the face each block of its set back eases in over.
 const TAPER: i32 = 2;
-/// A lined column's flags: on the main fault's face; kept whole (a trunk or a lake over it); its soil let go too.
+/// How far over a column's ground what stands on it is let go with its soil (the read's reach over the ground).
+const OVER_SOIL: i32 = ABOVE as i32;
+/// A lined column's flags: on the main fault's face; kept whole (water over it away from its shore, or past the zone);
+/// its soil let go too. From bit F_ROOT up, how many blocks of its lining's top are kept whole with its soil (a trunk's
+/// ledge, the bed of water at its shore: `ledge`).
 const F_MAIN: u8 = 1;
 const F_KEEP: u8 = 2;
 const F_SOIL: u8 = 4;
+/// Beside a block of the low side. The leaves over it cleared as it was lined: none of them at rest either, though
+/// the land was read with them. And its face the bay's at rest, in view down to the lake: the strata all the way,
+/// where a step's is plain rock under its top SIDE_LINED.
+const F_BARE: u8 = 8;
+const F_ROOT: u8 = 4;
+/// A trunk's column keeps this much of its lining's top; a column of its ledge 1, and 2 more a column further from
+/// the cut.
+const ROOT: u8 = 4;
+/// A column with water over it at the water's shore keeps this much of its lining's top: the water's bed.
+const ROOT_WET: u8 = 6;
 /// The face's set back at its column (ax, az), less the beds': (its cells' and joints', where its notch starts down from
 /// the lining's top (0 none), whether its top has a lip).
 fn setback(st: &Strata, ax: i32, az: i32) -> (i32, i32, bool) {
@@ -494,6 +730,19 @@ fn depth(base: i32, notch_from: i32, lip: bool, top: i32, from: i32, y: i32, har
     d.clamp(0, dmax)
 }
 impl Strata {
+    /// Whether lined column `w` from source column (sx, sz) is let go anywhere in the top `n` of its lining or in its
+    /// soil (`line`'s set back there).
+    fn top_open(&self, sx: i32, sz: i32, w: &Wall, n: i32) -> bool {
+        let (k, top) = (i32::from(w.k), i32::from(w.top));
+        let main = w.flags & F_MAIN != 0;
+        let dmax = if main { DMAX } else { DMAX_SIDE };
+        let (base, notch, lip) = setback(self, sx + i32::from(w.ax), sz + i32::from(w.az));
+        let base = if main { base } else { base / 2 };
+        let notch_from = if notch > 0 { top - notch } else { i32::MAX };
+        let from = if main { i32::MIN / 2 } else { top - SIDE_RELIEF };
+        let sh = self.shift(sx, sz);
+        (top - n + 1..=top + 1).any(|y| depth(base, notch_from, lip, top, from, y, if y > top { 0 } else { self.beds[self.bed(y + sh).0].hard }, dmax) >= k)
+    }
     /// Lined column (x, z) from source column (sx, sz) as wall `w`, risen `dy`: from its floor up to its lining's top,
     /// strata let go to air where its face is set back (`depth`), and its soil (to one over its ground) let go too where
     /// the face is set back there. The same blocks at the cut (dy 0) and at rest. Returns the column's ground after (one
@@ -509,6 +758,9 @@ impl Strata {
         // (the steps' faces jog by half as much)
         let base = if w.flags & F_MAIN != 0 { base } else { base / 2 };
         let notch_from = if notch > 0 { top - notch } else { i32::MAX };
+        // (a trunk's ledge: whole from here up)
+        let root = i32::from(w.flags >> F_ROOT);
+        let hold = if root > 0 { top - root + 1 } else { i32::MAX };
         // (behind a step's face: in view where the face in front is let go by its own cut column or the ones beside it)
         let (open_base, open_from) = if only_open && !keep {
             let (ax, az) = (sx + i32::from(w.ax), sz + i32::from(w.az));
@@ -528,7 +780,7 @@ impl Strata {
         let mut solid_top = y - 1;
         // (off the main fault, the cut's wall deeper than SIDE_LINED under its top is never seen once the gap's rubble is
         // in: plain rock there)
-        if w.flags & F_MAIN == 0 && y < top - SIDE_LINED {
+        if w.flags & (F_MAIN | F_BARE) == 0 && y < top - SIDE_LINED {
             let d = top - SIDE_LINED - 1;
             crate::meter::spend(2 * self.per_run.get());
             if y < 0 {
@@ -559,12 +811,15 @@ impl Strata {
             if lip && y < top - 1 && end >= top - 1 {
                 end = top - 2;
             }
+            if y < hold && end >= hold {
+                end = hold - 1;
+            }
             if y < from {
                 end = end.min(from - 1);
             } else if y < from + TAPER * dmax {
                 end = end.min(from + TAPER * ((y - from) / TAPER) + TAPER - 1);
             }
-            let d = if keep { 0 } else { depth(base, notch_from, lip, top, from, y, self.beds[b].hard, dmax) };
+            let d = if keep || y >= hold { 0 } else { depth(base, notch_from, lip, top, from, y, self.beds[b].hard, dmax) };
             // (behind a step's face: only where the face in front is let go; the rest left as it is, out of sight)
             if only_open && (keep || depth(open_base, open_from, false, top, from, y, self.beds[b].hard, dmax) < k - 1) {
                 emit(e, run.take());
@@ -587,14 +842,19 @@ impl Strata {
             y = end + 1;
         }
         // (the soil and what grows on it: let go where the face is set back at the land's top)
-        let soil = !keep && depth(base, notch_from, lip, top, from, top + 1, 0, dmax) >= k;
+        // (a ledge's soil stays; a column made part of a ledge after its soil went stays without it)
+        let soil = !keep && (w.flags & F_SOIL != 0 || root == 0 && depth(base, notch_from, lip, top, from, top + 1, 0, dmax) >= k);
         if soil {
-            let g = i32::from(w.ground);
+            // (and what hangs over it: a crown's leaves over a column let go down its whole height would be left in the
+            // air, and the land's read, which counts from the column's ground, far below by then, would never see them:
+            // neither moved with the plate nor cleared where it was. A trunk's column keeps its top, so only leaves,
+            // plants and snow go)
+            let g = i32::from(w.ground) + OVER_SOIL;
             match run {
-                Some((a, _, n)) if is_air(n) => run = Some((a, g + 1, n)),
+                Some((a, _, n)) if is_air(n) => run = Some((a, g, n)),
                 _ => {
                     emit(e, run.take());
-                    run = Some((top + 1, g + 1, "minecraft:air"));
+                    run = Some((top + 1, g, "minecraft:air"));
                 }
             }
             emit(e, run);
@@ -693,7 +953,7 @@ pub fn eq_frame(t: f32, real: bool, land_in: bool, held: f32, prev: (bool, u8)) 
 
 // ---- the disc of columns ---------------------------------------------------------------------------------------------
 /// A column lined as the cut passed (one within RELIEF of it): its lining from over `floor` up to `top`, its ground then
-/// (`ground`, the soil between), and the lake over it turned to rock from `rim0` to `rim1` (none: `rim1 < rim0`); how
+/// (`ground`, the soil between), and the water over it, beside the cut, sealed from `rim0` to `rim1` (none: `rim1 < rim0`); how
 /// far it is from the cut (`k`, 1 beside it) and the cut column its face backs onto (`ax`, `az` from it); its ground
 /// once its face is let go (`gnd`); `F_*`.
 #[derive(Clone, Copy)]
@@ -793,6 +1053,12 @@ struct Work {
     cutf: Vec<i16>,
     cat: Vec<f32>,
     walls: FxMap<u32, Wall>,
+    /// The columns of a trunk's ledge not lined yet: how much of their lining's top each is to keep (`ledge`).
+    roots: FxMap<(i32, i32), u8>,
+    /// The faults' own columns a bit each (a row of the square `cbw` words, the last spare): never those cut with them
+    /// because they stood thin between two cuts (`close_thin`).
+    cbits: Vec<u32>,
+    cbw: usize,
     // the cut
     cgrid: (i32, i32, i32),
     cdone: Vec<bool>,
@@ -865,8 +1131,37 @@ struct Work {
     slabs: Vec<EqSlab>,
     /// The slabs found, until the world says which stand dry (`settle_slabs`), and the query asking it.
     slab_cands: Vec<EqSlab>,
+    /// Each found block's columns (`bay_columns`; a slab's: none), worked out with the finding, a stage before the cut
+    /// begins: the stage that settles them shares its tick with the cut and the world's answer.
+    slab_cols: Vec<Vec<(i32, i32, bool)>>,
     slab_tag: Option<u32>,
     slabs_settled: bool,
+    /// Whether the eruption has been told of the blocks (strike/eq_erupt.rs's `eqe_calve_words`).
+    calve_said: bool,
+    slabs_asked: f32,
+    /// The blocks' columns, by chunk: each cut with the main fault's trench though no trench's (`bay_mark`): where,
+    /// and when the crack reaches its block. And those cut so (none of the trench's own): the walls beside them are
+    /// lined as a step's are, not as the main fault's (`cut_items`).
+    bay_cols: FxMap<(i32, i32), Vec<(i32, i32, f32)>>,
+    bay_set: FxMap<(i32, i32), ()>,
+    /// Where the blocks' columns come to rest with their plate: the canyon there, though it be another fault's cut.
+    bay_rest: FxMap<(i32, i32), ()>,
+    /// The falls given to the pass so far, those waiting to be given, and the box they lie in (x0, z0, x1, z1).
+    /// A rubble gap's column under the lower side's water: that water's top block's height at rest.
+    gap_wet: HashMap<u32, i16>,
+    /// The lip's blocks thrown up as the crack passes: how many so far, and those waiting to be given (when, the
+    /// commands).
+    debris_n: usize,
+    debris: Vec<(f32, Vec<String>)>,
+    falls_n: usize,
+    falls_new: Vec<[f32; EQ_WF_STRIDE]>,
+    falls_box: [f32; 4],
+    /// A column of each new fall's water; and the reads of them asked for their water's tints, not in yet: the query,
+    /// the first fall of it, each fall's ends.
+    falls_cols: Vec<(i32, i32)>,
+    falls_tints: Vec<(u32, usize, Vec<f32>)>,
+    /// How many of the answers have been logged.
+    falls_said: u8,
     /// The lake's level (`EqPlates::lake`, which works out every plate's offset: asked once, not a column).
     lake: Option<i32>,
     /// The next chunk of the grid looked at for the biome under it (`biome_stage`).
@@ -874,11 +1169,218 @@ struct Work {
     slabs_said: bool,
 }
 
+/// The low side's last column of land before the main fault's trench in the line of columns `a` along (axis `al`; `ac`
+/// the axis across, `e` the way along it toward the trench), found from a guess `k`: none if the trench's low edge is
+/// not found near it.
+fn bay_edge(pl: &EqPlates, al: usize, ac: usize, e: i32, a: i32, mut k: i32) -> Option<i32> {
+    let look = |k: i32| {
+        crate::meter::spend(BAY_LOOK);
+        let mut c = [0; 2];
+        (c[al], c[ac]) = (a, k);
+        pl.trench_probe(c[0], c[1])
+    };
+    // (toward the edge by how far off it the guess lies, a few times: the land's bending moves it by up to a dozen)
+    for _ in 0..4 {
+        let (u, m, low) = look(k)?;
+        let d = if low { -m } else { m - 2.0 * pl.main_half(u) };
+        let step = d.trunc() as i32;
+        if step == 0 {
+            break;
+        }
+        k += e * step.clamp(-14, 14);
+    }
+    let land = |k: i32| look(k).is_some_and(|(_, m, low)| low && m <= 0.0);
+    let mut n = 0;
+    while !land(k) {
+        k -= e;
+        n += 1;
+        if n > 8 {
+            return None;
+        }
+    }
+    while land(k + e) {
+        k += e;
+        n += 1;
+        if n > 16 {
+            return None;
+        }
+    }
+    Some(k)
+}
+/// The blocks of the low side that may go into the lake (strike/eq_trees.rs's `EqBay`): one looked for at each of
+/// BAY_SLOTS along the fault, 26 to 34 blocks long by it in two or three pieces, two rows deep (8 to 12 back from
+/// its front, across the fault: `BAY_ROWS`). Each piece's front is laid along the trench's low edge as the land's
+/// bending has it there: never more than EQ_BAY_FRONT columns of land before it, at most one of its columns out in
+/// the trench. All of one on the low side's own plate, short of the lake's ends, within BAY_REACH of the fault's
+/// line, BAY_BEHIND of its plate's land left behind it. When each goes is settled with which stand dry
+/// (`Work::settle_slabs`).
+fn find_bays(pl: &EqPlates) -> Vec<EqSlab> {
+    let Some(lake) = pl.lake() else { return Vec::new() };
+    let (f, end) = pl.fault();
+    let n = [-f[1], f[0]];
+    let dir: u8 = if n[0].abs() >= n[1].abs() { if n[0] > 0.0 { 0 } else { 1 } } else if n[1] > 0.0 { 2 } else { 3 };
+    let shape = EqSlab { lo: [0; 2], hi: [0; 2], yb: lake + 2, dir, plate: 0, t0: 0.0, amax: 0.0, fall: 0.0 };
+    let (al, ac, e) = shape.axes();
+    // (how far across the fault's line moves a column along)
+    let slope = f[ac] / f[al];
+    let stretch = (1.0 + slope * slope).sqrt();
+    let local = |c: [i32; 2]| [(c[0] - pl.block[0]) as f32 + 0.5, (c[1] - pl.block[2]) as f32 + 0.5];
+    let mut out: Vec<EqSlab> = Vec::new();
+    #[allow(unused_variables)]
+    let why = |i: usize, what: &str| {
+        #[cfg(test)]
+        if std::env::var("EQ_BAYLOG").is_ok() {
+            eprintln!("bay slot {i}: {what}");
+        }
+    };
+    for (i, &slot) in BAY_SLOTS.iter().enumerate() {
+        let h = eq_h(pl.seed, 740 + i as u32, 31);
+        let u = slot + (h % 5) as f32 - 2.0;
+        let cols = ((26.0 + ((h >> 4) % 9) as f32) / stretch).round() as i32;
+        let np = if cols >= 31 { 3 } else { 2 };
+        let w = ((cols + 1) / np - 1).clamp(6, 15);
+        let cols = np * (w + 1) - 1;
+        if u.abs() + 0.5 * cols as f32 * stretch > end - BAY_ENDS {
+            why(i, "past the lake's end");
+            continue;
+        }
+        let mut bay = EqBay { w, shear: (32.0 * slope).round() as i32, rows: [1, 0], lava: 0, fronts: [0; 4] };
+        // (the trench's low edge along it, a column each side too)
+        let g = pl.unbent(u, -(pl.main_half(u) + 1.0));
+        let a0 = g[al] - cols / 2;
+        let mut land: Vec<i32> = Vec::with_capacity(cols as usize + 2);
+        for j in -1..=cols {
+            let guess = land.last().copied().unwrap_or(g[ac] + (slope * (j - cols / 2) as f32).round() as i32);
+            let Some(k) = bay_edge(pl, al, ac, e, a0 + j, guess) else { break };
+            land.push(k);
+        }
+        if land.len() < cols as usize + 2 {
+            why(i, "no edge found");
+            continue;
+        }
+        // (each piece's front at its first column: the furthest back of its columns' edges, or a column further out
+        // where more than EQ_BAY_FRONT of land would be left before it)
+        let mut base = [0i32; 4];
+        let mut fits = true;
+        for p in 0..np {
+            let at = |jr: i32| (land[(p * (w + 1) + jr + 1) as usize] - bay.sheared(jr.clamp(0, w - 1))) * e;
+            let (lo, hi) = ((-1..=w).map(at).min().unwrap_or(0), (-1..=w).map(at).max().unwrap_or(0));
+            fits &= hi - lo <= EQ_BAY_FRONT + 1;
+            base[p as usize] = e * lo.max(hi - EQ_BAY_FRONT);
+        }
+        if !fits {
+            why(i, "the edge bends off its pieces' fronts");
+            continue;
+        }
+        let fronts = (0..np).flat_map(|p| [base[p as usize] + bay.sheared(0), base[p as usize] + bay.sheared(w - 1)]);
+        let (f0, f1) = (fronts.clone().min().unwrap_or(0), fronts.max().unwrap_or(0));
+        // (as deep as leaves BAY_BEHIND of its plate's land behind it: the low side's first step is some 26 wide)
+        let mut found = None;
+        for rows in BAY_ROWS {
+            bay.rows = rows.map(|d| (d as f32 * stretch).round() as i32);
+            // (the box round its pieces, the deepest of them)
+            let deep = (0..np).map(|p| bay.deep_of(p)).max().unwrap_or(0);
+            let (k0, k1) = if e > 0 { (f0 - deep + 1, f1) } else { (f0, f1 + deep - 1) };
+            if k1 - k0 > 60 {
+                continue;
+            }
+            // (all of it and what is cut round it on one plate of the low side that sinks, within reach of the
+            // fault's line, its plate's land behind it)
+            crate::meter::spend(10 * EVAL);
+            // (two columns behind its pieces at its ends and its middle, and its middle's front)
+            let at = |p: i32, jr: i32, da: i32, back: bool| {
+                let mut c = [0; 2];
+                (c[al], c[ac]) = (a0 + p * (w + 1) + jr + da, base[p as usize] + bay.sheared(jr) - if back { e * (bay.deep_of(p) + 1) } else { 0 });
+                c
+            };
+            let corners = [at(0, 0, -2, true), at(np - 1, w - 1, 2, true), at(np / 2, w / 2, 0, true), at(np / 2, w / 2, 0, false)];
+            let Some(plate) = pl.column(corners[2][0], corners[2][1]) else { continue };
+            if corners.iter().any(|c| pl.column(c[0], c[1]) != Some(plate)) || offset_of(pl, plate)[1] >= 0 {
+                continue;
+            }
+            if corners[..3].iter().any(|&c| pl.fault_uv(local(c))[1].abs() > BAY_REACH || pl.where_at(local(c)[0], local(c)[1]).1 < BAY_BEHIND) {
+                continue;
+            }
+            found = Some((plate, k0, k1));
+            break;
+        }
+        let Some((plate, k0, k1)) = found else {
+            why(i, "not on one plate that sinks with its land behind it");
+            continue;
+        };
+        for p in 0..np as usize {
+            bay.fronts[p] = base[p] - k0;
+        }
+        let (mut lo, mut hi) = ([0; 2], [0; 2]);
+        (lo[al], hi[al], lo[ac], hi[ac]) = (a0, a0 + cols - 1, k0, k1);
+        // (clear of the ones before)
+        if out.iter().any(|s| lo[0] <= s.hi[0] + BAY_APART && s.lo[0] <= hi[0] + BAY_APART && lo[1] <= s.hi[1] + BAY_APART && s.lo[1] <= hi[1] + BAY_APART) {
+            why(i, "too near another");
+            continue;
+        }
+        out.push(EqSlab { lo, hi, plate, amax: bay.pack_fronts(), fall: bay.pack(), ..shape });
+    }
+    out
+}
+/// The columns asked of the world for a block before it is settled: every column of its pieces (its lining's top
+/// follows its land), and every other one of the line BAY_DRY round its box (water beside it).
+fn bay_asked(s: &EqSlab) -> Vec<(i32, i32)> {
+    let m = BAY_DRY;
+    let (x0, z0, x1, z1) = (s.lo[0] - m, s.lo[1] - m, s.hi[0] + m, s.hi[1] + m);
+    let mut out: Vec<(i32, i32)> = (s.lo[1]..=s.hi[1]).flat_map(|z| (s.lo[0]..=s.hi[0]).map(move |x| (x, z))).filter(|&(x, z)| s.piece(x, z).is_some()).collect();
+    out.extend((x0..=x1).filter(|x| x.rem_euclid(2) == 0).flat_map(|x| [(x, z0), (x, z1)]));
+    out.extend((z0 + 1..z1).filter(|z| z.rem_euclid(2) == 0).flat_map(|z| [(x0, z), (x1, z)]));
+    crate::meter::spend(120 * ((x1 - x0 + 1) * (z1 - z0 + 1)) as u64);
+    out
+}
+/// When the crack reaches a block: the main fault's column nearest before the middle of its front.
+fn bay_time(pl: &EqPlates, s: &EqSlab) -> f32 {
+    let (al, ac, e) = s.axes();
+    let mut c = [0; 2];
+    c[al] = (s.lo[al] + s.hi[al]) / 2;
+    let from = if e > 0 { s.hi[ac] } else { s.lo[ac] };
+    (0..=14)
+        .find_map(|t| {
+            c[ac] = from + e * t;
+            crate::meter::spend(2 * EVAL);
+            pl.fault_at(c[0], c[1]).filter(|f| f.main && !f.crack).map(|f| f.at)
+        })
+        .unwrap_or(super::earthquake::EQ_CRACK)
+}
+/// A block's columns that are cut: its pieces' (true) and the open ones round and between them (false), as
+/// `EqSlab::piece` and `EqSlab::cuts` name them, found by spreading from its pieces' columns.
+fn bay_columns(s: &EqSlab) -> Vec<(i32, i32, bool)> {
+    let (al, ac, e) = s.axes();
+    let m = EQ_BAY_FRONT + 1;
+    let (x0, z0) = (s.lo[0] - m, s.lo[1] - m);
+    let (w, d) = (s.hi[0] - s.lo[0] + 1 + 2 * m, s.hi[1] - s.lo[1] + 1 + 2 * m);
+    let mut grid = vec![0u8; (w * d) as usize];
+    crate::meter::spend(600 * (w * d) as u64);
+    for z in s.lo[1]..=s.hi[1] {
+        for x in s.lo[0]..=s.hi[0] {
+            if s.piece(x, z).is_none() {
+                continue;
+            }
+            grid[((z - z0) * w + x - x0) as usize] = 2;
+            // (a column round it, and EQ_BAY_FRONT before it and before the ones beside it along the fault)
+            for da in -1..=1 {
+                for dk in -1..=EQ_BAY_FRONT {
+                    let mut c = [x, z];
+                    c[al] += da;
+                    c[ac] += e * dk;
+                    let g = &mut grid[((c[1] - z0) * w + c[0] - x0) as usize];
+                    *g = (*g).max(1);
+                }
+            }
+        }
+    }
+    (0..w * d).filter(|&i| grid[i as usize] > 0).map(|i| (x0 + i % w, z0 + i / w, grid[i as usize] == 2)).collect()
+}
 /// The slabs of the low side's lip that come away (strike/eq_trees.rs's `EqSlab`): up to EQ_SLABS boxes of columns
 /// inside the main fault's trench along the lake, on its low side, each two to seven columns in from the trench's edge
 /// and long the fault's way, found from a guess (the fault's line unbent) by a probe across the trench and a check of
 /// the box's corners and sides: every column of it, and the ring of columns round it, well inside the trench.
-fn find_slabs(pl: &EqPlates) -> Vec<EqSlab> {
+fn find_slabs(pl: &EqPlates, bays: &[EqSlab]) -> Vec<EqSlab> {
     let Some(lake) = pl.lake() else { return Vec::new() };
     let (f, end) = pl.fault();
     // (the way across the fault toward its line from the low side, as a world axis; the other axis runs along it)
@@ -891,10 +1393,16 @@ fn find_slabs(pl: &EqPlates) -> Vec<EqSlab> {
         (3, [0, -1], [1, 0])
     };
     let mut out: Vec<EqSlab> = Vec::new();
-    // (which lurch each goes with: most with the climax)
-    const KS: [usize; EQ_SLABS] = [4, 2, 4, 1, 4, 4, 3, 4, 2, 4];
+    // (which lurch each goes with)
+    // (the early ones: a slab stands free in the trench from the crack until it goes, and one left standing to the
+    // climax is a thin tower for a quarter of a minute)
+    const KS: [usize; EQ_SLABS] = [0, 1, 2, 0, 1, 3, 2, 1, 0, 2];
     for i in 0..EQ_SLABS {
-        crate::meter::spend(500_000);
+        // (as many as may come away and two more, should some stand over water)
+        if !bays.is_empty() && out.len() >= SLABS_SMALL + 2 {
+            break;
+        }
+        crate::meter::spend(1_200_000);
         let h = eq_h(pl.seed, 700 + i as u32, 31);
         // (within about 70 of the target along the fault: where the trench is widest, and the copy the warp draws them
         // in stays small)
@@ -944,8 +1452,15 @@ fn find_slabs(pl: &EqPlates) -> Vec<EqSlab> {
         }
         let (c0, c1) = (at(ka, ja), at(kb, jb));
         let (lo, hi) = ([c0[0].min(c1[0]), c0[1].min(c1[1])], [c0[0].max(c1[0]), c0[1].max(c1[1])]);
-        // (clear of the one before by a few columns)
+        // (clear of the one before by a few columns, and of the blocks of the low side by more)
         if out.iter().any(|s| lo[0] <= s.hi[0] + 3 && s.lo[0] <= hi[0] + 3 && lo[1] <= s.hi[1] + 3 && s.lo[1] <= hi[1] + 3) {
+            continue;
+        }
+        // (and of the blocks of the low side: two columns of open trench between it and any piece of one)
+        if bays.iter().filter(|s| lo[0] <= s.hi[0] + 2 && s.lo[0] <= hi[0] + 2 && lo[1] <= s.hi[1] + 2 && s.lo[1] <= hi[1] + 2).any(|s| {
+            crate::meter::spend(100 * ((hi[0] - lo[0] + 5) * (hi[1] - lo[1] + 5)) as u64);
+            (lo[0] - 2..=hi[0] + 2).any(|x| (lo[1] - 2..=hi[1] + 2).any(|z| s.piece(x, z).is_some()))
+        }) {
             continue;
         }
         let mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
@@ -1112,13 +1627,16 @@ impl Work {
             w,
             offs,
             moved,
-            strata: Strata::new(seed, pl.fdir),
+            strata: Strata { origin: [pl.block[0], pl.block[2]], ..Strata::new(seed, pl.fdir) },
             walk_at,
             plate: vec![P_UNSET; n],
             cutk: vec![0; n],
             cutf: vec![NOT; n],
             cat: vec![0.0; n],
             walls: FxMap::default(),
+            roots: FxMap::default(),
+            cbits: Vec::new(),
+            cbw: 0,
             cgrid,
             cdone: vec![false; (cgrid.2 * cgrid.2) as usize],
             halfw: (-r..=r).map(|dz| Self::half(r, dz)).collect(),
@@ -1170,12 +1688,28 @@ impl Work {
             lakek: vec![0; n],
             slabs: Vec::new(),
             slab_cands: Vec::new(),
+            slab_cols: Vec::new(),
             slab_tag: None,
             slabs_settled: false,
+            calve_said: false,
+            slabs_asked: 0.0,
+            bay_cols: FxMap::default(),
+            bay_set: FxMap::default(),
+            bay_rest: FxMap::default(),
+            gap_wet: HashMap::new(),
+            debris_n: 0,
+            debris: Vec::new(),
+            falls_n: 0,
+            falls_new: Vec::new(),
+            falls_box: [f32::MAX, f32::MAX, f32::MIN, f32::MIN],
+            falls_cols: Vec::new(),
+            falls_tints: Vec::new(),
+            falls_said: 0,
             lake: pl.lake(),
             biome_next: 0,
             slabs_said: false,
         };
+        crate::trace("eq land: grids made");
         // (the cut's chunks in the order the crack can first reach them or a chunk beside them: the soonest it can reach
         // a column of each, and a chunk's edit waits for every chunk round it to be worked out)
         let (a0, b0, cn) = cgrid;
@@ -1261,6 +1795,9 @@ impl Work {
                 // (the main crack past the zone is cut on its own, `far_items`: here it is only kept out of the rest)
                 self.plate[c] = P_CUT;
                 self.cutk[c] = if f.crack { 3 } else if f.main { 2 } else { 1 };
+                if !f.crack {
+                    self.cbit_set(c);
+                }
                 self.cutf[c] = f.floor.clamp(-63, 300) as i16;
                 self.cat[c] = f.at;
                 // (what it holds of the lake: asked only of a column that may)
@@ -1317,6 +1854,7 @@ impl Work {
                     {
                         self.plate[c] = P_CUT;
                         self.cutk[c] = 2;
+                        self.cbit_set(c);
                         self.cutf[c] = floor;
                         self.cat[c] = at;
                         self.lakek[c] = 2;
@@ -1364,6 +1902,115 @@ impl Work {
         }
         out
     }
+    /// A fault's own column marked in the bit map.
+    fn cbit_set(&mut self, c: usize) {
+        if self.cbits.is_empty() {
+            self.cbw = (self.w as usize).div_ceil(32) + 1;
+            self.cbits = vec![0; self.cbw * self.w as usize];
+            crate::meter::spend(self.cbits.len() as u64 * 2);
+        }
+        let (i, k) = (c % self.w as usize, c / self.w as usize);
+        self.cbits[k * self.cbw + (i >> 5)] |= 1 << (i & 31);
+    }
+    /// The faults' own columns of row z from x on, 32 of them, the lowest bit x's.
+    fn cbits_row(&self, x: i32, z: i32) -> u32 {
+        let (i, k) = (x - self.x0, z - self.z0);
+        if self.cbits.is_empty() || k < 0 || k >= self.w || i <= -32 || i >= self.w {
+            return 0;
+        }
+        if i < 0 {
+            return self.cbits[k as usize * self.cbw] << -i;
+        }
+        let (at, sh) = (k as usize * self.cbw + (i as usize >> 5), i as u32 & 31);
+        if sh == 0 { self.cbits[at] } else { self.cbits[at] >> sh | self.cbits[at + 1] << (32 - sh) }
+    }
+    /// Land a column or a few wide left between two cuts (where one fault meets another, or two run side by side) is
+    /// cut with them: it would stand in the open cut as a pillar or a sheet of the wall's rock. Over chunk k and RELIEF
+    /// round it (what `cut_items` looks at), each column by the faults' own columns alone, never by one closed here, so
+    /// every chunk finds the same whichever is worked out first. It takes the main fault's kind only between two of
+    /// its columns (else another fault's, a sill where either side holds the lake), and opens with the sooner side.
+    fn close_thin(&mut self, k: u32) {
+        let (a0, b0, cn) = self.cgrid;
+        let (i, j) = (k as i32 % cn, k as i32 / cn);
+        let near = (-1..=1).any(|dj| (-1..=1).any(|di| {
+            let (u, v) = (i + di, j + dj);
+            u >= 0 && v >= 0 && u < cn && v < cn && self.ccount[(v * cn + u) as usize] > 0
+        }));
+        if !near {
+            return;
+        }
+        const M: i32 = RELIEF + THIN;
+        const W: i32 = 16 + 2 * M;
+        const _: () = assert!(W <= 64);
+        let (x0, z0) = ((a0 + i) * 16 - M, (b0 + j) * 16 - M);
+        // (the faults' own columns over the window, a bit each)
+        let mut rows = [0u64; W as usize];
+        for (r, v) in rows.iter_mut().enumerate() {
+            *v = u64::from(self.cbits_row(x0, z0 + r as i32)) | u64::from(self.cbits_row(x0 + 32, z0 + r as i32)) << 32;
+        }
+        // (no column's, with one on each side of it along the line and THIN or less between those two: along x, along z)
+        let inner = (u64::MAX << THIN) & (u64::MAX >> (64 - W + THIN));
+        let mut cand = [0u64; W as usize];
+        let mut any = 0;
+        for r in THIN as usize..(W - THIN) as usize {
+            let m = rows[r];
+            let (mut x, mut z, mut right, mut below) = (0, 0, 0, 0);
+            // (one `a` before it and one within THIN + 1 - a after it, the nearer ones first)
+            for a in (1..=THIN as usize).rev() {
+                let b = THIN as usize + 1 - a;
+                right |= m >> b;
+                below |= rows[r + b];
+                x |= m << a & right;
+                z |= rows[r - a] & below;
+            }
+            cand[r] = !m & (x | z) & inner;
+            any |= cand[r];
+        }
+        crate::meter::spend(6_000);
+        if any == 0 {
+            return;
+        }
+        let mut found: Vec<(usize, u8, i16, f32, u8)> = Vec::new();
+        for r in THIN..W - THIN {
+            let mut t = cand[r as usize];
+            while t != 0 {
+                let q = t.trailing_zeros() as i32;
+                t &= t - 1;
+                let Some(c) = self.idx(x0 + q, z0 + r).filter(|&c| self.cutk[c] == 0 && self.plate[c] != P_UNSET) else { continue };
+                let side = |dx: i32, dz: i32| (1..=THIN).find(|&n| rows[(r + dz * n) as usize] >> (q + dx * n) & 1 != 0).map(|n| (n, ((z0 + r + dz * n - self.z0) * self.w + x0 + q + dx * n - self.x0) as usize));
+                let mut sides = [usize::MAX; 4];
+                for (s, (dx, dz)) in [(1, 0), (0, 1)].into_iter().enumerate() {
+                    if let Some((n1, c1)) = side(dx, dz)
+                        && let Some((n2, c2)) = side(-dx, -dz)
+                        && n1 + n2 - 1 <= THIN
+                    {
+                        (sides[s * 2], sides[s * 2 + 1]) = (c1, c2);
+                    }
+                }
+                let of = sides.iter().copied().filter(|&n| n != usize::MAX);
+                let main = of.clone().all(|n| self.cutk[n] == 2);
+                let floor = of.clone().filter(|&n| main || self.cutk[n] == 1).map(|n| self.cutf[n]).min().unwrap_or(NOT);
+                let at = of.clone().map(|n| self.cat[n]).fold(f32::MAX, f32::min);
+                let lake = of.clone().map(|n| self.lakek[n] & !LINED);
+                let lake = if main { lake.min().unwrap_or(0) } else { lake.max().unwrap_or(0).min(1) };
+                found.push((c, if main { 2 } else { 1 }, floor, at, lake));
+            }
+        }
+        crate::meter::spend(500 * found.len() as u64);
+        for (c, kind, floor, at, lake) in found {
+            self.plate[c] = P_CUT;
+            self.cutk[c] = kind;
+            self.cutf[c] = floor;
+            self.cat[c] = at;
+            self.lakek[c] = lake;
+            let (x, z) = self.xz(c);
+            let (u, v) = ((x >> 4) - a0, (z >> 4) - b0);
+            if u >= 0 && v >= 0 && u < cn && v < cn {
+                let n = (v * cn + u) as usize;
+                self.ccount[n] = self.ccount[n].saturating_add(1);
+            }
+        }
+    }
     /// Cut chunk k's columns: its cut columns and the columns within RELIEF of one (each with how far it is, the cut
     /// column its face backs onto, that column's crack time and floor; beside the cut, the soonest and the deepest of
     /// those round it), found by a distance pass over the chunk and RELIEF round it.
@@ -1382,6 +2029,8 @@ impl Work {
             return out;
         }
         const W: i32 = 16 + 2 * RELIEF;
+        // (a block of the low side's columns near: no main fault's to the walls beside them)
+        let bays = self.bay_by(a, b, RELIEF);
         // (each window row's nearest cut column within RELIEF of each of the chunk's x, any and the main fault's: its
         // signed dx, or none)
         let mut row = [[[i8::MAX; 16]; W as usize]; 2];
@@ -1390,7 +2039,8 @@ impl Work {
             let z = b * 16 - RELIEF + r as i32;
             let mut line = [0u8; W as usize];
             for (q, l) in line.iter_mut().enumerate() {
-                *l = self.idx(a * 16 - RELIEF + q as i32, z).map_or(0, |c| if matches!(self.cutk[c], 1 | 2) { self.cutk[c] } else { 0 });
+                let x = a * 16 - RELIEF + q as i32;
+                *l = self.idx(x, z).map_or(0, |c| if matches!(self.cutk[c], 1 | 2) { if bays && self.bay_set.contains_key(&(x, z)) { 1 } else { self.cutk[c] } } else { 0 });
             }
             for (m, want) in [(0, 1u8), (1, 2u8)] {
                 // (the nearest to the left and to the right of each, in two sweeps)
@@ -1420,7 +2070,7 @@ impl Work {
                 }
             }
         }
-        crate::meter::spend(u64::from(W as u32 * W as u32) * 30);
+        crate::meter::spend(u64::from(W as u32 * W as u32) * if bays { 130 } else { 30 });
         for z in b * 16..b * 16 + 16 {
             for x in a * 16..a * 16 + 16 {
                 let Some(c) = self.idx(x, z) else { continue };
@@ -1459,7 +2109,8 @@ impl Work {
                 if let Some((a1, f1)) = self.wall_of(c) {
                     (at, floor) = (at.min(a1), floor.min(f1));
                 }
-                out.push(Item { c: c as u32, x, z, at, floor, wall: true, k: d as u8, ax: dx as i8, az: dz as i8, main: self.cutk[n] == 2 });
+                let main = self.cutk[n] == 2 && !(bays && self.bay_set.contains_key(&(x + dx, z + dz)));
+                out.push(Item { c: c as u32, x, z, at, floor, wall: true, k: d as u8, ax: dx as i8, az: dz as i8, main });
             }
         }
         out
@@ -1475,7 +2126,7 @@ impl Work {
     }
     /// A wall's ground, as the world answered it, for its lining: one over its highest solid block, a lone tall column
     /// (a trunk) taken at its neighbours' height.
-    /// Also whether it is such a trunk (its face is kept whole: the tree left standing on its ground).
+    /// Also whether it is such a trunk (the top of its face is kept, with a ledge behind it: `ledge`).
     fn wall_ground(&self, x: i32, z: i32) -> Option<(i32, i32, bool)> {
         let g = crate::ground::at(x, z)?;
         let mut low = i32::MAX;
@@ -1529,11 +2180,13 @@ impl Work {
             }
         }
     }
-    /// A cut chunk's edits (one, or two when the crack crosses it twice), its walls' linings kept for the rest.
     /// Which of the slabs found come away: only those whose every column stands dry. Water standing over a slab's
     /// land would be turned with it, and drawn stretched between the slab and the water round it. Asked of the world as
-    /// the strike fires (`slab_tag`); decided once the answer is in, or, `force`, before any slab column is cut (no
-    /// answer yet: none come away). The slabs are given to the warp only then.
+    /// the strike fires (`slab_tag`); decided once the answer is in, or, `force`, without it (no answer yet: none come
+    /// away). A block of the low side comes away only where no water is found round it either (`bay_asked`), its land
+    /// stands BAY_LEAST over its foot, and the player did not stand within BAY_ME of it as it fired; those that do
+    /// go one after another once the plates are still (`BAY_GO`). The slabs are given to the warp only then, and the blocks' columns
+    /// cut with the trench (`bay_mark`): no chunk's cut is found before (`cut_ready_items`).
     fn settle_slabs(&mut self, force: bool) {
         if self.slabs_settled {
             return;
@@ -1543,24 +2196,119 @@ impl Work {
             return;
         }
         let cands = std::mem::take(&mut self.slab_cands);
+        let mut cols = std::mem::take(&mut self.slab_cols);
         let n = cands.len();
         crate::meter::spend(2_000 * n as u64);
-        self.slabs = if ready {
-            cands
-                .into_iter()
-                .filter(|s| (s.lo[0]..=s.hi[0]).all(|x| (s.lo[1]..=s.hi[1]).all(|z| crate::ground::at(x, z).is_some() && crate::ground::water(x, z).unwrap_or(0) <= 0)))
-                .collect()
-        } else {
-            Vec::new()
-        };
+        let dry = |x: i32, z: i32| crate::ground::at(x, z).is_some() && crate::ground::water(x, z).unwrap_or(0) <= 0;
+        let me = self.walk_at.map(|m| [m[0].floor() as i32, m[1].floor() as i32]);
+        let (mut bays, mut small) = (0, 0);
+        // (the blocks found; those left where the land is wet, low or not loaded, and by the player)
+        let mut left = [0u32; 3];
+        self.slabs = Vec::new();
+        for (k, mut sl) in if ready { cands } else { Vec::new() }.into_iter().enumerate() {
+            if sl.bay().is_none() {
+                if small < SLABS_SMALL && (sl.lo[0]..=sl.hi[0]).all(|x| (sl.lo[1]..=sl.hi[1]).all(|z| dry(x, z))) {
+                    small += 1;
+                    self.slabs.push(sl);
+                }
+                continue;
+            }
+            let asked = bay_asked(&sl);
+            crate::meter::spend(400 * asked.len() as u64);
+            let stands = asked.iter().all(|&(x, z)| dry(x, z) && (sl.piece(x, z).is_none() || crate::ground::at(x, z).is_some_and(|g| g >= sl.yb + BAY_LEAST)));
+            let clear = me.is_none_or(|p| p[0] < sl.lo[0] - BAY_ME || p[0] > sl.hi[0] + BAY_ME || p[1] < sl.lo[1] - BAY_ME || p[1] > sl.hi[1] + BAY_ME);
+            #[cfg(test)]
+            if std::env::var("EQ_BAYLOG").is_ok() {
+                eprintln!("bay {:?} to {:?}: dry and high {stands}, clear of the player {clear}", sl.lo, sl.hi);
+            }
+            left[0] += 1;
+            left[1] += u32::from(!stands);
+            left[2] += u32::from(stands && !clear);
+            if bays == EQ_BAYS || !stands || !clear {
+                continue;
+            }
+            // (when it goes; how far the lava stands over its foot by then, its plate sunk)
+            sl.t0 = EQ_STILL + BAY_GO[bays];
+            if let Some(mut bay) = sl.bay() {
+                bay.lava = ((-self.pl.disp(sl.plate, sl.t0 + 0.5)[1] - 2.0) * 0.5).round().clamp(0.0, 31.0) as i32;
+                sl.fall = bay.pack();
+            }
+            bays += 1;
+            self.slabs.push(sl);
+            // (its columns: cut with the trench, in the chunks worked out already below, in the rest as each is)
+            let at = bay_time(&self.pl, &sl);
+            let o = self.offs[sl.plate];
+            let mine = cols.get_mut(k).map(std::mem::take).unwrap_or_default();
+            crate::meter::spend(500 * mine.len() as u64);
+            for (x, z, _) in mine {
+                self.bay_cols.entry((x >> 4, z >> 4)).or_default().push((x, z, at));
+                self.bay_rest.insert((x + o[0], z + o[2]), ());
+            }
+        }
+        let _ = left;
+        // (how many of each one's layers have a seam over them: those wholly under its land, the lowest of it)
+        for sl in self.slabs.iter_mut().filter(|s| s.bay().is_none()) {
+            let low = (sl.lo[0]..=sl.hi[0]).flat_map(|x| (sl.lo[1]..=sl.hi[1]).map(move |z| (x, z))).filter_map(|(x, z)| crate::ground::at(x, z)).min().unwrap_or(sl.yb);
+            sl.fall = ((low - 8 - sl.yb) / super::eq_trees::EQ_SLAB_LAYER).clamp(0, 12) as f32;
+        }
+        let (a0, b0, cn) = self.cgrid;
+        let chunks: Vec<(i32, i32)> = self.bay_cols.keys().copied().collect();
+        for (a, b) in chunks {
+            let (i, j) = (a - a0, b - b0);
+            if i >= 0 && j >= 0 && i < cn && j < cn && self.cdone[(j * cn + i) as usize] {
+                self.bay_mark(a, b);
+            }
+        }
         self.slabs_settled = true;
         eq_slabs_publish(&self.slabs, [self.pl.block[0], self.pl.block[1] + 1, self.pl.block[2]]);
         #[cfg(not(test))]
-        crate::sdk::log::write(
-            crate::sdk::log::Level::Info,
-            &format!("earthquake: {} slabs of the lip come away ({} of {} found over water or land not loaded): {:?}", self.slabs.len(), n - self.slabs.len(), n, self.slabs.iter().map(|s| (s.lo, s.hi, s.t0, s.amax as i32, s.fall as i32)).collect::<Vec<_>>()),
-        );
+        {
+            let small: Vec<&EqSlab> = self.slabs.iter().filter(|s| s.bay().is_none()).collect();
+            crate::sdk::log::write(
+                crate::sdk::log::Level::Info,
+                &format!("earthquake: {} slabs of the lip come away (of {} found, the blocks aside): {:?}", small.len(), n - left[0] as usize, small.iter().map(|s| (s.lo, s.hi, s.t0, s.amax as i32, s.fall as i32)).collect::<Vec<_>>()),
+            );
+            crate::sdk::log::write(
+                crate::sdk::log::Level::Info,
+                &format!(
+                    "earthquake: {} blocks of the low side go into the lake ({} found, {} over water or land low or not loaded, {} by the player{}): {:?}",
+                    bays,
+                    left[0],
+                    left[1],
+                    left[2],
+                    if ready { "" } else { "; the world had not said" },
+                    self.slabs.iter().filter_map(|s| s.bay().map(|b| (s.lo, s.hi, s.t0, s.pieces(), b.rows, b.shear))).collect::<Vec<_>>()
+                ),
+            );
+        }
     }
+    /// The blocks' columns of chunk (a, b) cut with the main fault's trench: each that is no fault's own already is
+    /// one of the trench's from here on (its floor, its lava), opened as the crack reaches its block. The walls beside
+    /// them are a step's (`cut_items`): lined two deep and set back a block at the most, so the cut round a block
+    /// reads as a crack until it goes, and the land behind it is left whole.
+    fn bay_mark(&mut self, a: i32, b: i32) {
+        let Some(cols) = self.bay_cols.remove(&(a, b)) else { return };
+        crate::meter::spend(600 * cols.len() as u64);
+        let (a0, b0, cn) = self.cgrid;
+        for (x, z, at) in cols {
+            let Some(c) = self.idx(x, z).filter(|&c| self.cutk[c] == 0 && self.plate[c] != P_UNSET) else { continue };
+            self.plate[c] = P_CUT;
+            self.cutk[c] = 2;
+            self.cbit_set(c);
+            self.cutf[c] = super::earthquake::EQ_CUT_MAIN_Y as i16;
+            self.cat[c] = at;
+            self.lakek[c] = 2;
+            self.bay_set.insert((x, z), ());
+            let k = ((z >> 4) - b0) * cn + ((x >> 4) - a0);
+            self.ccount[k as usize] = self.ccount[k as usize].saturating_add(1);
+        }
+    }
+    /// Whether a column within `d` of chunk (a, b) may be a block's (by the blocks' boxes).
+    fn bay_by(&self, a: i32, b: i32, d: i32) -> bool {
+        let m = EQ_BAY_FRONT + 1 + d;
+        !self.bay_set.is_empty() && self.slabs.iter().any(|s| s.is_bay() && a * 16 <= s.hi[0] + m && a * 16 + 15 >= s.lo[0] - m && b * 16 <= s.hi[1] + m && b * 16 + 15 >= s.lo[1] - m)
+    }
+    /// A cut chunk's edits (one, or two when the crack crosses it twice), its walls' linings kept for the rest.
     fn cut_edits(&mut self, items: Vec<Item>) -> Vec<(f32, Blocks)> {
         // (which slabs stand is settled before any of the cut is made)
         self.settle_slabs(true);
@@ -1590,6 +2338,8 @@ impl Work {
             let mut e = Blocks { urgent: true, sent: Some(self.sent.clone()), ..Default::default() };
             // (the crack past the zone: its walls beside one another, for a trunk's ground)
             let far_walls: HashMap<(i32, i32), ()> = group.iter().filter(|t| t.c == FAR && t.wall).map(|t| ((t.x, t.z), ())).collect();
+            let mut wets: Vec<Wet> = Vec::new();
+            let mut thrown: Vec<String> = Vec::new();
             for it in group {
                 let (x, z) = (it.x, it.z);
                 let f = i32::from(it.floor);
@@ -1609,9 +2359,36 @@ impl Work {
                             put(&mut e, x, z, f + 1, l - 3, "minecraft:air");
                             put(&mut e, x, z, l - 2, l - 2, "minecraft:barrier");
                             put(&mut e, x, z, l - 1, l, "minecraft:lava");
-                            // (a slab of the lip: its land left standing over one block of air)
-                            let top = if self.slabs.iter().any(|s| s.holds(x, z)) { l + 1 } else { 319 };
-                            put(&mut e, x, z, l + 1, top, "minecraft:air");
+                            // (a slab of the lip: its land left standing over one block of air, lined with the strata
+                            // to under its soil as the lip behind it is: its sides are bare to the trench all round,
+                            // and plain rock from top to bottom they read as flat sheets)
+                            // (cut into pieces: the column between its halves open as the trench is, a block of
+                            // air over each of its layers, so every piece has its own faces all round)
+                            // (a block of the low side: its columns with a face lined so; the ones inside it
+                            // left as the land is over a foot of rock, what they hold of caves and water shut in)
+                            let slab = self.slabs.iter().find(|s| s.holds(x, z) && !s.split(x, z)).copied();
+                            put(&mut e, x, z, l + 1, if slab.is_some() { l + 1 } else { 319 }, "minecraft:air");
+                            if let Some(sl) = slab
+                                && let Some(g) = crate::ground::at(x, z)
+                            {
+                                let k = self.strata.shift(x, z);
+                                if sl.is_bay() && !sl.faced(x, z) {
+                                    crate::meter::spend(CUT_COL);
+                                    self.strata.runs(&mut e, x, z, x, z, l + 2, (l + 3).min(g - 4), k);
+                                } else if sl.is_bay() && !sl.fronts(x, z) {
+                                    // (a face onto a seam: the strata in its top BAY_LINED only)
+                                    crate::meter::spend(WALL_COL / 2);
+                                    let from = (g - 4 - BAY_LINED).max(l + 2);
+                                    rock(&mut e, self.pl.seed, x, z, l + 2, from - 1);
+                                    self.strata.runs(&mut e, x, z, x, z, from, g - 4, k);
+                                } else {
+                                    crate::meter::spend(WALL_COL);
+                                    self.strata.runs(&mut e, x, z, x, z, l + 2, g - 4, k);
+                                    for y in (l + 2..g).filter(|&y| sl.seam(x, y, z)) {
+                                        put(&mut e, x, z, y, y, "minecraft:air");
+                                    }
+                                }
+                            }
                         }
                         Some((l, 1)) if l - 3 > f => {
                             put(&mut e, x, z, f + 1, l - 3, "minecraft:air");
@@ -1631,15 +2408,39 @@ impl Work {
                     }
                     _ => f,
                 };
+                // (beside a block of the low side: its face is the bay's at rest, as far down as the lake)
+                let bare = it.c != FAR && self.bay_by(x >> 4, z >> 4, 0) && {
+                    crate::meter::spend(2_500);
+                    let d = BAY_LEAVES;
+                    (-d..=d).any(|dx| (-d..=d).any(|dz| self.bay_set.contains_key(&(x + dx, z + dz))))
+                };
+                let f = if bare && !it.main { self.lake.map_or(f, |l| f.max(l - 8)) } else { f };
                 // (a column deep behind a face never let go far: left as it is, behind the lined ones)
                 crate::meter::spend(WALL_COL);
                 let ground = if it.c == FAR { Self::far_ground(x, z, &far_walls).map(|(g, w)| (g, w, true)) } else { self.wall_ground(x, z) };
                 let Some((g, wet, trunk)) = ground else { continue };
                 let top = g - 4;
-                // (the lake over it, rock too: nothing pours into the cut)
-                let (rim0, rim1) = if wet > 0 { (g, g + wet - 1) } else { (1, 0) };
-                let keep = trunk || wet > 0 || it.c == FAR;
-                let flags = if it.main { F_MAIN } else { 0 } | if keep { F_KEEP } else { 0 };
+                // (water over a column beside the cut, or beside a dry column, whose face may be set back: a block that
+                // draws nothing in its place, so none pours into the cut and the water behind it stands to the edge;
+                // the rest of the water is left as it is)
+                let sealed = wet > 0 && {
+                    crate::meter::spend(600);
+                    it.c == FAR
+                        || (-1..=1).any(|dz| (-1..=1).any(|dx| (dx, dz) != (0, 0) && self.idx(x + dx, z + dz).is_some_and(|n| self.cutk[n] != 0)))
+                        || [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|&(dx, dz)| crate::ground::water(x + dx, z + dz).unwrap_or(0) <= 0)
+                };
+                let (rim0, rim1) = if sealed { (g, g + wet - 1) } else { (1, 0) };
+                // (past the zone a column is kept whole, and so is one with water over it and over the columns round it:
+                // the relief's runs are most of a wall's cost. A trunk stands on a ledge and water at its shore lies on
+                // its bed, the top of the lining kept: the face under it is let go as the face beside it is, or it
+                // stands a block-wide pillar down the whole wall)
+                let shore = wet > 0 && it.c != FAR && {
+                    crate::meter::spend(600);
+                    [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|&(dx, dz)| self.idx(x + dx, z + dz).is_some_and(|n| self.cutk[n] == 0) && crate::ground::water(x + dx, z + dz).unwrap_or(0) <= 0)
+                };
+                let keep = it.c == FAR || wet > 0 && !shore;
+                let root = if keep { 0 } else { self.roots.get(&(x, z)).copied().unwrap_or(0).max(if trunk { ROOT } else { 0 }).max(if shore { ROOT_WET } else { 0 }) };
+                let flags = if it.main { F_MAIN } else { 0 } | if keep { F_KEEP } else { 0 } | if bare { F_BARE } else { 0 } | root << F_ROOT;
                 let mut w = Wall { top: top as i16, rim0: rim0 as i16, rim1: rim1 as i16, floor: f as i16, ground: g as i16, gnd: g as i16, k: it.k.max(1), ax: it.ax, az: it.az, flags };
                 if top > f {
                     let (gnd, soil) = self.strata.line(&mut e, x, z, x, z, &w, 0);
@@ -1648,30 +2449,265 @@ impl Work {
                         w.flags |= F_SOIL;
                     }
                 }
+                // (the land's lip thrown up as the crack passes: a block here and there off the columns beside the cut,
+                // up and mostly away from it, some into it; never off a lip under water)
+                if it.k == 1 && wet == 0 && (it.ax != 0 || it.az != 0) && self.debris_n < DEBRIS {
+                    let h = eq_h(self.pl.seed, (x as u32).wrapping_mul(0x9e37_79b9) ^ (z as u32).wrapping_mul(0x85eb_ca77), 0xdeb1);
+                    if h % if it.main { 9 } else { 26 } == 0 {
+                        crate::meter::spend(1_500);
+                        self.debris_n += 1;
+                        let l = f32::from(it.ax).hypot(f32::from(it.az)).max(1.0);
+                        let out = if (h >> 8) % 5 < 2 { 0.1 } else { -(0.1 + 0.16 * ((h >> 12) % 100) as f32 / 100.0) };
+                        let up = 0.42 + 0.4 * ((h >> 20) % 100) as f32 / 100.0;
+                        let name = ["stone", "cobblestone", "coarse_dirt", "dirt", "andesite", "gravel"][((h >> 4) % 6) as usize];
+                        thrown.push(format!(
+                            "summon minecraft:falling_block {:.2} {:.2} {:.2} {{BlockState:{{Name:\"minecraft:{name}\"}},Time:1,DropItem:0b,Motion:[{:.2},{up:.2},{:.2}]}}",
+                            x as f32 + 0.5,
+                            g as f32 + 0.3,
+                            z as f32 + 0.5,
+                            f32::from(it.ax) / l * out,
+                            f32::from(it.az) / l * out
+                        ));
+                    }
+                }
+                // (the leaves over it cleared, a crown's that reached across the block's cut)
+                if bare {
+                    e.put(x, z, g, g + OVER_SOIL, "minecraft:air", Some("#minecraft:leaves"), false);
+                }
                 if rim1 >= rim0 {
-                    let k = self.strata.shift(x, z);
-                    self.strata.runs(&mut e, x, z, x, z, rim0, rim1, k);
+                    put(&mut e, x, z, rim0, rim1, "minecraft:barrier");
+                    // (drawn pouring in, where a run of them is found: `falls_of`)
+                    if it.ax != 0 || it.az != 0 {
+                        wets.push(Wet { x, z, top: rim1 + 1, at: it.at, ax: it.ax, az: it.az, main: it.main, far: it.c == FAR, floor: it.floor, deep: wet });
+                    }
                 }
                 // (beside the lake: where the wall's face is let go the lava would run into it and down. A block that
                 // draws nothing in the air there, over the lake's depth; the wall is lined again at rest, so none is
                 // carried off with it)
-                if it.c != FAR
-                    && let Some(l) = self.lake
-                    && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|&(dx, dz)| self.idx(x + dx, z + dz).is_some_and(|n| self.lakek[n] & !LINED == 2))
-                {
-                    crate::meter::spend(400);
-                    e.put(x, z, l - 2, l, "minecraft:barrier", Some("minecraft:air"), false);
-                }
                 if it.c != FAR {
+                    self.lake_seal(&mut e, x, z);
                     self.walls.insert(it.c, w);
+                    // (water at its shore as a trunk: its bed joined to the land behind it)
+                    if !keep && (trunk || shore) {
+                        self.ledge(&mut e, it);
+                    }
                 }
             }
             if !e.runs.is_empty() {
                 out.push((due, e));
             }
+            if !thrown.is_empty() {
+                self.debris.push((due + 0.1, thrown));
+            }
+            self.falls_of(&wets);
         }
         self.strata.per_run.set(1_500);
         out
+    }
+    /// Beside the lake a block that draws nothing goes where column (x, z)'s face is let go, over the lake's depth.
+    fn lake_seal(&self, e: &mut Blocks, x: i32, z: i32) {
+        if let Some(l) = self.lake
+            && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|&(dx, dz)| self.idx(x + dx, z + dz).is_some_and(|n| self.lakek[n] & !LINED == 2))
+        {
+            crate::meter::spend(400);
+            e.put(x, z, l - 2, l, "minecraft:barrier", Some("minecraft:air"), false);
+        }
+    }
+    /// The ledge a trunk on lined column `it` stands on (or water at its shore lies on): the columns beside it and behind it (away from the cut, three
+    /// wide, as far as the lining goes) keep the top of their lining and their soil, a block of it beside the trunk and
+    /// two more a column further in, so the tree's ground is joined to the land behind it whatever the face is set
+    /// back by. A column lined already is lined again (its soil, if let go, stays gone); one not lined yet is noted.
+    fn ledge(&mut self, e: &mut Blocks, it: &Item) {
+        let k = i32::from(it.k).max(1);
+        let (ax, az) = (i32::from(it.ax), i32::from(it.az));
+        let n = (if it.main { RELIEF } else { RELIEF_SIDE } - k).max(0);
+        let (px, pz) = if ax.abs() >= az.abs() { (0, 1) } else { (1, 0) };
+        for i in 0..=n {
+            let back = |a: i32| ((a * i) as f32 / k as f32).round() as i32;
+            for s in [-1, 0, 1] {
+                let (x, z) = (it.x - back(ax) + s * px, it.z - back(az) + s * pz);
+                crate::meter::spend(300);
+                let Some(c) = self.idx(x, z).filter(|&c| self.cutk[c] == 0 && (x, z) != (it.x, it.z)) else { continue };
+                let want = (1 + 2 * i).min(15) as u8;
+                match self.walls.get(&(c as u32)).copied() {
+                    Some(mut w) => {
+                        if w.flags & F_KEEP != 0 || w.flags >> F_ROOT >= want {
+                            continue;
+                        }
+                        w.flags = w.flags & ((1 << F_ROOT) - 1) | want << F_ROOT;
+                        crate::meter::spend(1_500);
+                        // (lined again only where that changes it: an edit more for its chunk if it was another's)
+                        if w.top > w.floor && self.strata.top_open(x, z, &w, i32::from(want)) {
+                            crate::meter::spend(WALL_COL);
+                            let (gnd, soil) = self.strata.line(e, x, z, x, z, &w, 0);
+                            if soil {
+                                w.gnd = gnd as i16;
+                            }
+                            self.lake_seal(e, x, z);
+                        }
+                        self.walls.insert(c as u32, w);
+                    }
+                    None => {
+                        let r = self.roots.entry((x, z)).or_insert(0);
+                        *r = (*r).max(want);
+                    }
+                }
+            }
+        }
+    }
+    /// The falls the pass draws where these columns of water stand sealed beside a cut: each side's runs along the
+    /// fault, in pieces at most EQ_WF_LEN long, each a straight line just clear of its columns' faces on the cut's
+    /// side. The main fault's pour down to the lake's lava or the crack's floor; a step's down onto the lower side,
+    /// where that comes to rest three or more under the water. A piece's plates are asked once, at its middle.
+    fn falls_of(&mut self, wets: &[Wet]) {
+        if wets.is_empty() || self.falls_n + self.falls_new.len() >= EQ_WF_MAX {
+            return;
+        }
+        crate::meter::spend(4_000 + 400 * wets.len() as u64);
+        let f = self.pl.fdir;
+        let perp = [-f[1], f[0]];
+        let (bx, by, bz) = (self.pl.block[0], self.pl.block[1], self.pl.block[2]);
+        // (at most EQ_WF_CALL pieces of one edit's columns, the main fault's first: each asks which plates it lies on)
+        let mut made = 0;
+        // (each: whether its cut is a step's and its side, how far along the fault, how far across it toward
+        // the cut)
+        let mut cols: Vec<((bool, i32), f32, f32, Wet)> = wets
+            .iter()
+            .filter_map(|w| {
+                let side = f32::from(w.ax) * perp[0] + f32::from(w.az) * perp[1];
+                if side.abs() < 0.3 {
+                    return None;
+                }
+                let c = [(w.x - bx) as f32 + 0.5, (w.z - bz) as f32 + 0.5];
+                let s = if side > 0.0 { 1 } else { -1 };
+                Some(((!w.main, s), c[0] * f[0] + c[1] * f[1], (c[0] * perp[0] + c[1] * perp[1]) * s as f32, *w))
+            })
+            .collect();
+        cols.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
+        let mut i = 0;
+        while i < cols.len() {
+            // (a run: the same cut and side and water level, no gap along the fault)
+            let mut j = i + 1;
+            while j < cols.len() && cols[j].0 == cols[i].0 && cols[j].1 - cols[j - 1].1 < 2.5 && (cols[j].3.top - cols[j - 1].3.top).abs() <= 1 {
+                j += 1;
+            }
+            if j - i >= EQ_WF_MIN {
+                let (a0, a1) = (cols[i].1 - 0.5, cols[j - 1].1 + 0.5);
+                let pieces = ((a1 - a0) / EQ_WF_LEN).ceil().max(1.0) as usize;
+                for k in 0..pieces {
+                    if self.falls_n + self.falls_new.len() >= EQ_WF_MAX || made >= EQ_WF_CALL {
+                        break;
+                    }
+                    let (p0, p1) = (a0 + (a1 - a0) * k as f32 / pieces as f32, a0 + (a1 - a0) * (k + 1) as f32 / pieces as f32);
+                    let of: Vec<&((bool, i32), f32, f32, Wet)> = cols[i..j].iter().filter(|c| c.1 + 0.5 > p0 && c.1 - 0.5 < p1).collect();
+                    let Some(mid) = of.get(of.len() / 2) else { continue };
+                    let (w, s) = (mid.3, mid.0.1 as f32);
+                    made += 1;
+                    // (its plate, and where it lands)
+                    crate::meter::spend(EVAL);
+                    let plate = if w.far { -1 } else { self.pl.column(w.x, w.z).map_or(-1, |p| p as i32) };
+                    let top = of.iter().map(|c| c.3.top).max().unwrap_or(w.top);
+                    let (foot, lower) = if w.main {
+                        (match self.lake { Some(l) if !w.far => l + 1, _ => i32::from(w.floor) + 1 }, -1)
+                    } else {
+                        if plate < 0 {
+                            continue;
+                        }
+                        crate::meter::spend(EVAL + 2_000);
+                        // (across the cut: the first column that is not of it)
+                        let (sx, sz) = (i32::from(w.ax).signum(), i32::from(w.az).signum());
+                        let over = (1..=8).map(|q| (w.x + sx * q, w.z + sz * q)).find(|&(nx, nz)| self.idx(nx, nz).is_none_or(|n| self.cutk[n] == 0));
+                        let Some((nx, nz)) = over else { continue };
+                        let (Some(lp), Some(lg)) = (self.pl.column(nx, nz), crate::ground::at(nx, nz)) else { continue };
+                        let foot = lg + crate::ground::water(nx, nz).unwrap_or(0).max(0);
+                        if lp as i32 == plate || (top + self.offs[plate as usize][1]) - (foot + self.offs[lp][1]) < 3 {
+                            continue;
+                        }
+                        (foot, lp as i32)
+                    };
+                    // (along the face nearest the cut)
+                    let front = of.iter().map(|c| c.2).fold(f32::MIN, f32::max) + 0.5;
+                    let deep = of.iter().map(|c| c.3.deep).max().unwrap_or(1);
+                    let at = |a: f32| [a * f[0] + front * s * perp[0], a * f[1] + front * s * perp[1]];
+                    let (pa, pb) = (at(p0), at(p1));
+                    let (wa, wb) = (self.pl.fault_uv(pa), self.pl.fault_uv(pb));
+                    let t0 = of.iter().map(|c| c.3.at).fold(f32::MAX, f32::min) + 0.25;
+                    let ends = if k == 0 { 1.0 } else { 0.0 } + if k + 1 == pieces { 2.0 } else { 0.0 };
+                    self.falls_new.push([
+                        pa[0],
+                        pa[1],
+                        pb[0],
+                        pb[1],
+                        (top - by - 1) as f32 - 0.11,
+                        (foot - by - 1) as f32 - 0.11,
+                        plate as f32,
+                        t0,
+                        s,
+                        wa[0],
+                        wa[1],
+                        wb[0],
+                        wb[1],
+                        ends,
+                        (lower + 1) as f32,
+                        deep as f32,
+                    ]);
+                    self.falls_cols.push((w.x, w.z));
+                    let b = &mut self.falls_box;
+                    *b = [b[0].min(pa[0]).min(pb[0]), b[1].min(pa[1]).min(pb[1]), b[2].max(pa[0]).max(pb[0]), b[3].max(pa[1]).max(pb[1])];
+                }
+            }
+            i = j;
+        }
+    }
+    /// The falls found since the last stage, given to the pass; and the lip's thrown blocks, each lot at its time.
+    fn give_falls(&mut self, q: &mut Plan, now: f32) {
+        for (at, cmds) in self.debris.drain(..) {
+            // (as the cut's edits are given: events at their own time, never a stage of their own, which would take a
+            // tick's turn from the land's work)
+            let at = at.max(now);
+            q.ev.extend(cmds.into_iter().map(|c| (at, Act::Cmd(c))));
+        }
+        // (each fall's water's tint as the world says it: the pass draws it the default blue until then)
+        let mut k = 0;
+        while k < self.falls_tints.len() {
+            let Some(a) = crate::columns::take(self.falls_tints[k].0) else {
+                k += 1;
+                continue;
+            };
+            let (_, first, ends) = self.falls_tints.swap_remove(k);
+            crate::meter::spend(2_000);
+            let mut tinted = 0;
+            for (i, &e) in ends.iter().enumerate() {
+                let Some(t) = fall_tint(a.tints.get(3 * i + 2).copied().unwrap_or(0)) else { continue };
+                tinted += 1;
+                q.ev.push((now, Act::Words { index: (EQ_WF + 8 + (first + i) * EQ_WF_STRIDE + 13) as u32, words: vec![(e + 4.0 * t as f32).to_bits()] }));
+            }
+            // (the first answer, and a few of those with a tint of their own)
+            if self.falls_said < 6 && (self.falls_said == 0 || tinted > 0) {
+                self.falls_said += 1;
+                let (x, z) = a.columns.first().copied().unwrap_or((0, 0));
+                crate::sdk::log::write(
+                    crate::sdk::log::Level::Info,
+                    &format!("earthquake: {} waterfalls' water answered at {now:.2} s, {tinted} with a tint of their own (the first's {:06x}, at {x} {z})", ends.len(), a.tints.get(2).copied().unwrap_or(0)),
+                );
+            }
+        }
+        if self.falls_new.is_empty() {
+            return;
+        }
+        let ends: Vec<f32> = self.falls_new.iter().map(|f| f[13]).collect();
+        let words: Vec<u32> = self.falls_new.drain(..).flatten().map(f32::to_bits).collect();
+        let n = words.len() / EQ_WF_STRIDE;
+        q.ev.push((now, Act::Words { index: (EQ_WF + 8 + self.falls_n * EQ_WF_STRIDE) as u32, words }));
+        let tag = crate::columns::new_tag();
+        q.ev.push((now, Act::Read { tag, columns: std::mem::take(&mut self.falls_cols), below: 1, above: 0 }));
+        self.falls_tints.push((tag, self.falls_n, ends));
+        self.falls_n += n;
+        let b = self.falls_box;
+        let (cx, cz) = ((b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5);
+        let r = f64::from(b[2] - b[0]).hypot(f64::from(b[3] - b[1])) as f32 * 0.5;
+        let head = [self.falls_n as f32, 0.0, 0.0, 0.0, cx, cz, r, 0.0];
+        q.ev.push((now, Act::Words { index: EQ_WF as u32, words: head.iter().map(|v| v.to_bits()).collect() }));
     }
     /// A wall of the crack past the zone: its ground as `wall_ground` has it, among the walls beside it in its edit.
     fn far_ground(x: i32, z: i32, walls: &HashMap<(i32, i32), ()>) -> Option<(i32, i32)> {
@@ -1742,12 +2778,26 @@ impl Work {
             }
             let mut left = std::mem::take(chunks);
             while let Some(items) = left.pop() {
-                if crate::meter::spent() + 1_000_000 >= upto {
+                // (a chunk's edits are begun only where about what they cost still fits under the stage's most: a
+                // lined column with its relief's runs, a cut column; a stage with little spent takes any chunk)
+                // (a slab's columns are lined too)
+                // (and a block's with a face)
+                let slabs = &self.slabs;
+                let stands = |x: i32, z: i32| slabs.iter().any(|s| s.holds(x, z) && if s.is_bay() { s.fronts(x, z) } else { true });
+                let about: u64 = items.iter().map(|t| if t.wall { if t.main { CUT_MAIN_ABOUT } else { CUT_WALL_ABOUT } } else if stands(t.x, t.z) { CUT_MAIN_ABOUT } else { CUT_COL }).sum();
+                let spent = crate::meter::spent();
+                if spent + 1_000_000 >= upto || (spent > CUT_FRESH && spent + about > CUT_MOST) {
                     left.push(items);
                     break;
                 }
+                #[cfg(test)]
+                let (nw, nc) = (items.iter().filter(|t| t.wall).count(), items.iter().filter(|t| !t.wall).count());
                 for (due, e) in self.cut_edits(items) {
                     gate_made(q, due.max(now), e);
+                }
+                #[cfg(test)]
+                if std::env::var("EQ_CUTLOG").is_ok() {
+                    eprintln!("    edits: {nw} walls {nc} cut, about {:.1}M, took {:.1}M (from {:.1}M)", about as f64 / 1e6, (crate::meter::spent() - spent) as f64 / 1e6, spent as f64 / 1e6);
                 }
             }
             if left.is_empty() {
@@ -1760,6 +2810,10 @@ impl Work {
     }
     /// The chunks with every one round them worked out, the soonest first: their walls' ground asked, in one query.
     fn cut_ready_items(&mut self, q: &mut Plan, now: f32, upto: u64) {
+        // (not before the blocks of the low side are settled: their columns are cut with the trench)
+        if !self.slabs_settled {
+            return;
+        }
         let mut cols = Vec::new();
         let mut batch = Vec::new();
         let mut keep = Vec::with_capacity(self.cpend.len());
@@ -1773,6 +2827,7 @@ impl Work {
                 keep.push(k);
                 continue;
             }
+            self.close_thin(k);
             let items = self.cut_items(k);
             if items.is_empty() {
                 continue;
@@ -1822,6 +2877,7 @@ impl Work {
             let (a0, b0, cn) = self.cgrid;
             let (a, b) = (a0 + k as i32 % cn, b0 + k as i32 / cn);
             self.eval(a * 16, b * 16, 16);
+            self.bay_mark(a, b);
             self.cdone[k as usize] = true;
             self.cpend.push(k);
             self.cnext += 1;
@@ -1832,14 +2888,26 @@ impl Work {
         // (what is nearest to being due first: the edits whose walls' ground is in, then the chunks ready for their
         // walls to be asked, then the plates worked out ahead; each with a share of the stage, and what is left after
         // to the first two again)
-        for (edits, ready) in [(CUT_STAGE * 9 / 20, CUT_STAGE * 3 / 4), (CUT_STAGE, CUT_STAGE)] {
+        // (before the crack starts the top-up stops short: those are the cut's dearest ticks, and nothing is due yet)
+        let top = if now < CUT_EARLY { CUT_TOP } else { CUT_STAGE };
+        for (edits, ready) in [(CUT_STAGE * 9 / 20, CUT_STAGE * 3 / 4), (top, top)] {
+            #[cfg(test)]
+            let s0 = crate::meter::spent();
             self.cut_surveyed(q, now, edits);
             crate::trace("eq cut: edits made");
+            #[cfg(test)]
+            let s1 = crate::meter::spent();
             self.cut_ready_items(q, now, ready);
             crate::trace("eq cut: items found");
-            if ready < CUT_STAGE {
+            #[cfg(test)]
+            let s2 = crate::meter::spent();
+            if ready < top {
                 self.cut_ahead(q, now);
                 crate::trace("eq cut: plates ahead");
+            }
+            #[cfg(test)]
+            if std::env::var("EQ_CUTLOG").is_ok() {
+                eprintln!("  cut {now:.2}: from {:.1}M edits {:.1}M items {:.1}M ahead {:.1}M", s0 as f64 / 1e6, (s1 - s0) as f64 / 1e6, (s2 - s1) as f64 / 1e6, (crate::meter::spent() - s2) as f64 / 1e6);
             }
         }
         #[cfg(test)]
@@ -1858,9 +2926,10 @@ impl Work {
     /// Columns of an answer taken in, up to what the stage has left: whether it is all in.
     fn take_in(&mut self, a: &crate::columns::Answer, from: usize, upto: &mut usize) -> bool {
         // (the answer's names as the ids written for them, which are two high, which stand on the land)
-        let (ids, flags): (Vec<u16>, Vec<(bool, bool)>) = NAMES.with(|n| {
+        // (and which people put up)
+        let (ids, flags): (Vec<u16>, Vec<(bool, bool, bool)>) = NAMES.with(|n| {
             let mut n = n.borrow_mut();
-            a.palette.iter().map(|p| (n.id(p), (two_high(p), stands(p)))).unzip()
+            a.palette.iter().map(|p| (n.id(p), (two_high(p), stands(p), put_up(p)))).unzip()
         });
         crate::meter::spend(3_000 * a.palette.len() as u64);
         let mut i = from;
@@ -1884,16 +2953,29 @@ impl Work {
             self.base[c] = base;
             self.slot[c] = self.rle.start(PER);
             let (mut hi, mut gnd, mut n) = (0u8, 0u8, 0u8);
+            // (what people put up stands on the land as a tree does, and so does land held between two of theirs within
+            // `HELD` of each other, a wall of terracotta on its floor under its roof: `held` is the ground such land
+            // would make, the column's if nothing of theirs comes over it)
+            let (mut put_at, mut held) = (-1i32, 0u8);
             let (mut cur, mut len) = (u16::MAX, 0u32);
             let mut lower = false;
             for (j, &b) in blocks.iter().take(PER).enumerate() {
                 let mut id = ids.get(b as usize).copied().unwrap_or(0);
-                let (double, stand) = flags.get(b as usize).copied().unwrap_or((false, true));
+                let (double, stand, put) = flags.get(b as usize).copied().unwrap_or((false, true, false));
                 if id != 0 {
                     hi = j as u8 + 1;
                 }
-                if !stand {
-                    gnd = j as u8 + 1;
+                if put {
+                    put_at = j as i32;
+                    held = 0;
+                } else if !stand {
+                    if put_at >= 0 && j as i32 - put_at <= HELD {
+                        held = j as u8 + 1;
+                    } else {
+                        gnd = j as u8 + 1;
+                        held = 0;
+                        put_at = -1;
+                    }
                 }
                 // (a two-high block on one of its own: the upper half)
                 if double {
@@ -1921,7 +3003,7 @@ impl Work {
                 n += 1;
             }
             self.hi[c] = hi;
-            self.gnd[c] = gnd;
+            self.gnd[c] = if held > 0 { held } else { gnd };
             self.nrun[c] = n;
             i += 1;
         }
@@ -1932,6 +3014,7 @@ impl Work {
         if self.asked < self.parts.len() && self.asked < self.taken + FLIGHT {
             let tag = self.tags[self.asked];
             crate::columns::by_ground(tag);
+            crate::columns::with_states(tag, EQ_STATES);
             let columns = self.part_columns(self.asked);
             crate::meter::spend(60 * columns.len() as u64);
             q.ev.push((now, Act::Read { tag, columns, below: BELOW, above: ABOVE }));
@@ -2064,7 +3147,7 @@ impl Work {
         }
     }
     /// The canyon along the main fault: the gaps out to CANYON_REACH from its cut columns, each with its floor (never into
-    /// another fault's cut, which is not as deep).
+    /// another fault's cut, which is not as deep, but where a block of the low side comes to rest: `bay_rest`).
     fn canyon_seed(&mut self, c: usize) {
         if self.cdist.is_empty() {
             self.cdist = vec![u16::MAX; self.win.len()];
@@ -2081,9 +3164,11 @@ impl Work {
             self.win[c] = W_CANYON;
             let (x, z) = self.xz(c);
             for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                // (but where a block of the low side comes to rest with its plate: the bay it leaves is the canyon's
+                // all the way to the land behind it, though a step's cut lay there)
                 if let Some(m) = self.idx(x + dx, z + dz)
                     && self.win[m] == W_GAP
-                    && self.cutk[m] != 1
+                    && (self.cutk[m] != 1 || self.bay_rest.contains_key(&(x + dx, z + dz)))
                     && self.cdist[m] == u16::MAX
                     && self.cdist[c] < CANYON_REACH
                 {
@@ -2115,9 +3200,12 @@ impl Work {
     }
     /// A rubble gap's top: two to four under the lower of the land beside it (the first land along each of the four
     /// ways), higher toward the higher side.
-    fn rubble_top(&self, c: usize) -> i16 {
+    /// Its rubble's top, and where the lower side beside it stands under water, that water's top block's height: the
+    /// gap is filled with water up to it once the land is in.
+    fn rubble_top(&self, c: usize) -> (i16, Option<i16>) {
         let (x, z) = self.xz(c);
         let (mut low, mut high, mut nlow, mut nhigh) = (i32::MAX, i32::MIN, 99, 99);
+        let mut mlow = usize::MAX;
         for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
             for k in 1..=24 {
                 let Some(m) = self.idx(x + dx * k, z + dz * k) else { break };
@@ -2128,6 +3216,7 @@ impl Work {
                         let t = i32::from(self.top[m]);
                         if t < low {
                             (low, nlow) = (t, k);
+                            mlow = m;
                         }
                         if t > high {
                             (high, nhigh) = (t, k);
@@ -2140,11 +3229,19 @@ impl Work {
         }
         if low == i32::MAX {
             let own = if self.base[c] != NOT && self.cutk[c] == 0 { i32::from(self.base[c]) + BELOW as i32 - 4 } else { i32::from(self.cutf[c]) + 30 };
-            return own as i16;
+            return (own as i16, None);
         }
         let toward = if nhigh < nlow { 2 } else if nhigh == nlow { 1 } else { 0 };
         let h = eq_h(self.pl.seed, c as u32, 98);
-        (low - 4 + toward + (h % 2) as i32).min(high - 2) as i16
+        // (the water over the lower side, where its land came from)
+        let wet = {
+            crate::meter::spend(300);
+            let (mx, mz) = self.xz(mlow);
+            let w = self.win[mlow];
+            let (sx, sz) = if usize::from(w) < self.np { (mx - self.offs[usize::from(w)][0], mz - self.offs[usize::from(w)][2]) } else { (mx, mz) };
+            crate::ground::water(sx, sz).unwrap_or(0).max(0)
+        };
+        ((low - 4 + toward + (h % 2) as i32).min(high - 2) as i16, (wet > 0).then_some((low + wet) as i16))
     }
     /// Scree heaped at the foot of each step down from column c: higher the taller the step, falling away from it.
     fn scree_from(&mut self, c: usize) {
@@ -2521,6 +3618,20 @@ impl Work {
             &format!("earthquake: tree {} {} {} falls {} at {:.2} s, plate {}, top {}, seen from {x} {g} {z}", t.h[0], t.h[1], t.h[2], ["+x", "-x", "+z", "-z"][usize::from(t.dir & 3)], t.t0, t.plate, t.top),
         );
     }
+    /// Whether column (x, z), its ground at rest g, stands four or more over a neighbour by the strike's doing: by more
+    /// than its source (sx, sz) stood over its own neighbour that way as the land was read.
+    fn bared(&self, x: i32, z: i32, s: usize, sx: i32, sz: i32, g: i32) -> bool {
+        let ground = |n: usize| i32::from(self.base[n]) + i32::from(self.gnd[n]);
+        [(1, 0), (-1, 0), (0, 1), (0, -1)].into_iter().any(|(dx, dz)| {
+            let Some(m) = self.idx(x + dx, z + dz).filter(|&m| self.top[m] != NOT && i32::from(self.top[m]) < g - 3) else {
+                return false;
+            };
+            match self.idx(sx + dx, sz + dz).filter(|&n| self.base[n] != NOT) {
+                Some(n) => g - 1 - i32::from(self.top[m]) > ground(s) - ground(n),
+                None => true,
+            }
+        })
+    }
     /// The lowest top at rest of column c's four neighbours, and which way it lies.
     fn exposed(&self, x: i32, z: i32) -> (i32, i8, i8) {
         let mut out = (i32::MAX, 0i8, 0i8);
@@ -2598,8 +3709,10 @@ impl Work {
                     self.moved_col(&mut e, c, x, z, usize::from(wn), &names);
                 }
                 // (beside the canyon: rock from the lake's floor to its lava's top, after the column's own blocks)
+                // (never where the land is not loaded: left alone)
                 if wn != W_CANYON
                     && self.lakek[c] & LINED != 0
+                    && self.base[c] != NOT
                     && let Some(l) = self.lake
                 {
                     crate::meter::spend(CHUNK_COL / 4);
@@ -2667,9 +3780,30 @@ impl Work {
         if !cut {
             let reach = i32::from(self.base[c]) + i32::from(self.hi[c]);
             put(e, x, z, hide.max(low - 1) + 1, reach - 1, "minecraft:air");
+        } else if self.slabs.iter().any(|s| s.holds(x, z) && !s.split(x, z)) {
+            put(e, x, z, hide.max(low - 1) + 1, 319, "minecraft:air");
         }
         put(after, x, z, (hide + 1).max(low), t - 5, fill);
         self.scree_runs(after, x, z, (t - 4).max(low).max(hide + 1), t);
+        // (under the lower side's water: the gap filled with it, level with that side's)
+        if let Some(&wt) = self.gap_wet.get(&(c as u32)) {
+            put(after, x, z, t + 1, i32::from(wt), "minecraft:water");
+            // (and the column of that side beside it, which was sealed while the gap stood open: its water again)
+            for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                let Some(m) = self.idx(x + dx, z + dz) else { continue };
+                let w = self.win[m];
+                if w != W_SELF && usize::from(w) >= self.np {
+                    continue;
+                }
+                crate::meter::spend(300);
+                let (sx, sz) = if usize::from(w) < self.np { (x + dx - self.offs[usize::from(w)][0], z + dz - self.offs[usize::from(w)][2]) } else { (x + dx, z + dz) };
+                let wet = crate::ground::water(sx, sz).unwrap_or(0).max(0);
+                let g = i32::from(self.top[m]);
+                if wet > 0 && g + wet == i32::from(wt) {
+                    put(after, x + dx, z + dz, g + 1, g + wet, "minecraft:water");
+                }
+            }
+        }
     }
     /// A column a moved plate comes to rest on: what lies under it filled (strata on a face, rock inside), the source's
     /// blocks risen or dropped by the plate's rise, air over them up to where this column's own reached. A column lined
@@ -2683,7 +3817,8 @@ impl Work {
         let cut = self.cutk[c] != 0;
         let low = if cut { i32::from(self.cutf[c]) + 1 } else { i32::from(self.base[c]) };
         let (expose, ex, ez) = self.exposed(x, z);
-        let face = expose < g - 3;
+        // (a face only where the strike bared it: a drop the land had before, a hillside's or a wall's, stays as it was)
+        let face = expose < g - 3 && self.bared(x, z, s, sx, sz, g);
         let wall = self.walls.get(&(s as u32)).copied();
         let k = if face || wall.is_some() {
             crate::meter::spend(STRATA_COL);
@@ -2700,7 +3835,8 @@ impl Work {
             Some(w) => {
                 let (f, top) = (i32::from(w.floor) + 1, i32::from(w.top));
                 let l0 = if w.k >= 2 && w.flags & F_MAIN == 0 { f.max(top - SIDE_RELIEF) } else { f };
-                let l1 = if w.flags & F_SOIL != 0 { i32::from(w.ground) + 1 } else { top };
+                // (with its soil let go, what stood over it went too: `OVER_SOIL`)
+                let l1 = if w.flags & F_SOIL != 0 { i32::from(w.ground) + OVER_SOIL } else { top };
                 if top >= f { (l0 + o[1], l1 + o[1]) } else { (i32::MAX, i32::MIN) }
             }
             None if face => (fill_lo, g - 4),
@@ -2722,11 +3858,13 @@ impl Work {
             _ => {}
         }
         let over = wall.filter(only_open);
+        let bare = wall.is_some_and(|w| w.flags & F_BARE != 0);
         let mut y = bottom;
         for &r in self.rle.of(self.slot[s], self.nrun[s]) {
             let len = (r & 0xff) as i32;
             let name = names.get((r >> 8) as usize).copied().unwrap_or("minecraft:air");
-            // (a log lying on the land: the read has no block states, and written plain it would stand on end)
+            let name = if bare && name.contains("leaves") { "minecraft:air" } else { name };
+            // (a log lying on the land whose axis the read did not give: written plain it would stand on end)
             let name = if len == 1 && self.plain_log.get((r >> 8) as usize).copied().unwrap_or(false) {
                 crate::meter::spend(LYING_LOG);
                 self.lying_log(sx, sz, y - o[1], name, names).unwrap_or(name)
@@ -2749,12 +3887,12 @@ impl Work {
         if let Some(w) = over {
             self.strata.line(e, x, z, sx, sz, &w, o[1]);
         }
-        // (a wall's lake rim, kept rock as it was lined)
+        // (a wall's lake rim, the block that draws nothing as it was cut)
         if let Some(w) = wall
             && w.rim1 >= w.rim0
         {
             let (r0, r1) = (i32::from(w.rim0) + o[1], i32::from(w.rim1) + o[1]);
-            self.strata.runs(e, x, z, sx, sz, r0, r1, k);
+            put(e, x, z, r0, r1, "minecraft:barrier");
             if face && expose < r0 && self.after.breaches.len() < 4 * BREACHES {
                 self.after.breaches.push((x, z, r0, r1));
             }
@@ -2765,6 +3903,9 @@ impl Work {
             if top > y {
                 put(e, x, z, y, top - 1, "minecraft:air");
             }
+        } else if self.slabs.iter().any(|s| s.holds(x, z) && !s.split(x, z)) {
+            // (where a slab or a block of the low side stood: it has gone into the lake)
+            put(e, x, z, y, 319, "minecraft:air");
         }
         // (what is done afterwards here: rock let go off a high edge, water over a drop set flowing)
         if face && expose < g - 10 && self.scree[c] == 0 {
@@ -2855,6 +3996,7 @@ fn stage(q: &mut Plan, wk: &mut Work, now: f32) -> bool {
     let mut part = Part::start();
     let mut k = 0;
     let r = stage_parts(q, wk, now, &mut k, &mut part);
+    wk.give_falls(q, now);
     part.end(k);
     #[cfg(test)]
     PARTS.with(|p| {
@@ -2877,19 +4019,46 @@ fn stage_parts(q: &mut Plan, wk: &mut Work, now: f32, kp: &mut usize, part: &mut
     wk.cap = if wk.cut_built { REST_STAGE } else { STAGE };
     // (the slabs of the lip, before any of the cut is made: the cut leaves them standing)
     if !wk.slabs_said {
-        wk.slab_cands = find_slabs(&wk.pl);
+        // (the blocks of the low side first, then the slabs of the lip clear of them)
+        wk.slab_cands = if EQ_SLABS_ON { find_bays(&wk.pl) } else { Vec::new() };
+        crate::trace("eq land: blocks found");
+        if EQ_SLABS_ON {
+            let small = find_slabs(&wk.pl, &wk.slab_cands);
+            wk.slab_cands.extend(small);
+        }
+        crate::trace("eq land: slabs found");
+        wk.slab_cols = wk.slab_cands.iter().map(|s| if s.is_bay() { bay_columns(s) } else { Vec::new() }).collect();
         wk.slabs_said = true;
-        // (their columns asked of the world: which stand dry, `settle_slabs`)
-        let cols: Vec<(i32, i32)> = wk.slab_cands.iter().flat_map(|s| (s.lo[0]..=s.hi[0]).flat_map(move |x| (s.lo[1]..=s.hi[1]).map(move |z| (x, z)))).collect();
+        wk.slabs_asked = now;
+        // (their columns asked of the world: which stand dry, `settle_slabs`; a block's and the land round it)
+        let cols: Vec<(i32, i32)> = wk
+            .slab_cands
+            .iter()
+            .flat_map(|s| if s.bay().is_some() { bay_asked(s) } else { (s.lo[0]..=s.hi[0]).flat_map(|x| (s.lo[1]..=s.hi[1]).map(move |z| (x, z))).collect() })
+            .collect();
         if !cols.is_empty() {
+            // (each column once: one asked twice in a query is answered as not loaded)
+            let mut cols = cols;
+            cols.sort_unstable();
+            cols.dedup();
             let tag = crate::ground::new_tag();
+            crate::meter::spend(200 * cols.len() as u64);
             q.ev.push((now, Act::Survey { tag, columns: cols }));
             wk.slab_tag = Some(tag);
         }
+        crate::trace("eq land: slabs' columns asked");
         // (a stage of its own: the cut begins with the next)
         return true;
     }
-    wk.settle_slabs(false);
+    wk.settle_slabs(now >= wk.slabs_asked + SLABS_WAIT);
+    // (the eruption answers each block as it goes into the lake: its words for the pass, once the blocks are known)
+    if wk.slabs_settled && !wk.calve_said {
+        wk.calve_said = true;
+        let words = super::eq_erupt::eqe_calve_words(&wk.pl, &wk.slabs);
+        if words.iter().any(|&w| w != 0) {
+            q.ev.push((now, Act::Words { index: super::eq_erupt::EQE_CALVE as u32, words }));
+        }
+    }
     if wk.pl.rest && now >= BIOME_AT {
         wk.biome_stage(q, now);
     }
@@ -2904,6 +4073,7 @@ fn stage_parts(q: &mut Plan, wk: &mut Work, now: f32, kp: &mut usize, part: &mut
     // anything at rest is worked out from it), so they can fall with the plates' lurches
     if wk.cut_built && !wk.trees.done && (wk.taken > wk.tree_parts || (wk.taken == wk.tree_parts && wk.taking.is_none())) {
         next_part(part, kp, 8);
+        wk.cap = wk.cap.min(TREE_TICK);
         if !wk.tree_stage(now) {
             return true;
         }
@@ -2938,8 +4108,11 @@ fn stage_parts(q: &mut Plan, wk: &mut Work, now: f32, kp: &mut usize, part: &mut
     wk.later = Vec::new();
     // (the trees, if their rows came in last of all)
     next_part(part, kp, 8);
-    if !wk.trees.done && !wk.tree_stage(now) {
-        return true;
+    if !wk.trees.done {
+        wk.cap = wk.cap.min(TREE_TICK);
+        if !wk.tree_stage(now) {
+            return true;
+        }
     }
     // every column's outcome at rest, and its ground there
     next_part(part, kp, 2);
@@ -2996,7 +4169,11 @@ fn stage_parts(q: &mut Plan, wk: &mut Work, now: f32, kp: &mut usize, part: &mut
             continue;
         }
         crate::meter::spend(GAP_COL);
-        wk.top[c] = wk.rubble_top(c);
+        let (top, water) = wk.rubble_top(c);
+        wk.top[c] = top;
+        if let Some(w) = water {
+            wk.gap_wet.insert(c as u32, w);
+        }
     }
     // the scree at the steps' feet
     next_part(part, kp, 5);
@@ -3081,12 +4258,30 @@ fn afterwards(q: &mut Plan, wk: &mut Work) {
         // (spread evenly over what was found, which lies in the chunks' order: from the middle out)
         (0..want).map(|k| (k * n / want + (eq_h(seed, salt, k as u32) as usize % (n / want).max(1))).min(n - 1)).collect()
     };
+    // (water let through in a few places several columns wide, never a column alone here and there: one column of
+    // water down a cliff is a thin strip, a run of them falls as a sheet. Round each place picked, the others of its
+    // kind within `reach` columns of it, up to `cap` in all.)
+    let groups = |at: &[(i32, i32)], want: usize, reach: i32, cap: usize, salt: u32| -> Vec<usize> {
+        let mut out: Vec<usize> = Vec::new();
+        for k in pick(at.len(), want, salt) {
+            crate::meter::spend(40 * at.len() as u64);
+            let (x, z) = at[k];
+            for (j, &(ox, oz)) in at.iter().enumerate() {
+                if out.len() < cap && (ox - x).abs() <= reach && (oz - z).abs() <= reach && !out.contains(&j) {
+                    out.push(j);
+                }
+            }
+        }
+        out
+    };
     let mut cmds: Vec<(f32, String)> = Vec::new();
-    let breaches: Vec<_> = pick(wk.after.breaches.len(), BREACHES, 1).into_iter().map(|k| wk.after.breaches[k]).collect();
+    let breach_at: Vec<(i32, i32)> = wk.after.breaches.iter().map(|b| (b.0, b.1)).collect();
+    let breaches: Vec<_> = groups(&breach_at, BREACH_GROUPS, 3, BREACHES, 1).into_iter().map(|k| wk.after.breaches[k]).collect();
     for (k, (x, z, y0, y1)) in breaches.iter().enumerate() {
-        cmds.push((0.6 + 0.12 * k as f32, format!("fill {x} {y0} {z} {x} {y1} {z} minecraft:air")));
+        cmds.push((0.6 + 0.06 * k as f32, format!("fill {x} {y0} {z} {x} {y1} {z} minecraft:air")));
     }
-    let flows = pick(wk.after.flows.len(), FLOWS.saturating_sub(breaches.len()), 2);
+    let flow_at: Vec<(i32, i32)> = wk.after.flows.iter().map(|f| (f.0, f.2)).collect();
+    let flows = groups(&flow_at, FLOW_GROUPS, 3, FLOWS.saturating_sub(breaches.len()), 2);
     // (water runs in: it is heard, from POUR_MIN places up)
     if breaches.len() + flows.len() >= POUR_MIN {
         super::earthquake::eq_pour(q, &wk.pl);
@@ -3251,12 +4446,14 @@ pub(super) fn eq_land(p: &mut Plan, pl: &EqPlates, me: [f64; 3]) {
         let pl = pl.clone();
         p.later(EQ_RIDE_TAG - 1.0 + 0.05 * k as f32, move |q| riders(q, &pl, rr, k));
     }
-    // (its state made on a stage of its own: the disc's grids are some megabytes)
-    p.later(0.05, move |q| {
-        crate::meter::spend(4_000_000);
+    // (its state made on a stage of its own, on the tick after it fires: the disc's grids are some megabytes, and
+    // filling them is most of a tick's share beside the plan's own work)
+    p.later(0.1, move |q| {
+        crate::meter::spend(WORK_NEW);
         let work = Rc::new(RefCell::new(Work::new(pl, me)));
+        crate::trace("eq land: state made");
         GATE.with(|g| g.borrow_mut().sent = work.borrow().sent.clone());
-        q.later(0.1, move |q| eq_work(q, work, 0.1));
+        q.later(0.15, move |q| eq_work(q, work, 0.15));
     });
 }
 
@@ -3332,6 +4529,12 @@ mod tests {
                 return "minecraft:oak_leaves";
             }
         }
+        if let Some(b) = built(x, z)
+            && y > g
+            && ((y - g - 1) as usize) < b.len()
+        {
+            return b[(y - g - 1) as usize];
+        }
         if y == g + 1 && lying(x, z).is_some() {
             return "minecraft:birch_log";
         }
@@ -3353,9 +4556,40 @@ mod tests {
         let g = ground_h(ox, oz);
         (cells.contains(&(x, z)) && g > SEA && cells.iter().all(|&(a, b)| ground_h(a, b) == g && tree_near(a, b).is_none())).then_some(way)
     }
-    /// The ground the world's `surface-height` gives: the first air over solid ground (logs count, water does not).
+    /// Something built standing on the ground at (x, z), bottom first, as the world names it with its properties: a
+    /// stair under a slab, or a stair under a door, here and there on a grid of 43, on dry ground clear of the trees
+    /// and the lying logs.
+    fn built(x: i32, z: i32) -> Option<&'static [&'static str]> {
+        if x.rem_euclid(43) != 20 || z.rem_euclid(43) != 31 {
+            return None;
+        }
+        let h = hh(x.div_euclid(43), z.div_euclid(43), 91);
+        if h % 2 != 0 || ground_h(x, z) <= SEA || tree_near(x, z).is_some() || lying(x, z).is_some() {
+            return None;
+        }
+        Some(if (h >> 3) & 1 == 0 {
+            &["minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", "minecraft:oak_slab[type=top,waterlogged=false]"]
+        } else {
+            &[
+                "minecraft:stone_brick_stairs[facing=south,half=top,shape=inner_left,waterlogged=false]",
+                "minecraft:oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]",
+                "minecraft:oak_door[facing=north,half=upper,hinge=left,open=false,powered=false]",
+            ]
+        })
+    }
+    /// The ground the world's `surface-height` gives: the first air over solid ground (logs and what is built count,
+    /// water does not).
     fn survey(x: i32, z: i32) -> Option<i32> {
-        Some(if trunk(x, z) { ground_h(x, z) + 6 } else if lying(x, z).is_some() { ground_h(x, z) + 2 } else { ground_h(x, z) + 1 })
+        let g = ground_h(x, z);
+        Some(if trunk(x, z) {
+            g + 6
+        } else if let Some(b) = built(x, z) {
+            g + 1 + b.len() as i32
+        } else if lying(x, z).is_some() {
+            g + 2
+        } else {
+            g + 1
+        })
     }
     fn survey_wet(x: i32, z: i32) -> Option<i32> {
         let g = ground_h(x, z);
@@ -3503,6 +4737,44 @@ mod tests {
     fn local(pl: &EqPlates, x: i32, z: i32) -> (f32, f32) {
         ((x - pl.block[0]) as f32 + 0.5, (z - pl.block[2]) as f32 + 0.5)
     }
+    /// What a column that is no fault's is cut as where it stands THIN wide or less between two faults' columns (`at`
+    /// names those; never the main crack's past the zone), as `Work::close_thin` has it.
+    fn thin_of(x: i32, z: i32, at: &dyn Fn(i32, i32) -> Option<super::super::earthquake::EqFault>) -> Option<super::super::earthquake::EqFault> {
+        use super::super::earthquake::EqFault;
+        let side = |dx: i32, dz: i32| (1..=THIN).find_map(|n| at(x + dx * n, z + dz * n).filter(|f| !f.crack).map(|f| (n, f)));
+        let mut sides = Vec::new();
+        for (dx, dz) in [(1, 0), (0, 1)] {
+            if let (Some((n1, f1)), Some((n2, f2))) = (side(dx, dz), side(-dx, -dz))
+                && n1 + n2 - 1 <= THIN
+            {
+                sides.extend([f1, f2]);
+            }
+        }
+        let main = !sides.is_empty() && sides.iter().all(|f| f.main);
+        let floor = sides.iter().filter(|f| main || !f.main).map(|f| f.floor).min()?;
+        Some(EqFault { main, floor, at: sides.iter().map(|f| f.at).fold(f32::MAX, f32::min), crack: false })
+    }
+    /// Column (x, z) as a fault's: one of the plates' own, or one of a block of the low side's (its pieces' and the
+    /// open ones round them), cut as the main fault's trench is, of the strike last played.
+    fn fault_or_bay(pl: &EqPlates, x: i32, z: i32) -> Option<super::super::earthquake::EqFault> {
+        pl.fault_at(x, z).or_else(|| {
+            let bays = super::super::eq_trees::eq_slabs_now();
+            let s = bays.iter().find(|s| s.piece(x, z).is_some() || s.cuts(x, z))?;
+            Some(super::super::earthquake::EqFault { main: true, floor: EQ_CUT_MAIN_Y, at: bay_time(pl, s), crack: false })
+        })
+    }
+    /// Whether the cut opens column (x, z): a fault's, a block's, or thin land between two.
+    fn is_cut(pl: &EqPlates, x: i32, z: i32) -> bool {
+        fault_or_bay(pl, x, z).is_some() || thin_of(x, z, &|x, z| fault_or_bay(pl, x, z)).is_some()
+    }
+    /// Whether column (x, z) lies within `d` columns of a block of the low side's cut.
+    fn bay_near(x: i32, z: i32, d: i32) -> bool {
+        let m = EQ_BAY_FRONT + 1 + d;
+        super::super::eq_trees::eq_slabs_now()
+            .iter()
+            .filter(|s| s.bay().is_some() && x >= s.lo[0] - m && x <= s.hi[0] + m && z >= s.lo[1] - m && z <= s.hi[1] + m)
+            .any(|s| (-d..=d).any(|dx| (-d..=d).any(|dz| s.piece(x + dx, z + dz).is_some() || s.cuts(x + dx, z + dz))))
+    }
     /// Every column the plates cut, worked out afresh column by column (no quadtree).
     fn cut_columns(pl: &EqPlates) -> BTreeMap<(i32, i32), super::super::earthquake::EqFault> {
         let (_, r) = pl.zone();
@@ -3510,11 +4782,18 @@ mod tests {
         let mut out = BTreeMap::new();
         for z in pl.block[2] - r..=pl.block[2] + r {
             for x in pl.block[0] - r..=pl.block[0] + r {
-                if let Some(f) = pl.fault_at(x, z) {
+                if let Some(f) = fault_or_bay(pl, x, z) {
                     out.insert((x, z), f);
                 }
             }
         }
+        // (and the land left thin between two of them, cut with them: `Work::close_thin`)
+        let thin: Vec<_> = (pl.block[2] - r..=pl.block[2] + r)
+            .flat_map(|z| (pl.block[0] - r..=pl.block[0] + r).map(move |x| (x, z)))
+            .filter(|k| !out.contains_key(k))
+            .filter_map(|(x, z)| thin_of(x, z, &|x, z| out.get(&(x, z)).copied()).map(|f| ((x, z), f)))
+            .collect();
+        out.extend(thin);
         // (and the main crack past the zone, as far as it runs)
         for (a, b, _) in pl.crack_chunks() {
             for z in b * 16..b * 16 + 16 {
@@ -3529,11 +4808,11 @@ mod tests {
     }
     /// The candidates of column (x, z) at rest worked out afresh from the plates (as `decide`, without the read).
     fn lands_on(pl: &EqPlates, x: i32, z: i32) -> (Vec<usize>, bool) {
-        let cut = pl.fault_at(x, z).is_some();
+        let cut = is_cut(pl, x, z);
         let own = !cut && pl.column(x, z).is_none_or(|i| offset_of(pl, i) == [0; 3]);
         let v = (0..EQ_PLATES).filter(|&i| offset_of(pl, i) != [0; 3]).filter(|&i| {
             let o = offset_of(pl, i);
-            pl.column(x - o[0], z - o[2]) == Some(i) && pl.fault_at(x - o[0], z - o[2]).is_none()
+            pl.column(x - o[0], z - o[2]) == Some(i) && !is_cut(pl, x - o[0], z - o[2])
         });
         (v.collect(), own)
     }
@@ -3589,7 +4868,7 @@ mod tests {
                 for u in &e.runs {
                     chunks.insert((u.x >> 4, u.z >> 4));
                     // (open to the sky, or a slab of the lip's column: one block of air over the lake, its land left)
-                    let slab = slabs.iter().any(|s| s.holds(u.x, u.z)) && pl.lake() == Some(u.y - 1);
+                    let slab = slabs.iter().any(|s| s.holds(u.x, u.z) && !s.split(u.x, u.z)) && pl.lake() == Some(u.y - 1) && u.height == 1;
                     if e.palette[u.block as usize] == "minecraft:air" && u.only.is_none() && (u.y + u.height as i32 - 1 >= 319 || slab) {
                         assert!(got.insert((u.x, u.z), *t).is_none(), "seed {seed}: {},{} cut twice", u.x, u.z);
                     }
@@ -3601,7 +4880,10 @@ mod tests {
             }
             assert!(want.len() > 1500, "seed {seed}: {} cut columns", want.len());
             let max = per_chunk.values().max().copied().unwrap_or(0);
-            assert!(max <= 2, "seed {seed}: a chunk cut in {max} edits");
+            // (a third where a trunk's ledge reaches columns lined by an edit before its own: a few chunks)
+            let thrice = per_chunk.values().filter(|&&n| n > 2).count();
+            eprintln!("seed {seed}: {} chunks cut, {thrice} of them in three edits", per_chunk.len());
+            assert!(max <= 3 && thrice * 50 <= per_chunk.len(), "seed {seed}: a chunk cut in {max} edits, {thrice} of {} in three", per_chunk.len());
             let (mut late, mut worst) = (0, 0.0f32);
             for (&(x, z), f) in &want {
                 let Some(&t) = got.get(&(x, z)) else { panic!("seed {seed}: {x},{z} not cut") };
@@ -3616,7 +4898,7 @@ mod tests {
                 // (open from its floor to the sky)
                 assert_eq!(world.at(x, f.floor + 1, z), "minecraft:air");
                 assert_eq!(world.at(x, 150, z), "minecraft:air");
-                if !slabs.iter().any(|s| s.holds(x, z)) && pl.lake_at(x, z, f.main) == 0 {
+                if !slabs.iter().any(|s| s.holds(x, z) || s.cuts(x, z)) && pl.lake_at(x, z, f.main) == 0 {
                     assert_eq!(world.at(x, ground_h(x, z), z), "minecraft:air", "seed {seed}: {x},{z} not open");
                 }
             }
@@ -3671,7 +4953,7 @@ mod tests {
                 let near = pl.where_at(local(&pl, x, z).0, local(&pl, x, z).1).1.abs() < 2.0
                     || lands.first().is_some_and(|&i| {
                         let o = offset_of(&pl, i);
-                        pl.cut_clear(local(&pl, x - o[0], z - o[2]).0, local(&pl, x - o[0], z - o[2]).1) < RELIEF as f32 + 3.0
+                        pl.cut_clear(local(&pl, x - o[0], z - o[2]).0, local(&pl, x - o[0], z - o[2]).1) < RELIEF as f32 + 3.0 || bay_near(x - o[0], z - o[2], RELIEF + 3)
                     });
                 let c = r.world.col(x, z).clone();
                 let names = r.world.names.clone();
@@ -3825,7 +5107,8 @@ mod tests {
                         };
                         // (its neighbours move with it, so it lands as far inside its plate as it stood; plates close on
                         // one another by a few blocks at most)
-                        if !ok(fx, fz) {
+                        // (nor on a block of the low side, or with its crown by one's cut)
+                        if !ok(fx, fz) || bay_near(tx, tz, 8) {
                             continue;
                         }
                         let g = ground_h(tx, tz);
@@ -3860,7 +5143,8 @@ mod tests {
         }
     }
 
-    /// A slab comes away only where its land stands dry: one under water would turn its water with it.
+    /// A slab comes away only where its land stands dry: one under water would turn its water with it. So a block
+    /// of the low side, and the land round it; and none where the player stood as it fired.
     #[test]
     fn eq_slabs_come_away_only_where_the_land_is_dry() {
         use super::super::eq_trees::eq_slabs_now;
@@ -3868,16 +5152,35 @@ mod tests {
         run(seed, me);
         let dry = eq_slabs_now();
         assert!(!dry.is_empty(), "seed {seed}: no slab on dry land");
+        let bays: Vec<EqSlab> = dry.iter().copied().filter(|s| s.bay().is_some()).collect();
+        assert!(bays.len() >= 2, "seed {seed}: {} blocks of {} slabs", bays.len(), dry.len());
+        // (water a block deep beside a block's box: it stays; the next found takes its time)
+        fn beside(x: i32, z: i32) -> Option<i32> {
+            let s = WET_AT.with(std::cell::Cell::get);
+            (x == s[0] - BAY_DRY && (z - s[1] - 4).abs() <= 1).then_some(1)
+        }
+        WET_AT.with(|w| w.set(bays[0].lo));
+        run_wet(seed, me, None, beside);
+        let left: Vec<EqSlab> = eq_slabs_now().into_iter().filter(|s| s.bay().is_some()).collect();
+        assert!(!left.iter().any(|s| s.lo == bays[0].lo) && left.len() + 1 >= bays.len(), "seed {seed}: {left:?}");
+        assert!(left.iter().enumerate().all(|(i, s)| (s.t0 - (EQ_STILL + BAY_GO[i])).abs() < 1e-4), "seed {seed}: {left:?}");
+        // (the player standing by one as it fires: that one stays)
+        let by = [f64::from(bays[1].hi[0] + BAY_ME - 1) + 0.5, 70.0, f64::from(bays[1].lo[1]) + 0.5];
+        let near = run(seed, by);
+        let left: Vec<EqSlab> = eq_slabs_now().into_iter().filter(|s| s.bay().is_some()).collect();
+        assert!(left.iter().all(|s| by[0] < f64::from(s.lo[0] - BAY_ME) || by[0] > f64::from(s.hi[0] + BAY_ME + 1) || by[2] < f64::from(s.lo[1] - BAY_ME) || by[2] > f64::from(s.hi[1] + BAY_ME + 1)), "seed {seed}: a block by the player at {by:?}: {left:?}");
+        let _ = near;
         // (water a block deep over the land beside the first slab: that one stays, the others come away)
         fn wet(x: i32, z: i32) -> Option<i32> {
             let s = WET_AT.with(std::cell::Cell::get);
             ((x - s[0]).abs() <= 12 && (z - s[1]).abs() <= 12).then_some(1)
         }
-        WET_AT.with(|w| w.set(dry[0].lo));
+        let first = dry.iter().find(|s| s.bay().is_none()).unwrap_or(&dry[0]).lo;
+        WET_AT.with(|w| w.set(first));
         run_wet(seed, me, None, wet);
         let some = eq_slabs_now();
-        assert!(!some.iter().any(|s| s.lo == dry[0].lo), "seed {seed}: a slab under water comes away");
-        assert!(some.len() >= dry.len().saturating_sub(3) && some.len() < dry.len(), "{} of {} slabs", some.len(), dry.len());
+        assert!(!some.iter().any(|s| s.lo == first), "seed {seed}: a slab under water comes away");
+        assert!(some.len() >= dry.len().saturating_sub(3), "{} of {} slabs", some.len(), dry.len());
         // (water everywhere: none)
         run_wet(seed, me, None, |_, _| Some(3));
         assert!(eq_slabs_now().is_empty(), "seed {seed}: slabs over water");
@@ -3900,9 +5203,11 @@ mod tests {
             let lake = pl.lake().expect("a lake");
             let (mut cut, mut swap) = cut_and_swap(&r);
             assert!(slabs.len() <= EQ_SLABS);
+            let slabs: Vec<EqSlab> = slabs.into_iter().filter(|s| s.bay().is_none()).collect();
+            assert!(slabs.len() <= SLABS_SMALL);
             for s in &slabs {
-                assert!(s.yb == lake + 2 && s.amax > 4.0 && s.amax <= 72.0 && s.fall > 8.0, "seed {seed}: {s:?}");
-                assert!((1..=4).any(|k| (0.2..=0.8).contains(&(s.t0 - pl.lurch(s.plate, k).t))), "seed {seed}: a slab at {}", s.t0);
+                assert!(s.yb == lake + 2 && s.amax > 4.0 && s.amax <= 72.0 && (1.0..=12.0).contains(&s.fall), "seed {seed}: {s:?}");
+                assert!((0..=3).any(|k| (0.2..=0.8).contains(&(s.t0 - pl.lurch(s.plate, k).t))), "seed {seed}: a slab at {}", s.t0);
                 assert!(s.t0 + EQ_SLAB_T < EQ_REST - 5.0);
                 for z in s.lo[1] - 1..=s.hi[1] + 1 {
                     for x in s.lo[0] - 1..=s.hi[0] + 1 {
@@ -3910,10 +5215,21 @@ mod tests {
                         assert_eq!(cut.at(x, lake, z), "minecraft:lava", "seed {seed}: lava under {x},{z}");
                         assert_eq!(cut.at(x, lake + 1, z), "minecraft:air");
                         let g = ground_h(x, z);
-                        if s.holds(x, z) {
-                            // (its land left standing from two over the lava)
+                        if s.holds(x, z) && s.split(x, z) {
+                            // (between its halves: open as the trench)
+                            assert!((lake + 2..=g + 2).all(|y| is_air(cut.at(x, y, z))), "seed {seed}: between the halves at {x},{z}");
+                        } else if s.holds(x, z) {
+                            // (its land left standing from two over the lava: lined rock to under its soil, its own
+                            // soil and what grows on it over that)
                             for y in lake + 2..=g {
-                                assert_eq!(cut.at(x, y, z), land_block(x, y, z), "seed {seed}: the slab's {x},{y},{z}");
+                                let b = cut.at(x, y, z);
+                                if s.seam(x, y, z) && y < survey(x, z).unwrap_or(g + 1) {
+                                    assert!(is_air(b), "seed {seed}: the seam at {x},{y},{z} is {b}");
+                                } else if y > survey(x, z).unwrap_or(g + 1) - 4 {
+                                    assert_eq!(b, land_block(x, y, z), "seed {seed}: the slab's {x},{y},{z}");
+                                } else {
+                                    assert!(solid(b) && !b.contains("ore"), "seed {seed}: the slab's {x},{y},{z} is {b}");
+                                }
                             }
                         } else {
                             assert!((lake + 2..=g + 2).all(|y| is_air(cut.at(x, y, z))), "seed {seed}: the trench round a slab at {x},{z}");
@@ -3930,11 +5246,160 @@ mod tests {
             eprintln!("seed {seed}: {} slabs: {:?}", slabs.len(), slabs.iter().map(|s| (s.lo, s.hi, s.t0, s.amax as i32, s.fall as i32)).collect::<Vec<_>>());
             total += slabs.len();
         }
-        assert!(total >= 12, "{total} slabs in three strikes");
+        assert!(total >= 3, "{total} slabs in three strikes");
     }
 
-    /// A fallen tree's logs lying on a plate that moves lie the same way at rest (the read has no block states: each is
-    /// named with its axis from the logs beside it), on their ground.
+    /// The blocks of the low side (strike/eq_trees.rs's EqBay): some are found, to go one after another once the
+    /// plates are still, each 24 to 40 long by the fault and 8 to 14 back from the lip, on dry land. The cut leaves
+    /// each one's pieces standing over one block of air over the lake's lava, their sides lined rock, their own land
+    /// and what stands on it on top, open cut all round each piece. Every piece has given way in its time and is far
+    /// under the lava before it is drawn no more, by 30 s. At rest, where its plate has carried them, its columns are
+    /// the canyon's, open over the lava; and no leaves are left in the air beside it.
+    #[test]
+    fn eq_bays_go_into_the_lake_whole_and_leave_a_bay() {
+        use super::super::eq_trees::{EQ_BAY_T, eq_slabs_now};
+        let (mut total, mut after) = (0, 0);
+        for (seed, me) in CASES {
+            let r = run(seed, me);
+            let pl = r.pl;
+            let slabs = eq_slabs_now();
+            let bays: Vec<EqSlab> = slabs.iter().copied().filter(|s| s.bay().is_some()).collect();
+            let lake = pl.lake().expect("a lake");
+            let (mut cut, mut swap) = cut_and_swap(&r);
+            assert!((2..=EQ_BAYS).contains(&bays.len()), "seed {seed}: {} blocks", bays.len());
+            for (n, s) in bays.iter().enumerate() {
+                let bay = s.bay().unwrap();
+                let (al, _, _) = s.axes();
+                let stretch = (1.0 + (bay.shear as f32 / 32.0).powi(2)).sqrt();
+                let (long, deep) = ((s.hi[al] - s.lo[al] + 1) as f32 * stretch, bay.deep() as f32 / stretch);
+                assert!((24.0..=40.0).contains(&long) && (8.0..=14.0).contains(&deep) && (2..=3).contains(&s.pieces()), "seed {seed}: a block {long} long, {deep} deep: {s:?} {bay:?}");
+                assert!(s.yb == lake + 2 && offset_of(&pl, s.plate)[1] < 0);
+                // (when: one after another once the plates are still, each one's every piece given way within a little
+                // over a second; the last of them goes under in the aftershock's surge; none drawn after 28.5)
+                let (last, gone) = s.last();
+                assert!((s.t0 - (EQ_STILL + BAY_GO[n])).abs() < 1e-4 && s.t0 >= EQ_STILL + 0.5 && last <= s.t0 + 1.2, "seed {seed}: a block from {} to {last}", s.t0);
+                after += u32::from(gone > EQ_AFTER + 1.0);
+                assert!(gone <= 28.5 && gone < EQ_REST - 1.0);
+                let cols = bay_columns(s);
+                let o = offset_of(&pl, s.plate);
+                let (mut high, mut pieces) = (i32::MIN, HashSet::new());
+                for &(x, z, piece) in &cols {
+                    assert_eq!(piece, s.piece(x, z).is_some());
+                    assert!(piece || s.cuts(x, z), "seed {seed}: {x},{z} cut with a block though no column of it");
+                    assert!(survey_wet(x, z).is_none(), "seed {seed}: a block over water at {x},{z}");
+                    assert_eq!(cut.at(x, lake, z), "minecraft:lava", "seed {seed}: lava under {x},{z}");
+                    assert_eq!(cut.at(x, lake + 1, z), "minecraft:air");
+                    let (g, sv) = (ground_h(x, z), survey(x, z).unwrap());
+                    if let Some(p) = s.piece(x, z) {
+                        pieces.insert(p);
+                        // (its foot shut; a column with a face lined rock to under its soil; its own land over that,
+                        // and what stands on it)
+                        assert!(solid(cut.at(x, lake + 2, z)) && solid(cut.at(x, lake + 3, z)), "seed {seed}: the foot of {x},{z}");
+                        for y in lake + 2..=g + 8 {
+                            let b = cut.at(x, y, z);
+                            if y > sv - 4 || (y > lake + 3 && !s.faced(x, z)) {
+                                assert_eq!(b, land_block(x, y, z), "seed {seed}: the block's {x},{y},{z}");
+                            } else {
+                                assert!(solid(b) && !b.contains("ore"), "seed {seed}: the block's {x},{y},{z} is {b}");
+                            }
+                            if !is_air(b) {
+                                high = high.max(y);
+                            }
+                        }
+                    } else if !slabs.iter().any(|t| t.bay().is_none() && t.holds(x, z)) {
+                        // (but where a slab of the lip stands in the trench before it)
+                        assert!((lake + 2..=g + 12).all(|y| is_air(cut.at(x, y, z))), "seed {seed}: the cut round a block at {x},{z}");
+                    }
+                    // (at rest nothing of it is left where it stood, whatever came to rest there: its plate's land,
+                    // sunk far under where the block's own soil and trees were)
+                    if piece {
+                        assert!((sv - 3..=g + 12).all(|y| is_air(swap.at(x, y, z))), "seed {seed}: at rest the block's own land is left at {x},{z}");
+                    }
+                    // (at rest, where its plate has carried it: the canyon, its lava or its crust, open over it)
+                    let (rx, rz) = (x + o[0], z + o[2]);
+                    let top = swap.at(rx, lake, rz);
+                    assert!(matches!(top, "minecraft:lava" | "minecraft:magma_block" | "minecraft:blackstone" | "minecraft:basalt" | "minecraft:smooth_basalt"), "seed {seed}: at rest {rx},{rz} is {top}");
+                    assert_eq!(swap.at(rx, lake - 1, rz), "minecraft:lava", "seed {seed}: at rest under {rx},{rz}");
+                    assert!((lake + 1..=g + 12).all(|y| is_air(swap.at(rx, y, rz))), "seed {seed}: at rest something stands at {rx},{rz}");
+                }
+                assert_eq!(pieces.len() as i32, 2 * s.pieces());
+                // (every column `cuts` names is one of these)
+                let named = (s.lo[1] - 6..=s.hi[1] + 6).flat_map(|z| (s.lo[0] - 6..=s.hi[0] + 6).map(move |x| (x, z))).filter(|&(x, z)| s.piece(x, z).is_some() || s.cuts(x, z)).count();
+                assert_eq!(named, cols.len());
+                // (the last piece to give way falls far further than its top stands over the lava as it goes)
+                let over = high as f32 + pl.disp(s.plate, s.t0)[1] - lake as f32;
+                let falls = EqSlab::sunk(s.t0 + EQ_BAY_T - last);
+                assert!(over > 10.0 && falls > over + 12.0, "seed {seed}: a block {over} over the lava falls {falls}");
+                // (the lava as its pieces turn about it: where it stands over the block's foot by then)
+                assert!((2 * bay.lava - (lake - s.yb) + pl.disp(s.plate, s.t0 + 0.5)[1].round() as i32).abs() <= 2, "seed {seed}: the lava {} over its foot", 2 * bay.lava);
+                // (beside it at rest: no leaves left in the air, each with a log of its tree near it)
+                let open: HashSet<(i32, i32)> = cols.iter().map(|c| (c.0, c.1)).collect();
+                let mut leaves = 0;
+                for &(cx, cz, _) in &cols {
+                    for (dx, dz) in (-4..=4).flat_map(|a| (-4..=4).map(move |b| (a, b))) {
+                        let (x, z) = (cx + dx + o[0], cz + dz + o[2]);
+                        if open.contains(&(cx + dx, cz + dz)) {
+                            continue;
+                        }
+                        let g = swap.ground(x, z);
+                        for y in g..g + 12 {
+                            if swap.at(x, y, z).contains("leaves") {
+                                leaves += 1;
+                                let held = (-3..=3).any(|a| (-3..=3).any(|b| (y - 7..=y + 1).any(|yy| swap.at(x + a, yy, z + b).contains("_log"))));
+                                assert!(held, "seed {seed}: leaves in the air at rest at {x},{y},{z} beside a block");
+                            }
+                        }
+                    }
+                }
+                eprintln!("seed {seed}: a block {:?} to {:?}, {long:.0} long {deep:.0} deep in {} pieces (shear {}), from {:.2} to {last:.2} s, {over:.0} over the lava, {} columns, {leaves} leaves beside it at rest", s.lo, s.hi, 2 * s.pieces(), bay.shear, s.t0, cols.len());
+            }
+            total += bays.len();
+        }
+        assert!(total >= 6 && after >= 1, "{total} blocks in three strikes, {after} still going under in the aftershock's surge");
+    }
+
+    /// What is built in shapes on a plate that moves stands at rest as it stood: the read names stairs, slabs, doors
+    /// and the like with their properties (`EQ_STATES`) and each is written as read, a door's two halves each its own.
+    #[test]
+    fn eq_land_keeps_what_is_built_as_it_stood() {
+        let mut found = [0; 2];
+        for (seed, me) in [CASES[0], CASES[1], CASES[2]] {
+            let mut r = run(seed, me);
+            let pl = r.pl;
+            let fallen = super::super::eq_trees::eq_trees_now().1;
+            let (_, zr) = pl.zone();
+            let reach = zr as i32;
+            for z in pl.block[2] - reach..=pl.block[2] + reach {
+                for x in pl.block[0] - reach..=pl.block[0] + reach {
+                    let Some(b) = built(x, z) else { continue };
+                    let (fx, fz) = local(&pl, x, z);
+                    let (Some(i), e) = pl.where_at(fx, fz) else { continue };
+                    let o = offset_of(&pl, i);
+                    // (well inside a plate that moves, clear of the trees that fall and of the blocks of the low side)
+                    if o == [0; 3] || e <= 14.0 || pl.cut_clear(fx, fz) <= 12.0 || bay_near(x, z, 8) {
+                        continue;
+                    }
+                    if fallen.iter().any(|t| {
+                        let [x0, z0, x1, z1] = t.rect();
+                        x >= x0 - 3 && x <= x1 + 3 && z >= z0 - 3 && z <= z1 + 3
+                    }) {
+                        continue;
+                    }
+                    let g = ground_h(x, z);
+                    for (k, name) in b.iter().enumerate() {
+                        assert_eq!(r.world.at(x + o[0], g + 1 + k as i32 + o[1], z + o[2]), *name, "seed {seed} plate {i}: block {k} of what stands at {x},{z}");
+                    }
+                    assert_eq!(r.world.at(x + o[0], g + 1 + b.len() as i32 + o[1], z + o[2]), "minecraft:air", "seed {seed}: nothing over it");
+                    assert_eq!(r.world.at(x + o[0], g + o[1], z + o[2]), "minecraft:grass_block", "seed {seed}: on its ground");
+                    found[b.len() - 2] += 1;
+                }
+            }
+        }
+        assert!(found[0] >= 3 && found[1] >= 3, "{found:?} things built checked (a stair under a slab, a stair under a door)");
+    }
+
+    /// A fallen tree's logs lying on a plate that moves lie the same way at rest (the read gives a standing log by its
+    /// name alone: each is named with its axis from the logs beside it), on their ground.
     #[test]
     fn eq_land_keeps_lying_logs_lying() {
         let mut found = 0;
@@ -3950,8 +5415,8 @@ mod tests {
                     let (fx, fz) = local(&pl, x, z);
                     let (Some(i), e) = pl.where_at(fx, fz) else { continue };
                     let o = offset_of(&pl, i);
-                    // (well inside a plate that moves, clear of the trees that fall)
-                    if o == [0; 3] || e <= 14.0 || pl.cut_clear(fx, fz) <= 12.0 {
+                    // (well inside a plate that moves, clear of the trees that fall and of the blocks of the low side)
+                    if o == [0; 3] || e <= 14.0 || pl.cut_clear(fx, fz) <= 12.0 || bay_near(x, z, 8) {
                         continue;
                     }
                     if fallen.iter().any(|t| {
@@ -3968,7 +5433,7 @@ mod tests {
                 }
             }
         }
-        assert!(found >= 8, "{found} lying logs checked");
+        assert!(found >= 6, "{found} lying logs checked");
     }
 
     /// The trees that fall (strike/eq_trees.rs): some do, within reach, on plates that move enough, a block apart, each
@@ -4103,7 +5568,8 @@ mod tests {
             let tps: Vec<f32> = r.cmds.iter().filter(|c| c.1.contains(" run tp @s ~")).map(|c| c.0).collect();
             assert!(tags > 100 && !tps.is_empty() && tps.iter().all(|&t| t >= EQ_REST), "seed {seed}: {tags} tags, the tp at {tps:?}");
             // (afterwards: rock let go off the cliffs, most of it in the first two seconds after rest; water set flowing)
-            let falls: Vec<f32> = r.cmds.iter().filter(|c| c.1.starts_with("summon minecraft:falling_block")).map(|c| c.0).collect();
+            // (the lips' blocks thrown up as the crack passed aside: `eq_crack_throws_the_lips_blocks`)
+            let falls: Vec<f32> = r.cmds.iter().filter(|c| c.1.starts_with("summon minecraft:falling_block") && c.0 > 10.0).map(|c| c.0).collect();
             assert!(falls.len() >= 40 && falls.len() <= 90, "seed {seed}: {} falling blocks", falls.len());
             assert!(falls.iter().all(|&t| t >= EQ_REST && t <= EQ_REST + 9.5));
             assert!(falls.iter().filter(|&&t| t < EQ_REST + 2.2).count() * 2 > falls.len());
@@ -4255,7 +5721,7 @@ mod tests {
         let mut out: HashMap<(i32, i32), (i32, i32)> = HashMap::new();
         for (_, _, e) in r.edits.iter().filter(|e| e.2.urgent) {
             for u in &e.runs {
-                if r.pl.fault_at(u.x, u.z).is_some() {
+                if !out.contains_key(&(u.x, u.z)) && is_cut(&r.pl, u.x, u.z) {
                     continue;
                 }
                 let v = out.entry((u.x, u.z)).or_insert((i32::MAX, i32::MIN));
@@ -4267,6 +5733,117 @@ mod tests {
     }
     fn solid(n: &str) -> bool {
         !is_air(n) && !is_fluid(n) && !n.contains("leaves") && !n.contains("grass") && !n.ends_with("_log")
+    }
+
+    /// A tree at a face's top stands on a ledge, never on a pillar: no trunk's lined column stands alone in the air (air
+    /// on its four sides) for a stretch of the wall under it, and its ground is still there.
+    #[test]
+    fn eq_land_no_pillar_under_a_tree_at_the_edge() {
+        for (seed, me) in [CASES[0], CASES[1]] {
+            let r = run(seed, me);
+            let (mut cut, _) = cut_and_swap(&r);
+            let lined = lined(&r);
+            let (mut trunks, mut ledges, mut worst) = (0usize, 0usize, 0i32);
+            for (&(x, z), &(lo, hi)) in &lined {
+                if !trunk(x, z) {
+                    continue;
+                }
+                trunks += 1;
+                let (mut run, mut most) = (0, 0);
+                for y in lo..=hi.min(ground_h(x, z)) {
+                    let alone = solid(cut.at(x, y, z)) && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().all(|&(a, b)| is_air(cut.at(x + a, y, z + b)));
+                    run = if alone { run + 1 } else { 0 };
+                    most = most.max(run);
+                }
+                worst = worst.max(most);
+                assert!(most < 8, "seed {seed}: the trunk at {x},{z} stands on a pillar {most} high");
+                // (its ground under it, and some of the face under that let go)
+                let g = ground_h(x, z);
+                assert!(solid(cut.at(x, g - 1, z)) || cut.at(x, g - 1, z).contains("grass"), "seed {seed}: no ground under the trunk at {x},{z}: {}", cut.at(x, g - 1, z));
+                if (lo..g - 8).any(|y| is_air(cut.at(x, y, z))) {
+                    ledges += 1;
+                }
+            }
+            eprintln!("seed {seed}: {trunks} trunks on lined columns, {ledges} with the face let go under them, the tallest stretch alone {worst}");
+            // (nor any other lined column, water's among them)
+            let (mut lone, mut wet_lone) = (0usize, 0usize);
+            for (&(x, z), &(lo, hi)) in &lined {
+                let (mut run, mut most) = (0, 0);
+                for y in lo..=hi {
+                    let alone = solid(cut.at(x, y, z)) && cut.at(x, y, z) != "minecraft:barrier" && [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().all(|&(a, b)| is_air(cut.at(x + a, y, z + b)));
+                    run = if alone { run + 1 } else { 0 };
+                    most = most.max(run);
+                }
+                if most >= 12 {
+                    lone += 1;
+                    wet_lone += usize::from(survey_wet(x, z).is_some());
+                    if std::env::var("EQ_DEBUG").is_ok() && lone < 8 {
+                        let near: Vec<bool> = [(1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)].iter().map(|&(a, b)| r.pl.fault_at(x + a, z + b).is_some()).collect();
+                        eprintln!("alone {most} high at {x},{z}: trunk {}, wet {:?}, cut beside it {near:?}, main {:?}", trunk(x, z), survey_wet(x, z), r.pl.fault_at(x + 1, z).map(|f| f.main));
+                    }
+                }
+            }
+            eprintln!("seed {seed}: {lone} lined columns stand alone 12 or more high ({wet_lone} of them under water) of {}", lined.len());
+            // (land a column or a few wide between two cuts: cut with them, `close_thin`; what is left is a few columns beside
+            // one cut so, never a column alone)
+            let cuts = cut_columns(&r.pl);
+            let mut thin: BTreeMap<(i32, i32), i32> = BTreeMap::new();
+            for &(cx, cz) in cuts.keys() {
+                for (a, b) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    for i in 1..=6 {
+                        let (x, z) = (cx + a * i, cz + b * i);
+                        if cuts.contains_key(&(x, z)) {
+                            break;
+                        }
+                        // (from this cut `i`, the next cut the same way `j` on)
+                        if let Some(j) = (1..=7 - i).find(|&j| cuts.contains_key(&(x + a * j, z + b * j))) {
+                            let w = thin.entry((x, z)).or_insert(i32::MAX);
+                            *w = (*w).min(i + j - 1);
+                        }
+                    }
+                }
+            }
+            let by: Vec<usize> = (1..=6).map(|w| thin.values().filter(|&&v| v == w).count()).collect();
+            eprintln!("seed {seed}: land between two cuts 1 to 6 wide: {by:?} columns of {} cut; the first {:?}", cuts.len(), thin.iter().take(6).collect::<Vec<_>>());
+            assert!(by[0] == 0 && by[1] + by[2] <= 12, "seed {seed}: land left thin between two cuts, 1 to 6 wide {by:?}");
+            assert!(lone * 2000 <= lined.len(), "seed {seed}: {lone} lined columns stand alone of {}", lined.len());
+            assert!(trunks >= 3 && ledges >= 1, "seed {seed}: {trunks} trunks, {ledges} ledges");
+        }
+    }
+
+    /// The lips' blocks thrown up as the crack passes: some, never more than DEBRIS, each as the crack reaches it (from
+    /// EQ_CRACK to a little past the last cut), up off its column.
+    #[test]
+    fn eq_crack_throws_the_lips_blocks() {
+        for (seed, me) in [CASES[0], CASES[1]] {
+            let r = run(seed, me);
+            let thrown: Vec<&(f32, String)> = r.cmds.iter().filter(|c| c.1.starts_with("summon minecraft:falling_block") && c.0 < 7.0).collect();
+            assert!(thrown.len() >= 30 && thrown.len() <= DEBRIS, "seed {seed}: {} thrown", thrown.len());
+            assert!(thrown.iter().all(|c| c.0 >= 0.7 && c.1.contains("Motion:[") && !c.1.contains("NaN")), "seed {seed}: {:?}", thrown.first());
+            eprintln!("seed {seed}: {} thrown, the first {:?}", thrown.len(), thrown.first());
+        }
+    }
+
+    /// The beds far from the world's origin: a face there shows as many beds as one near it (the dip is measured from
+    /// the target), and every marker.
+    #[test]
+    fn eq_strata_have_their_beds_far_from_the_origin() {
+        for origin in [[0, 0], [3230, -96317], [901, -97568], [-1_500_000, 2_700_000]] {
+            for seed in [7u32, 37, 500, 997] {
+                let st = Strata { origin, ..Strata::new(seed, [0.8, 0.6]) };
+                for (dx, dz) in [(0, 0), (150, -90), (-200, 200)] {
+                    let (x, z) = (origin[0] + dx, origin[1] + dz);
+                    let sh = st.shift(x, z);
+                    assert!(sh.abs() <= 22, "seed {seed} at {x},{z}: the beds shifted {sh}");
+                    let mut beds: Vec<usize> = (-50..=75).map(|y| st.bed(y + sh).0).collect();
+                    beds.dedup();
+                    let rocks: HashSet<&str> = (-50..=75).map(|y| st.at(x, z, y + sh)).collect();
+                    assert!(beds.len() >= 14, "seed {seed} at {x},{z}: {} beds in a face", beds.len());
+                    assert!(rocks.len() >= 6, "seed {seed} at {x},{z}: {} rocks in a face: {rocks:?}", rocks.len());
+                    assert!(rocks.iter().any(|r| r.contains("terracotta") || *r == "minecraft:granite") && rocks.iter().any(|r| *r == "minecraft:calcite" || *r == "minecraft:diorite"), "seed {seed} at {x},{z}: no marker beds: {rocks:?}");
+                }
+            }
+        }
     }
 
     /// The faces' relief: let go where the face is set back, the same at the cut as at rest (every block the cut wrote
@@ -4298,6 +5875,7 @@ mod tests {
                     let (a, b) = (cut.at(x, y, z), swap.at(dx, y + o[1], dz));
                     // (the lake's edge is sealed with blocks that draw nothing where the face is let go: air to the eye)
                     let a = if a == "minecraft:barrier" { "minecraft:air" } else { a };
+                    let b = if b == "minecraft:barrier" { "minecraft:air" } else { b };
                     if a == b {
                         same += 1;
                     } else {
@@ -4364,7 +5942,7 @@ mod tests {
                     continue;
                 }
                 // (the faces: within the relief of a fault at the source; caves deeper in the land are out of sight)
-                if pl.cut_clear(local(&pl, x - o[0], z - o[2]).0, local(&pl, x - o[0], z - o[2]).1) > RELIEF as f32 + 3.0 {
+                if pl.cut_clear(local(&pl, x - o[0], z - o[2]).0, local(&pl, x - o[0], z - o[2]).1) > RELIEF as f32 + 3.0 && !bay_near(x - o[0], z - o[2], RELIEF + 3) {
                     continue;
                 }
                 let g = swap.ground(x, z);

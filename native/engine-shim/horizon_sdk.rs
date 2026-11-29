@@ -184,6 +184,13 @@ pub mod input {
     pub fn poll_typed() -> Vec<Typed> {
         super::__host::with(|s| std::mem::take(&mut s.typed))
     }
+    /// `input.poll-screen-keys` (the fork's API 14): the mod's own keybinds pressed on its open screen, by name. A
+    /// stand-in so the name exists: it answers none, so here the wheel's key does not close the wheel (Escape does)
+    /// until the glue hands the bind's presses on the screen over. `ui.linger`, the wheel's leaving over the game,
+    /// has no stand-in yet: it takes the `ui.paint` family's shapes, which this shim lacks as a whole.
+    pub fn poll_screen_keys() -> Vec<String> {
+        Vec::new()
+    }
 }
 
 pub mod ui {
@@ -245,6 +252,26 @@ pub mod render {
             wgsl.hash(&mut h);
             s.post_source = Some((Arc::from(wgsl), h.finish()));
         });
+    }
+    /// `render.post-ready` (the fork's API 14: whether the pass last given is built). Here a pass is built on a thread
+    /// of its own and a strike's frame waits for its pass (mod_post.rs), so the mod has nothing to hold back: true.
+    pub fn post_ready() -> bool {
+        true
+    }
+    /// `render.warp-ready`: as `post_ready`, for the world warp.
+    pub fn warp_ready() -> bool {
+        true
+    }
+    /// `render.distances` (the fork's API 14): how far the world is drawn, in chunks.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct ViewDistances {
+        pub render: u32,
+        pub far: u32,
+    }
+    /// A stand-in: the adapter doesn't hand the player's view settings over yet, so it answers the far terrain on and
+    /// as far as it goes. The wheel then never says a laser needs or is better with LOD Distance here, right or not.
+    pub fn distances() -> ViewDistances {
+        ViewDistances { render: 32, far: 1024 }
     }
     pub fn set_params(params: &[f32]) {
         let mut p = [0.0; super::__host::POST_PARAMS];
@@ -478,6 +505,10 @@ pub mod world {
     pub fn read_columns(tag: u32, columns: &[(i32, i32)], heightmap: Heightmap, below: u32, above: u32) {
         let columns = columns.to_vec();
         with(|s| s.out.push(Output::Columns { tag, columns, heightmap, below, above }));
+    }
+    /// A stand-in: the plain read (names without their properties).
+    pub fn read_column_states(tag: u32, columns: &[(i32, i32)], heightmap: Heightmap, below: u32, above: u32, _states: &[String]) {
+        read_columns(tag, columns, heightmap, below, above);
     }
     pub fn poll_columns() -> Vec<ColumnBlocks> {
         with(|s| std::mem::take(&mut s.columns))

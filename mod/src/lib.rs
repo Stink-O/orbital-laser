@@ -10,8 +10,12 @@
 //! changes, the sounds and the flying speed), `hud` (the status panel), `storage`
 //! (the chosen laser and the settings) and
 //! `registries` (the items, their textures and the sounds, in assets/ and data/).
+#[allow(dead_code)]
+mod catalog;
 mod carry;
 mod columns;
+#[allow(dead_code)]
+mod diagram;
 mod fallgov;
 mod follow;
 mod ground;
@@ -26,16 +30,15 @@ mod surge;
 mod eq_ride;
 mod tune;
 mod wheel;
+mod uplink;
 
 use horizon_mod_sdk::{
     Mod, Registration,
-    hud::{self, Corner, Line},
     input::{self, Event},
-    ui,
 };
-use sdk::{chat, game, log, render, storage, world};
+use sdk::{chat, game, log, render, storage, ui, world};
 use lasers::{LASERS, is_ship};
-use strike::{APPROACHES, ARRIVALS, Act, COLOUR_RGB, COLOURS, FIRE, Target};
+use strike::{APPROACHES, ARRIVALS, Act, COLOURS, FIRE, Target};
 
 const DESIGNATOR: &str = "orbital:laser_designator";
 /// Ticks of holding the designator on a target before it fires.
@@ -191,6 +194,8 @@ thread_local! {
     static UNAVAILABLE: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 const SETTINGS: &str = "settings";
+/// The storage key holding how many strikes each laser has fired, a `key=N` line each (`Fired`).
+const FIRED: &str = "fired";
 /// The storage key that says which pass the game is building while it builds one (`Orbital::hand_post`).
 const BUILDING: &str = "building";
 /// The storage key holding the forceload removes the strike under way owes the world, with its dimension and the
@@ -227,7 +232,76 @@ const AWAY_FRAME: f32 = 0.25;
 const AWAY_ROOM: f64 = 16.0;
 /// Ticks of play (in a world, not paused) before the loaded laser's pass is given to the game to build ahead of its
 /// first strike (`warm`): not as the game starts, so a pass the game can't build stops nothing but that laser.
-const WARM_AFTER: u64 = 60;
+const WARM_AFTER: u64 = 10;
+/// A pass still not ready this many seconds of play after it was handed to the game is waited for no longer (`warm`):
+/// the designator is let go, so a build that hangs never locks the player out; the strike shows once the pass does.
+const LOAD_GIVE_UP: f32 = 240.0;
+/// Seconds LOADING stays over the hotbar after the designator was pressed while a pass loads.
+const LOAD_NAG: f32 = 1.6;
+/// Ticks between two reads of how far the player's settings draw the world (`read_drawn`): two seconds.
+const DRAWN_EVERY: u64 = 40;
+/// The most a tick may have spent and still make one of the wheel's target views (`uplink::warm`).
+const WARM_ROOM: u64 = 6_000_000;
+/// The world warp a laser's strike bends the land with, built with its pass (`warm`).
+fn warp_of(key: &str) -> Option<&'static str> {
+    match key {
+        "fold" => Some(FOLD_WARP),
+        "worldeater" => Some(PASS_WE_WARP),
+        "earthquake" => Some(PASS_EQ_WARP),
+        _ => None,
+    }
+}
+
+/// How many strikes each laser has fired, kept in the mod's storage under `FIRED` as `key=N` lines, apart from the
+/// settings. A key the list doesn't know is kept as it was (a laser of another version) and counts for nothing here.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Fired {
+    /// By the laser's place in `LASERS`.
+    counts: Vec<u32>,
+    /// The lines for keys not in `LASERS`, kept.
+    other: Vec<String>,
+}
+impl Fired {
+    fn parse(text: &str) -> Fired {
+        let mut f = Fired { counts: vec![0; LASERS.len()], other: Vec::new() };
+        for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            let Some((k, v)) = line.split_once('=') else { continue };
+            match (LASERS.iter().position(|l| l.key == k.trim()), v.trim().parse::<u32>()) {
+                (Some(i), Ok(n)) => f.counts[i] = n,
+                (None, Ok(_)) => f.other.push(line.to_string()),
+                _ => {}
+            }
+        }
+        f
+    }
+    fn text(&self) -> String {
+        let mut t = String::new();
+        for (i, n) in self.counts.iter().enumerate().filter(|e| *e.1 > 0) {
+            t += &format!("{}={n}\n", LASERS[i].key);
+        }
+        for l in &self.other {
+            t += l;
+            t.push('\n');
+        }
+        t
+    }
+    fn load() -> Fired {
+        Fired::parse(&storage::get(FIRED).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default())
+    }
+    /// A strike fired with laser `i`: counted and kept.
+    fn add(&mut self, i: usize) {
+        if let Some(n) = self.counts.get_mut(i) {
+            *n = n.saturating_add(1);
+        }
+        if let Err(e) = storage::set(FIRED, self.text().as_bytes()) {
+            log::write(log::Level::Warn, &format!("fired counts not saved: {e}"));
+        }
+    }
+}
+/// The wheel's keybind, by the mod's name for it (`input::register_key`; R until the player binds another in
+/// Controls). While playing its press comes as `key-down` and opens the wheel; on the wheel's own screen it comes
+/// through `input.poll-screen-keys` (`sdk::poll_screen_keys`) and closes it, whatever key it is bound to.
+const WHEEL_KEY: &str = "wheel";
 /// Vanilla's flying speed (creative flight), which the wheel's speeds multiply.
 const VANILLA_FLY: f32 = 0.05;
 /// Blocks a tick's world changes may touch (see `strike::block_cost`): more waits for the next tick, so a big strike
@@ -491,6 +565,38 @@ fn default_colour(i: usize) -> usize {
     usize::from(LASERS[i].key == "downfall")
 }
 
+/// The world under the open wheel: blurred as the game's menus blur it, and darkened (`ui.backdrop`), coming in as the
+/// wheel opens. Under a wheel leaving over the game, what is left of them as it fades (`ui.linger`). Both by
+/// `Uplink::veil`, in `paint_wheel`.
+const WHEEL_BLUR: f32 = 1.0;
+const WHEEL_DIM: f32 = 0.55;
+
+/// The last change of the loaded laser as watched for the log: from, to, the seconds of frames since, the longest frame,
+/// how many ran over 50 and over 250 ms, how long its pass was not ready, how long LOADING showed (over the game or on
+/// the wheel), how long after it was handed over the pass was ready, and how many new passes were handed to the game.
+struct Swap {
+    from: usize,
+    to: usize,
+    t: f32,
+    max: f32,
+    n50: u32,
+    n250: u32,
+    loading: f32,
+    sign: f32,
+    ready: Option<f32>,
+    handed: u32,
+}
+
+/// The loaded laser's pass is not ready (`Orbital::warm`): which laser, the seconds of play since its pass was handed to
+/// the game, and whether the player asked for it (a pick: LOADING shows whatever they hold; a load nobody asked for, as
+/// a world is joined, only with the designator in hand).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Loading {
+    laser: usize,
+    t: f32,
+    picked: bool,
+}
+
 struct Orbital {
     /// The post passes (0 the other lasers', 1 the downfall's, 2 the planet killer's, 3 the crystal bloom's, 4 the
     /// sinkhole's, 5 the payload's, 6 the nuke's, 7 the rod's, 8 the supercell's, 9 the hurricane's, 10 the fold's, 11 the supervolcano's, 12 the tsunami's, 13 the sky breaks', 14 the carpet bomb's, 15 the world eater's, 16 the convergence's, 17 the earthquake's, 18 the six stars', 19 the colossi's), the one the
@@ -498,8 +604,30 @@ struct Orbital {
     passes: [&'static str; 20],
     compiled: Option<usize>,
     warming: bool,
-    /// A pick has left the wheel up while its pass is built (`close_picked`).
-    closing: bool,
+    /// The loaded laser's pass is not ready yet (the game builds it on a thread of its own, `render.post-ready`): LOADING
+    /// over the game and on the wheel, and the designator held back, till it is (`warm`).
+    loading: Option<Loading>,
+    /// The loaded laser changed (a pick): the load that follows is one the player asked for.
+    load_asked: bool,
+    /// The designator pressed while a pass loads: still held, and the seconds LOADING stays after it.
+    load_press: bool,
+    load_nag: f32,
+    /// Seconds of frames since the last tick in a world: a load's clock runs only while the game plays.
+    load_idle: f32,
+    /// How far the player's settings draw the world (`read_drawn`; none: not known yet), and the tick it was asked.
+    drawn: Option<catalog::View>,
+    drawn_at: u64,
+    /// The laser whose world warp the game was last given, whether the warp is on for its build, and a pass given up
+    /// waiting for (`LOAD_GIVE_UP`).
+    warp_given: Option<usize>,
+    warp_warming: bool,
+    gave_up: Option<usize>,
+    /// The last change of the loaded laser, watched for a while for the log (`uplink-swap:` lines): `swap_watch`.
+    swap: Option<Swap>,
+    /// Seconds of frames since the mod started (for the log's times).
+    frame_clock: f64,
+    /// How many strikes each laser has fired (the wheel says which never have).
+    fired_counts: Fired,
     /// Frames since a pass new to the game was handed to it, while the storage says it is being built (`hand_post`).
     building: Option<u8>,
     /// The laser whose pass the game stopped building last time, to tell the player of once they are in a world
@@ -621,11 +749,11 @@ struct Orbital {
     /// hand as the game draws it).
     hand: [f32; 3],
     hand_sent: Option<[f32; 3]>,
-    wheel: Option<wheel::Wheel>,
-    /// The HUD panel last sent.
-    panel: Vec<(String, u32)>,
-    /// Whether the panel shows in the top left (the seed alone, the status panel being off) rather than the top right.
-    panel_left: bool,
+    wheel: Option<uplink::Uplink>,
+    /// What is drawn over the game while playing: the loaded laser's mark, the designator's charge, a line said.
+    overlay: uplink::overlay::Overlay,
+    /// Whether the old status panel is to be cleared (a game that kept it from before).
+    panel_clear: bool,
     /// `/orbital meter N`: each tick whose work (`meter`) comes to N instructions or more is logged.
     meter_log: Option<u64>,
     /// `/orbital perf`: frames drawn since the last line, and the longest (seconds).
@@ -669,7 +797,19 @@ impl Orbital {
             passes: [PASS_OWN[0], PASS_OWN[1], PASS_OWN[2], PASS_OWN[3], PASS_OWN[4], payload_pass(fast), nuke_pass(fast), rod_pass(fast), supercell_pass(fast), hurricane_pass(fast), PASS_FOLD, volcano_pass(fast), tsunami_pass(fast), skybreak_pass(fast), carpet_pass(fast), worldeater_pass(fast), convergence_pass(fast), earthquake_pass(fast), sixstars_pass(fast), colossi_pass(fast)],
             compiled: None,
             warming: false,
-            closing: false,
+            loading: None,
+            load_asked: false,
+            load_press: false,
+            load_nag: 0.0,
+            load_idle: 0.0,
+            drawn: None,
+            drawn_at: 0,
+            warp_given: None,
+            warp_warming: false,
+            gave_up: None,
+            swap: None,
+            frame_clock: 0.0,
+            fired_counts: Fired::load(),
             building: None,
             broke: None,
             carving: std::collections::VecDeque::new(),
@@ -731,8 +871,8 @@ impl Orbital {
             hand: [1.0; 3],
             hand_sent: None,
             wheel: None,
-            panel: Vec::new(),
-            panel_left: false,
+            overlay: Default::default(),
+            panel_clear: true,
             meter_log: None,
             perf_frames: (0, 0.0),
             ticks: 0,
@@ -825,7 +965,7 @@ impl Orbital {
                 Some(("hud", v)) => hud = v != "0",
                 Some(("approach", k)) => approach = APPROACHES.iter().position(|a| a.key == k).unwrap_or(0),
                 Some(("arrival", k)) => arrival = ARRIVALS.iter().position(|a| a.key == k).unwrap_or(0),
-                Some(("page", v)) => page = v.parse::<usize>().unwrap_or(0).min(wheel::pages() - 1),
+                Some(("page", v)) => page = v.parse::<usize>().unwrap_or(0).min(catalog::CLASSES.len() - 1),
                 Some(("flyspeed", v)) => fly = wheel::parse_speed(v).unwrap_or(1.0),
                 Some((k, v)) if wheel::SOUND_LASERS.iter().any(|s| s.1 == k) => {
                     blast_alt[wheel::SOUND_LASERS.iter().position(|s| s.1 == k).unwrap_or(0)] = v == "alt";
@@ -860,9 +1000,9 @@ impl Orbital {
         Settings { laser, terrain, hud, approach, arrival, page, colours, fly, blast_alt, fast, lite, impact, knock, follow, follow_distance, seed_lock, impact_style, fold_pattern, carry_turn, we_scripted }
     }
 
-    /// The one message over the hotbar: the designator has nothing in range to aim at (`fire`).
-    fn actionbar(text: &str, color: &str) {
-        world::run_commands(&[format!(r#"title @s actionbar {{"text":"{text}","color":"{color}","bold":true}}"#)]);
+    /// The one line over the hotbar: the designator has nothing in range to aim at (`fire`), drawn over the game.
+    fn say(&mut self, text: &str) {
+        self.overlay.say(text, 0xC9CED8);
     }
     /// The designator can't fire while a strike is under way: a dull click at the player.
     fn refuse() {
@@ -881,15 +1021,14 @@ impl Orbital {
         self.fly = m.clamp(0.01, wheel::FLY_MAX);
         self.apply_fly();
         self.save();
-        if let Some(w) = &mut self.wheel {
-            w.fly = self.fly;
-        }
     }
-    /// What was typed on the wheel: into the flying speed's field while it has the keyboard; Enter sets the speed,
-    /// Backspace takes a character off.
+    /// What was typed on the wheel: into the field that has the keyboard (the flying speed's or the seed's); Enter sets
+    /// it (`set_typed`), Backspace takes a character off.
+    /// With no field to type into, the wheel's own keys (`wheel_key`).
     fn typed(&mut self, t: input::Typed) {
         let seed = self.wheel.as_ref().is_some_and(|w| w.seed_typing);
         let Some(field) = self.wheel.as_mut().and_then(|w| w.typing.as_mut()) else {
+            self.wheel_key(t);
             return;
         };
         match t {
@@ -904,239 +1043,463 @@ impl Orbital {
                     w.typing = None;
                     w.seed_typing = false;
                 }
-                if seed {
-                    // the field's seed: the one held, if the lock is on; otherwise the one the lock would hold
-                    match typed.parse::<u32>().ok().filter(|n| (1..=SEEDS).contains(n)) {
-                        Some(n) => {
-                            self.last_seed = n;
-                            self.fired = true;
-                            if self.seed_lock.is_some() {
-                                self.seed_lock = Some(n);
-                                self.save();
-                            }
-                            world::play_sound("minecraft:ui.button.click", None, 0.6, 1.6);
-                        }
-                        None if !typed.is_empty() => world::play_sound("minecraft:ui.button.click", None, 0.6, 0.6),
-                        None => {}
-                    }
-                    self.show_wheel();
-                    return;
-                }
-                match wheel::parse_speed(&typed) {
-                    Some(m) => {
-                        self.set_fly(m);
-                        world::play_sound("minecraft:ui.button.click", None, 0.6, 1.6);
-                    }
-                    // (nothing typed leaves the speed as it was; a bad number says so)
-                    None if !typed.is_empty() => world::play_sound("minecraft:ui.button.click", None, 0.6, 0.6),
-                    None => {}
-                }
+                self.set_typed(&typed, seed, true);
             }
             input::Typed::Key(_) => return,
         }
         self.show_wheel();
     }
+    /// A key on the wheel while no field has the keyboard: the arrows left and right turn the class (as its arrows do,
+    /// at most a turn every `uplink::TURN_GAP` while held) and Enter loads the laser shown (as a click on its blade).
+    /// What a key types closes nothing: the wheel's own key closes it by its binding (`screen_keys`).
+    fn wheel_key(&mut self, t: input::Typed) {
+        if !self.wheel.as_ref().is_some_and(|w| w.left.is_none()) {
+            return;
+        }
+        match t {
+            input::Typed::Key(k) if k == "key.keyboard.left" => self.key_turn(-1),
+            input::Typed::Key(k) if k == "key.keyboard.right" => self.key_turn(1),
+            input::Typed::Key(k) if k == "key.keyboard.enter" || k == "key.keyboard.keypad.enter" => {
+                let ctx = self.wheel_ctx();
+                let Some(w) = self.wheel.as_mut() else { return };
+                let group = w.group;
+                match w.enter(&ctx) {
+                    uplink::Act::Load(i) => self.wheel_loads(i, group, "enter"),
+                    uplink::Act::Refused => world::play_sound("minecraft:ui.button.click", None, 0.6, 0.6),
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+    fn key_turn(&mut self, dir: i32) {
+        let Some(w) = self.wheel.as_mut() else { return };
+        if w.key_turn(dir) {
+            self.page = w.group;
+            world::play_sound("minecraft:ui.button.click", None, 0.5, 1.2);
+            self.save();
+            self.show_wheel();
+        }
+    }
+    /// A tick's keys on the wheel's screen: the mod's own keybinds pressed on it (`pressed`, by name:
+    /// `sdk::poll_screen_keys`) and what was typed (`input::poll_typed`).
+    ///
+    /// The wheel's key, whatever the player has bound it to in Controls, closes the wheel as Escape does. The game
+    /// hands over a press only (never a held key's repeats, so the key still down from opening the wheel does
+    /// nothing), and only the bound key's (R closes nothing once the wheel is bound elsewhere). With a field holding
+    /// the keyboard the key only types, as any other does. A press that closes the wheel takes what it typed with it
+    /// (bound to an arrow or Enter, it closes the wheel rather than turning or loading).
+    fn screen_keys(&mut self, pressed: &[String], typed: Vec<input::Typed>) {
+        let closes = pressed.iter().any(|k| k == WHEEL_KEY) && self.wheel.as_ref().is_some_and(|w| w.left.is_none() && w.typing.is_none());
+        if closes {
+            self.wheel_screen_closed();
+            return;
+        }
+        for t in typed {
+            self.typed(t);
+        }
+    }
+    /// What was typed into a field, set (Enter, or a click away from the field): a seed is held from then on, as
+    /// `/orbital seed N` holds it (one typed and not held would do nothing); a speed is the flying speed. Nothing typed
+    /// leaves things as they were; a bad number says so with a low click (`sound`: a click away makes its own).
+    fn set_typed(&mut self, typed: &str, seed: bool, sound: bool) {
+        let click = |pitch: f32| {
+            if sound {
+                world::play_sound("minecraft:ui.button.click", None, 0.6, pitch);
+            }
+        };
+        if seed {
+            match typed.parse::<u32>().ok().filter(|n| (1..=SEEDS).contains(n)) {
+                Some(n) => {
+                    self.last_seed = n;
+                    self.fired = true;
+                    self.seed_lock = Some(n);
+                    self.save();
+                    click(1.6);
+                }
+                None if !typed.is_empty() => click(0.6),
+                None => {}
+            }
+            return;
+        }
+        match wheel::parse_speed(typed) {
+            Some(m) => {
+                self.set_fly(m);
+                click(1.6);
+            }
+            None if !typed.is_empty() => click(0.6),
+            None => {}
+        }
+    }
 
     // ---- the wheel ----
-    fn show_wheel(&self) {
-        if let Some(w) = &self.wheel {
-            ui::show(&w.draws(self.laser, self.terrain, self.hud, self.approach, self.arrival, &self.colours, &self.blast_alt, self.fast, if self.impact { 1 + usize::from(IMPACT_ORDER.iter().position(|&s| s == self.impact_style).unwrap_or(0) as u8) } else { 0 }, self.fold_pattern, self.knock, self.follow, self.seed_lock.is_some(), self.seed_lock.or(self.fired.then_some(self.last_seed))));
+    /// The settings the wheel shows.
+    fn wheel_ctx(&self) -> uplink::Ctx {
+        uplink::Ctx {
+            loaded: self.laser,
+            terrain: self.terrain,
+            panel: self.hud,
+            fast: self.fast,
+            lite: self.lite,
+            fly: self.fly,
+            seed: self.seed_lock.or(self.fired.then_some(self.last_seed)),
+            locked: self.seed_lock.is_some(),
+            striking: self.strike.is_some(),
+            knock: self.knock,
+            follow: self.follow,
+            blast_alt: self.blast_alt,
+            impact: if self.impact { 1 + IMPACT_ORDER.iter().position(|&s| s == self.impact_style).unwrap_or(0) } else { 0 },
+            pattern: self.fold_pattern,
+            worm_scripted: self.we_scripted,
+            approach: self.approach,
+            arrival: self.arrival,
+            colours: self.colours.clone(),
+            fired: self.fired_counts.counts.clone(),
+            loading: self.loading.map(|l| l.t),
+            view: self.drawn,
+        }
+    }
+    /// How far the player's settings draw the world, asked of the game (`render.distances`): as the wheel opens and
+    /// every `DRAWN_EVERY` ticks, never every frame. Nothing before a world is drawn (the game answers 0).
+    fn read_drawn(&mut self) {
+        let d = render::distances();
+        self.drawn = (d.render > 0).then_some(catalog::View { render: d.render, far: d.far });
+        self.drawn_at = self.ticks;
+    }
+    /// A tick's part in it: asked again once `DRAWN_EVERY` ticks have passed (the player may have changed it in the
+    /// game's options), and at once while it isn't known.
+    fn drawn_tick(&mut self) {
+        if self.drawn.is_none() || self.ticks >= self.drawn_at + DRAWN_EVERY {
+            self.read_drawn();
+        }
+    }
+    /// What the player's view settings won't show of the loaded laser's strike, if anything (the mark and the
+    /// countdown say it: `uplink::overlay`).
+    fn loaded_far(&self) -> Option<catalog::Far> {
+        if unavailable(LASERS[self.laser].key).is_some() {
+            return None;
+        }
+        self.drawn.and_then(|v| catalog::far_note(self.laser, v))
+    }
+    /// The wheel drawn again at once (as it is changed; the frames draw it as it moves).
+    fn show_wheel(&mut self) {
+        self.paint_wheel(0.0);
+    }
+    /// The wheel moved on by `dt` seconds and drawn; closed once a pick's motion is over.
+    ///
+    /// The game can close the wheel's screen without the mod asking (Escape is the game's key; the death screen takes
+    /// its place without a word), and `paint` opens the screen again: so a wheel whose screen the game has closed is
+    /// never painted again. The game says so on the next tick (`Event::ScreenClosed`), but a frame or two comes first:
+    /// here the cursor tells, as the game answers it only while the mod's screen is shown. A wheel so closed (and one
+    /// a pick closed: `wheel_loads`) plays its leaving over the game the player has back: its shapes go where its
+    /// screen was (`ui.linger`), over what is left of the screen's blur and dim, which ease out with it
+    /// (`Uplink::veil`); it goes once that is over (`drop_wheel`). The game drops what lingers by itself if the mod
+    /// stops giving it, so a wheel that never finished leaving leaves nothing over the world.
+    fn paint_wheel(&mut self, dt: f32) {
+        let ctx = self.wheel_ctx();
+        let map = uplink::geo::Map::now();
+        let cursor = ui::cursor().map(|c| (c.x, c.y));
+        let Some(w) = self.wheel.as_mut() else { return };
+        if w.left.is_none() {
+            match cursor {
+                Some(_) => w.seen = true,
+                None if w.seen => self.wheel_screen_closed(),
+                None => {}
+            }
+        }
+        let Some(w) = self.wheel.as_mut() else { return };
+        let gone = w.left.is_some();
+        // (nothing on a screen to draw again at once: the frames draw its leaving)
+        if gone && dt <= 0.0 {
+            return;
+        }
+        if dt > 0.0 && !gone {
+            w.scroll(sdk::poll_scroll());
+        }
+        trace("wheel: ctx");
+        let shapes = w.frame(dt, &ctx, map, if gone { None } else { cursor });
+        trace("wheel: built");
+        if w.finished() {
+            if !gone {
+                ui::close();
+            }
+            self.drop_wheel();
+            return;
+        }
+        if gone {
+            let veil = w.veil();
+            ui::linger(&shapes, WHEEL_BLUR * veil, WHEEL_DIM * veil);
+            return;
+        }
+        let veil = w.veil();
+        ui::paint(&shapes);
+        // (the world blurred and darkened under it, by as much as has come in with the opening wheel)
+        ui::backdrop(WHEEL_BLUR * veil, WHEEL_DIM * veil);
+        // (handed back as they were: the next frame leaves standing what has not moved)
+        if let Some(w) = self.wheel.as_mut() {
+            w.recycle(shapes);
+        }
+    }
+    /// The game closed the wheel's screen (Escape, another screen, the player dying): the wheel leaves over the game
+    /// and is never painted on a screen again. The mod's own side of the screen is closed too, for the death screen,
+    /// which takes the screen's place without closing it (the next `paint` would not open it again otherwise).
+    fn wheel_screen_closed(&mut self) {
+        if let Some(w) = &mut self.wheel
+            && w.left.is_none()
+        {
+            w.leave();
+            ui::close();
+        }
+    }
+    /// The wheel gone; if it was leaving over the game, what lingered of it (and of its blur and dim) is taken away
+    /// at once.
+    fn drop_wheel(&mut self) {
+        if self.wheel.take().is_some_and(|w| w.left.is_some()) {
+            ui::linger(&[], 0.0, 0.0);
         }
     }
     fn open_wheel(&mut self) {
-        let mut w = wheel::Wheel::on_page(self.page, self.fly);
-        w.worm_scripted = self.we_scripted;
-        w.lite = self.lite;
-        w.striking = self.strike.is_some();
-        if let Some(c) = ui::cursor() {
-            w.hover_at(c.x, c.y, self.laser);
-        }
-        self.wheel = Some(w);
-        self.show_wheel();
+        self.read_drawn();
+        let ctx = self.wheel_ctx();
+        // (a wheel still leaving over the game: its blur and dim go on under the new one from what is left of them)
+        let lingers = self.wheel.as_ref().filter(|w| w.left.is_some()).map_or(0.0, |w| w.veil());
+        self.drop_wheel();
+        // (opened while the loaded laser's pass is still being built: its blade and the plate say so, `Ctx::loading`)
+        let mut wheel = uplink::Uplink::open(&ctx, uplink::geo::Map::now());
+        wheel.veil_from(lingers);
+        self.wheel = Some(wheel);
+        // (its screen, and the world's blur and dim under it, which come in with it: `Uplink::veil`)
+        self.paint_wheel(0.0);
         world::play_sound("minecraft:ui.button.click", None, 0.5, 1.4);
     }
-    /// A pick closes the wheel. If the picked laser's pass isn't the one the game holds, the wheel stays up for the two
-    /// frames it takes to build it (`warm`), saying so: the build stops the game's frames for up to seconds the first
-    /// time and some 60 ms after, and over the wheel that reads as the pick being taken, not as the world hitching.
-    fn close_picked(&mut self) {
-        if self.compiled == Some(pass_of(LASERS[self.laser])) || self.strike.is_some() || self.ticks < WARM_AFTER {
-            ui::close();
-            self.wheel = None;
-            return;
-        }
-        self.closing = true;
+    /// A laser loaded from the wheel (a click on its blade, or Enter) in class `group`. The game is handed back at once
+    /// (the screen closes, the mouse is the player's again) and the pick's motion finishes over the game, as Escape's
+    /// leaving does. If its pass isn't built yet the game builds it on a thread of its own, the frames going on, and
+    /// LOADING says so over the hotbar until it is (`warm`, `uplink::overlay`).
+    fn wheel_loads(&mut self, i: usize, group: usize, how: &'static str) {
+        let was = self.laser;
+        self.laser = i;
+        self.page = group;
+        self.note_swap(was, how);
+        self.save();
         if let Some(w) = &mut self.wheel {
-            w.loading = Some(self.laser);
+            w.leave();
+            ui::close();
         }
-        self.show_wheel();
+        world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
     }
-    fn turn_page(&mut self, k: usize) {
-        let Some(w) = &mut self.wheel else { return };
-        w.turn(k);
-        self.page = w.page;
-        self.show_wheel();
+    /// The wheel's class turned (`dir` 1 the next, -1 the one before), as a right-click does.
+    fn turn_page(&mut self, dir: i32) {
+        // (not under the settings page, nor as a pick closes the wheel)
+        let Some(w) = self.wheel.as_mut().filter(|w| w.left.is_none() && w.can_turn()) else { return };
+        w.turn(dir);
+        self.page = w.group;
         world::play_sound("minecraft:ui.button.click", None, 0.5, 1.2);
         self.save();
+        self.show_wheel();
     }
     fn wheel_click(&mut self, x: f32, y: f32) {
-        if self.closing {
-            return;
+        let ctx = self.wheel_ctx();
+        let Some(w) = &mut self.wheel else { return };
+        let typed = w.typing.clone().map(|t| (t, w.seed_typing));
+        let act = w.click(x, y, &ctx);
+        let group = w.group;
+        // (a click away from a field with something typed in it sets it, as Enter does: nothing typed is lost)
+        let left = typed.filter(|(_, seed)| w.typing.is_none() || w.seed_typing != *seed);
+        if let Some((text, seed)) = left {
+            self.set_typed(&text, seed, false);
         }
-        let (row, page) = self.wheel.as_ref().map_or((None, self.page), |w| (w.row_laser(self.laser), w.page));
-        let spot = wheel::spot(x, y, wheel::Rows::of(row), page).or_else(|| wheel::toggle_spot(x, y, row.unwrap_or(self.laser)));
-        // a click anywhere but the field takes the keyboard from it, leaving the speed as it was
-        if let Some(w) = &mut self.wheel
-            && w.typing.is_some()
-            && spot != Some(if w.seed_typing { wheel::Spot::SeedField } else { wheel::Spot::FlyField })
-        {
-            w.typing = None;
-            w.seed_typing = false;
+        let click = |pitch: f32| world::play_sound("minecraft:ui.button.click", None, 0.6, pitch);
+        let on = |b: bool| if b { 1.6 } else { 1.0 };
+        match act {
+            uplink::Act::Nothing => {}
+            uplink::Act::Turned => {
+                if group != self.page {
+                    self.page = group;
+                    self.save();
+                }
+                world::play_sound("minecraft:ui.button.click", None, 0.5, 1.2);
+            }
+            // (a laser this game can't play stays greyed out, its note on the plate: `unavailable`)
+            uplink::Act::Refused => click(0.6),
+            uplink::Act::Load(i) => self.wheel_loads(i, group, "blade click"),
+            uplink::Act::Terrain(t) => {
+                self.terrain = t;
+                self.save();
+                click(on(t));
+            }
+            uplink::Act::Quality(q) => {
+                self.set_quality_tier(q >= 1, q == 2);
+                click(if self.lite { 2.0 } else if self.fast { 1.6 } else { 1.0 });
+            }
+            uplink::Act::Panel(p) => {
+                self.hud = p;
+                self.save();
+                click(on(p));
+            }
+            uplink::Act::Fly(v) => {
+                self.set_fly(v);
+                world::play_sound("minecraft:ui.button.click", None, 0.5, 1.2 + 0.4 * (self.fly.ln() / wheel::BAR_MAX.ln()).clamp(0.0, 1.0));
+            }
+            uplink::Act::Field => world::play_sound("minecraft:ui.button.click", None, 0.5, 1.4),
+            uplink::Act::SeedLock(l) => {
+                self.seed_lock = if l { Some(self.seed_lock.unwrap_or(self.last_seed)) } else { None };
+                self.save();
+                click(on(l));
+            }
+            uplink::Act::Stop => {
+                if self.strike.is_some() {
+                    click(0.8);
+                    self.stop_strike();
+                }
+            }
+            uplink::Act::Opt(row, k, i) => {
+                use uplink::Row;
+                match row {
+                    Row::Sound(s) => {
+                        if let Some(a) = self.blast_alt.get_mut(s) {
+                            *a = k == 1;
+                        }
+                        self.save();
+                    }
+                    Row::Knock => {
+                        self.knock = k == 0;
+                        self.save();
+                    }
+                    Row::Follow => self.set_follow(k == 0),
+                    Row::Impact => {
+                        if k > 0 {
+                            self.impact_style = IMPACT_ORDER[(k - 1).min(2)];
+                        }
+                        self.set_impact(k > 0);
+                    }
+                    Row::Flash => self.set_impact(k == 0),
+                    Row::Crease => {
+                        self.fold_pattern = k.min(strike::FD_PATTERNS.len() - 1);
+                        self.save();
+                    }
+                    Row::Worm => {
+                        self.we_scripted = k == 1;
+                        self.save();
+                    }
+                    Row::Approach => {
+                        self.approach = k.min(APPROACHES.len() - 1);
+                        self.save();
+                    }
+                    Row::Arrival => {
+                        self.arrival = k.min(ARRIVALS.len() - 1);
+                        self.save();
+                    }
+                    Row::Colour => {
+                        if let Some(c) = self.colours.get_mut(i) {
+                            *c = k.min(COLOURS.len() - 1);
+                        }
+                        self.save();
+                    }
+                }
+                click(1.3);
+                // (a setting changed under a laser pointed at loads that laser, the wheel staying open; shared settings
+                // too, knockback and the follow camera: from the player's side they set that laser up)
+                if i != self.laser {
+                    self.wheel_loads_here(i, group);
+                }
+            }
+        }
+        if self.wheel.is_some() {
             self.show_wheel();
         }
-        match spot {
-            Some(wheel::Spot::FlyBar) => {
-                self.set_fly(wheel::bar_speed_at(x));
-                world::play_sound("minecraft:ui.button.click", None, 0.5, 1.2 + 0.4 * (self.fly.ln() / wheel::BAR_MAX.ln()).clamp(0.0, 1.0));
-                self.show_wheel();
-            }
-            Some(wheel::Spot::FlyField) => {
-                if let Some(w) = &mut self.wheel {
-                    if w.seed_typing {
-                        w.typing = None;
-                    }
-                    w.seed_typing = false;
-                    w.typing.get_or_insert_with(String::new);
-                }
-                world::play_sound("minecraft:ui.button.click", None, 0.5, 1.4);
-                self.show_wheel();
-            }
-            // (a laser this game can't play stays greyed out, its note under the ring: `unavailable`)
-            Some(wheel::Spot::Laser(i)) if unavailable(LASERS[i].key).is_some() => {
-                world::play_sound("minecraft:ui.button.click", None, 0.6, 0.6);
-            }
-            Some(wheel::Spot::Laser(i)) => {
-                self.laser = i;
-                self.save();
-                self.close_picked();
-                world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
-            }
-            Some(wheel::Spot::Page(k)) => self.turn_page(k),
-            Some(wheel::Spot::Approach(a)) => {
-                // picking how it comes in loads the ship laser the row is for too
-                self.approach = a;
-                self.laser = row.unwrap_or(self.laser);
-                self.save();
-                self.close_picked();
-                world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
-            }
-            Some(wheel::Spot::Arrival(a)) => {
-                self.arrival = a;
-                self.laser = row.unwrap_or(self.laser);
-                self.save();
-                self.close_picked();
-                world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
-            }
-            Some(wheel::Spot::Colour(c)) => {
-                let i = row.unwrap_or(self.laser);
-                self.colours[i] = c;
-                self.laser = i;
-                self.save();
-                self.close_picked();
-                world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
-            }
-            Some(wheel::Spot::Sound(k)) => {
-                // picking the Payload's or the Nuke's blast loads it too
-                self.laser = row.unwrap_or(self.laser);
-                if let Some(s) = wheel::sound_of(LASERS[self.laser].key) {
-                    self.blast_alt[s] = k == 1;
-                }
-                self.save();
-                self.close_picked();
-                world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
-            }
-            Some(wheel::Spot::Centre) => {
-                self.terrain = !self.terrain;
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.terrain { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Stop) if self.strike.is_some() => {
-                world::play_sound("minecraft:ui.button.click", None, 0.6, 0.8);
-                self.stop_strike();
-            }
-            Some(wheel::Spot::Stop) => {}
-            Some(wheel::Spot::Quality) => {
-                let (fast, lite) = match (self.fast, self.lite) {
-                    (false, _) => (true, false),
-                    (true, false) => (true, true),
-                    (true, true) => (false, false),
-                };
-                self.set_quality_tier(fast, lite);
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.lite { 2.0 } else if self.fast { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Impact(k)) => {
-                if k > 0 {
-                    self.impact_style = IMPACT_ORDER[(k - 1).min(2)];
-                }
-                self.set_impact(k > 0);
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.impact { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Flash(k)) => {
-                self.set_impact(k == 0);
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.impact { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Worm(k)) => {
-                self.we_scripted = k == 1;
-                if let Some(w) = &mut self.wheel {
-                    w.worm_scripted = self.we_scripted;
-                }
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, 1.3);
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Crease(k)) => {
-                self.fold_pattern = k.min(strike::FD_PATTERNS.len() - 1);
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, 1.3);
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Knock) => {
-                self.knock = !self.knock;
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.knock { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Follow) => {
-                self.set_follow(!self.follow);
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.follow { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::SeedField) => {
-                if let Some(w) = &mut self.wheel {
-                    w.typing = Some(String::new());
-                    w.seed_typing = true;
-                }
-                world::play_sound("minecraft:ui.button.click", None, 0.5, 1.4);
-                self.show_wheel();
-            }
-            Some(wheel::Spot::SeedLock) => {
-                self.seed_lock = if self.seed_lock.is_some() { None } else { Some(self.last_seed) };
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.seed_lock.is_some() { 1.6 } else { 1.0 });
-                self.show_wheel();
-            }
-            Some(wheel::Spot::Hud) => {
-                self.hud = !self.hud;
-                self.save();
-                world::play_sound("minecraft:ui.button.click", None, 0.6, if self.hud { 1.6 } else { 1.0 });
-                self.update_panel();
-                self.show_wheel();
-            }
-            None => {}
+    }
+    /// Laser `i` loaded by a click on one of its settings: all a pick does but close the wheel. Stored, the pick's sound,
+    /// the wheel showing the load on its blade (`Uplink::loaded_here`), its blade and the plate saying LOADING while its
+    /// pass is built if it needs one (`warm`, `Ctx::loading`; the wheel stays usable).
+    fn wheel_loads_here(&mut self, i: usize, group: usize) {
+        if i == self.laser || unavailable(LASERS[i].key).is_some() {
+            return;
         }
+        let was = self.laser;
+        self.laser = i;
+        self.page = group;
+        self.save();
+        self.note_swap(was, "setting click");
+        if let Some(w) = &mut self.wheel {
+            w.loaded_here(was, i);
+        }
+        world::play_sound("minecraft:block.beacon.activate", None, 0.5, 1.6);
+    }
+    /// The loaded laser changed from `was` (`how`: a blade click, a setting click, Enter, a command): said in the log,
+    /// and watched (`swap_watch`) for two seconds of frames and until its pass is ready, for the frames a swap costs
+    /// and how long its pass takes.
+    fn note_swap(&mut self, was: usize, how: &'static str) {
+        if was == self.laser {
+            return;
+        }
+        // (a pick: the load it starts is one the player asked for, and LOADING says so whatever they hold)
+        self.load_asked = true;
+        // (a watch still running, its pass never ready: said as far as it got)
+        self.swap_said("cut short by the next swap");
+        let (a, b) = (pass_of(LASERS[was]), pass_of(LASERS[self.laser]));
+        let hands = self.compiled != Some(b) && self.strike.is_none();
+        let tier = if self.lite { "performance" } else if self.fast { "fast" } else { "full" };
+        log::write(
+            log::Level::Info,
+            &format!(
+                "uplink-swap: t={:.2}s tick={} {} -> {} by {how}: pass {a} ({} bytes) -> pass {b} ({} bytes), held pass {:?}, a new pass handed to the game: {}, quality {tier}",
+                self.frame_clock,
+                self.ticks,
+                LASERS[was].key,
+                LASERS[self.laser].key,
+                self.passes[a].len(),
+                self.passes[b].len(),
+                self.compiled,
+                if hands { "yes" } else { "no" },
+            ),
+        );
+        self.swap = Some(Swap { from: was, to: self.laser, t: 0.0, max: 0.0, n50: 0, n250: 0, loading: 0.0, sign: 0.0, ready: None, handed: 0 });
+    }
+    /// A frame of `seconds` in the watch of the last swap; its line in the log once two seconds have run and its pass
+    /// is ready.
+    fn swap_watch(&mut self, seconds: f32) {
+        let loading = self.loading.is_some();
+        let sign = self.overlay.load_o() > 0.05 || self.wheel.as_ref().is_some_and(|w| w.left.is_none() && w.load_o() > 0.05);
+        let Some(w) = &mut self.swap else { return };
+        w.t += seconds;
+        w.max = w.max.max(seconds);
+        w.n50 += u32::from(seconds > 0.05);
+        w.n250 += u32::from(seconds > 0.25);
+        if loading {
+            w.loading += seconds;
+        }
+        if sign {
+            w.sign += seconds;
+        }
+        if w.t >= 2.0 && !loading {
+            self.swap_said("");
+        }
+    }
+    /// The watch's line in the log (`note`: why it ends early, if it does), and the watch over.
+    fn swap_said(&mut self, note: &str) {
+        let Some(w) = self.swap.take() else { return };
+        let built = match w.ready {
+            Some(t) => format!("its pass ready {t:.2} s after it was handed to the game"),
+            None if w.handed == 0 => "its pass already held".to_string(),
+            None => "its pass not ready yet".to_string(),
+        };
+        log::write(
+            log::Level::Info,
+            &format!(
+                "uplink-swap: t={:.2}s after {} -> {}: longest frame {:.0} ms, {} over 50 ms, {} over 250 ms in {:.1} s; {built}; LOADING showed {:.2} s; passes handed to the game {}{}{note}",
+                self.frame_clock,
+                LASERS[w.from].key,
+                LASERS[w.to].key,
+                w.max * 1000.0,
+                w.n50,
+                w.n250,
+                w.t,
+                w.sign,
+                w.handed,
+                if note.is_empty() { "" } else { "; " },
+            ),
+        );
     }
 
     /// QUALITY FAST or FULL: the Payload's pass built again for it, and given to the game at once if a Payload strike
@@ -1150,9 +1513,6 @@ impl Orbital {
         let lite = lite && fast;
         if lite != self.lite {
             self.lite = lite;
-            if let Some(w) = &mut self.wheel {
-                w.lite = lite;
-            }
             if fast == self.fast {
                 self.save();
                 self.update_panel();
@@ -1375,9 +1735,30 @@ impl Orbital {
             }
         }
     }
+    /// Whether the loaded laser's pass (and its world warp, if it has one) is built: a strike fired now is drawn from
+    /// its first frame. The game says (`render.post-ready`, `render.warp-ready`: true too for one whose build failed, so
+    /// nothing waits for a pass that will not come).
+    fn pass_ready(&self) -> bool {
+        let l = LASERS[self.laser];
+        let pass = pass_of(l);
+        if self.gave_up == Some(pass) {
+            return true;
+        }
+        self.compiled == Some(pass) && render::post_ready() && (warp_of(l.key).is_none() || (self.warp_given == Some(self.laser) && render::warp_ready()))
+    }
     /// A frame's part in building the passes (`hand_post`).
-    fn warm(&mut self) {
-        // (a pass handed to the game is built as that frame is drawn: a few frames on, it was, and the game is still up)
+    ///
+    /// The loaded laser's pass is given to the game ahead of its first strike, with no strike clock and the lowest
+    /// intensity (all but invisible), and so is its world warp. The game builds a pass new to it on a thread of its own,
+    /// its frames going on (some 60 ms for one its driver has seen, up to most of a minute for the biggest the first
+    /// time), from the first frame that has it: so it is given every frame until the game says it is ready
+    /// (`pass_ready`), then cleared; the game keeps what it built. Until then `loading` is set: LOADING over the game
+    /// and on the wheel, and the designator held back (`tick`), since a strike fired before its pass is ready would
+    /// run unseen. Only once in a world for `WARM_AFTER` ticks, never as the game starts, and only the pass that is
+    /// needed: loading another laser has that one built the same way, the newest asked for first.
+    fn warm(&mut self, seconds: f32) {
+        // (the storage's note of the pass being built, for a game the build brings down: Apple's Metal compiler has, and
+        // there the frame that first has the pass waits for it; a few frames on, it was built and the game is still up)
         if let Some(n) = &mut self.building {
             *n += 1;
             if *n >= 3 {
@@ -1385,44 +1766,80 @@ impl Orbital {
                 self.building = None;
             }
         }
-        // Compile the loaded laser's pass ahead of its first strike (that costs about a second): set for one frame, all
-        // but invisible (no strike clock, the lowest intensity), then cleared; the game keeps the last one compiled for
-        // the strikes after. Only a few seconds into play, never as the game starts, and only the one that is needed:
-        // loading a laser that needs another compiles that one the same way, there and then rather than as it fires.
-        let want = pass_of(LASERS[self.laser]);
-        if self.strike.is_none() {
+        self.load_idle += seconds;
+        self.load_nag = (self.load_nag - seconds).max(0.0);
+        if self.strike.is_some() {
+            // (a strike draws with its own pass, handed over as it fired)
+            self.warming = false;
+            self.warp_warming = false;
+            self.loading = None;
+            return;
+        }
+        let laser = self.laser;
+        let want = pass_of(LASERS[laser]);
+        let off = || render::warp_on(false, 0.0, 0.0, 0.0, 0, 0.0);
+        if self.pass_ready() {
             if self.warming {
                 render::clear_post();
-                render::warp_on(false, 0.0, 0.0, 0.0, 0, 0.0);
+                off();
                 self.warming = false;
-            } else if self.compiled != Some(want) && self.ticks >= WARM_AFTER {
-                self.hand_post(want);
-                render::set_params(&[0.0; 16]);
-                // (the Fold's world warp is built the same way, with its pass)
-                if LASERS[self.laser].key == "fold" {
-                    render::set_warp(FOLD_WARP);
-                    render::warp_on(true, 0.0, 0.0, 0.0, 0, 0.0);
-                }
-                // (and the World Eater's wormsign's: shaders/worldeater_warp.wgsl)
-                if LASERS[self.laser].key == "worldeater" {
-                    render::set_warp(PASS_WE_WARP);
-                    render::warp_on(true, 0.0, 0.0, 0.0, 0, 0.0);
-                }
-                // (and the Earthquake's plates': shaders/earthquake_warp.wgsl; its params all 0, nothing moves)
-                if LASERS[self.laser].key == "earthquake" {
-                    render::set_warp(PASS_EQ_WARP);
-                    render::warp_on(true, 0.0, 0.0, 0.0, 0, 0.0);
-                }
-                self.warming = true;
+                self.warp_warming = false;
             }
-        } else {
-            self.warming = false;
+            if let Some(l) = self.loading.take()
+                && let Some(w) = &mut self.swap
+                && w.to == l.laser
+            {
+                w.ready = Some(l.t);
+            }
+            self.load_asked = false;
+            self.load_press = false;
+            return;
         }
-        // (the wheel a pick left up: its pass built by now, `close_picked`)
-        if self.closing && !self.warming {
-            self.closing = false;
-            ui::close();
-            self.wheel = None;
+        // not ready: said from now on, the load one the player asked for if a pick started it
+        let asked = std::mem::take(&mut self.load_asked);
+        match &mut self.loading {
+            Some(l) if l.laser == laser => l.picked |= asked,
+            _ => self.loading = Some(Loading { laser, t: 0.0, picked: asked }),
+        }
+        if self.ticks < WARM_AFTER {
+            return;
+        }
+        // (given again whenever it is no longer set: a strike's end or the world left cleared it)
+        if self.compiled != Some(want) || !self.warming {
+            self.hand_post(want);
+            render::set_params(&[0.0; 16]);
+        }
+        // (the Fold's, the World Eater's and the Earthquake's world warps are built the same way, with their passes:
+        // from the first frame the warp is on, so on until it is built and no longer, since nothing is culled while
+        // one is on; their params all 0, nothing moves)
+        match warp_of(LASERS[laser].key) {
+            Some(warp) => {
+                if self.warp_given != Some(laser) {
+                    render::set_warp(warp);
+                    self.warp_given = Some(laser);
+                }
+                let on = !render::warp_ready();
+                if on || self.warp_warming {
+                    render::warp_on(on, 0.0, 0.0, 0.0, 0, 0.0);
+                }
+                self.warp_warming = on;
+            }
+            None if self.warp_warming => {
+                off();
+                self.warp_warming = false;
+            }
+            None => {}
+        }
+        self.warming = true;
+        // (the load's clock: seconds of play, not of a pause or the title screen, where the game builds nothing new)
+        if self.load_idle < 0.5
+            && let Some(l) = &mut self.loading
+        {
+            l.t += seconds;
+            if l.t > LOAD_GIVE_UP {
+                log::write(log::Level::Warn, &format!("the {}'s pass was not ready {LOAD_GIVE_UP:.0} s after it was handed to the game: no longer waited for", LASERS[laser].key));
+                self.gave_up = Some(want);
+            }
         }
     }
     /// Pass `pass` given to the game. One it doesn't hold yet is built as the frame is drawn (about a second the first
@@ -1430,22 +1847,95 @@ impl Orbital {
     /// biggest passes, the storage says which it was (`BUILDING`, until a few frames later: `warm`), so the next start
     /// doesn't load that laser again (`recover`).
     fn hand_post(&mut self, pass: usize) {
+        if self.compiled != Some(pass)
+            && let Some(w) = &mut self.swap
+        {
+            w.handed += 1;
+        }
         if self.compiled != Some(pass) && storage::set(BUILDING, pass.to_string().as_bytes()).is_ok() {
             self.building = Some(0);
         }
+        if self.compiled != Some(pass) {
+            self.gave_up = None;
+        }
         render::set_post(self.passes[pass]);
         self.compiled = Some(pass);
+    }
+
+    // ---- the designator ----
+    /// The designator pressed (right-click held on it): its charge starts, unless a strike is under way or the loaded
+    /// laser's pass is still being built.
+    fn designator_down(&mut self) {
+        if self.strike.is_some() {
+            // one strike at a time: a dull click
+            Self::refuse();
+        } else if !self.pass_ready() {
+            // its pass still being built: nothing charges (a strike fired now would run unseen); LOADING says why at
+            // once, and a dull click. A press held until the pass is ready fires nothing either: the next press does.
+            self.load_press = true;
+            self.load_nag = LOAD_NAG;
+            Self::refuse();
+        } else {
+            self.aiming = Some(0);
+        }
+    }
+    /// The designator let go: the charge with it.
+    fn designator_up(&mut self) {
+        self.aiming = None;
+        self.load_press = false;
+        self.overlay.aim(None, None);
+    }
+    /// A tick of the designator's charge: its countdown, and the strike once it is full.
+    fn aim_tick(&mut self) {
+        if let Some(n) = self.aiming {
+            if !self.pass_ready() {
+                // (another laser loaded as it charged, by a command: the charge is let go, LOADING says why)
+                self.aiming = None;
+                self.overlay.aim(None, None);
+                self.load_nag = LOAD_NAG;
+                Self::refuse();
+            } else if n >= LOCK_TICKS {
+                self.aiming = None;
+                self.overlay.fired();
+                self.fire();
+            } else {
+                // the designator's countdown over the hotbar while it is held: what it is doing, a dot more every
+                // fifth of a second, and the laser loaded
+                {
+                    let l = LASERS[self.laser];
+                    // (the sinkhole comes from nothing overhead: it reads the ground under the crosshair instead)
+                    let what = match l.key {
+                        "sinkhole" => "SEISMIC SCAN",
+                        "payload" | "nuke" | "rod" => "DESIGNATING",
+                        "hurricane" => "TRACKING STORM",
+                        "tsunami" => "READING THE SEA",
+                        "fold" => "ATTUNING",
+                        "supervolcano" => "BREACHING CRUST",
+                        "skybreak" => "STRAINING THE SKY",
+                        "carpetbomb" => "CLEARING THE RUN",
+                        "convergence" => "WORLDS STIRRING",
+                        "earthquake" => "READING FAULTS",
+                        "sixstars" => "HEAT RISING",
+                        "colossi" => "WAKING THE GIANTS",
+                        "worldeater" => "STIRRING THE DEEP",
+                        _ => "ACQUIRING TARGET",
+                    };
+                    self.overlay.aim(Some((n + 1) as f32 / LOCK_TICKS as f32), Some((format!("{what} {}", ".".repeat((1 + n as usize / 4).min(uplink::overlay::DOTS))), l.rgb)));
+                }
+                self.aiming = Some(n + 1);
+            }
+        }
     }
 
     // ---- the strike ----
     fn fire(&mut self) {
         let laser = LASERS[self.laser];
         if let Some(note) = unavailable(laser.key) {
-            Self::actionbar(&note.to_uppercase(), "gray");
+            self.say(&note.to_uppercase());
             return;
         }
         let Some(mut hit) = world::raycast(laser.range) else {
-            Self::actionbar("NO TARGET IN RANGE", "gray");
+            self.say("NO TARGET IN RANGE");
             return;
         };
         let player = game::get_player();
@@ -1537,6 +2027,7 @@ impl Orbital {
         if laser.key == "fold" {
             // (the world's own vertices go through the warp: shaders/fold_warp.wgsl)
             render::set_warp(FOLD_WARP);
+            self.warp_given = Some(self.laser);
             // (on only from strike::FD_WARP_START: the droplet's seconds keep the game's own culling: `frame`)
             // (the pass is built by the game as the first frame draws it; "a mod's post pass did not compile" in its log
             // means it was skipped: this line says the mod handed it over)
@@ -1545,10 +2036,12 @@ impl Orbital {
         if laser.key == "worldeater" {
             // (the wormsign bends the world's own land: shaders/worldeater_warp.wgsl, on only while it does: `frame`)
             render::set_warp(PASS_WE_WARP);
+            self.warp_given = Some(self.laser);
         }
         if laser.key == "earthquake" {
             // (the plates move the world's own vertices: shaders/earthquake_warp.wgsl, on only while they move: `frame`)
             render::set_warp(PASS_EQ_WARP);
+            self.warp_given = Some(self.laser);
         }
         log::write(log::Level::Info, &format!("strike [{}] at {} {} {}", laser.key, hit.block_x, hit.block_y, hit.block_z));
         // (started part way in: what was due before then is left out, sounds and world changes alike; but the stages and
@@ -1566,6 +2059,7 @@ impl Orbital {
         let data = if laser.key == "crystalbloom" { strike::cb_table(seed) } else { Vec::new() };
         tune::send(&data, laser.key);
         (self.eq_held, self.eq_lag, self.eq_held_secs) = (false, 0, 0.0);
+        self.fired_counts.add(self.laser);
         self.strike = Some(Strike { plan, next, more: Default::default(), given: 0, ticks, length, params, level: level_tag.map(|t| (t, target.block)), waiting: Default::default(), urgent: Default::default(), data, data_sent: true, skipped, wait, sounds: Default::default(), key: laser.key, sprites: if laser.key == "hurricane" { sdk::atlas::resources_version() } else { 0 }, hand: None, hand_t: 0.0 });
         self.hold_forceloads(&dimension, clock, length + wait as f32 * 0.05);
         // (the Hurricane's wind carrying the player off once it reaches them, with the knockback on)
@@ -1879,6 +2373,9 @@ impl Orbital {
             strike::eq_walker(None);
         }
         render::clear_post();
+        // (a pass given to be built is cleared with it: `warm` gives it again)
+        self.warming = false;
+        self.warp_warming = false;
         self.hand_reset();
         let had = self.strike.is_some();
         render::warp_on(false, 0.0, 0.0, 0.0, 0, 0.0);
@@ -1895,8 +2392,7 @@ impl Orbital {
         if had {
             log::write(log::Level::Info, &format!("memory: strike's peak {:.1} MB, {:.1} MB held after it, heap {:.1} MB", mem::mb(mem::peak()), mem::mb(mem::live()), mem::mb(mem::heap())));
         }
-        if let Some(w) = &mut self.wheel {
-            w.striking = false;
+        if self.wheel.is_some() {
             self.show_wheel();
         }
     }
@@ -1981,7 +2477,8 @@ impl Orbital {
         self.edits_late = 0;
         self.edited = false;
         self.aiming = None;
-        if self.wheel.take().is_some() {
+        if self.wheel.is_some() {
+            self.drop_wheel();
             ui::close();
         }
         if live && !sounds.is_empty() {
@@ -2265,53 +2762,11 @@ impl Orbital {
         cmds.len()
     }
 
-    /// While the player holds one of the items: which laser is loaded.
+    /// The old status panel, cleared once (the loaded laser's mark is drawn over the game now: `frame`).
     fn update_panel(&mut self) {
-        let held = input::held().is_some_and(|h| h.id == DESIGNATOR);
-        let holding = self.hud && held;
-        let lines: Vec<(String, u32)> = if holding {
-            let l = LASERS[self.laser];
-            let mut lines = vec![
-                ("Orbital Laser".to_string(), 0xFFFFFF),
-                (format!("Laser: {}", l.title), l.rgb),
-                (format!("Terrain damage: {}", if self.terrain { "on" } else { "off" }), 0xA8B0BC),
-            ];
-            if is_ship(l) {
-                lines.push((format!("Approach: {}", APPROACHES[self.approach].label), 0xA8B0BC));
-                lines.push((format!("Arrival: it {}", ARRIVALS[self.arrival].label), 0xA8B0BC));
-                lines.push((format!("Colour: {}", COLOURS[self.colours[self.laser]].label), COLOUR_RGB[self.colours[self.laser]]));
-            }
-            if l.key == "payload" || l.key == "nuke" || l.key == "rod" || l.key == "supercell" || l.key == "hurricane" || l.key == "colossi" || l.key == "supervolcano" || l.key == "skybreak" || l.key == "carpetbomb" || l.key == "worldeater" || l.key == "convergence" || l.key == "earthquake" || l.key == "sixstars" {
-                lines.push((format!("Quality: {}", if self.lite { "performance (the World Eater at its lightest)" } else if self.fast { "fast (smoke at half size)" } else { "full" }), 0xA8B0BC));
-            }
-            if l.key == "nuke" || l.key == "rod" || l.key == "hurricane" || l.key == "tsunami" || l.key == "supervolcano" || l.key == "carpetbomb" || l.key == "worldeater" || l.key == "convergence" || l.key == "earthquake" || l.key == "sixstars" {
-                lines.push((format!("Knockback: {}", if self.knock { "on" } else { "off" }), 0xA8B0BC));
-            }
-            if (l.key == "nuke" || l.key == "payload") && self.follow {
-                lines.push(("Follow camera: on".to_string(), 0x6FC8FF));
-            }
-            if (self.fly - 1.0).abs() > 1e-4 {
-                lines.push((format!("Flying speed: {}", wheel::speed_label(self.fly)), 0x6FC8FF));
-            }
-            if self.strike.is_some() {
-                lines.push(("Strike in progress".to_string(), 0xFF8A65));
-            } else {
-                lines.push(("R: laser wheel".to_string(), 0x7C8594));
-            }
-            lines
-        } else {
-            Vec::new()
-        };
-        let left = false;
-        if lines != self.panel || left != self.panel_left {
-            if lines.is_empty() {
-                hud::clear();
-            } else {
-                let panel: Vec<Line> = lines.iter().map(|(t, c)| Line { text: t.clone(), color: *c }).collect();
-                hud::set_panel(if left { Corner::TopLeft } else { Corner::TopRight }, &panel);
-            }
-            self.panel = lines;
-            self.panel_left = left;
+        if std::mem::take(&mut self.panel_clear) {
+            #[cfg(not(test))]
+            horizon_mod_sdk::hud::clear();
         }
     }
 }
@@ -2319,7 +2774,7 @@ impl Orbital {
 impl Mod for Orbital {
     fn init() -> Result<(Self, Registration), String> {
         input::claim_items(&[DESIGNATOR.to_string()]);
-        input::register_key("wheel", "Open the laser wheel", "key.keyboard.r");
+        input::register_key(WHEEL_KEY, "Open the laser wheel", "key.keyboard.r");
         let mut settings = Orbital::load();
         let broke = Orbital::recover(&mut settings);
         let mut state = Orbital::new(settings);
@@ -2343,6 +2798,8 @@ impl Mod for Orbital {
         if !self.in_world() {
             return;
         }
+        self.load_idle = 0.0;
+        self.drawn_tick();
         self.join_hint();
         // (once the player is in the world and settled: a batch sent before the server has placed them is dropped)
         if self.ticks >= 100
@@ -2357,60 +2814,19 @@ impl Mod for Orbital {
         }
         for event in input::poll() {
             match event {
-                Event::UseStart(u) if u.item.id == DESIGNATOR => {
-                    if self.strike.is_some() {
-                        // one strike at a time: a dull click
-                        Self::refuse();
-                    } else {
-                        self.aiming = Some(0);
-                    }
-                }
-                Event::UseStop(u) if u.item.id == DESIGNATOR => self.aiming = None,
+                Event::UseStart(u) if u.item.id == DESIGNATOR => self.designator_down(),
+                Event::UseStop(u) if u.item.id == DESIGNATOR => self.designator_up(),
                 // (the wheel's key only with the designator in hand: with anything else it is left to the game)
-                Event::KeyDown(k) if k == "wheel" && input::held().is_some_and(|h| h.id == DESIGNATOR) => self.open_wheel(),
+                Event::KeyDown(k) if k == WHEEL_KEY && input::held().is_some_and(|h| h.id == DESIGNATOR) => self.open_wheel(),
                 Event::ScreenClick(c) if c.button == 0 => self.wheel_click(c.x, c.y),
-                Event::ScreenClick(c) if c.button == 1 => self.turn_page(self.page + 1),
-                Event::ScreenClosed => {
-                    self.wheel = None;
-                    self.closing = false;
-                }
+                Event::ScreenClick(c) if c.button == 1 => self.turn_page(1),
+                Event::ScreenClosed => self.wheel_screen_closed(),
                 _ => {}
             }
         }
-        for t in input::poll_typed() {
-            self.typed(t);
-        }
-        if let Some(n) = self.aiming {
-            if n >= LOCK_TICKS {
-                self.aiming = None;
-                self.fire();
-            } else {
-                // the designator's countdown over the hotbar while it is held: what it is doing, a dot more every
-                // fifth of a second, and the laser loaded
-                if n % 4 == 0 {
-                    let l = LASERS[self.laser];
-                    // (the sinkhole comes from nothing overhead: it reads the ground under the crosshair instead)
-                    let what = match l.key {
-                        "sinkhole" => "SEISMIC SCAN",
-                        "payload" | "nuke" | "rod" => "DESIGNATING",
-                        "hurricane" => "TRACKING STORM",
-                        "tsunami" => "READING THE SEA",
-                        "fold" => "ATTUNING",
-                        "supervolcano" => "BREACHING CRUST",
-                        "skybreak" => "STRAINING THE SKY",
-                        "carpetbomb" => "CLEARING THE RUN",
-                        "convergence" => "WORLDS STIRRING",
-                        "earthquake" => "READING FAULTS",
-                        "sixstars" => "HEAT RISING",
-                        "colossi" => "WAKING THE GIANTS",
-                        "worldeater" => "STIRRING THE DEEP",
-                        _ => "ACQUIRING TARGET",
-                    };
-                    Self::actionbar(&format!("{what} {}  [{}]", ".".repeat(1 + n as usize / 4), l.title), &format!("#{:06X}", l.rgb & 0xFF_FFFF));
-                }
-                self.aiming = Some(n + 1);
-            }
-        }
+        let pressed = sdk::poll_screen_keys();
+        self.screen_keys(&pressed, input::poll_typed());
+        self.aim_tick();
         self.tick_strike();
         self.follow_tick();
         self.carry_tick();
@@ -2420,6 +2836,11 @@ impl Mod for Orbital {
         self.update_panel();
         self.paid();
         self.release_held();
+        // (the wheel's target views, one laser's a tick while the tick has done little else, until every one is made:
+        // the dearest takes a third of a frame's fuel, so a frame never makes one unless the wheel is opened first)
+        if meter::spent() < WARM_ROOM {
+            uplink::warm();
+        }
         meter::end(self.ticks);
         self.perf_tick();
         // (the linear memory only grows: each 4 MB of it logged, with what's held then)
@@ -2445,11 +2866,15 @@ impl Mod for Orbital {
             self.perf_frames.1 = self.perf_frames.1.max(seconds);
         }
         self.count_frame(seconds);
+        self.frame_clock += f64::from(seconds);
+        self.swap_watch(seconds);
         self.pace.frame(seconds);
         if seconds > 0.5 && self.strike.is_some() {
             log::write(log::Level::Info, &format!("a frame of {seconds:.2} s, {:.1} s into the strike", self.strike.as_ref().map_or(0.0, |s| s.ticks as f32 * 0.05)));
         }
-        self.warm();
+        #[cfg(test)]
+        sdk::fake::with(|w| w.frames += 1);
+        self.warm(seconds);
         self.since_tick += seconds;
         let we_tier = self.we_tier();
         let nowarp = self.we_nowarp;
@@ -2541,9 +2966,11 @@ impl Mod for Orbital {
                         log::write(log::Level::Info, &format!("earthquake: {} trees given the warp, the copy {:?}, {cues} sound cues", trees.len(), self.eq_copy));
                     }
                 }
+                // (and before the plates move, while the land beside each crack heaves as the crack passes it)
+                let lips = (strike::EQ_LIPS..strike::EQ_WARP_START).contains(&p[3]);
                 match self.eq_copy.filter(|_| warp) {
                     Some((a, r)) => render::warp_on(true, a[0], a[1], a[2], 1, r),
-                    None => render::warp_on(warp, 0.0, 0.0, 0.0, 0, 0.0),
+                    None => render::warp_on(warp || lips, 0.0, 0.0, 0.0, 0, 0.0),
                 }
                 render::hold_world(hold);
                 if hold {
@@ -2565,11 +2992,29 @@ impl Mod for Orbital {
             }
         }
         self.hand_frame(seconds);
-        if let (Some(w), Some(c)) = (&mut self.wheel, ui::cursor())
-            && w.hover_at(c.x, c.y, self.laser)
-        {
-            self.show_wheel();
+        trace("frame: strike");
+        // (the wheel on its screen, or its leaving over the game once the screen is the game's again)
+        if self.wheel.is_some() {
+            self.paint_wheel(seconds);
         }
+        trace("frame: wheel");
+        // over the game: the loaded laser's mark while the designator is in hand (the PANEL switch), its charge
+        let holding = holding_designator();
+        let mark = (self.hud && holding && self.wheel.is_none()).then_some(self.laser);
+        // (its pass being built: LOADING in the mark's place, the mark switched on or not; for a load the player asked for
+        // whatever they hold, else with the designator in hand, and at once when it is pressed. An open wheel says it
+        // itself, on the blade and the plate)
+        let pressed = self.load_press || self.load_nag > 0.0;
+        let wheel_up = self.wheel.as_ref().is_some_and(|w| w.left.is_none());
+        let load = self
+            .loading
+            .filter(|l| !wheel_up && (l.picked || holding || pressed))
+            .map(|l| uplink::overlay::Load { laser: l.laser, t: l.t, now: pressed });
+        self.overlay.far(self.loaded_far());
+        if let Some(shapes) = self.overlay.frame(seconds, mark, self.terrain, load, uplink::geo::Map::now()) {
+            ui::overlay(&shapes);
+        }
+        trace("frame: end");
     }
 
     fn command(&mut self, _name: &str, args: &str) -> Result<Option<String>, String> {
@@ -2830,7 +3275,9 @@ impl Mod for Orbital {
                 Ok(Some(format!("{title}: {}", unavailable(key).unwrap_or_default())))
             }
             (Some(key), None) if LASERS.iter().any(|l| l.key == key) => {
+                let was = self.laser;
                 self.laser = LASERS.iter().position(|l| l.key == key).unwrap_or(0);
+                self.note_swap(was, "command");
                 self.save();
                 Ok(Some(format!("{} loaded", LASERS[self.laser].title)))
             }
@@ -3574,6 +4021,42 @@ mod stress {
     /// The follow camera: a Nuke fired with it on moves the player by kicks to their velocity once the bomb comes
     /// near (never a teleport, never a turn of their view, never their game mode), and puts them back where they stood
     /// once it is over (their view kept); the knockback left out meanwhile. Off, nothing of it.
+    /// A strike fired counts for its laser (terrain on or off), kept in its own storage apart from the settings and read
+    /// back as the mod starts again; a fire with nothing in range counts nothing; a laser key the list doesn't know is
+    /// kept and ignored; the wheel is told the counts.
+    #[test]
+    fn strikes_fired_are_counted_and_kept() {
+        fake::with(|w| *w = fake::Fake::default());
+        let plasma = LASERS.iter().position(|l| l.key == "plasma").unwrap();
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        let _ = storage::set(FIRED, b"nuke=4\nsomeday_laser=7\nbroken line\n");
+        let mut o = Orbital::new(Orbital::parse("terrain=0\n"));
+        assert_eq!(o.fired_counts.counts[nuke], 4);
+        assert_eq!(o.fired_counts.counts[plasma], 0);
+        o.laser = plasma;
+        o.fire();
+        assert!(o.strike.is_none());
+        assert_eq!(o.fired_counts.counts[plasma], 0, "a fire with nothing in range counted");
+        for k in 0..2 {
+            o.strike = None;
+            fake::with(|w| {
+                w.hit = Some(horizon_mod_sdk::world::Hit { block_x: 10, block_y: 64, block_z: -3, x: 10.5, y: 65.0, z: -2.5, block: "minecraft:grass_block".into() });
+                w.player = Some(horizon_mod_sdk::game::Player { x: 10.5, y: 66.0, z: 97.5, yaw: 180.0, pitch: 15.0, health: 20.0, food: 20, dimension: "minecraft:overworld".into() });
+            });
+            o.fire();
+            assert!(o.strike.is_some(), "fire {k}");
+        }
+        assert_eq!(o.fired_counts.counts[plasma], 2);
+        assert_eq!(o.wheel_ctx().fired(plasma), 2);
+        assert!(!o.wheel_ctx().unfired(plasma) && o.wheel_ctx().unfired(LASERS.iter().position(|l| l.key == "rod").unwrap()));
+        // read back as the mod starts again; the settings untouched; the unknown key kept
+        let again = Fired::load();
+        assert_eq!(again, o.fired_counts);
+        assert_eq!((again.counts[plasma], again.counts[nuke]), (2, 4));
+        let text = String::from_utf8(storage::get(FIRED).unwrap()).unwrap();
+        assert!(text.contains("someday_laser=7") && !text.contains("broken"), "{text}");
+        assert!(!String::from_utf8(storage::get(SETTINGS).unwrap_or_default()).unwrap().contains("plasma="), "the counts in the settings file");
+    }
     /// Nothing goes over the hotbar but the designator's NO TARGET IN RANGE: no strike plans a message, an old
     /// settings file's `messages` line is let be (the rest of it kept), and NO TARGET IN RANGE shows whatever it said.
     #[test]
@@ -3594,8 +4077,963 @@ mod stress {
         });
         o.fire();
         let ran = fake::with(|w| std::mem::take(&mut w.ran));
-        assert_eq!(ran, vec![r#"title @s actionbar {"text":"NO TARGET IN RANGE","color":"gray","bold":true}"#.to_string()]);
+        assert!(ran.is_empty(), "{ran:?}");
+        assert_eq!(o.overlay.said(), Some("NO TARGET IN RANGE"));
         assert!(o.strike.is_none());
+    }
+    /// Every control the old wheel had is a click somewhere on the Uplink: each laser's own settings in the hub's band
+    /// (pointed at, in its class), terrain damage, and on the settings page the quality, the in-play mark, the flying
+    /// speed (the bar and a typed one) and the seed's lock; and every setting so set is kept as before (`save`, `parse`).
+    #[test]
+    fn every_wheel_control_is_a_click_and_is_kept() {
+        use uplink::{Hit, geo::Back};
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let click = |o: &mut Orbital, want: &dyn Fn(&Hit) -> bool| -> bool {
+            for _ in 0..40 {
+                o.paint_wheel(1.0 / 60.0);
+            }
+            let Some(w) = o.wheel.as_ref() else { return false };
+            let Some((Back::Rect(r), _)) = w.hits().iter().find(|h| want(&h.1)).copied() else { return false };
+            o.wheel_click(r.x + r.w / 2.0, r.y + r.h / 2.0);
+            true
+        };
+        for i in 0..LASERS.len() {
+            fake::with(|w| w.cursor = None);
+            o.open_wheel();
+            let w = o.wheel.as_mut().unwrap();
+            w.set_group(catalog::entry(LASERS[i].key).class, 1.0);
+            for _ in 0..60 {
+                o.paint_wheel(1.0 / 60.0);
+            }
+            let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), i);
+            fake::with(|w| w.cursor = Some(p));
+            for row in uplink::rows_of(i) {
+                for k in (0..row.count()).rev() {
+                    assert!(click(&mut o, &|h| *h == Hit::Opt(row, k, i)), "{} {row:?} {k}", LASERS[i].key);
+                    assert_eq!(row.picked(&o.wheel_ctx(), i), k, "{} {row:?}", LASERS[i].key);
+                }
+            }
+            // a click on its blade (where it stands now the hub has grown) loads it, and the wheel closes as the pick's
+            // motion ends
+            let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), i);
+            fake::with(|w| w.cursor = Some(p));
+            o.paint_wheel(1.0 / 60.0);
+            o.wheel_click(p.0, p.1);
+            assert_eq!(o.laser, i);
+            for _ in 0..60 {
+                o.paint_wheel(1.0 / 60.0);
+            }
+            assert!(o.wheel.is_none(), "{}: closed", LASERS[i].key);
+        }
+        fake::with(|w| w.cursor = None);
+        o.open_wheel();
+        assert!(click(&mut o, &|h| *h == Hit::Terrain));
+        assert!(!o.terrain);
+        assert!(click(&mut o, &|h| *h == Hit::Settings));
+        for q in [0u8, 2, 1] {
+            assert!(click(&mut o, &|h| *h == Hit::SheetQuality(q)));
+            assert_eq!((o.fast, o.lite), (q >= 1, q == 2));
+        }
+        assert!(click(&mut o, &|h| *h == Hit::SheetTerrain(true)));
+        assert!(o.terrain);
+        assert!(click(&mut o, &|h| *h == Hit::SheetPanel(false)));
+        assert!(!o.hud);
+        assert!(click(&mut o, &|h| matches!(h, Hit::FlyBar(..))));
+        assert!(o.fly > 1.0);
+        assert!(click(&mut o, &|h| *h == Hit::FlyField));
+        o.typed(input::Typed::Text("12.5".into()));
+        o.typed(input::Typed::Key("key.keyboard.enter".into()));
+        assert_eq!(o.fly, 12.5);
+        assert!(click(&mut o, &|h| *h == Hit::SeedField));
+        o.typed(input::Typed::Text("42".into()));
+        o.typed(input::Typed::Key("key.keyboard.enter".into()));
+        assert!(click(&mut o, &|h| *h == Hit::SeedLock(true)));
+        assert_eq!(o.seed_lock, Some(42));
+        assert!(click(&mut o, &|h| *h == Hit::Back));
+        // a strike under way: the stop switch is there
+        o.paint_wheel(0.0);
+        assert!(!o.wheel.as_ref().unwrap().hits().iter().any(|h| h.1 == Hit::Stop));
+        // kept: what was saved reads back the same
+        let text = fake::with(|w| w.stored.get(SETTINGS).cloned()).map(|b| String::from_utf8(b).unwrap()).unwrap();
+        let back = Orbital::new(Orbital::parse(&text));
+        // (but for how far the world is drawn: the game's own setting, read as the wheel opens, never kept)
+        let ctx = |o: &Orbital| format!("{:?}", uplink::Ctx { view: None, ..o.wheel_ctx() });
+        assert_eq!(ctx(&back), ctx(&o));
+        assert_eq!(back.page, o.page);
+    }
+    /// A wheel open on the game's screen with the cursor on it, after a few frames (`Mod::frame`, as the game calls it).
+    fn wheel_up(o: &mut Orbital) {
+        fake::with(|w| w.cursor = Some((-300.0, -170.0)));
+        o.open_wheel();
+        for _ in 0..30 {
+            Mod::frame(o, 1.0 / 60.0);
+        }
+        assert!(o.wheel.as_ref().is_some_and(|w| w.seen && w.left.is_none()));
+        assert!(fake::with(|w| w.screen), "the wheel's screen is open");
+    }
+    /// What lingers of the wheel over the game now (`ui.linger`): how many shapes, and the blur and the dim under them.
+    fn lingering() -> Option<(usize, f32, f32)> {
+        fake::with(|w| w.linger.as_ref().map(|(s, blur, dim)| (s.len(), *blur, *dim)))
+    }
+    /// The frames after the wheel's screen closed (the game closed it, or a pick did): never a paint (it would open the
+    /// screen again), the wheel's leaving drawn over the game where its screen was (`ui.linger`, never in the overlay,
+    /// which lies under the HUD), and nothing of it left once it is over. Under it the blur and the dim ease out with
+    /// it (`eased_out`).
+    fn leaves_over_the_game(o: &mut Orbital) {
+        // (what had come of the backdrop as the wheel went: all of it, but for a wheel that went as it opened)
+        let from = o.wheel.as_ref().map_or(1.0, |w| w.veil());
+        let paints = fake::with(|w| w.paints);
+        fake::with(|w| w.lingered.clear());
+        let mut most = 0;
+        for k in 0..60 {
+            Mod::frame(o, 1.0 / 60.0);
+            if k == 10 {
+                // (the game's word comes on the next tick, after the frames saw it)
+                o.wheel_screen_closed();
+                o.show_wheel();
+            }
+            most = most.max(lingering().map_or(0, |l| l.0));
+            let over = fake::with(|w| w.overlay.len());
+            assert!(over < 20, "the leaving wheel in the overlay ({over} shapes)");
+        }
+        assert_eq!(fake::with(|w| w.paints), paints, "painted after the screen closed");
+        assert!(!fake::with(|w| w.screen), "the screen opened again");
+        assert!(most > 50, "the wheel's leaving drawn over the game ({most} shapes)");
+        assert!(o.wheel.is_none(), "the wheel gone once its leaving is over");
+        assert_eq!(lingering(), None, "the wheel's leaving left over the game");
+        eased_out(1.0 / 60.0, from);
+    }
+    /// The blur and the dim under a leaving wheel, as `ui.linger` was given them frame after frame (frames of `dt`
+    /// seconds) since `lingered` was last cleared: on the first frame all the screen had (`from` of the whole: nothing
+    /// cuts as the screen closes), never rising, no step a frame bigger than the wheel's own fading takes (nothing
+    /// pops), next to nothing by the time the wheel goes, and taken away with it.
+    fn eased_out(dt: f32, from: f32) {
+        let given = fake::with(|w| std::mem::take(&mut w.lingered));
+        assert!(given.len() > 20, "the leaving was given {} times", given.len());
+        let (first, last) = (given[0], given[given.len() - 1]);
+        assert!((first.0 - WHEEL_BLUR * from).abs() <= WHEEL_BLUR * 0.001 && (first.1 - WHEEL_DIM * from).abs() <= WHEEL_DIM * 0.001, "the backdrop cut as the screen closed: {first:?} from {from}");
+        assert_eq!(last, (0.0, 0.0), "the backdrop left up once the wheel had gone");
+        // (the wheel's fading keeps 0.86 of itself a sixtieth of a second: `Uplink::step`)
+        let step = 1.0 - 0.86f32.powf(dt * 60.0) + 1e-4;
+        for pair in given[..given.len() - 1].windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            assert!(b.0 <= a.0 && b.1 <= a.1, "the backdrop came back: {a:?} then {b:?}");
+            assert!(a.0 - b.0 <= WHEEL_BLUR * step && a.1 - b.1 <= WHEEL_DIM * step, "the backdrop jumped: {a:?} then {b:?}");
+            // (the blur and the dim go together, each its share of the one amount)
+            assert!((b.0 * WHEEL_DIM - b.1 * WHEEL_BLUR).abs() < 1e-4, "{b:?}");
+        }
+        let end = given[given.len() - 2];
+        assert!(end.0 <= WHEEL_BLUR * 0.05 && end.1 <= WHEEL_DIM * 0.05, "the backdrop cut as the wheel went: {end:?}");
+    }
+    fn click_on(o: &mut Orbital, want: uplink::Hit) {
+        let Some((uplink::geo::Back::Rect(r), _)) = o.wheel.as_ref().unwrap().hits().iter().find(|h| h.1 == want).copied() else { panic!("no {want:?}") };
+        o.wheel_click(r.x + r.w / 2.0, r.y + r.h / 2.0);
+        for _ in 0..30 {
+            Mod::frame(o, 1.0 / 60.0);
+        }
+    }
+    /// A pick hands the game back at once: the screen closes on the click and is never painted again, while the pick's
+    /// motion is drawn over the game where the screen was, the screen's blur and dim easing out under it
+    /// (`leaves_over_the_game`), and all of it goes once the motion is over.
+    #[test]
+    fn a_pick_hands_the_game_back_at_once() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        wheel_up(&mut o);
+        o.wheel.as_mut().unwrap().set_group(catalog::entry("nuke").class, 1.0);
+        for _ in 0..40 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), nuke);
+        fake::with(|w| w.cursor = Some(p));
+        Mod::frame(&mut o, 1.0 / 60.0);
+        o.wheel_click(p.0, p.1);
+        assert_eq!(o.laser, nuke);
+        assert!(!fake::with(|w| w.screen), "the screen still open after the pick");
+        assert_eq!(fake::with(|w| w.backdrop), (0.0, 0.0), "the screen's backdrop left up");
+        assert!(o.wheel.as_ref().is_some_and(|w| w.left.is_some() && w.picked.is_some()));
+        leaves_over_the_game(&mut o);
+    }
+    /// The blur and the dim never cut, however the wheel comes and goes. They come in with the opening wheel from none,
+    /// by no more a frame than its own ease takes; a pick made while the wheel is still opening lets them go from what
+    /// had come; frames of uneven lengths ease no worse; and a wheel opened again while the last one is still leaving
+    /// takes what lingered away at once, its own screen's backdrop going on from what was left of it.
+    #[test]
+    fn the_backdrop_eases_out_with_the_leaving_wheel() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        // it comes in with the opening wheel
+        fake::with(|w| w.cursor = Some((-300.0, -170.0)));
+        o.open_wheel();
+        assert_eq!(fake::with(|w| (w.screen, w.backdrop)), (true, (0.0, 0.0)), "the backdrop popped in with the screen");
+        let mut was = (0.0f32, 0.0f32);
+        for k in 0..40 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+            let b = fake::with(|w| w.backdrop);
+            let step = uplink::VEIL_IN + 0.006;
+            assert!(b.0 >= was.0 && b.1 >= was.1 && b.0 - was.0 <= WHEEL_BLUR * step && b.1 - was.1 <= WHEEL_DIM * step, "the backdrop jumped as the wheel opened: {was:?} then {b:?}, frame {k}");
+            assert!((b.0 * WHEEL_DIM - b.1 * WHEEL_BLUR).abs() < 1e-4, "{b:?}");
+            was = b;
+        }
+        assert_eq!(was, (WHEEL_BLUR, WHEEL_DIM), "all of the backdrop once the wheel is up");
+        fake::game_closes_screen();
+        for _ in 0..80 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert!(o.wheel.is_none() && lingering().is_none());
+        // picked three frames after it opened
+        o.open_wheel();
+        for _ in 0..3 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert!(o.wheel.as_ref().is_some_and(|w| w.veil() > 0.3 && w.veil() < 0.7), "part of the backdrop three frames in");
+        o.wheel_loads(nuke, catalog::entry("nuke").class, "test");
+        assert!(!fake::with(|w| w.screen));
+        leaves_over_the_game(&mut o);
+        // Escape, then frames now long and now short: no step bigger than the longest frame's
+        wheel_up(&mut o);
+        fake::game_closes_screen();
+        fake::with(|w| w.lingered.clear());
+        for k in 0..200 {
+            Mod::frame(&mut o, [1.0 / 144.0, 1.0 / 30.0, 1.0 / 60.0][k % 3]);
+        }
+        assert!(o.wheel.is_none() && lingering().is_none());
+        eased_out(1.0 / 30.0, 1.0);
+        // opened again part way through its leaving
+        wheel_up(&mut o);
+        fake::game_closes_screen();
+        for _ in 0..12 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        let (shapes, blur, dim) = lingering().expect("the wheel is leaving over the game");
+        assert!(shapes > 50 && blur > 0.0 && blur < WHEEL_BLUR && dim > 0.0 && dim < WHEEL_DIM, "{shapes} shapes, {blur}, {dim}");
+        o.open_wheel();
+        assert_eq!(lingering(), None, "the old wheel's leaving under the new wheel");
+        let (screen, now) = fake::with(|w| (w.screen, w.backdrop));
+        assert!(screen && (now.0 - blur).abs() < 1e-4 && (now.1 - dim).abs() < 1e-4, "the backdrop stepped as the wheel opened again: {blur}, {dim} then {now:?}");
+        for _ in 0..40 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert_eq!(fake::with(|w| w.backdrop), (WHEEL_BLUR, WHEEL_DIM));
+    }
+    /// The wheel's key closes the wheel as Escape does, whatever the player has bound it to: the game hands the mod the
+    /// bind's press on its screen by the bind's name (`input.poll-screen-keys`), never the letter. So R typed closes
+    /// nothing (the wheel bound elsewhere, or R still held from opening it, whose repeats the game only types), nor
+    /// does another bind's press; with a field holding the keyboard the wheel's key only types into it; and bound to
+    /// a key the wheel uses itself (an arrow), it closes the wheel rather than turning it.
+    #[test]
+    fn the_wheels_key_closes_the_wheel_whatever_it_is_bound_to() {
+        use input::Typed;
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let up = |o: &Orbital| o.wheel.as_ref().is_some_and(|w| w.left.is_none()) && fake::with(|w| w.screen);
+        // (a tick's part: what the game has for the mod's screen, as `Mod::tick` takes it)
+        let tick = |o: &mut Orbital, typed: Vec<Typed>| {
+            let pressed = sdk::poll_screen_keys();
+            o.screen_keys(&pressed, typed);
+            for _ in 0..3 {
+                Mod::frame(o, 1.0 / 60.0);
+            }
+        };
+        wheel_up(&mut o);
+        // R, tick after tick (held from opening the wheel, or the wheel bound to another key): typed, nothing more
+        for _ in 0..10 {
+            tick(&mut o, vec![Typed::Text("r".into())]);
+            tick(&mut o, vec![Typed::Text("R".into()), Typed::Text("r".into())]);
+        }
+        assert!(up(&o), "R closed a wheel it is not bound to");
+        // another of the mod's keys
+        fake::key_on_screen("other");
+        tick(&mut o, vec![]);
+        assert!(up(&o));
+        // a field has the keyboard: the wheel's key (bound to 5, say) types and closes nothing
+        click_on(&mut o, uplink::Hit::Settings);
+        for _ in 0..60 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        click_on(&mut o, uplink::Hit::SeedField);
+        assert!(o.wheel.as_ref().is_some_and(|w| w.typing.is_some() && w.seed_typing));
+        fake::key_on_screen(WHEEL_KEY);
+        tick(&mut o, vec![Typed::Text("5".into())]);
+        assert!(up(&o), "the wheel's key closed the wheel from a text field");
+        assert_eq!(o.wheel.as_ref().and_then(|w| w.typing.clone()).as_deref(), Some("5"), "and did not type");
+        tick(&mut o, vec![Typed::Key("key.keyboard.enter".into())]);
+        assert_eq!(o.seed_lock, Some(5));
+        assert!(up(&o) && o.wheel.as_ref().is_some_and(|w| w.typing.is_none()));
+        // no field: it closes the wheel (the settings page open or not), and what it typed goes with it
+        fake::key_on_screen(WHEEL_KEY);
+        tick(&mut o, vec![Typed::Text("5".into())]);
+        assert!(o.wheel.as_ref().is_none_or(|w| w.left.is_some()), "the wheel's key did not close the wheel");
+        assert!(!fake::with(|w| w.screen), "the screen still open");
+        leaves_over_the_game(&mut o);
+        // a press left over from a screen that has closed is never handed on: the next wheel stays up
+        wheel_up(&mut o);
+        tick(&mut o, vec![]);
+        assert!(up(&o));
+        // bound to an arrow: the wheel closes, its class not turned
+        let page = o.page;
+        fake::key_on_screen(WHEEL_KEY);
+        tick(&mut o, vec![Typed::Key("key.keyboard.right".into())]);
+        assert!(!fake::with(|w| w.screen) && o.page == page, "page {} then {}", page, o.page);
+        // and the game's word of a press is only for an open screen
+        for _ in 0..60 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        fake::key_on_screen(WHEEL_KEY);
+        assert!(sdk::poll_screen_keys().is_empty());
+    }
+    /// The wheel up on laser `i`'s class with `i` pointed at, its settings in the hub.
+    fn pointed_at(o: &mut Orbital, i: usize) {
+        o.wheel.as_mut().unwrap().set_group(catalog::entry(LASERS[i].key).class, 1.0);
+        for _ in 0..40 {
+            Mod::frame(o, 1.0 / 60.0);
+        }
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), i);
+        fake::with(|w| w.cursor = Some(p));
+        for _ in 0..40 {
+            Mod::frame(o, 1.0 / 60.0);
+        }
+        assert!(o.wheel.as_ref().is_some_and(|w| w.focus == Some(i)), "{} pointed at", LASERS[i].key);
+    }
+    const BEACON: &str = "minecraft:block.beacon.activate";
+    fn beacons() -> usize {
+        fake::with(|w| w.sounds.iter().filter(|s| *s == BEACON).count())
+    }
+    /// A setting clicked under a laser pointed at (not the loaded one) loads that laser as a pick does, but the wheel
+    /// stays open and usable: the setting set, the laser stored, the pick's sound, its blade flashing and the loaded
+    /// marks crossing over to it, its pass being built meanwhile (LOADING on the wheel if that takes longer than a
+    /// moment: `the_wheel_opened_while_a_pass_loads_says_so_and_stays_usable`), and the log saying what was swapped.
+    /// Escape after closes the wheel with the laser still loaded.
+    #[test]
+    fn a_setting_of_a_pointed_laser_loads_it_and_keeps_the_wheel() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = WARM_AFTER;
+        let plasma = LASERS.iter().position(|l| l.key == "plasma").unwrap();
+        let mothership = LASERS.iter().position(|l| l.key == "mothership").unwrap();
+        o.laser = plasma;
+        wheel_up(&mut o);
+        // (the loaded laser's pass held, as after a while in the game)
+        for _ in 0..10 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert_eq!(o.compiled, Some(pass_of(LASERS[plasma])));
+        pointed_at(&mut o, mothership);
+        let before = beacons();
+        let row = uplink::Row::Arrival;
+        let Some((uplink::geo::Back::Rect(r), _)) = o.wheel.as_ref().unwrap().hits().iter().find(|h| h.1 == uplink::Hit::Opt(row, 2, mothership)).copied() else { panic!("no arrival choice") };
+        o.wheel_click(r.x + r.w / 2.0, r.y + r.h / 2.0);
+        assert_eq!(o.arrival, 2, "the setting set");
+        assert_eq!(o.laser, mothership, "the pointed laser loaded");
+        assert_eq!(beacons(), before + 1, "the pick's sound");
+        let kept = Orbital::parse(&fake::with(|w| w.stored.get(SETTINGS).cloned()).map(|b| String::from_utf8(b).unwrap()).unwrap());
+        assert_eq!(kept.laser, mothership, "and kept");
+        assert!(fake::with(|w| w.logs.iter().any(|l| l.starts_with("uplink-swap:") && l.contains("plasma -> mothership by setting click"))), "logged");
+        let needs_pass = pass_of(LASERS[mothership]) != pass_of(LASERS[plasma]);
+        {
+            let w = o.wheel.as_ref().unwrap();
+            assert!(w.left.is_none() && w.picked.is_none(), "the wheel stays open");
+            assert!(fake::with(|w| w.screen));
+        }
+        // the marks cross over: on the old blade going, on the new one coming, then only on the new
+        Mod::frame(&mut o, 1.0 / 60.0);
+        assert_eq!(o.loading.is_some(), needs_pass, "its pass being built");
+        let w = o.wheel.as_ref().unwrap();
+        let (new, old) = (w.loaded_mark(mothership, o.laser), w.loaded_mark(plasma, o.laser));
+        assert!(new < 0.5 && old > 0.5, "crossing over ({new}, {old})");
+        for _ in 0..60 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        let w = o.wheel.as_ref().unwrap();
+        assert_eq!((w.loaded_mark(mothership, o.laser), w.loaded_mark(plasma, o.laser)), (1.0, 0.0), "crossed over");
+        assert!(w.load_o() == 0.0 && o.loading.is_none(), "no LOADING once the pass is built");
+        assert_eq!(o.compiled, Some(pass_of(LASERS[mothership])));
+        assert!(w.left.is_none(), "still open");
+        assert_eq!(w.labs.iter().filter(|l| l.text == "LOADED").count(), 1, "LOADED once, on the new blade");
+        // the wheel still usable: another setting of it changes only that
+        let before = beacons();
+        click_on(&mut o, uplink::Hit::Opt(row, 0, mothership));
+        assert_eq!((o.arrival, o.laser, beacons()), (0, mothership, before), "the loaded laser's setting: nothing loaded");
+        // Escape closes it, the laser kept
+        fake::game_closes_screen();
+        leaves_over_the_game(&mut o);
+        assert_eq!(o.laser, mothership);
+        let watched: Vec<String> = fake::with(|w| w.logs.iter().filter(|l| l.starts_with("uplink-swap:")).cloned().collect());
+        assert!(watched.len() == 2 && watched[1].contains("longest frame") && watched[1].contains("LOADING showed"), "the watch's line two seconds on {watched:#?}");
+        if std::env::var("UPLINK_SWAP_SHOW").is_ok() {
+            println!("{}", watched.join("\n"));
+        }
+    }
+    /// A setting shared between lasers (knockback, the follow camera) clicked under a pointed laser loads that laser
+    /// too; while its pass is still being built the wheel takes clicks; Enter after it only closes the wheel.
+    #[test]
+    fn a_shared_setting_under_a_pointed_laser_loads_it_too() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = WARM_AFTER;
+        let plasma = LASERS.iter().position(|l| l.key == "plasma").unwrap();
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        let payload = LASERS.iter().position(|l| l.key == "payload").unwrap();
+        o.laser = plasma;
+        wheel_up(&mut o);
+        for _ in 0..10 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        pointed_at(&mut o, nuke);
+        let knock = o.knock;
+        let k = if knock { 1 } else { 0 };
+        let Some((uplink::geo::Back::Rect(r), _)) = o.wheel.as_ref().unwrap().hits().iter().find(|h| h.1 == uplink::Hit::Opt(uplink::Row::Knock, k, nuke)).copied() else { panic!("no knockback choice") };
+        o.wheel_click(r.x + r.w / 2.0, r.y + r.h / 2.0);
+        assert_eq!((o.knock, o.laser), (!knock, nuke), "knockback set and the Nuke loaded");
+        // (its pass takes a while to build)
+        fake::with(|w| w.build_frames = 100_000);
+        Mod::frame(&mut o, 1.0 / 60.0);
+        assert_eq!(o.loading.map(|l| l.laser), Some(nuke), "the Nuke's pass being built");
+        // (at once, its pass still being built: the Payload's follow camera, a click that goes through, and loads the Payload)
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), payload);
+        fake::with(|w| w.cursor = Some(p));
+        for _ in 0..30 {
+            o.paint_wheel(1.0 / 60.0);
+        }
+        let follow = o.follow;
+        let k = if follow { 1 } else { 0 };
+        let Some((uplink::geo::Back::Rect(r), _)) = o.wheel.as_ref().unwrap().hits().iter().find(|h| h.1 == uplink::Hit::Opt(uplink::Row::Follow, k, payload)).copied() else { panic!("no follow choice") };
+        o.wheel_click(r.x + r.w / 2.0, r.y + r.h / 2.0);
+        assert_eq!(o.laser, payload, "a click taken while a pass was being built");
+        Mod::frame(&mut o, 1.0 / 60.0);
+        assert_eq!(o.loading.map(|l| l.laser), Some(payload), "the Payload's pass takes the Nuke's place");
+        fake::with(|w| w.build_frames = 0);
+        for _ in 0..40 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert!(o.wheel.as_ref().is_some_and(|w| w.left.is_none() && w.load_o() == 0.0) && o.loading.is_none());
+        // Enter: the shown laser is the loaded one; the wheel closes, nothing else changes
+        o.typed(input::Typed::Key("key.keyboard.enter".into()));
+        assert_eq!(o.laser, payload);
+        assert!(o.wheel.as_ref().is_some_and(|w| w.left.is_some()), "Enter closes the wheel");
+    }
+    /// A laser the build can't play shows no settings to click: nothing can load it that way.
+    #[test]
+    fn a_laser_the_game_cannot_play_has_no_settings_to_click() {
+        fake::with(|w| *w = fake::Fake::default());
+        UNAVAILABLE.with(|u| *u.borrow_mut() = vec!["nuke"]);
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        wheel_up(&mut o);
+        pointed_at(&mut o, nuke);
+        let any = o.wheel.as_ref().unwrap().hits().iter().any(|h| matches!(h.1, uplink::Hit::Opt(_, _, i) if i == nuke));
+        UNAVAILABLE.with(|u| u.borrow_mut().clear());
+        assert!(!any, "no settings for a laser the game can't play");
+        assert!(uplink::rows_of(nuke).is_empty() || !any);
+    }
+
+    /// Escape on the wheel: the game closes its screen and the mod never opens it again by painting.
+    #[test]
+    fn escape_on_the_wheel_closes_it_for_good() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        fake::game_closes_screen();
+        leaves_over_the_game(&mut o);
+        // and it opens again as ever
+        wheel_up(&mut o);
+        assert!(fake::with(|w| w.painted.is_some()));
+    }
+    /// Escape on the settings page closes the whole wheel, as the old wheel's did (the game's key: the screen is gone
+    /// and can't be kept for the wheel under it); it opens again on the wheel, not the page.
+    #[test]
+    fn escape_on_the_settings_page_closes_the_wheel() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        click_on(&mut o, uplink::Hit::Settings);
+        assert!(o.wheel.as_ref().unwrap().sheet);
+        fake::game_closes_screen();
+        leaves_over_the_game(&mut o);
+        wheel_up(&mut o);
+        assert!(!o.wheel.as_ref().unwrap().sheet);
+    }
+    /// Escape while a field has the keyboard: what was typed is dropped, nothing set, nothing painted.
+    #[test]
+    fn escape_while_typing_drops_what_was_typed() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        let fly = o.fly;
+        wheel_up(&mut o);
+        click_on(&mut o, uplink::Hit::Settings);
+        click_on(&mut o, uplink::Hit::FlyField);
+        o.typed(input::Typed::Text("12".into()));
+        assert!(o.wheel.as_ref().unwrap().typing.is_some());
+        fake::game_closes_screen();
+        Mod::frame(&mut o, 1.0 / 60.0);
+        o.typed(input::Typed::Key("key.keyboard.enter".into()));
+        assert_eq!(o.fly, fly);
+        leaves_over_the_game(&mut o);
+    }
+    /// A click away from a field sets what was typed in it, as Enter does: a speed by a click on the page, a seed by a
+    /// click on the other field; a seed typed is held from then on (as `/orbital seed N` holds it) and RANDOM lets it
+    /// go; a field left with nothing typed, or with a bad number, changes nothing.
+    #[test]
+    fn a_click_away_from_a_field_sets_what_was_typed() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        click_on(&mut o, uplink::Hit::Settings);
+        click_on(&mut o, uplink::Hit::FlyField);
+        o.typed(input::Typed::Text("12".into()));
+        // (the seed's field takes the keyboard: the speed typed is set)
+        click_on(&mut o, uplink::Hit::SeedField);
+        assert_eq!(o.fly, 12.0);
+        assert!(o.wheel.as_ref().is_some_and(|w| w.seed_typing && w.typing.as_deref() == Some("")));
+        assert_eq!(o.seed_lock, None);
+        o.typed(input::Typed::Text("77".into()));
+        // (a click on the page, off every control)
+        click_on(&mut o, uplink::Hit::Sheet);
+        assert_eq!(o.seed_lock, Some(77), "a seed typed is held");
+        assert!(o.wheel_ctx().locked && o.wheel_ctx().seed == Some(77));
+        assert!(o.wheel.as_ref().is_some_and(|w| w.typing.is_none() && w.sheet));
+        assert!(Orbital::parse(&fake::with(|w| w.stored.get(SETTINGS).cloned()).map(|b| String::from_utf8(b).unwrap()).unwrap()).seed_lock == Some(77), "and kept");
+        click_on(&mut o, uplink::Hit::SeedLock(false));
+        assert_eq!(o.seed_lock, None);
+        // Enter holds it too
+        click_on(&mut o, uplink::Hit::SeedField);
+        o.typed(input::Typed::Text("5".into()));
+        o.typed(input::Typed::Key("key.keyboard.enter".into()));
+        assert_eq!(o.seed_lock, Some(5));
+        // nothing typed, or no seed at all: as it was
+        click_on(&mut o, uplink::Hit::SeedField);
+        click_on(&mut o, uplink::Hit::Sheet);
+        assert_eq!(o.seed_lock, Some(5));
+        click_on(&mut o, uplink::Hit::SeedField);
+        o.typed(input::Typed::Text("999".into()));
+        click_on(&mut o, uplink::Hit::FlyField);
+        assert_eq!(o.seed_lock, Some(5), "999 is no seed");
+        click_on(&mut o, uplink::Hit::Back);
+        assert_eq!(o.fly, 12.0);
+        assert!(o.wheel.as_ref().is_some_and(|w| !w.sheet && w.typing.is_none()));
+    }
+    /// A right-click turns the class on the wheel, and does nothing under the settings page (no class turning unseen
+    /// behind it).
+    #[test]
+    fn a_right_click_under_the_settings_page_turns_nothing() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        let group = o.wheel.as_ref().unwrap().group;
+        o.turn_page(1);
+        assert_ne!(o.wheel.as_ref().unwrap().group, group);
+        let group = o.wheel.as_ref().unwrap().group;
+        click_on(&mut o, uplink::Hit::Settings);
+        o.turn_page(1);
+        assert_eq!(o.wheel.as_ref().unwrap().group, group);
+        assert_eq!(o.page, group);
+        click_on(&mut o, uplink::Hit::Back);
+        o.turn_page(1);
+        assert_ne!(o.wheel.as_ref().unwrap().group, group);
+    }
+    /// The game's word first (`Event::ScreenClosed` before a frame saw the cursor go), or a setting changed by a
+    /// command as the wheel leaves: still never a paint.
+    #[test]
+    fn the_screen_closed_event_first_and_commands_after_never_paint() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        fake::game_closes_screen();
+        o.wheel_screen_closed();
+        let _ = o.command("orbital", "terrain off");
+        o.turn_page(1);
+        leaves_over_the_game(&mut o);
+    }
+    /// The death screen takes the wheel's place without closing it: the wheel leaves, the mod closes its side of the
+    /// screen (so the next wheel opens), and paints nothing over it.
+    #[test]
+    fn the_player_dying_closes_the_wheel() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        fake::game_covers_screen();
+        let paints = fake::with(|w| w.paints);
+        Mod::frame(&mut o, 1.0 / 60.0);
+        assert!(o.wheel.as_ref().is_some_and(|w| w.left.is_some()));
+        assert!(!fake::with(|w| w.screen), "the mod's side of the screen closed");
+        assert_eq!(fake::with(|w| w.paints), paints);
+        leaves_over_the_game(&mut o);
+    }
+    /// Leaving the world as the wheel leaves: gone at once, nothing of it (nor of its blur and dim) left over the game.
+    #[test]
+    fn leaving_the_world_as_the_wheel_leaves() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = 1;
+        wheel_up(&mut o);
+        fake::game_closes_screen();
+        for _ in 0..5 {
+            Mod::frame(&mut o, 1.0 / 60.0);
+        }
+        assert!(lingering().is_some_and(|l| l.0 > 50), "the wheel is leaving over the game");
+        let paints = fake::with(|w| w.paints);
+        o.left_world();
+        assert!(o.wheel.is_none());
+        assert_eq!(lingering(), None, "the wheel's leaving left over the game");
+        Mod::frame(&mut o, 1.0 / 60.0);
+        assert_eq!(lingering(), None);
+        assert!(fake::with(|w| w.overlay.len()) < 20);
+        assert_eq!(fake::with(|w| w.paints), paints);
+        // left with the wheel up: closed by the mod
+        wheel_up(&mut o);
+        o.left_world();
+        assert!(o.wheel.is_none() && !fake::with(|w| w.screen));
+    }
+    /// What the overlay last sent says: a label's opacity (0 to 255), if it is there.
+    fn overlay_says(text: &str) -> Option<u32> {
+        fake::with(|w| {
+            w.overlay.iter().find_map(|s| match s {
+                ui::Shape::Label((t, _, st)) if t == text => Some(st.color >> 24),
+                _ => None,
+            })
+        })
+    }
+    /// Frames as the game plays them (its ticks going on between).
+    fn play(o: &mut Orbital, frames: usize) {
+        for _ in 0..frames {
+            o.load_idle = 0.0;
+            Mod::frame(o, 1.0 / 60.0);
+        }
+    }
+    /// A mod a while into a world, the Plasma loaded and its pass built, the designator in hand.
+    fn in_play(hud: bool) -> Orbital {
+        fake::with(|w| *w = fake::Fake::default());
+        fake::with(|w| w.holding = true);
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.ticks = WARM_AFTER;
+        o.hud = hud;
+        o.laser = LASERS.iter().position(|l| l.key == "plasma").unwrap();
+        play(&mut o, 10);
+        assert!(o.loading.is_none() && o.pass_ready() && !fake::with(|w| w.post_set), "the loaded laser's pass built and cleared");
+        o
+    }
+    /// Laser `i` picked on the wheel by a click on its blade.
+    fn pick(o: &mut Orbital, i: usize) {
+        wheel_up(o);
+        o.wheel.as_mut().unwrap().set_group(catalog::entry(LASERS[i].key).class, 1.0);
+        play(o, 40);
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), i);
+        fake::with(|w| w.cursor = Some(p));
+        play(o, 1);
+        o.wheel_click(p.0, p.1);
+        assert_eq!(o.laser, i);
+    }
+    /// A pick whose pass takes seconds to build: the game handed back at once and the wheel gone with its leaving, never
+    /// held; the pass given to the game until it says it is ready; LOADING with the laser's name over the hotbar all
+    /// that while, nothing of it in chat or as a title; the designator pressed meanwhile charges nothing and fires
+    /// nothing, not even held until the pass is ready; once it is, LOADING eases out into the mark, the pass is
+    /// cleared, the next press charges, and the log says how long the pass took.
+    #[test]
+    fn a_pick_whose_pass_takes_seconds_says_loading_until_it_is_built() {
+        let mut o = in_play(true);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        fake::with(|w| {
+            w.build_frames = 600;
+            w.keep_commands = true;
+            w.hit = Some(horizon_mod_sdk::world::Hit { x: 0.5, y: 64.0, z: 300.5, block_x: 0, block_y: 63, block_z: 300, block: "minecraft:grass_block".into() });
+        });
+        let handed = fake::with(|w| w.handed);
+        pick(&mut o, nuke);
+        assert!(!fake::with(|w| w.screen), "the game handed back at the pick");
+        play(&mut o, 60);
+        assert!(o.wheel.is_none(), "the wheel held over the game");
+        assert_eq!(o.loading.map(|l| (l.laser, l.picked)), Some((nuke, true)));
+        assert!(fake::with(|w| w.post_set) && fake::with(|w| w.handed) == handed + 1, "its pass given to the game");
+        assert_eq!(overlay_says("LOADING"), Some(255), "LOADING over the game");
+        assert!(overlay_says(LASERS[nuke].title).is_some_and(|a| a >= 250), "the laser named");
+        // the designator: nothing charges, nothing fires, LOADING stays
+        let fails = || fake::with(|w| w.sounds.iter().filter(|s| *s == "minecraft:block.dispenser.fail").count());
+        let before = fails();
+        o.designator_down();
+        assert!(o.aiming.is_none() && fails() == before + 1, "the designator charged while its pass was being built");
+        for _ in 0..40 {
+            o.aim_tick();
+            play(&mut o, 3);
+        }
+        assert!(o.strike.is_none() && o.aiming.is_none(), "a strike fired before its pass was ready");
+        // (still held as the pass is ready: nothing fires then either)
+        play(&mut o, 600);
+        assert!(o.loading.is_none() && o.pass_ready(), "ready once the game says so");
+        assert!(!fake::with(|w| w.post_set), "the pass cleared once built");
+        for _ in 0..40 {
+            o.aim_tick();
+            play(&mut o, 3);
+        }
+        assert!(o.strike.is_none(), "a press from before the pass was ready fired");
+        assert_eq!(overlay_says("LOADING"), None, "LOADING left over");
+        assert!(overlay_says("TERRAIN DAMAGE").is_some_and(|a| a > 190), "the mark back");
+        // nothing of it in the old ways: no chat line, no title, no action bar
+        assert!(fake::with(|w| !w.ran.iter().any(|c| c.starts_with("chat ") || c.contains("title ") || c.contains("actionbar"))), "{:?}", fake::with(|w| w.ran.clone()));
+        // the next press charges, and fires
+        o.designator_up();
+        o.designator_down();
+        assert_eq!(o.aiming, Some(0));
+        for _ in 0..=LOCK_TICKS + 1 {
+            o.aim_tick();
+        }
+        assert!(o.strike.is_some(), "the strike fired once its pass was ready");
+        let watched: Vec<String> = fake::with(|w| w.logs.iter().filter(|l| l.starts_with("uplink-swap:")).cloned().collect());
+        let line = watched.iter().find(|l| l.contains("longest frame")).expect("the watch's line");
+        assert!(line.contains("its pass ready 10.0") && line.contains("LOADING showed 9.") || line.contains("LOADING showed 10."), "{line}");
+    }
+    /// A pick whose pass the game builds in a moment (one it holds, or its driver has seen): LOADING never shows.
+    #[test]
+    fn a_pass_built_in_a_moment_never_says_loading() {
+        for frames in [0, 2, 12] {
+            let mut o = in_play(true);
+            let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+            fake::with(|w| w.build_frames = frames);
+            pick(&mut o, nuke);
+            for _ in 0..150 {
+                play(&mut o, 1);
+                assert_eq!(overlay_says("LOADING"), None, "a load of {frames} frames said LOADING");
+            }
+            assert!(o.loading.is_none() && o.pass_ready());
+            o.designator_down();
+            assert_eq!(o.aiming, Some(0), "ready: the designator charges");
+        }
+    }
+    /// LOADING shows with the mark switched off too (SHOW LOADED LASER off), and without the designator in hand after a
+    /// pick; once the pass is ready nothing is left over the game. A load nobody asked for (the loaded laser's pass as a
+    /// world is joined) shows only with the designator in hand, and at once when it is pressed.
+    #[test]
+    fn loading_shows_with_the_mark_switched_off() {
+        let mut o = in_play(false);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        fake::with(|w| {
+            w.build_frames = 300;
+            w.holding = false;
+        });
+        pick(&mut o, nuke);
+        play(&mut o, 100);
+        assert!(overlay_says("LOADING").is_some_and(|a| a >= 250), "no LOADING with the mark off");
+        assert!(overlay_says(LASERS[nuke].title).is_some_and(|a| a >= 250));
+        assert_eq!(overlay_says("TERRAIN DAMAGE"), None, "the mark's line with the mark off");
+        play(&mut o, 400);
+        assert!(o.loading.is_none());
+        assert!(fake::with(|w| w.overlay.is_empty()), "left over the game once ready: {} shapes", fake::with(|w| w.overlay.len()));
+        // as a world is joined: the loaded laser's pass, nobody having asked
+        fake::with(|w| *w = fake::Fake::default());
+        fake::with(|w| w.build_frames = 100_000);
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.hud = false;
+        o.ticks = WARM_AFTER;
+        play(&mut o, 120);
+        assert_eq!(o.loading.map(|l| l.picked), Some(false));
+        assert_eq!(overlay_says("LOADING"), None, "said with nothing in hand, nobody having asked");
+        fake::with(|w| w.holding = true);
+        play(&mut o, 40);
+        assert!(overlay_says("LOADING").is_some_and(|a| a >= 250), "the designator in hand");
+        // pressed: at once, even put away since
+        fake::with(|w| *w = fake::Fake::default());
+        fake::with(|w| w.build_frames = 100_000);
+        let mut o = Orbital::new(Orbital::parse(""));
+        o.hud = false;
+        o.ticks = WARM_AFTER;
+        play(&mut o, 5);
+        o.designator_down();
+        play(&mut o, 12);
+        assert!(overlay_says("LOADING").is_some_and(|a| a > 200), "LOADING a fifth of a second after the press");
+        assert!(o.aiming.is_none());
+    }
+    /// What the player's view settings won't show of a strike reaches the wheel's plate, the mark and the countdown
+    /// from what the game answers of them (`render.distances`), which is asked as the wheel opens and every
+    /// `DRAWN_EVERY` ticks and never by a frame. With settings that show every strike nothing is said anywhere. Short
+    /// of the loaded laser's, the mark says so for a few seconds and gives the line back, the countdown says it while
+    /// the designator is held, and the strike fires all the same. The mod only reads the settings.
+    #[test]
+    fn the_view_settings_are_read_now_and_then_and_said_where_they_fall_short() {
+        use catalog::{Far, View};
+        let mut o = in_play(true);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        let said = |f: Far| overlay_says(f.label());
+        fake::with(|w| w.hit = Some(horizon_mod_sdk::world::Hit { x: 0.5, y: 64.0, z: 300.5, block_x: 0, block_y: 63, block_z: 300, block: "minecraft:grass_block".into() }));
+        // settings that show every strike (the far terrain on, far enough): nothing said
+        o.drawn_tick();
+        assert_eq!(o.drawn, Some(View { render: 32, far: 1024 }));
+        pick(&mut o, nuke);
+        assert_eq!(uplink::plate_far(&o.wheel_ctx(), nuke), None);
+        for _ in 0..300 {
+            play(&mut o, 1);
+            assert!(said(Far::Needed).is_none() && said(Far::Recommended).is_none(), "said with settings that show the strike");
+        }
+        assert!(overlay_says("TERRAIN DAMAGE").is_some_and(|a| a > 190));
+        // the game's own defaults: a render distance of 12, LOD Distance off. Not asked by a frame
+        fake::with(|w| w.view = Some((12, 0)));
+        let asked = fake::with(|w| w.views_asked);
+        play(&mut o, 300);
+        assert_eq!(fake::with(|w| w.views_asked), asked, "asked by a frame");
+        assert!(said(Far::Recommended).is_none());
+        // nor by a tick before its time; then by one
+        o.ticks += DRAWN_EVERY - 1;
+        o.drawn_tick();
+        assert_eq!(fake::with(|w| w.views_asked), asked, "asked again before {DRAWN_EVERY} ticks");
+        o.ticks += 1;
+        o.drawn_tick();
+        assert_eq!(fake::with(|w| w.views_asked), asked + 1);
+        assert_eq!(o.drawn, Some(View { render: 12, far: 0 }));
+        // the mark says it for a few seconds, in the terrain line's place, and gives the line back
+        play(&mut o, 80);
+        assert!(said(Far::Recommended).is_some_and(|a| a > 200), "the mark silent: {:?}", said(Far::Recommended));
+        assert!(overlay_says("TERRAIN DAMAGE").is_none_or(|a| a < 8), "the terrain line under the words");
+        play(&mut o, (60.0 * (uplink::overlay::FAR_SECS + 2.0)) as usize);
+        assert!(said(Far::Recommended).is_none(), "the mark still says it");
+        assert!(overlay_says("TERRAIN DAMAGE").is_some_and(|a| a > 190), "the terrain line not back");
+        // the wheel: asked once as it opens, said on the plate of the lasers it is true of, never asked by its frames
+        let asked = fake::with(|w| w.views_asked);
+        wheel_up(&mut o);
+        assert_eq!(fake::with(|w| w.views_asked), asked + 1, "asked as the wheel opens");
+        play(&mut o, 200);
+        assert_eq!(fake::with(|w| w.views_asked), asked + 1, "asked by the wheel's frames");
+        assert_eq!(uplink::tests::far_said(&o.wheel.as_ref().unwrap().labs), Some(Far::Recommended.label()), "the Nuke's plate");
+        let fold = LASERS.iter().position(|l| l.key == "fold").unwrap();
+        o.wheel.as_mut().unwrap().set_group(catalog::entry("fold").class, 1.0);
+        play(&mut o, 60);
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), fold);
+        fake::with(|w| w.cursor = Some(p));
+        play(&mut o, 120);
+        assert_eq!(uplink::tests::far_said(&o.wheel.as_ref().unwrap().labs), Some(Far::Needed.label()), "the Fold's plate");
+        // shut again (Escape): the designator held says it under the countdown, and the strike fires all the same
+        fake::game_closes_screen();
+        play(&mut o, 90);
+        assert!(o.wheel.is_none());
+        o.designator_down();
+        assert_eq!(o.aiming, Some(0), "the designator held back");
+        o.aim_tick();
+        play(&mut o, 2);
+        assert_eq!(said(Far::Recommended), Some(255), "the countdown silent");
+        for _ in 0..=LOCK_TICKS + 1 {
+            o.aim_tick();
+        }
+        assert!(o.strike.is_some(), "the strike held back");
+        play(&mut o, 30);
+        assert!(said(Far::Recommended).is_none(), "said after the strike fired");
+    }
+    /// Another laser loaded (by command, the wheel shut) while the first's pass is still being built takes its place:
+    /// the new pass handed to the game (the newest wins there), LOADING staying up whole with the new laser's name, the
+    /// designator held back until the new one is ready; then it charges for the new laser.
+    #[test]
+    fn a_second_pick_while_one_loads_takes_its_place() {
+        let mut o = in_play(true);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        let worm = LASERS.iter().position(|l| l.key == "worldeater").unwrap();
+        fake::with(|w| w.build_frames = 100_000);
+        pick(&mut o, nuke);
+        play(&mut o, 120);
+        assert_eq!(overlay_says("LOADING"), Some(255));
+        let handed = fake::with(|w| w.handed);
+        Mod::command(&mut o, "orbital", "worldeater").expect("the command");
+        assert_eq!(o.laser, worm);
+        for k in 0..120 {
+            play(&mut o, 1);
+            assert_eq!(overlay_says("LOADING"), Some(255), "LOADING dipped {k} frames after the second pick");
+        }
+        assert_eq!(o.loading.map(|l| (l.laser, l.picked)), Some((worm, true)));
+        assert_eq!(fake::with(|w| w.handed), handed + 1, "the second pass handed to the game");
+        assert!(overlay_says(LASERS[worm].title).is_some_and(|a| a >= 250) && overlay_says(LASERS[nuke].title).is_none());
+        o.designator_down();
+        assert!(o.aiming.is_none());
+        o.designator_up();
+        fake::with(|w| w.build_frames = 0);
+        play(&mut o, 90);
+        assert!(o.loading.is_none() && o.pass_ready());
+        assert_eq!(overlay_says("LOADING"), None);
+        o.designator_down();
+        assert_eq!(o.aiming, Some(0));
+        let cut: Vec<String> = fake::with(|w| w.logs.iter().filter(|l| l.contains("cut short by the next swap")).cloned().collect());
+        assert!(cut.iter().any(|l| l.contains("nuke") && l.contains("its pass not ready yet")), "{cut:#?}");
+    }
+    /// The wheel opened again while a pass is still being built: a fresh wheel on its screen, the loaded blade's plate
+    /// and the wheel's plate saying LOADING (nothing of it over the game under the wheel), every control taking clicks;
+    /// a pick of another laser there loads that one, its pass taking the first's place; and once that is built the
+    /// wheel opened again says LOADED.
+    #[test]
+    fn the_wheel_opened_while_a_pass_loads_says_so_and_stays_usable() {
+        let mut o = in_play(true);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        let payload = LASERS.iter().position(|l| l.key == "payload").unwrap();
+        fake::with(|w| w.build_frames = 100_000);
+        pick(&mut o, nuke);
+        play(&mut o, 90);
+        assert_eq!(overlay_says("LOADING"), Some(255));
+        wheel_up(&mut o);
+        play(&mut o, 60);
+        let said = |o: &Orbital, t: &str| o.wheel.as_ref().unwrap().labs.iter().filter(|l| l.text == t).count();
+        assert_eq!((said(&o, "LOADING"), said(&o, "LOADED")), (2, 0), "LOADING on the blade's plate and the wheel's plate");
+        assert_eq!(overlay_says("LOADING"), None, "LOADING over the game under the open wheel");
+        assert!(fake::with(|w| w.screen) && o.wheel.as_ref().is_some_and(|w| w.left.is_none()));
+        // usable: the terrain switch
+        let terrain = o.terrain;
+        click_on(&mut o, uplink::Hit::Terrain);
+        assert_eq!(o.terrain, !terrain, "a switch clicked while a pass loads");
+        // another laser picked: its pass takes the first's place
+        let p = uplink::tests::at_blade(o.wheel.as_ref().unwrap(), payload);
+        fake::with(|w| w.cursor = Some(p));
+        play(&mut o, 2);
+        o.wheel_click(p.0, p.1);
+        assert_eq!(o.laser, payload);
+        play(&mut o, 2);
+        assert_eq!(o.loading.map(|l| l.laser), Some(payload));
+        fake::with(|w| w.build_frames = 0);
+        play(&mut o, 90);
+        assert!(o.loading.is_none() && o.wheel.is_none());
+        wheel_up(&mut o);
+        play(&mut o, 60);
+        assert_eq!((said(&o, "LOADING"), said(&o, "LOADED")), (0, 1));
+    }
+    /// A pass the game never says is ready (a build that hangs) is waited for no longer after `LOAD_GIVE_UP` seconds of
+    /// play: the designator is let go. Time away from play (the title screen, a pause: no ticks) does not count.
+    #[test]
+    fn a_pass_that_never_comes_does_not_lock_the_designator() {
+        let mut o = in_play(true);
+        let nuke = LASERS.iter().position(|l| l.key == "nuke").unwrap();
+        fake::with(|w| w.build_frames = u64::MAX / 2);
+        pick(&mut o, nuke);
+        // (minutes of frames with no tick: the title screen)
+        for _ in 0..(LOAD_GIVE_UP as usize + 60) * 4 {
+            Mod::frame(&mut o, 0.25);
+        }
+        assert!(o.loading.is_some() && !o.pass_ready(), "given up on while away from play");
+        for _ in 0..(LOAD_GIVE_UP as usize + 2) * 4 {
+            o.load_idle = 0.0;
+            Mod::frame(&mut o, 0.25);
+        }
+        assert!(o.loading.is_none() && o.pass_ready(), "still waiting after {LOAD_GIVE_UP} s of play");
+        o.designator_down();
+        assert_eq!(o.aiming, Some(0));
+    }
+    #[test]
+    fn the_stop_switch_shows_while_a_strike_is_under_way() {
+        fake::with(|w| *w = fake::Fake::default());
+        let mut c = uplink::tests::ctx(0);
+        let m = uplink::geo::Map::now();
+        let mut u = uplink::Uplink::open(&c, m);
+        uplink::tests::settle(&mut u, &c, m, None);
+        assert!(!u.hits().iter().any(|h| h.1 == uplink::Hit::Stop));
+        c.striking = true;
+        uplink::tests::settle(&mut u, &c, m, None);
+        let Some((uplink::geo::Back::Rect(r), _)) = u.hits().iter().find(|h| h.1 == uplink::Hit::Stop).copied() else { panic!("no stop switch") };
+        assert_eq!(u.click(r.x + 1.0, r.y + 1.0, &c), uplink::Act::Stop);
     }
     /// A laser the game can't play (the native build's, `unavailable`) is shown greyed out in the wheel with its note,
     /// and can't be loaded (a click, `/orbital <laser>`, the settings file) or fired; the others are as ever.
@@ -3606,42 +5044,41 @@ mod stress {
         // (on the fork, every laser plays; on the native build, as its SDK says)
         let fork_build = native_unavailable("fold").is_none();
         assert!(!fork_build || LASERS.iter().all(|l| unavailable(l.key).is_none()));
-        let fork = wheel::Wheel::on_page(wheel::page_of(fold), 1.0);
-        let plain = fork.draws(plasma, true, true, 0, 0, &[0; 32], &[false; 2], true, 0, 0, true, false, false, None);
         UNAVAILABLE.with(|u| *u.borrow_mut() = vec!["fold"]);
         assert_eq!(unavailable("fold"), Some("Not on the native build yet"));
         assert!(unavailable("rod").is_none());
         // the settings file's laser: the first instead
         assert_eq!(Orbital::parse("laser=fold\n").laser, 0);
         assert_eq!(Orbital::parse("laser=rod\n").laser, LASERS.iter().position(|l| l.key == "rod").unwrap());
-        // the wheel: greyed out, its note under the ring while pointed at, no rows of its own
-        let greyed = fork.draws(plasma, true, true, 0, 0, &[0; 32], &[false; 2], true, 0, 0, true, false, false, None);
-        assert!(!fork_build || format!("{plain:?}") != format!("{greyed:?}"));
-        assert_eq!(wheel::Rows::of(Some(fold)), wheel::Rows::None);
-        let mut w = wheel::Wheel::on_page(wheel::page_of(fold), 1.0);
-        w.hover = Some(wheel::Spot::Laser(fold));
-        let said: Vec<String> = w
-            .draws(plasma, true, true, 0, 0, &[0; 32], &[false; 2], true, 0, 0, true, false, false, None)
-            .into_iter()
-            .filter_map(|d| if let horizon_mod_sdk::ui::Draw::Text((t, ..)) = d { Some(t) } else { None })
-            .collect();
-        assert!(said.iter().any(|t| t == "Not on the native build yet"), "{said:?}");
-        assert!(!said.iter().any(|t| t.contains(&LASERS[fold].blurb[..20])), "{said:?}");
-        // a click on it, and the command: not loaded
+        // the wheel: greyed out, its note on the plate while pointed at, no rows of its own
+        assert!(uplink::rows_of(fold).is_empty());
         let mut o = Orbital::new(Orbital::parse(""));
         fake::with(|w| {
             *w = fake::Fake::default();
             w.keep_commands = true;
         });
         o.laser = plasma;
-        o.wheel = Some(wheel::Wheel::on_page(wheel::page_of(fold), 1.0));
-        let (x, y) = (1..64)
-            .flat_map(|r| (0..64).map(move |a| ((a as f32 / 64.0 * 6.3).cos() * r as f32, (a as f32 / 64.0 * 6.3).sin() * r as f32)))
-            .find(|&(x, y)| wheel::spot(x, y, wheel::Rows::None, wheel::page_of(fold)) == Some(wheel::Spot::Laser(fold)))
-            .expect("the Fold's segment");
+        o.open_wheel();
+        let m = uplink::geo::Map::now();
+        let w = o.wheel.as_mut().unwrap();
+        w.set_group(catalog::entry("fold").class, 1.0);
+        let ctx = o.wheel_ctx();
+        let w = o.wheel.as_mut().unwrap();
+        uplink::tests::settle(w, &ctx, m, None);
+        let (x, y) = uplink::tests::at_blade(w, fold);
+        uplink::tests::settle(w, &ctx, m, Some((x, y)));
+        assert!(w.labs.iter().any(|l| l.text == "NOT ON THE NATIVE BUILD YET"), "the note on the plate");
+        // a click on it, and the command: not loaded
         o.wheel_click(x, y);
         assert_eq!(o.laser, plasma);
-        assert!(o.wheel.is_some(), "the wheel stays up");
+        assert!(o.wheel.as_ref().is_some_and(|w| w.picked.is_none()), "the wheel stays up");
+        // (its note lights at the click, and settles back)
+        let note = |o: &Orbital| o.wheel.as_ref().unwrap().note_lit();
+        assert!(note(&o) > 0.9);
+        for _ in 0..90 {
+            o.paint_wheel(1.0 / 60.0);
+        }
+        assert!(note(&o) < 0.05);
         assert_eq!(o.command("orbital", "fold"), Ok(Some(format!("{}: Not on the native build yet", LASERS[fold].title))));
         assert_eq!(o.laser, plasma);
         assert_eq!(o.command("orbital", "rod"), Ok(Some(format!("{} loaded", LASERS.iter().find(|l| l.key == "rod").unwrap().title))));
@@ -3654,7 +5091,8 @@ mod stress {
         o.fire();
         assert!(o.strike.is_none());
         let ran = fake::with(|w| std::mem::take(&mut w.ran));
-        assert_eq!(ran, vec![r#"title @s actionbar {"text":"NOT ON THE NATIVE BUILD YET","color":"gray","bold":true}"#.to_string()]);
+        assert!(ran.is_empty(), "{ran:?}");
+        assert_eq!(o.overlay.said(), Some("NOT ON THE NATIVE BUILD YET"));
         UNAVAILABLE.with(|u| u.borrow_mut().clear());
         assert_eq!(unavailable("fold").is_none(), fork_build);
     }
@@ -4224,16 +5662,16 @@ mod stress {
         let nuke = LASERS.iter().position(|l| l.key == "nuke").expect("the nuke");
         let mut o = Orbital::new(Orbital::parse("laser=nuke"));
         for _ in 0..30 {
-            o.warm();
+            Mod::frame(&mut o, 1.0 / 60.0);
         }
         assert_eq!(o.compiled, None, "a pass handed over before any play");
         o.ticks = WARM_AFTER;
-        o.warm();
+        Mod::frame(&mut o, 1.0 / 60.0);
         assert_eq!(o.compiled, Some(pass_of(LASERS[nuke])));
         let noted = fake::with(|w| w.stored.get(BUILDING).cloned());
         assert_eq!(noted.as_deref(), Some(b"6".as_slice()), "the pass being built not noted");
         for _ in 0..4 {
-            o.warm();
+            Mod::frame(&mut o, 1.0 / 60.0);
         }
         assert!(fake::with(|w| !w.stored.contains_key(BUILDING)), "the note outlived the build");
         // (the next frames: nothing handed over again; a strike of the same laser needs nothing new built)

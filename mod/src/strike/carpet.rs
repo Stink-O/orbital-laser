@@ -21,7 +21,7 @@ const TAU: f64 = 2.0 * PI;
 
 /// The bombs in the stick, the first one's blast (strike time), the time between them (the last one's a breath
 /// longer), the ground between them (blocks), how big the last is (the others about 1).
-pub(super) const CP_N: usize = 13;
+pub(crate) const CP_N: usize = 13;
 pub(super) const CP_T0: f32 = 7.0;
 /// The bomber: it comes out of the haze far beyond the target this soon, flies the line's way at this speed (blocks a
 /// second), lets the stick go one after another over CP_RIPPLE seconds from CP_RELEASE as it passes over the start of
@@ -33,7 +33,7 @@ const CP_RIPPLE: f32 = 1.8;
 const CP_GAP: f32 = 0.6;
 const CP_LAST_GAP: f32 = 1.0;
 const CP_SPACING: f64 = 22.0;
-pub(super) const CP_BIG: f64 = 1.55;
+pub(crate) const CP_BIG: f64 = 1.55;
 /// The last bomb comes down at least this far (level) from where the player stood: the line is drawn back if they
 /// aimed closer.
 pub(super) const CP_MIN_ME: f64 = 100.0;
@@ -61,7 +61,7 @@ pub(super) const CP_DPB: usize = 24;
 /// One bomb: when it strikes, where (from the target's ground point), how big, how far along the line (0 the target,
 /// the player's side positive: its place on the line's way), a hash of its own.
 #[derive(Clone, Copy, Debug)]
-pub(super) struct Bomb {
+pub(crate) struct Bomb {
     pub t: f32,
     pub x: f64,
     pub z: f64,
@@ -73,7 +73,7 @@ pub(super) struct Bomb {
 /// The stick: its line's way (level, towards the player), its bombs (the first the farthest), the wind, the bomber's
 /// speed along the line.
 #[derive(Clone, Debug)]
-pub(super) struct CpGeo {
+pub(crate) struct CpGeo {
     pub seed: u32,
     pub dir: [f64; 2],
     pub bombs: Vec<Bomb>,

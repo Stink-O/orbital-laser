@@ -528,6 +528,18 @@ VIEWS = {
     # where the climax's front passes, looking back at the fault)
     "eqalong": "cx=75 cy=66 cz=170 lx=35 ly=70 lz=-120 flat=1 trees=1 fov=70 reach=250",
     "eqfront": "cx=-118 cy=66.5 cz=10 lx=10 ly=70 lz=0 flat=1 trees=1 fov=75 reach=250",
+    # (the eruption from close by: 30 blocks off the fault, looking along the curtain; and looking up at it from 16 off)
+    "eqlip": "cx=-30 cy=72 cz=46 lx=2 ly=80 lz=-30 flat=1 trees=1 fov=75 reach=250",
+    "eqfoot": "cx=-16 cy=68 cz=14 lx=1 ly=84 lz=-6 flat=1 trees=1 fov=80 reach=250",
+    # (the same on the land at rest, its trench, cliff and lake: `PREVIEW_HOLE=FILE` in the environment, FILE
+    # from `EQE_SCENE=FILE cargo test --release eqe_write_scene -- --ignored`, and `--set eqmoved=1 holet=0`: from the
+    # low side 70 off the fault, from its lip, from the air, from 250 off, down from the cliff's top, along the trench)
+    "eqtlow": "cx=68 cy=54 cz=-8 lx=-5 ly=40 lz=20 flat=1 trees=1 fov=75 reach=250",
+    "eqtlip": "cx=24 cy=30 cz=-3 lx=-2 ly=22 lz=60 flat=1 trees=1 fov=75 reach=250",
+    "eqtair": "cx=150 cy=150 cz=-120 lx=0 ly=20 lz=20 flat=1 trees=1 fov=70 reach=250",
+    "eqtfar": "cx=250 cy=70 cz=30 lx=0 ly=30 lz=10 flat=1 trees=1 fov=70 reach=250",
+    "eqtcliff": "cx=-21 cy=124 cz=3 lx=6 ly=2 lz=40 flat=1 trees=1 fov=80 reach=250",
+    "eqtalong": "cx=44 cy=62 cz=-190 lx=0 ly=35 lz=-20 flat=1 trees=1 fov=70 reach=250",
     # (close to the main fault's crack, a little up, looking along it toward the target)
     "eqcrack": "cx=45 cy=72 cz=95 lx=0 ly=66 lz=-40 flat=1 trees=1 fov=70 reach=250",
     # (on hills 30 high: from 200 up over the player, and low along the ground toward the fault)
@@ -697,6 +709,10 @@ def mod_data(laser: str, out: pathlib.Path, sets: list, pl_reach: str = "300") -
         path = (out / "data.txt").resolve()
         hills = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("hills=")), "0")
         env = dict(os.environ, CB_SEED=seed, CB_OUT=str(path), PL_ME=f"0,65,{pl_reach}", PL_HILLS=hills)
+        # (with the lake in the main fault's trench, as with the terrain damage on, and so the eruption along it;
+        # `--set eqlake=0` the terrain left alone)
+        if "eqlake=0" not in sets:
+            env["EQ_LAKE"] = "1"
         subprocess.run(["cargo", "test", "--release", "--quiet", "--lib", "eq_write_table", "--", "--ignored"],
                        cwd=ROOT / "mod", env=env, check=True, capture_output=True)
         return dict(os.environ, PREVIEW_DATA=str(path))

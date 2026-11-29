@@ -2,7 +2,26 @@
 //! natively, where the SDK's calls into the game don't exist) a stand-in world that records what is asked of it and
 //! answers the reads when a test says (`fake`), so the tests can play strikes through lib.rs's own playback.
 #[cfg(not(test))]
-pub use horizon_mod_sdk::{atlas, chat, game, log, render, storage};
+pub use horizon_mod_sdk::{atlas, chat, game, log, render, storage, ui};
+/// The scroll wheel's notches on the mod's screen since the last call (`input.poll-scroll`).
+#[cfg(not(test))]
+pub fn poll_scroll() -> f32 {
+    horizon_mod_sdk::input::poll_scroll()
+}
+#[cfg(test)]
+pub fn poll_scroll() -> f32 {
+    fake::with(|w| std::mem::take(&mut w.scroll))
+}
+/// The mod's own keybinds pressed on its open screen since the last call, by name, whatever the player bound them to
+/// (`input.poll-screen-keys`; a held key's repeats are left out by the game).
+#[cfg(not(test))]
+pub fn poll_screen_keys() -> Vec<String> {
+    horizon_mod_sdk::input::poll_screen_keys()
+}
+#[cfg(test)]
+pub fn poll_screen_keys() -> Vec<String> {
+    fake::with(|w| std::mem::take(&mut w.screen_keys))
+}
 /// The game's world calls, counted for `/orbital perf` (`perf.rs`) on the way.
 #[cfg(not(test))]
 pub mod world {
@@ -19,13 +38,17 @@ pub mod world {
         crate::perf::read(columns.len());
         horizon_mod_sdk::world::read_columns(tag, columns, heightmap, below, above)
     }
+    pub fn read_column_states(tag: u32, columns: &[(i32, i32)], heightmap: Heightmap, below: u32, above: u32, states: &[String]) {
+        crate::perf::read(columns.len());
+        horizon_mod_sdk::world::read_column_states(tag, columns, heightmap, below, above, states)
+    }
     pub fn surface_height(tag: u32, columns: &[(i32, i32)], heightmap: Heightmap) {
         crate::perf::survey();
         horizon_mod_sdk::world::surface_height(tag, columns, heightmap)
     }
 }
 #[cfg(test)]
-pub use fake::{atlas, chat, game, log, render, storage, world};
+pub use fake::{atlas, chat, game, log, render, storage, ui, world};
 
 #[cfg(test)]
 pub mod fake {
@@ -59,6 +82,8 @@ pub mod fake {
         /// The kicks given the player (`push-player`).
         pub pushes: u64,
         pub logs: Vec<String>,
+        /// The sounds played, by their event (`world.play-sound`).
+        pub sounds: Vec<String>,
         /// Whether the player holds the Designator (`holding_designator` in lib.rs).
         pub holding: bool,
         /// The mod's storage (`storage`), key to value.
@@ -74,6 +99,69 @@ pub mod fake {
         pub warp_data: Vec<f32>,
         pub warp_datas: u64,
         pub warp_copies: (u32, f32),
+        /// The GUI's size and scale `ui.metrics` answers (`gui`, none: 640 x 360 at 4), the cursor, the scroll wheel's
+        /// notches waiting, and what the screen and the overlay were last given (none: closed or removed).
+        pub gui: Option<(f32, f32, f32)>,
+        pub cursor: Option<(f32, f32)>,
+        pub scroll: f32,
+        pub painted: Option<Vec<horizon_mod_sdk::ui::Shape>>,
+        pub overlay: Vec<horizon_mod_sdk::ui::Shape>,
+        pub backdrop: (f32, f32),
+        pub paints: u64,
+        /// What `ui.linger` was last given (a closed screen's leaving over the game: its shapes, blur and dim; none:
+        /// removed, or the screen opened again), every blur and dim it was given since a test last cleared them, and
+        /// the mod's keys pressed on its open screen and not yet polled (`input.poll-screen-keys`).
+        pub linger: Option<(Vec<horizon_mod_sdk::ui::Shape>, f32, f32)>,
+        pub lingered: Vec<(f32, f32)>,
+        pub screen_keys: Vec<String>,
+        /// How many times `ui.text-width` was asked.
+        pub widths_asked: u64,
+        /// Whether the mod's screen is open as the game's mod runtime holds it (`paint` opens it, `close` and the game
+        /// closing it, `game_closes_screen`, shut it), and whether the game shows another screen over it without telling
+        /// the mod (the death screen: `game_covers_screen`). The cursor is answered only while it is open and shown,
+        /// as the game answers it.
+        pub screen: bool,
+        pub covered: bool,
+        /// The post pass handed to the game (its source's hash; 0: none yet), the frame it was first handed on, the
+        /// passes built so far, how many frames a pass new to the game takes to build (0: built by the next frame),
+        /// how many different passes were handed over, and the frames so far (lib.rs's `frame` counts them):
+        /// `render::post_ready` answers from these, as the game's build thread would.
+        pub post: u64,
+        pub post_at: u64,
+        pub built: std::collections::HashSet<u64>,
+        pub build_frames: u64,
+        pub handed: u64,
+        pub frames: u64,
+        /// Whether a pass is set now (given and not cleared), and whether the world warp is on.
+        pub post_set: bool,
+        pub warp_is_on: bool,
+        /// What `render.distances` answers: the render distance and the far terrain's, in chunks (none: 32 and 1024,
+        /// settings no laser falls short with), and how many times it was asked.
+        pub view: Option<(u32, u32)>,
+        pub views_asked: u64,
+    }
+    /// The game closing the mod's screen itself (Escape on it, or another screen taking its place): its backdrop gone,
+    /// the cursor no longer answered.
+    pub fn game_closes_screen() {
+        with(|w| {
+            w.screen = false;
+            w.painted = None;
+            w.backdrop = (0.0, 0.0);
+            w.screen_keys.clear();
+        });
+    }
+    /// One of the mod's keys pressed on its open screen (the game hands it over only while the screen is open and
+    /// shown).
+    pub fn key_on_screen(name: &str) {
+        with(|w| {
+            if w.screen && !w.covered {
+                w.screen_keys.push(name.to_string());
+            }
+        });
+    }
+    /// The game showing another screen in place of the mod's without closing it (the player dying).
+    pub fn game_covers_screen() {
+        with(|w| w.covered = true);
     }
     thread_local! {
         pub static FAKE: RefCell<Fake> = RefCell::new(Fake::default());
@@ -122,13 +210,103 @@ pub mod fake {
             super::with(|w| w.stored.remove(key));
         }
     }
+    /// The screen: what it is given is kept (`painted`, `overlay`); a label's width is 6 GUI pixels a character at
+    /// size 1, its size snapped to whole screen pixels as the game snaps it.
+    pub mod ui {
+        pub use horizon_mod_sdk::ui::*;
+        pub fn metrics() -> GuiMetrics {
+            super::with(|w| {
+                let (width, height, scale) = w.gui.unwrap_or((640.0, 360.0, 4.0));
+                GuiMetrics { width, height, scale }
+            })
+        }
+        pub fn text_width(text: &str, size: f32) -> f32 {
+            super::with(|w| w.widths_asked += 1);
+            let scale = metrics().scale;
+            let snapped = (size * scale).round().max(1.0) / scale;
+            6.0 * snapped * text.chars().count() as f32
+        }
+        pub fn paint(shapes: &[Shape]) {
+            super::with(|w| {
+                // (the screen opening drops what lingered of its last leaving, as the game does)
+                if !w.screen {
+                    w.linger = None;
+                }
+                w.screen = true;
+                w.painted = Some(shapes.to_vec());
+                w.paints += 1;
+            });
+        }
+        /// A closed screen's leaving over the game: kept as given, removed by an empty one with no blur and no dim.
+        pub fn linger(shapes: &[Shape], blur: f32, dim: f32) {
+            super::with(|w| {
+                w.lingered.push((blur, dim));
+                w.linger = (!shapes.is_empty() || blur > 0.0 || dim > 0.0).then(|| (shapes.to_vec(), blur, dim));
+            });
+        }
+        pub fn overlay(shapes: &[Shape]) {
+            super::with(|w| w.overlay = shapes.to_vec());
+        }
+        pub fn backdrop(blur: f32, dim: f32) {
+            super::with(|w| w.backdrop = (blur, dim));
+        }
+        pub fn close() {
+            super::with(|w| {
+                w.painted = None;
+                w.screen = false;
+                w.covered = false;
+                w.backdrop = (0.0, 0.0);
+                w.screen_keys.clear();
+            });
+        }
+        pub fn cursor() -> Option<Point> {
+            super::with(|w| if w.screen && !w.covered { w.cursor.map(|(x, y)| Point { x, y }) } else { None })
+        }
+    }
     pub mod render {
         #[allow(unused_imports)]
         pub use horizon_mod_sdk::render::*;
-        pub fn set_post(_wgsl: &str) {}
+        pub fn set_post(wgsl: &str) {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            wgsl.hash(&mut h);
+            let v = h.finish() | 1;
+            super::with(|w| {
+                w.post_set = true;
+                if w.post != v {
+                    w.post = v;
+                    w.post_at = w.frames;
+                    w.handed += 1;
+                }
+            });
+        }
+        /// Whether the pass last handed over is built: `build_frames` frames after it was first handed over, and from
+        /// then on (the game keeps what it built).
+        pub fn post_ready() -> bool {
+            super::with(|w| {
+                if w.post == 0 {
+                    return false;
+                }
+                if !w.built.contains(&w.post) && w.frames > w.post_at + w.build_frames {
+                    w.built.insert(w.post);
+                }
+                w.built.contains(&w.post)
+            })
+        }
+        pub fn warp_ready() -> bool {
+            true
+        }
+        pub fn distances() -> ViewDistances {
+            super::with(|w| {
+                w.views_asked += 1;
+                let (render, far) = w.view.unwrap_or((32, 1024));
+                ViewDistances { render, far }
+            })
+        }
         pub fn set_params(_params: &[f32]) {}
         pub fn set_warp(_wgsl: &str) {}
         pub fn warp_on(on: bool, _x: f64, _y: f64, _z: f64, copies: u32, radius: f32) {
+            super::with(|w| w.warp_is_on = on);
             if on {
                 super::with(|w| w.warp_copies = (copies, radius));
             }
@@ -141,7 +319,9 @@ pub mod fake {
         }
         pub fn hold_world(_on: bool) {}
         pub fn hold_world_within(_areas: &[(f64, f64, f64)]) {}
-        pub fn clear_post() {}
+        pub fn clear_post() {
+            super::with(|w| w.post_set = false);
+        }
         pub fn set_history(_on: bool) {}
         pub fn set_data(_words: &[u32]) {}
         pub fn shake(_strength: f32, _seconds: f32) {}
@@ -229,7 +409,9 @@ pub mod fake {
                 }
             });
         }
-        pub fn play_sound(_event: &str, _at: Option<(f64, f64, f64)>, _volume: f32, _pitch: f32) {}
+        pub fn play_sound(event: &str, _at: Option<(f64, f64, f64)>, _volume: f32, _pitch: f32) {
+            super::with(|w| w.sounds.push(event.to_string()));
+        }
         pub fn set_flying_speed(_speed: Option<f32>) {}
         pub fn push_player(_x: f32, _y: f32, _z: f32) {
             super::with(|w| w.pushes += 1);
@@ -268,6 +450,9 @@ pub mod fake {
         }
         pub fn read_columns(tag: u32, columns: &[(i32, i32)], _heightmap: Heightmap, below: u32, above: u32) {
             super::with(|w| w.reads.push((tag, columns.to_vec(), below, above)));
+        }
+        pub fn read_column_states(tag: u32, columns: &[(i32, i32)], heightmap: Heightmap, below: u32, above: u32, _states: &[String]) {
+            read_columns(tag, columns, heightmap, below, above);
         }
         pub fn poll_columns() -> Vec<ColumnBlocks> {
             super::with(|w| std::mem::take(&mut w.columns))

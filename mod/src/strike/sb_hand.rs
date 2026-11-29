@@ -29,18 +29,18 @@ pub(super) const SB_HD: usize = 24_576;
 pub(super) const SB_HDW: usize = 16;
 /// Its size, blocks to its bones' unit (skybreak.wgsl's HD_SC), and how deep its knuckles go into the land, in its bones'
 /// units (the pass's `deep`).
-pub(super) const SB_SC: f64 = 2.8;
+pub(crate) const SB_SC: f64 = 2.8;
 const SB_DEEP: f64 = 12.0;
 /// The bowl the land caves into round it: its radius along its back and across it (its bones' units; ragged by a tenth),
 /// how deep it is at its middle (blocks), and the broken steps it falls away in (where, a share of its radius, and how far
 /// each drops, blocks).
-const SB_BOWL: [f64; 2] = [24.0, 25.5];
+pub(crate) const SB_BOWL: [f64; 2] = [24.0, 25.5];
 const SB_BOWL_DEEP: f64 = 20.0;
 const SB_STEPS: [(f64, f64); 3] = [(0.92, 2.0), (0.77, 2.6), (0.6, 2.2)];
 /// The earth it pushed out heaped round it, out to this share of the bowl's radius; past that, out to SB_BAND blocks
 /// further, what stood is swept off and the trees laid flat.
-const SB_RIM: f64 = 1.4;
-const SB_BAND: f64 = 24.0;
+pub(crate) const SB_RIM: f64 = 1.4;
+pub(crate) const SB_BAND: f64 = 24.0;
 /// Mobs and dropped items this near it die.
 const SB_KILL: i32 = 125;
 /// The blocks read under each column's top; how many chunks a read asks at a time, how many may be out at once; a stage's

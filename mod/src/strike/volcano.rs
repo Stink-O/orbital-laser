@@ -37,9 +37,9 @@ pub(super) const VC_RED: f32 = 80.0;
 /// The strike's length (lasers.rs's SUPERVOLCANO.length).
 pub(super) const VC_LEN: f32 = 88.0;
 /// The ring of vents' radius.
-pub(super) const VC_RING: f64 = 280.0;
+pub(crate) const VC_RING: f64 = 280.0;
 /// The vent is at least this far in front of the player, along the way they aimed.
-const VC_NEAR: f64 = 1000.0;
+pub(crate) const VC_NEAR: f64 = 1000.0;
 /// The share of the bombs thrown to come down within 150 blocks of the player, as long as they are within
 /// VC_BOMBS_REACH of the vent.
 const VC_BOMBS_NEAR: f64 = 0.46;

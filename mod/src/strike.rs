@@ -4,15 +4,16 @@
 use crate::lasers::Laser;
 use std::f64::consts::PI;
 
-mod carpet;
-mod convergence;
-mod crystal;
-mod earthquake;
+pub(crate) mod carpet;
+pub(crate) mod convergence;
+pub(crate) mod crystal;
+pub(crate) mod earthquake;
 mod eq_land;
 mod eq_trees;
 mod eq_fx;
+mod eq_erupt;
 mod eq_ground;
-pub use earthquake::{EQ_REAL_LAND, EQ_WARP_END, EQ_WARP_START, eq_hold_within, eq_params};
+pub use earthquake::{EQ_LIPS, EQ_REAL_LAND, EQ_WARP_END, EQ_WARP_START, eq_hold_within, eq_params};
 pub(crate) use earthquake::{EQ_BACK_END, EQ_HEAVE, EQ_PLATES, EQ_REST, EQ_STILL, EqPlates, eq_plates, eq_rigid_param};
 pub use eq_land::{eq_chunk_due, eq_frame, eq_land_in, eq_walker};
 #[cfg(test)]
@@ -22,35 +23,35 @@ pub use eq_trees::{EqSlab, EqTree, eq_slabs_now, eq_tree_data, eq_trees_copy, eq
 pub use earthquake::{eq_slab_cues, eq_tree_cues};
 pub(crate) use eq_land::EQ_RIDER_FROM;
 mod hu_blocks;
-mod fold;
-mod fold_land;
+pub(crate) mod fold;
+pub(crate) mod fold_land;
 pub use fold::{FD_COPIES, FD_COPY_ON, FD_COPY_R, FD_HIDDEN, FD_LEAD, fd_hold_areas, FD_STAY, FD_TETHER, FD_TETHER_ON, FD_WARP_END, FD_WARP_START, FD_PATTERNS, fd_level, fd_lie, fd_pin, fd_survey};
-mod hurricane;
-mod colossi;
-mod nuke;
-mod rod;
-mod sixstars;
-mod payload;
-mod sb_hand;
+pub(crate) mod hurricane;
+pub(crate) mod colossi;
+pub(crate) mod nuke;
+pub(crate) mod rod;
+pub(crate) mod sixstars;
+pub(crate) mod payload;
+pub(crate) mod sb_hand;
 mod sb_lift;
-mod sb_lodge;
+pub(crate) mod sb_lodge;
 mod sb_sounds;
-mod skybreak;
+pub(crate) mod skybreak;
 mod sh_land;
-mod sinkhole;
-mod storm;
+pub(crate) mod sinkhole;
+pub(crate) mod storm;
 mod ts_sounds;
-mod tsunami;
-mod vc_land;
+pub(crate) mod tsunami;
+pub(crate) mod vc_land;
 mod vc_hand;
 mod vc_lodge;
 mod vc_mount;
 mod vc_sound;
-mod volcano;
+pub(crate) mod volcano;
 mod vortex;
 mod we_body;
 mod we_fx;
-mod we_land;
+pub(crate) mod we_land;
 // (the World Eater's hunt and catch, under strike/worldeater.rs)
 mod we_land_catch;
 mod we_land_hunt;
@@ -59,7 +60,7 @@ pub(crate) mod we_path;
 pub const WE_WARP_END: f32 = we_path::WE_BREACH as f32 + 0.05;
 mod we_sounds;
 pub(crate) use we_sounds::{set_wormground, wormground, WORMGROUND};
-mod worldeater;
+pub(crate) mod worldeater;
 /// The World Eater's take (lib.rs's `option` for it) and its length for each.
 pub(crate) use worldeater::{WE_OPT_NO_KNOCK, WE_OPT_SCRIPTED, we_length, we_quiet, we_set_tier, we_warp_params};
 pub(crate) use we_fx::we_pieces_tick;
@@ -80,8 +81,8 @@ pub const FIRE: f32 = 4.0;
 const KILL_RADIUS: i32 = 40;
 /// Godly: the six quartz pillars (and the shader's pillars of light) stand on
 /// this circle, the first at this angle. Keep in step with strike.wgsl.
-const PILLAR_R: f64 = 40.0;
-const PILLAR_A0: f64 = PI / 6.0;
+pub(crate) const PILLAR_R: f64 = 40.0;
+pub(crate) const PILLAR_A0: f64 = PI / 6.0;
 /// Black hole: the singularity hangs this high over the impact, and evaporates
 /// this long after it. Keep in step with strike.wgsl (HOLE_H, BH_END).
 const HOLE_H: f64 = 28.0;
@@ -1419,8 +1420,8 @@ pub fn wing_angle(target: [f64; 3], me: [f64; 3]) -> f32 {
 
 /// Meteor storm: how many meteors, how far out from the target they land, and when the big one lands (after FIRE).
 /// Where, when and how big each meteor is comes from met_*, the same as strike.wgsl's: keep them in step.
-const MET_N: usize = 72;
-const MET_SPAN: f64 = 120.0;
+pub(crate) const MET_N: usize = 72;
+pub(crate) const MET_SPAN: f64 = 120.0;
 const BIG_T: f32 = 13.5;
 /// The integer hash strike.wgsl uses (PCG): the same bits there and here.
 fn pcg(x: u32) -> u32 {
@@ -1434,7 +1435,7 @@ fn mh(i: u32, seed: u32, k: u32) -> f64 {
 }
 /// Where a meteor lands (x, z off the target) and when (seconds after FIRE), as strike.wgsl's `met_where`: a third of
 /// them come down together, the fragments of one that broke up, the rest anywhere, at any time.
-fn met_where(i: usize, seed: f32) -> (f64, f64, f32) {
+pub(crate) fn met_where(i: usize, seed: f32) -> (f64, f64, f32) {
     let (i, s) = (i as u32, seed as u32);
     if mh(i, s, 5) < 0.33 {
         let c = 100 + ((mh(i, s, 6) * 6.0) as u32).min(5);
@@ -1461,7 +1462,7 @@ fn met_from(seed: f32) -> f64 {
     (f64::from(seed) * 0.0911).fract() * 2.0 * PI
 }
 /// 0 tiny, 1 medium, 2 big.
-fn met_class(i: usize, seed: f32) -> usize {
+pub(crate) fn met_class(i: usize, seed: f32) -> usize {
     let h = mh(i as u32, seed as u32, 4);
     if h < 0.6 {
         0
@@ -1836,7 +1837,7 @@ const MS_SWEEP1: f32 = 19.0;
 const MS_CUT: f32 = 20.0;
 const MS_LEAVE: f32 = 23.0;
 const MS_END: f32 = 32.0;
-const TRENCH_L: f64 = 100.0;
+pub(crate) const TRENCH_L: f64 = 100.0;
 /// How far along the trench the beam is at `t`, 0 to 1: it eases away from the crater and eases to a stop.
 fn ms_sweep(t: f32) -> f64 {
     let s = f64::from(((t - MS_SWEEP0) / (MS_SWEEP1 - MS_SWEEP0)).clamp(0.0, 1.0));
@@ -2185,7 +2186,7 @@ fn trench(p: &mut Plan, point: [f64; 3], axis: (f64, f64), d0: f64, d1: f64, sky
 /// downrange of the target, where its engine becomes the black hole), where the meteor's pieces strike it, the chunks
 /// blown off it and where they land, and the blocks the black hole tears up.
 const MS_EM_X: f64 = 70.0;
-const DF_XP: f64 = -480.0; // the pivot: the stern's engine core, on its belly, along the hull from its middle
+pub(crate) const DF_XP: f64 = -480.0; // the pivot: the stern's engine core, on its belly, along the hull from its middle
 const DF_CUT: f32 = 6.8; // the charge is cut and its power diverted
 const DF_TURN0: f32 = 7.2; // coming from ahead or overhead it comes about, broadside on
 const DF_TURN1: f32 = 13.2;
@@ -2212,8 +2213,8 @@ const DF_THR: f64 = 0.03;
 const DF_PHC: f64 = 0.12;
 const DF_PHR: f64 = 0.035;
 const DF_HOLE_H: f64 = 40.0; // the black hole hangs this high over where the stern rests
-const DF_NEAR: f64 = 360.0; // the stern rests at least this far in front of the player
-const DF_MIN: f64 = 40.0; // and at least this far downrange of the target
+pub(crate) const DF_NEAR: f64 = 360.0; // the stern rests at least this far in front of the player
+pub(crate) const DF_MIN: f64 = 40.0; // and at least this far downrange of the target
 const DF_BETA: f64 = 0.111; // the share of its way it ploughs along the ground (so its speed carries on unbroken)
 const DFD_N: usize = 96; // the blocks the black hole tears up
 const DF_CHUNKS: usize = 10; // the chunks blown off the hull
@@ -2263,7 +2264,7 @@ fn smooth(a: f32, b: f32, t: f32) -> f64 {
 }
 
 /// The hull's half-width at `x` along it (strike.wgsl's ms_half_w).
-fn ms_half_w(x: f64) -> f64 {
+pub(crate) fn ms_half_w(x: f64) -> f64 {
     let sponson = 32.0 * (f64::from(u8::from((x + 150.0).abs() <= 70.0)) + f64::from(u8::from((x - 130.0).abs() <= 70.0)));
     (250.0 + sponson).min(250.0 - 180.0 * (x - 340.0) / 220.0)
 }
@@ -3277,7 +3278,7 @@ fn df_hole(p: &mut Plan, g: &DfGeo, floor_y: i32, stage: u8) {
 /// The black hole's crater: a bowl DF_CRATER_R across and DF_CRATER_D deep at its middle, falling away steeper towards
 /// it (depth D (1 - (r/R)^1.6)), dug in layers of three, each a ragged disc, so its sides come down in uneven terraces.
 /// Only out to `r_cap` (what of it can be dug before the blocks the hole tears up round it have gone), from `t0` over `dt`.
-const DF_CRATER_R: f64 = 115.0;
+pub(crate) const DF_CRATER_R: f64 = 115.0;
 const DF_CRATER_D: i32 = 56;
 fn df_crater(p: &mut Plan, r_cap: f64, t0: f32, dt: f32) {
     let by = p.by;
@@ -3533,22 +3534,22 @@ const PK_CUT: f32 = 17.65;
 const PK_POP: f32 = 18.55;
 /// The blast: everything standing on the land blown away out to PK_BLAST, PK_ABOVE blocks up from the target's ground
 /// (over the crater, what stands higher too, up to PK_SKY over it, on the spare budget; over its middle, to the sky).
-const PK_BLAST: f64 = 340.0;
+pub(crate) const PK_BLAST: f64 = 340.0;
 const PK_ABOVE: i32 = 24;
 const PK_SKY: i32 = 72;
 /// The crater (strike.wgsl's pk_depth0, roughened by pk_depth): PK_BOWL round at the top, its walls dropping PK_WALL_D in
 /// slumped terraces about PK_TERRACE deep from its edge in to PK_FLOOR, its floor sagging PK_SAG more in to the lip of
 /// the open shaft, PK_SHAFT round, which drops straight to bedrock (PK_SHAFT_D for a target at sea level). Its edge,
 /// its terraces, its floor and the shaft's lip wander with the noise.
-const PK_BOWL: f64 = 240.0;
-const PK_FLOOR: f64 = 145.0;
-const PK_WALL_D: f64 = 60.0;
+pub(crate) const PK_BOWL: f64 = 240.0;
+pub(crate) const PK_FLOOR: f64 = 145.0;
+pub(crate) const PK_WALL_D: f64 = 60.0;
 const PK_SAG: f64 = 20.0;
-const PK_SHAFT: f64 = 40.0;
+pub(crate) const PK_SHAFT: f64 = 40.0;
 const PK_SHAFT_D: f64 = 123.0;
 const PK_TERRACE: f64 = 10.0;
 /// How far out its edge may wander, and the land cleared over it before it is dug (PK_ABOVE up), a little further.
-const PK_EDGE: f64 = PK_BOWL * 1.1;
+pub(crate) const PK_EDGE: f64 = PK_BOWL * 1.1;
 const PK_LAND: f64 = PK_EDGE + 4.0;
 /// The digging, a chunk column at a time, from the middle out, PK_RATE blocks a second (about what a tick's block
 /// budget takes): from PK_DIG0 after the burst the core (out to PK_CORE: the shaft and the floor round it, and the land
@@ -3560,13 +3561,13 @@ const PK_DIG0: f64 = 2.0;
 const PK_RATE: f64 = 1_500_000.0;
 const PK_LATE: f32 = 28.6;
 const PK_RIM_H: f64 = 15.0;
-const PK_CHAR: f64 = 380.0;
-const PK_THROW: f64 = 380.0;
+pub(crate) const PK_CHAR: f64 = 380.0;
+pub(crate) const PK_THROW: f64 = 380.0;
 /// The fissures: PK_CRACKS of them from PK_RIM out, wandering off their heading every PK_SEG blocks, splitting open at
 /// PK_CRACK_V blocks a second (in jerks: pk_crack_time) from PK_CRACK_T after the burst.
-const PK_CRACKS: usize = 12;
-const PK_RIM: f64 = 236.0;
-const PK_SEG: f64 = 12.0;
+pub(crate) const PK_CRACKS: usize = 12;
+pub(crate) const PK_RIM: f64 = 236.0;
+pub(crate) const PK_SEG: f64 = 12.0;
 const PK_CRACK_V: f64 = 90.0;
 const PK_CRACK_T: f32 = 0.9;
 /// The chunks kept loaded: those within PK_LOAD of the target from the start (the crater and the land cleared over it),
@@ -3587,13 +3588,13 @@ fn pk_emitter(i: usize, seed: f32, point: [f64; 3], wing: f32) -> (f64, f64, f32
     (point[0] + a.cos() * r, point[2] + a.sin() * r, t)
 }
 /// Fissure i: its heading out from the target, and how far it runs past PK_RIM (strike.wgsl's pk_crack).
-fn pk_crack(i: usize, seed: f32) -> (f64, f64) {
+pub(crate) fn pk_crack(i: usize, seed: f32) -> (f64, f64) {
     let s = seed as u32;
     let a = (i as f64 + 0.7 * mh(i as u32, s, 21)) * 2.0 * PI / PK_CRACKS as f64 + mh(99, s, 22) * 2.0 * PI;
     (a, 110.0 + 50.0 * mh(i as u32, s, 23))
 }
 /// The heading of fissure i `u` blocks past PK_RIM, as it wanders (strike.wgsl's pk_crack_off, between points).
-fn pk_crack_at(i: usize, u: f64, seed: f32) -> f64 {
+pub(crate) fn pk_crack_at(i: usize, u: f64, seed: f32) -> f64 {
     let off = |j: usize| if j == 0 { 0.0 } else { (mh((i * 32 + j) as u32, seed as u32, 24) - 0.5) * 0.12 };
     let j = (u.max(0.0) / PK_SEG).floor() as usize;
     let f = (u.max(0.0) / PK_SEG).fract();

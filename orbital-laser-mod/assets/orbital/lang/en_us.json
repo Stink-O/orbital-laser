@@ -486,5 +486,9 @@
   "subtitles.orbital.colossi.burst": "A giant's arms burst apart",
   "subtitles.orbital.colossi.burst_far": "Distant stone bursts",
   "subtitles.orbital.colossi.kneel": "A giant drops to one knee",
-  "subtitles.orbital.colossi.settle": "Stone settles into blocks"
+  "subtitles.orbital.colossi.settle": "Stone settles into blocks",
+  "subtitles.orbital.earthquake.erupt": "Lava erupts",
+  "subtitles.orbital.earthquake.surge": "Lava surges",
+  "subtitles.orbital.earthquake.aftershock": "Aftershock",
+  "subtitles.orbital.earthquake.calve": "Land falls into lava"
 }

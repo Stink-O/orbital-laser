@@ -1,6 +1,6 @@
 # Notes for AI agents
 
-You've been asked to set up or work on **Orbital Laser**, a mod for [Horizon](https://github.com/ludovic111/horizon) (the
+You've been asked to set up or work on **Orbital Laser**, a mod for Horizon (the
 Rust rewrite of Minecraft Java). It runs on a Horizon fork that adds the mod capabilities it needs:
 [Stink-O/horizon, branch `mod-api-input-ui-render-world`](https://github.com/Stink-O/horizon/tree/mod-api-input-ui-render-world).
 The README is the user-facing guide and the full copy-paste setup prompt is in
@@ -78,11 +78,11 @@ laser, command, capability and timing). This file is the short, factual version 
   frames at 60 while hard cuts of 2–3 frames each play (Kanada style, `RD_IF_STYLE` 1: black silhouettes and thick
   converging lines on white, a 3x close-up in negative with gold lines, gold and umber two-tone), the camera punching
   in and shaking per cut, then a zoom blur with a colour split and a glow as it lets go and catches up over 0.35 s
-  (the look is the player's: `/orbital impactframes kanada|blackflash|cinematic|off`, the wheel's IMPACT FX row,
+  (the look is the player's: `/orbital impactframes kanada|blackflash|cinematic|off`, the wheel's IMPACT FRAMES row,
   sent as params[15] / 4 = 1 + `RD_IF_STYLE`'s number, read by `rd_if_style`; the preview's `--set rdif=N` sets the default); params[15] + 2 turns
-  them off: `/orbital impactframes off`, the IMPACT FX row's OFF, kept). Only fire them in a
+  them off: `/orbital impactframes off`, the IMPACT FRAMES row's OFF, kept). Only fire them in a
   throwaway world, and ask the user before the first strike with terrain damage on. `/orbital terrain off` (or the
-  wheel's centre) makes strikes light and sound only.
+  wheel's TERRAIN DAMAGE switch) makes strikes light and sound only.
 - **The Supercell** (`strike/storm.rs`, its funnels `strike/vortex.rs`, `shaders/supercell.wgsl`; 42 s): ~120 bolts
   out to 120 blocks, building (`sc_bolts`: lone small ones from 4 s coming faster, from 15 s waves of more and more at
   once up to `SC_CAP` 5, from 24 s drawn in onto the target, the last wave right before the finale at 29 s, which the
@@ -375,7 +375,7 @@ laser, command, capability and timing). This file is the short, factual version 
   flash over the whole picture, about a fifth of a second.
 - **The Sky Breaks** (`strike/skybreak.rs` the plan, the crack pattern, the panes and the table, `strike/sb_lift.rs` the
   opening, `strike/sb_hand.rs` the hand, `strike/sb_lodge.rs` the panes as blocks, `strike/sb_sounds.rs` the sounds'
-  schedule, `shaders/skybreak.wgsl`; 49.5 s, reaches 1000 blocks; laser index 17, pass 13, the wheel's fourth page;
+  schedule, `shaders/skybreak.wgsl`; 49.5 s, reaches 1000 blocks; laser index 17, pass 13, the wheel's ORBIT class;
   plays natively since 0.5.17). No beam and no knockback. A disc of the land round the target
   (`LF_R`, 7, its edge ragged) cracks round its rim and tears free: its real blocks are read (`world.read-columns`) and
   taken out of the world at 0.55 s (`LF_CUT`, `world.edit-blocks`: a hole up to 14 deep in its middle, 3 at its edge;
@@ -407,7 +407,7 @@ laser, command, capability and timing). This file is the short, factual version 
   second; and as the slam's front passes the player the picture greys over with dust for under a second.
 - **The Carpet Bomb** (`strike/carpet.rs` the plan, the land, the table and the sounds' schedule (`cp_sounds`),
   `shaders/carpetbomb.wgsl`, `tools/sounds_carpetbomb.py` the sounds; 37.5 s, reaches 1000 blocks; laser index 18, pass
-  14, the wheel's fourth page; plays natively since 0.5.17). No beam. A bomber (a silhouette
+  14, the wheel's BOMBS class; plays natively since 0.5.17). No beam. A bomber (a silhouette
   in the pass, flying the line's way at 170 blocks a second, `CP_PLANE_V`, 632 up, `CP_HB`) comes out of the haze from
   0.3 s (`CP_APPEAR`), lets the stick go over 1.8 s from 4.4 s (`CP_RELEASE`, `CP_RIPPLE`) and flies on past the player.
   The stick (`CpGeo`) is `CP_N` (13) bombs on a line coming in 32-40 degrees off the way the player looks, 22 blocks
@@ -434,7 +434,7 @@ laser, command, capability and timing). This file is the short, factual version 
 - **The World Eater** (`strike/worldeater.rs` the plan and the per-tick hand, `strike/we_path.rs` the path, `we_land.rs`
   the land, `we_land_hunt.rs` the hunt, `we_land_catch.rs` the catch, `we_fx.rs` and `we_body.rs` the pass's tables,
   `we_sounds.rs` the sounds' schedule; `shaders/worldeater_path.wgsl`, `worldeater_body.wgsl`, `worldeater.wgsl` and the
-  world warp `worldeater_warp.wgsl`; `tools/sounds_worldeater.py`; laser index 19, pass 15, the wheel's fourth page; plays
+  world warp `worldeater_warp.wgsl`; `tools/sounds_worldeater.py`; laser index 19, pass 15, the wheel's EARTH class; plays
   natively since 0.5.17). No beam: a
   worm 68 across (`WE_R` 34) and 1836 long (`WE_LEN`) on a path that is data (a chain of arches, each with its own
   breach hole A_i and dive hole D_i, joined by underground runs: `we_holes`, `we_runs`, `we_tunnels`). **It acts on the
@@ -471,7 +471,7 @@ laser, command, capability and timing). This file is the short, factual version 
 - **The Convergence** (`strike/convergence.rs` the plan, the land, the table and the sounds' schedule (`cv_sounds`);
   `shaders/convergence.wgsl`, `convergence_sky.wgsl`, `convergence_ground.wgsl` and `convergence_cracks.wgsl`;
   `tools/sounds_convergence.py`, its explosions `tools/sounds_cv_blasts.py`; 60 s, reaches 1000 blocks; laser index 20,
-  pass 16, the wheel's fifth page; plays natively since 0.5.17). No beam. Everything is split along a seam through the target, laid along the line from the
+  pass 16, the wheel's BEAMS class; plays natively since 0.5.17). No beam. Everything is split along a seam through the target, laid along the line from the
   player to it (`cv_face_seam`, `cv_seam`, `cv_side`): one half Nether, the other pale (the Aether). The omen (0-5 s):
   seven cracks (`CV_CRACKS`, out to 33-50, `CV_CRACK_R`) drawn by the pass only, a seam of light high over the target.
   At 5 s (`CV_BREAK`) the cracks open into real fissures (2-6 deep, magma at their foot, 5.3 to ~9.3 s), netherrack
@@ -508,12 +508,13 @@ laser, command, capability and timing). This file is the short, factual version 
   the falling trees and slabs, `strike/eq_ground.rs` the land's heights for the dust and the flier, `strike/eq_fx.rs`,
   `strike/eq_sounds.rs` the sounds' schedule, `src/eq_ride.rs` the player on a moving plate; `shaders/earthquake.wgsl`,
   `earthquake_dust.wgsl`, `earthquake_plates.wgsl` and the world warp `earthquake_warp.wgsl`; `tools/sounds_earthquake.py`;
-  50 s, reaches 1000 blocks; laser index 21, pass 17, the wheel's fifth page; in `native_build::HELD_BACK`). No beam:
-  the land moves. 0.8 s the crack, the faults cut open for real as it reaches them (`fault_at`, all by 5.5 s); 5.6 s the
-  warp on; 6 s the heave; lurches at 8.5, 11, 13.5; the climax at 18.5; still at 21; at 31 s (`EQ_REST`) the moved land,
+  50 s, reaches 1000 blocks; laser index 21, pass 17, the wheel's EARTH class; in `native_build::HELD_BACK`). No beam:
+  the land moves. 0.6 s (`EQ_LIPS`) the warp on, the land beside each crack thrown up in slabs as the crack passes it
+  (the warp alone); 0.8 s the crack, the faults cut open for real as it reaches them (`fault_at`, all by 5.5 s); 5.6 s
+  the plates drawn moved; 6 s the heave; lurches at 8.5, 11, 13.5; the climax at 18.5; still at 21; at 31 s (`EQ_REST`) the moved land,
   written behind `render.hold-world` from 9.6 s, swapped in on one frame. 21 plates in seven bands of three, the four on
   the player's side rising up to 54, 38, 22, 8, the three on the far side dropping up to 38, 14, 5 (`EQ_RISE`); the main
-  fault's trench up to 20 wide (`EQ_WIDE`) with a lava lake some 30 under the lowest land (`EqPlates::lake`), up to 10
+  fault's trench up to 20 wide (`EQ_WIDE`) with a lava lake some 30 under the lowest land (`EqPlates::lake`), up to 3
   slabs of its low lip toppling into it (`find_slabs`, `EqSlab`), up to 21 trees near the player falling
   (`render.set-warp-data`: the warp draws them; the land lays them as logs). Every column within the zone is read
   (`world.read-columns`) and written where its plate rests, a chunk's edits on one tick, the player's chunks last
@@ -524,10 +525,29 @@ laser, command, capability and timing). This file is the short, factual version 
   0.32 out and 0.5 up, none for one riding their plate; Resistance V for a survival player on a plate; nothing killed.
   Terrain off: the plates move the same and go home by 43 s (`EQ_BACK_END`). Land that sinks 8 or more has its own
   biome put under it (`fillbiome`, `biome_stage`), or a cave's biome below would recolour its grass at the swap.
-  **Motion:** camera jolts at each heave and hard at the climax.
+  Land five wide or less between two cracks is cut with them (`Work::close_thin`, `THIN`).
+  **Motion:** camera jolts at each heave, hard at the climax and once more at the aftershock (`EQ_AFTER`, 25.5 s).
+  **The eruption** (`strike/eq_erupt.rs`, the pass's `[eq erupt]`; terrain on only: no lake otherwise): up to 64 vents
+  along the lake light out from the target at `EQE_V` from `EQE_ON` (18.9 s), fountains 55 to 90 over the lake, full to
+  22 s, spatter by 24 s, a surge at the aftershock, dead by 28.8 s, nothing drawn from `EQE_END` (30.5 s); up to 30
+  bombs flown in the pass, each one's block (magma, blackstone, basalt) set down at the swap. Its words from `EQE`
+  (8192) of the table; `eqe_in_step` holds the layout and the beats to the pass.
+  **The blocks of the low side** (`find_bays`, `EqBay` in eq_trees.rs): up to four of them go into the lake whole, one
+  after another once the plates are still (`BAY_GO`: from 21.8 s, 0.6 s apart, the climax's dust off the fault by then
+  and the fountains falling to spatter; the last go under in the aftershock's surge), each 26 to 34 long by the fault and 8 to 12 back from
+  the trench's low edge, on dry land clear of where the player stood. `EqPlates`' trench is as it was: eq_land.rs alone
+  cuts their columns with it (`bay_mark`, settled before any chunk's cut is found), leaving each one's two or three
+  pieces of two rows standing over a block of air over the lava, a column of open cut round every piece (`EqSlab::piece`,
+  `cuts`; whole numbers, so the cut and the warp name the same blocks), the walls beside them lined as a step's are. The
+  warp's copy gives each piece way with a jerk, then leans it out over the trench about the lava's level and sinks it,
+  slowly at first (`eq_bay_piece`, `eq_bay_move`, `EqSlab::sunk`; all under by `EQ_BAY_T`, 4.8 s); at rest their
+  columns, where the plate has carried them, are the canyon's. The eruption answers each (strike/eq_erupt.rs's
+  `eqe_calve_words`, four words a block from `EQE_CALVE`, written once the blocks are settled): the vents before a
+  block are held down while it gives way and burst as it goes under, no harder than the surge (`eqe_calve_p`, the same
+  in the pass). Their sound (`calve1-3`, tools/sounds_earthquake.py's `ev_calve`) keeps to those beats.
 - **The Six Stars** (`strike/sixstars.rs` the plan, the land, the table and the sounds' schedule (`ss_sounds`);
   `shaders/sixstars.wgsl`; `tools/sounds_sixstars.py`; 58 s, reaches 1000 blocks; laser index 22, pass 18, the wheel's
-  fifth page; plays natively too). No beam: a wanted level on the screen. The pass draws six stars
+  ORBIT class; plays natively too). No beam: a wanted level on the screen. The pass draws six stars
   at the top right (`ss_hud`, lit from the right at `SS_STARS` 1.2-6.95 s, the leftmost last), repaints the whole sky
   as a golden-hour sunset and grades the land (`ss_sunset`, `ss_grade`, the sun swelling a step a star, heat shimmer;
   the game's clock and weather untouched). At 8.2 (`SS_PEEL`) the leftmost star tears out of its slot (`ss_gather`'s
@@ -547,12 +567,12 @@ laser, command, capability and timing). This file is the short, factual version 
   `SS_KILL` 260 killed. The middle is dug as it strikes and each trench as its point reaches it (`Wave`: `plough_t`),
   then lined from the middle out; the ~1,000 chunks within 276 (`SS_READ` + 4) are force-loaded from the moment it
   fires. Knockback 0.75 out and 0.55 up, none past 500 (`Act::Shove`, KNOCKBACK). The wheel's FLASHES row (FULL or
-  SOFT, `Rows::Flash`) is the same setting as `/orbital impactframes on|off`; the pass reads it as `ss_soft`.
+  SOFT, `uplink::Row::Flash`) is the same setting as `/orbital impactframes on|off`; the pass reads it as `ss_soft`.
   **Photosensitivity:** the sun's flare on each star's beat and on the release, each star's flash, the release's flash
   and ring, the impact's flash lighting the land, and the HUD's stars blinking 2.3-2.9 times a second for about 3 s from
   19.5 s; SOFT makes them slow pulses.
 - **The Colossi** (`strike/colossi.rs`, `shaders/colossi.wgsl`, assets `mod/colossi/`; 34 s, `CL_LEN`; laser index 23,
-  pass 19, the wheel's fifth page; held back natively, `HELD_BACK`) is the one laser
+  pass 19, the wheel's EARTH class; held back natively, `HELD_BACK`) is the one laser
   built from models you hand it: five stone giants 206-230 blocks tall (`GIANTS` in tools/colossi_assets.py; `CL_K` 4.4
   times the first design's 50; the most a block statue can be under the build limit) in a ring 300 out (`RING_R`,
   `RING_DEG`). Each rises in heaves from 0.2 s + 0.2 s a giant over 6.5 s (`T_RISE0`, `T_RISE_STEP`, `CL_RISE_S`; the
@@ -628,11 +648,14 @@ laser, command, capability and timing). This file is the short, factual version 
   ([model2mc](https://github.com/Stink-O/model2mc)) and its `.venv`.
   Its impact frames (`cl_if`, half a second of hard cuts as the land bursts at 20 s, `cl_spikes` in the half-size
   stage) and the blast's white flash obey `/orbital impactframes on|off` and the wheel's FLASHES row (FULL or SOFT,
-  `Rows::Flash`, the same setting as the Six Stars'): off sets params[15] bit 2 (`flags_of`) and `cl_soft` leaves the
+  `uplink::Row::Flash`, the same setting as the Six Stars'): off sets params[15] bit 2 (`flags_of`) and `cl_soft` leaves the
   frames out and holds the flash down. **Photosensitivity:** a note goes with it in the README and the release notes.
 - **Minecraft is not part of this repo.** Horizon's prepared resources come from the user's own Minecraft Java 26.3
   (`horizon-prepare`). Don't download, bundle, fake or work around it.
-- **Stock Horizon can't run the mod.** It needs the fork's build, release `orbital-mod-api-13` or newer (it adds
+- **Stock Horizon can't run the mod.** It needs the fork's build, release `orbital-mod-api-14` or newer (it adds `ui.paint`, `ui.overlay`, `ui.backdrop`, `ui.text-width`, `ui.metrics` and
+  `input.poll-scroll`, which the wheel is drawn with, `render.post-ready` and `render.warp-ready`, a pass built off
+  the frame, `render.distances`, and `world.read-column-states`, a column read that keeps chosen blocks'
+  properties, for what is built on the Earthquake's moved land; the release `orbital-mod-api-13` added
   `render.set-view-offset` and `world.shift-player`, the Earthquake's walk on its moving plates, and
   `render.set-warp-data`, floats its world warp reads for the falling trees and slabs; `orbital-mod-api-12` added
   `render.set-hand-tint`, the hand and held item tinted each frame, which the Supervolcano dims with the land when
@@ -651,12 +674,18 @@ laser, command, capability and timing). This file is the short, factual version 
   macOS the Downfall's pass crashes Metal's compiler). On Windows and macOS keep fixes small and tell the user what you
   changed.
 - Run `install.py` with the game closed. Don't touch the user's saves or settings beyond what it does.
+- **Setting a player up:** `python3 orbital-setup.py --check` first (it changes nothing), then `python3 orbital-setup.py`.
+  It asks before it downloads the fork's build, the only thing it downloads; pass `--yes` only once the user has
+  said yes. It never downloads Minecraft: if it stops for the 26.3 server jar, the user downloads it.
 
 ## Commands
 
 ```sh
-python3 install.py                  # install the mod into Horizon's game folder and switch it on (game CLOSED)
-./play.sh [WORLD]                   # start the fork's build on the game folder (default world OrbitalTest, creative)
+python3 orbital-setup.py --check    # what a player's computer has and lacks (the build, its resources, the mod); changes nothing
+python3 orbital-setup.py [WORLD]    # set up whatever is missing, then start the game (--no-play: don't; --yes: don't ask)
+python3 install.py                  # only install the mod into Horizon's game folder and switch it on (game CLOSED)
+./play.sh [WORLD]                   # start the fork's build on the game folder (default world OrbitalTest, creative);
+                                    # in a terminal it runs orbital-setup.py first if something is missing
 python3 tools/build_mod.py          # build the mod from source into dist/orbital (needs cargo-horizon-mod from the fork)
 tools/check-shader.sh               # validate the post passes (a tenth of a second)
 tools/preview.py downfall 14 30 45  # render those moments offscreen onto dist/preview/downfall.jpg (seconds; no game)
@@ -694,35 +723,91 @@ install and check it in the game, once. In the game, `/orbital skip SECONDS` (te
 far in, so one moment can be looked at without sitting through the rest; `horizon-ctl command "orbital skip 29"`
 from a script.
 
-In the game: `/orbital give` (the designator), `/orbital wheel`, `/orbital plasma`, `godly`, `blackhole`, `meteor`, `mothership`, `downfall`, `planetkiller`, `crystalbloom`, `sinkhole`, `payload`, `nuke`, `rod`, `supercell`, `hurricane`, `tsunami`, `fold`, `supervolcano`, `skybreak`, `carpetbomb`, `worldeater`, `convergence`, `earthquake`, `sixstars` or `colossi`, `/orbital approach …`, `/orbital arrival …`, `/orbital colour …`, `/orbital terrain on|off`, `/orbital hud on|off`, `/orbital payloadsound main|alt`, `/orbital nukesound main|alt`, `/orbital quality full|fast|performance` (PERFORMANCE: FAST with the World Eater's pass at its lightest, `we_tier`), `/orbital impactframes kanada|blackflash|cinematic|off` (`on` brings back the last look; the Convergence's frames read only on or off), `/orbital seed N|lock|random` (kept, the wheel's SEED field and LOCK SEED switch: N in 1-997 holds every strike's seed, `lock` holds the last strike's, `random` lets go), `/orbital knockback on|off` (the Nuke's, the Rod's, the Fold's, the Supervolcano's, the Carpet Bomb's, the World Eater's, the Convergence's and the Six Stars' push, the Hurricane's and the Tsunami's carry, the World Eater's swallow; kept, the wheel's KNOCKBACK switch), `/orbital worldeater hunt|scripted` (kept, the wheel's TAKE row), `/orbital wormground a|b|c|old|off` (the World Eater's sound under the land, `WORMGROUND`; this session only; default a), `/orbital carryview turn|still` (kept: whether the Hurricane's carry turns the player's view a little with them round the storm and sways it with the gusts, `CARRY_TURN`; `still` leaves the view their own), `/orbital follow on|off` and `/orbital follow distance N` (kept, the wheel's FOLLOW switch: an orbit camera round a Nuke's or a Payload's bomb, `follow.rs`: the player's own look sets the angle, the camera `distance` (70) back from the bomb along it; moved only by `world.push-player` kicks each tick, never faster than 24 blocks a tick (`VMAX`: past that the game's collision sweep runs out of budget and crashes), worked out against the game's own drag so its movement and frame interpolation carry it, never a teleport or a turn of the view; it leaves the player once the bomb is within 440 blocks of them, so it stays on land already loaded; backs off to 380 (the Payload 170) as the burst nears, orbits the cloud, and a `tp ... ~ ~` puts them back), `/orbital flyspeed N|reset`, `/orbital stop` (ends the strike under way; also the wheel's STOP STRIKE button while one is), `/orbital skip SECONDS`. `/orbital tune` lists the loaded laser's live knobs, `/orbital tune KEY VALUE` sets one (clamped; kept), `/orbital tune reset [KEY]` puts them back (`mod/src/tune.rs`; only the Convergence has any: `crater`, `depth`, `turn`, `knock`, `jolt`, `islands` from its next strike, `glow`, `burst`, `flash`, `haze`, `dusk` at once).
-The wheel has pages of five (its arrows, its tabs or a right-click turn them); the Downfall, the Planet Killer, the Crystal Bloom, the Sinkhole and the Payload are on the second, the Nuke, the Rod from God, the Supercell, the Hurricane and the Tsunami on the third, the Fold, the Supervolcano, the Sky Breaks, the Carpet Bomb and the World Eater on the fourth, the Convergence, the Earthquake, the Six Stars and the Colossi on the fifth. Its FLY
-SPEED row over the title sets the creative flying speed (a click along the bar for 1x–40x, or a number typed in its
-box, up to 1000x, Enter to set), through `world.set-flying-speed` and `input.poll-typed`. A fork build without them, or
+In the game: `/orbital give` (the designator), `/orbital wheel`, `/orbital plasma`, `godly`, `blackhole`, `meteor`, `mothership`, `downfall`, `planetkiller`, `crystalbloom`, `sinkhole`, `payload`, `nuke`, `rod`, `supercell`, `hurricane`, `tsunami`, `fold`, `supervolcano`, `skybreak`, `carpetbomb`, `worldeater`, `convergence`, `earthquake`, `sixstars` or `colossi`, `/orbital approach …`, `/orbital arrival …`, `/orbital colour …`, `/orbital terrain on|off`, `/orbital hud on|off`, `/orbital payloadsound main|alt`, `/orbital nukesound main|alt`, `/orbital quality full|fast|performance` (PERFORMANCE: FAST with the World Eater's pass at its lightest, `we_tier`), `/orbital impactframes kanada|blackflash|cinematic|off` (`on` brings back the last look; the Convergence's frames read only on or off), `/orbital seed N|lock|random` (kept, SEED on the wheel's settings page: N in 1-997 holds every strike's seed, `lock` holds the last strike's, `random` lets go), `/orbital knockback on|off` (the Nuke's, the Rod's, the Fold's, the Supervolcano's, the Carpet Bomb's, the World Eater's, the Convergence's and the Six Stars' push, the Hurricane's and the Tsunami's carry, the World Eater's swallow; kept, the wheel's KNOCKBACK row), `/orbital worldeater hunt|scripted` (kept, the wheel's TAKE row), `/orbital wormground a|b|c|old|off` (the World Eater's sound under the land, `WORMGROUND`; this session only; default a), `/orbital carryview turn|still` (kept: whether the Hurricane's carry turns the player's view a little with them round the storm and sways it with the gusts, `CARRY_TURN`; `still` leaves the view their own), `/orbital follow on|off` and `/orbital follow distance N` (kept, the wheel's FOLLOW CAMERA row: an orbit camera round a Nuke's or a Payload's bomb, `follow.rs`: the player's own look sets the angle, the camera `distance` (70) back from the bomb along it; moved only by `world.push-player` kicks each tick, never faster than 24 blocks a tick (`VMAX`: past that the game's collision sweep runs out of budget and crashes), worked out against the game's own drag so its movement and frame interpolation carry it, never a teleport or a turn of the view; it leaves the player once the bomb is within 440 blocks of them, so it stays on land already loaded; backs off to 380 (the Payload 170) as the burst nears, orbits the cloud, and a `tp ... ~ ~` puts them back), `/orbital flyspeed N|reset`, `/orbital stop` (ends the strike under way; also the wheel's STOP STRIKE button while one is), `/orbital skip SECONDS`. `/orbital tune` lists the loaded laser's live knobs, `/orbital tune KEY VALUE` sets one (clamped; kept), `/orbital tune reset [KEY]` puts them back (`mod/src/tune.rs`; only the Convergence has any: `crater`, `depth`, `turn`, `knock`, `jolt`, `islands` from its next strike, `glow`, `burst`, `flash`, `haze`, `dusk` at once).
+The wheel is the Uplink (`mod/src/uplink/`): one class of lasers at a time as blades round a hub, every laser's name by its icon (`catalog::CLASSES`
+and `entry`, held by `the_classes_cover_every_laser_once`: BEAMS the Plasma, the Godly, the Black Hole, the Planet Killer, the Crystal Bloom, the
+Convergence; ORBIT the Meteor Storm, the Mothership, the Downfall, the Rod, the Sky Breaks, the Six Stars; BOMBS the Payload, the Nuke, the Carpet
+Bomb; STORMS the Supercell, the Hurricane, the Tsunami; EARTH the Sinkhole, the Fold, the Supervolcano, the World Eater, the Earthquake, the Colossi).
+It opens on the loaded laser's class (`Uplink::open`). The arrows left and right of it (each names its class, and `N UNFIRED` under it), the scroll
+wheel (`input.poll-scroll`), the left and right arrow keys and a right-click turn the class (`set_group`; a key or the scroll wheel at most once a
+`TURN_GAP`). Pointing at a blade, or up to `REACH` outside it, shows that laser in the hub (`shown`: the pointed laser, else the loaded one): its
+footprint to scale (`diagram::footprint` on `scale_in` for the view's `extent`, the numbered rings `diagram::marks`, `YOU`) and under it the laser's
+own rows (`uplink::rows`, none to three; the hub grows a row at a time, `hub_layout`, and the ring outside it is fitted to the room, `z_fit`,
+`wheel()`). Over the hub what is pointed at stays, so the rows can be reached (a blade crossed for under `BRIEF` on the way in doesn't count). A
+click on a blade, or Enter, loads the laser (`wheel_loads`: the screen closes at once and the wheel's leaving is drawn through `ui.overlay`); a
+click on a row sets it and, under a laser that isn't loaded, loads that laser with the wheel left open (`wheel_loads_here`, `loaded_here`). The
+rows (`uplink::Row`): BLAST SOUND (MAIN or ALT: the Payload, the Nuke, as `/orbital payloadsound` or `/orbital nukesound`), IMPACT FRAMES (OFF,
+KANADA, BLACK FLASH, CINEMATIC: the Rod, the Convergence, whose frames have one look, so any look but OFF turns them on), FLASHES (FULL or SOFT:
+the Six Stars, the Colossi; the same setting), PATTERN (the Fold), TAKE (the World Eater), KNOCKBACK (`uplink::knocks`: the Nuke, the Rod, the
+Supercell, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Carpet Bomb, the World Eater, the Convergence, the Earthquake, the Six
+Stars), FOLLOW CAMERA (the Nuke, the Payload), and APPROACH, ARRIVAL and COLOUR (the ships). The plate under the wheel (`draw.rs`'s `plate`) has
+the laser's picture (`orbital:item/uplink/<key>`, cut from docs/ by `tools/uplink_art.py`), its name, what it does to the player as the settings
+stand (`plate_tag`, `catalog::Effect`: PUSHES YOU, CARRIES YOU, SWALLOWS YOU, MOVES YOU, FLASHING LIGHT) and CRATER, FLATTENS, RUNS, RANGE and
+FIRED (`Fired` in lib.rs, the storage key `fired`: a blade says `UNFIRED` until its laser has fired once). TERRAIN DAMAGE is at the top left, a
+red STOP STRIKE beside it while a strike is under way, SETTINGS at the top right: a page that opens out of the hub (`sheet_page`; BACK or a click
+outside it goes back) with TERRAIN DAMAGE, QUALITY (FULL, FAST, PERFORMANCE), SHOW LOADED LASER (the mark over the game; `/orbital hud on|off`),
+FLY SPEED and SEED (a box: the last strike's seed, or one typed, which is then held; LOCKED or RANDOM). FLY
+SPEED sets the creative flying speed (a click along the bar for 1x–40x, or a number typed in its
+box, up to 1000x, Enter or a click away to set), through `world.set-flying-speed` and `input.poll-typed`. A fork build without them, or
 without `world.edit-blocks`, `world.surface-height`, `world.read-columns`, `world.push-player`, `world.carry-player`,
 `game.player-flying`, `render.set-data`, `render.set-hand-tint` or the `atlas` capability, won't start the mod.
-The wheel's left column has the strike options: SEED (a field: the last strike's seed, or one typed) and LOCK SEED
-at the top, then KNOCKBACK (the Nuke, the Rod, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Carpet Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars) and FOLLOW (the Nuke, the Payload) only for the lasers they apply to
-(`toggles` in wheel.rs); the right column PANEL and QUALITY, and a red STOP STRIKE under QUALITY while a strike is
-under way, its rows lined up with the left's (PANEL with SEED, QUALITY with LOCK SEED, STOP STRIKE with the first
-switch under them). Nothing goes over the hotbar but the designator's: its countdown while held (`ACQUIRING TARGET …`, `SEISMIC SCAN …`,
+Escape closes the wheel (the game's key: the mod only learns its screen closed, `wheel_screen_closed`, by the event or by `ui.cursor` answering
+nothing), and so does the wheel's key. A laser the build can't play (`unavailable`) is greyed out, its note on the plate.
+Over the game everything is drawn through `ui.overlay` (`uplink/overlay.rs`; nothing goes through the action bar or `hud` any more, and the old
+status panel is cleared once, `update_panel`): the loaded laser's mark over the hotbar while the designator is held and the wheel is shut (its
+icon, its name, `TERRAIN DAMAGE ON|OFF`; SHOW LOADED LASER hides it), the charge ring round the crosshair and the designator's countdown while it is
+held (`aim_tick`: `ACQUIRING TARGET …`, `SEISMIC SCAN …`,
 `DESIGNATING …`, the Hurricane's `TRACKING STORM …`, the Tsunami's `READING THE SEA …`, the Fold's `ATTUNING …`, the Supervolcano's
-`BREACHING CRUST …`, the Convergence's `WORLDS STIRRING …`, the Earthquake's `READING FAULTS …`, the Six Stars' `HEAT RISING …`, the Colossi's `WAKING THE GIANTS …`, with the laser's name) and `NO TARGET IN RANGE` (`actionbar` in lib.rs;
-the strikes have no messages; firing during a strike only clicks). With the Rod or the Convergence loaded or pointed at, an IMPACT FX row under the ring (OFF, KANADA, BLACK FLASH,
-CINEMATIC; `Rows::Impact`; the Convergence's frames have one look, so any look but OFF turns them on). With the Six Stars or the Colossi, a FLASHES row (FULL or SOFT; `Rows::Flash`, the same setting). With the Payload or the Nuke loaded or pointed at, a BLAST SOUND row under the ring picks its blast (MAIN or ALT, as
-`/orbital payloadsound` or `/orbital nukesound`). Every post pass is built ahead of time by `mod/build.rs` (`src/passbuild.rs`): a switch
-only picks a ready-made one, but the game holds one pipeline at a time and builds a new one on the render thread as `warm` hands it
-over: some 60 ms each time, and up to 2 s (the Downfall's 7) the first time the driver sees a pass. So a wheel pick stays up for the two
-frames that takes, saying LOADING (`close_picked`). On native a pass is built on a thread of its own and kept
-(`native/engine-shim/mod_post.rs`; a strike's frame waits for its pass, and on macOS every frame, where `BUILDING` needs the build in
-the frame). The fork would need the engine to do the same. The QUALITY switch under PANEL (top right; `/orbital quality full|fast|performance`, kept
-between sessions, default FAST; a click moves it FULL, FAST, PERF) picks whether the Payload's, the Nuke's and the Rod's smoke is drawn at full size or at half size: FAST gives the
+`BREACHING CRUST …`, the Sky Breaks' `STRAINING THE SKY …`, the Carpet Bomb's `CLEARING THE RUN …`, the World Eater's `STIRRING THE DEEP …`, the
+Convergence's `WORLDS STIRRING …`, the Earthquake's `READING FAULTS …`, the Six Stars' `HEAT RISING …`, the Colossi's `WAKING THE GIANTS …`, with
+`TERRAIN DAMAGE ON|OFF` under the words, mark or no mark) and `NO TARGET IN RANGE` (`say`, `fire` in lib.rs;
+the strikes have no messages; firing during a strike only clicks). Every post pass is built ahead of time by `mod/build.rs` (`src/passbuild.rs`): a switch
+only picks a ready-made one. The fork (from `orbital-mod-api-14`: `render.post-ready`, `render.warp-ready`) builds a pass new to it on a thread
+of its own, one at a time, the newest handed over first, its frames going on: some 60 ms for one the driver has seen, up to most of a
+minute for the biggest (the World Eater's) the first time. `warm` hands the loaded laser's pass over with zero params every frame until the
+game says it is ready, then clears it (the game keeps the 4 last built, `KEPT` in the fork's `gfx/mod_post.rs`). Until then `loading` is set: LOADING shows in the mark's place
+over the hotbar (`uplink/overlay.rs`: the laser's icon inside a turning ring, its name, LOADING; in only after `MOMENT`, 0.35 s, or at
+once when the designator is pressed; with the mark switched off too) and on the open wheel (the loaded blade's arc and plate, the wheel's
+plate), and **the designator fires nothing**: a press while a pass loads only clicks and shows LOADING, and a press held until the pass
+is ready fires nothing either; the next press charges. Picking another laser meanwhile takes the first's place. The `uplink-swap:` log
+lines say each swap's longest frame, how long its pass took and how long LOADING showed. On native a pass is built on a thread of its own
+and kept (`native/engine-shim/mod_post.rs`; a strike's frame waits for its pass, and on macOS every frame, where `BUILDING` needs the
+build in the frame); its shim answers `post_ready` true. QUALITY on the wheel's settings page (`/orbital quality full|fast|performance`, kept
+between sessions, default FAST) picks whether the Payload's, the Nuke's and the Rod's smoke is drawn at full size or at half size: FAST gives the
 game the pass with its half-size stage (`fs_half`, `fs_join`; see below), which the fork draws from release
 `orbital-mod-api-7` (an older fork would compile the same source and draw its `fs_main` at full size; FAST needs no
 import of its own).
+**The wheel says when the player's view settings won't show a strike** (`catalog.rs`, "the far terrain"; the fork's
+`render.distances`, API 14: the render distance and LOD Distance in chunks, read only, asked as the wheel opens and
+every `DRAWN_EVERY` ticks, `read_drawn` in lib.rs). `NEEDS LOD DISTANCE ON` for a laser of `catalog::NEEDS_FAR` (the
+Fold) with the far terrain off or shorter than the strike's `sight`; `LOD DISTANCE OR A HIGHER RENDER DISTANCE
+RECOMMENDED` for any other whose `sight` is past the render distance, with the far terrain off or too short. `sight`
+is the furthest of how far the strike lies from its target (`marks`, held to diagram.rs's footprints by a test), 60
+past what it flattens (where the player stands clear), and `SEEN_FROM` (the Hurricane's storm); never past the laser's
+range. One amber line on the plate's foot (`draw.rs`'s `plate`, `PlateFit::far`; while any laser has it the plate
+keeps the line's room for all, so it never changes height from laser to laser), on the mark's second line for
+`FAR_SECS` after a laser is loaded and under the countdown's words while the designator is held (`uplink/overlay.rs`,
+`Overlay::far`). Nothing with settings that show the strike; it never holds a strike back, and the mod never changes
+the settings. The native shim's `distances` is a stand-in that answers the far terrain on, so nothing is said there.
+A new laser: add its `marks` (the test names the number), and its key to `NEEDS_FAR` or `SEEN_FROM` if it belongs.
+
 R with the Orbital Laser Designator in hand opens the laser wheel (with anything else in hand R is left to the game;
-`/orbital wheel` opens it from anywhere); holding right-click with the designator for under a second fires. Rebind R in
+`/orbital wheel` opens it from anywhere), and the wheel's key or Escape closes it; holding right-click with the designator for under a second fires. Rebind R in
 Options > Controls > Key Binds (on a native build: Options > Mods > Orbital Laser > Settings). There is no Orbital Remote any more (0.5.9): a Remote left in an old world's inventory
 loads as an empty slot, does nothing and breaks nothing.
+**The key the wheel is bound to closes it again**, as Escape does, whatever it is (`screen_keys` in lib.rs): on a
+mod's own screen the game sends no `key-down`, so the fork hands a bind's press there over by the bind's name
+(`input.poll-screen-keys`, API 14: presses only, never a held key's repeats, so the key still down from opening the
+wheel does nothing). R closes nothing once the wheel is bound elsewhere; with the seed's or the flying speed's field
+holding the keyboard the key only types. **A wheel that has closed leaves over the game**: a pick, Escape or its key
+hands the game back at once (`ui.close`, which takes the screen's blur and dim with it), and from then the wheel's
+fading shapes go to `ui.linger` (API 14) every frame with what is left of the blur and the dim (`Uplink::veil`: the
+wheel's own fading, counted from the whole), drawn where the screen was, over the HUD and the mod's overlay; the game
+drops it a quarter of a second after the mod last gave it, so a mod that stops never leaves the world blurred.
+`drop_wheel` takes it away as the leaving ends.
+**The blur and the dim come in with the opening wheel** too: `paint_wheel` gives `ui.backdrop` `Uplink::veil` of them
+every painted frame (none as it opens, `VEIL_IN` of what is still to come a sixtieth of a second, whole in under half a
+second), and a wheel opened while the last one still lingers goes on from what was left (`veil_from`).
 
 **Leaving the world mid-strike ends the strike** (`left_world` in lib.rs): the API has no leave hook, so the mod takes a
 tick with no player, or a world clock more than `SAME_PLAY` ticks off from the last one, as having left. The strike,
@@ -746,7 +831,7 @@ The game's control tool works on this build too: `horizon-ctl state`, `horizon-c
 ## Layout
 
 - `mod/`: the mod (Rust for `wasm32-unknown-unknown`): `src/lib.rs` hooks, designator and strike playback,
-  `src/lasers.rs` the lasers, `src/strike.rs` a strike's plan (`src/strike/crystal.rs` the Crystal Bloom's, `src/strike/sinkhole.rs` the Sinkhole's, `src/strike/payload.rs` the Payload's, `src/strike/nuke.rs` the Nuke's, `src/strike/rod.rs` the Rod's, `src/strike/tsunami.rs` the Tsunami's, `src/surge.rs` its carry of the player), `src/wheel.rs` the wheel, `shaders/strike.wgsl` the post
+  `src/lasers.rs` the lasers, `src/strike.rs` a strike's plan (`src/strike/crystal.rs` the Crystal Bloom's, `src/strike/sinkhole.rs` the Sinkhole's, `src/strike/payload.rs` the Payload's, `src/strike/nuke.rs` the Nuke's, `src/strike/rod.rs` the Rod's, `src/strike/tsunami.rs` the Tsunami's, `src/surge.rs` its carry of the player), `src/uplink/` the wheel and what is drawn over the game (`mod.rs` its state, motion and clicks, `geo.rs` the stage on the GUI, text sizes, the pen and a blade's placing, `draw.rs` every part, `overlay.rs` the mark, the charge and LOADING, `tests.rs` the layout audit and the offscreen pictures, `same.rs` one play's shapes held to another's), `src/catalog.rs` each laser's class, its plate's facts and the far terrain's rule, `src/diagram.rs` each laser's footprint for the target view, `src/wheel.rs` what is left of the old wheel (the flying speed's bar and box, the seed's typing, the blast sounds' names), `shaders/strike.wgsl` the post
   pass, `shaders/downfall.wgsl`, `shaders/planetkiller.wgsl`, `shaders/crystalbloom.wgsl`, `shaders/sinkhole.wgsl`, `shaders/payload.wgsl`, `shaders/nuke.wgsl` and `shaders/rod.wgsl` the
   Downfall's, the Planet Killer's, the Crystal Bloom's, the Sinkhole's, the Payload's, the Nuke's and the Rod's own passes (the
   mod appends each to `strike.wgsl` up to its `fs_main`; `pass_of` in lib.rs picks a strike's),
@@ -855,6 +940,29 @@ The game's control tool works on this build too: `horizon-ctl state`, `horizon-c
 
 ## Things that will bite you
 
+- **The setup is `orbital-setup.py`**, in the release zip beside `install.py` and `play.sh`, and safe to run again.
+  Its steps: the build (found in `$HORIZON_ORBITAL`, `~/horizon-orbital` or a source build, else the fork release's
+  tarball downloaded after a yes, checked by SHA-256, unpacked over `~/horizon-orbital` with its `.local` kept), the
+  resources (the build's own, else another Horizon's of the same Minecraft and `SCHEMA`, noted in
+  `<build>/orbital-resources.txt` for `play.sh`, else made with the build's `horizon-prepare`, run in the folder that
+  holds `research-lock.json`: the download's own, or the checkout above a build someone made), the mod (`install.py`,
+  refused while a game runs on that folder), the start. **It needs nothing but Stink-O/horizon's releases to exist**:
+  `horizon-prepare` has no network code, and no script or doc here may send a player to Horizon's upstream.
+  `play.sh`, the setup's own start and `tools/windows/play.bat` start the game with `HORIZON_TELEMETRY_URL=off`
+  unless it is already set: the fork's game would otherwise ping upstream's telemetry server once a minute
+  (`crates/horizon-telemetry`, `heartbeat.rs`). The constants at its top go with a release: `FORK_RELEASE`,
+  `FORK_SHA256` (the tarball's; empty asks GitHub for the asset's digest), `FORK_MARK` (the string `play.sh` greps the
+  build for: change both) and `SCHEMA` (horizon-prepare's `SCHEMA`). `ORBITAL_FORK_RELEASE`, `ORBITAL_FORK_URL` (a URL
+  or a file) and `ORBITAL_FORK_SHA256` override them for a test. `play.sh` hands over to it only in
+  a terminal (`ORBITAL_NO_SETUP=1`: never), and `ORBITAL_NO_CHECK=1` skips its checks of the build and the installed mod.
+- **The fork's tarball must carry what `horizon-prepare` reads beside it**: `research-lock.json` and
+  `mods/horizon/src/test/java` (the exporters it compiles), as upstream's release folder does. Without them it stops
+  with "no research-lock.json beside this program". The lock's `accepted_manifest_sha1` and `accepted_asset_index_sha1`
+  go stale each time Mojang republishes 26.3's version file, and nobody upstream keeps them now: `horizon-prepare`
+  then refuses the player's `26.3.json` ("a 26.3 version file Horizon does not know yet"), though it uses an unknown
+  asset index with a line in its log. The setup lists the player's version file in the build's lock by itself
+  (`accept_version_file`) when it names the very client and server jars the lock pins, which stay checked; a file
+  naming other jars is left for `horizon-prepare` to refuse.
 - **Nothing happens in the game:** it's stock Horizon. Start it with `./play.sh`. Options > Mods shows the mod's status
   and, if it stopped, why.
 - **The game keeps its saves and options in the folder it starts in** when started with `--game`: `play.sh` starts it in
@@ -988,6 +1096,21 @@ The game's control tool works on this build too: `horizon-ctl state`, `horizon-c
   loaded, jobs, rings) each time a stage asks what's ready: keep it O(what's due). The Nuke's land waits for columns
   not loaded, asking again a ring at a time, and goes in late as they come; it leaves out what never loads (logged
   `nuke: N columns of the land never loaded`).
+- **The open wheel is nearly all of a frame's fuel** (`mod/src/uplink/`; the rest of the frame hook is a few thousand
+  instructions, some 60,000 at most under an Earthquake): about 0.2 M of a frame's 10 M at rest and 0.7 M at most as
+  it opens, turns or a blade is pointed at (it was 1.3 M and up to 6.5 M). What keeps it there: nothing is measured,
+  formatted or searched again every frame (`PlateFit` and `facts` for the plate, `rows`, `Row::opts`,
+  `catalog::members_of`, `unit_circle`, `memo`, `Uplink::wheel`'s answer kept); a blade's name is placed by a search
+  cut to where the blade can hold it (`geo::place`; `place_slow` tries every offset, 0.3 to 0.7 M a blade); each
+  laser's target view is made once and kept, one a tick ahead of the wheel (`uplink::warm` from `tick`,
+  `Proj::get`: the Crystal Bloom's takes 3 M; a footprint must go by its laser alone); lib.rs hands each frame's
+  shapes back once drawn (`Uplink::recycle`: that very list, unchanged) and the next frame leaves standing the parts
+  that have not moved (`Pen::keep`, by a `Key` of every number the part is made from: leave one out and the part goes
+  stale). `a_frame_of_the_wheel_is_cheap` holds a frame's counted cost and allocations, `place_is_the_slow_search` the
+  placing, `what_stands_is_what_would_be_made` the kept parts; `UPLINK_SAME=write:FILE` (then `check:FILE`)
+  `cargo test --release --lib uplink::same::the_same_picture -- --ignored --nocapture` holds every shape of a long
+  play to one written before a change. `/orbital meter trace` logs `fuel:` lines through the frame and the wheel's
+  paint, which `mod_soak` built with `--features fuel-trace` turns into the fuel used by then.
 - **A mod has 64 MB of linear memory, and it never shrinks**: past it an allocation fails and the game stops the mod
   ("it crashed (a panic)", in `cabi_realloc` as often as not). `mod/src/mem.rs` counts what's held; the log says
   `memory: strike's peak ...` as a strike ends and `memory: heap ...` as the heap grows, a warning past 48 MB (which
@@ -996,7 +1119,7 @@ The game's control tool works on this build too: `horizon-ctl state`, `horizon-c
 - **Single player's clock is the server thread's**: the client counts on by itself between the server's `SetTime`, so
   a server running behind puts the client's clock back when its word comes (and a client that hung sees it jump on).
   `in_world` allows for that (`SAME_WORLD`, a minute); it isn't a sign of having left. The log says the clock moved.
-- **The Fold has three crease patterns on one set of tables** (`tools/foldview/pattern.py` writes them into fold_warp.wgsl and strike/fold.rs: change them there): twelve creases, five rings, and across a panel nothing, an X or a diagonal (`cp_mode`, the wheel's FOLD row, `/orbital foldpattern a|b|c`, kept, read at the fire). params[10] carries it: under the level, 1024ths, 100 pattern + the player's panel + 1 (`fd_lie`, `cp_code`). The crater breaks along it (`facet`), and `fw_sag`, `fw_hurt` and `fw_sunk` go by the same nodes and lines, so the crater lands on what the bangs have already done.
+- **The Fold has three crease patterns on one set of tables** (`tools/foldview/pattern.py` writes them into fold_warp.wgsl and strike/fold.rs: change them there): twelve creases, five rings, and across a panel nothing, an X or a diagonal (`cp_mode`, the wheel's PATTERN row, `/orbital foldpattern a|b|c`, kept, read at the fire). params[10] carries it: under the level, 1024ths, 100 pattern + the player's panel + 1 (`fd_lie`, `cp_code`). The crater breaks along it (`facet`), and `fw_sag`, `fw_hurt` and `fw_sunk` go by the same nodes and lines, so the crater lands on what the bangs have already done.
 - **The Fold's look is not in its pass.** The land's vertices and pixels go through the fork's `render.set-warp`
   (`shaders/fold_warp.wgsl`, API 11, built into terrain.wgsl and entity.wgsl by the fork's `gfx/warp.rs`; what follows its
   `// [fragments]` line is `world_fragment`, terrain pixels only), so `tools/preview.py` shows only `fold.wgsl`'s droplet, void and
@@ -1073,14 +1196,31 @@ The game's control tool works on this build too: `horizon-ctl state`, `horizon-c
   `CUT_STAGE`, the rest's stages under `REST_STAGE` and `PASS_STAGE`; its costs were measured with `mod_soak`'s trace
   (`SOAK_TRACE=1`, the `eq cut:` points). Counted dearer, the cut falls behind the crack (`eq_land_cuts_the_faults_as_the_crack_passes`);
   counted cheaper, a stage runs past half a tick's fuel on high land. Anything done for every column of the cut wants
-  working out once (`Work::lake`). `SOAK_LASERS=earthquake SOAK_FULL=1` plays it whole.
+  working out once (`Work::lake`). `SOAK_LASERS=earthquake SOAK_FULL=1` plays it whole. Its state is made on the
+  tick after it fires (`WORK_NEW`: filling the disc's grids is some 19M of real fuel, and with the plan's own work on
+  the fire's tick it went over half). In the game the read's stages stood at 25M of a tick's 50M at 4,000 a column
+  (`TAKE_COL`, now 4,600: the soak's unloaded land reads cheaper than real land), and a stage that looks for the
+  trees with a full stage of the read behind it went to 52% (`TREE_TICK`). `tools/game_check.py` fails a run on the
+  game's warning (a tick over half its fuel): play one with the player standing where they fired. `SOAK_TRACE=1 SOAK_LOG=1` prints each trace point with the real fuel by then (`@`), beside the meter's count.
 - **The Earthquake's warp, pass and mod agree on the plates**: `EqPlates` in Rust and `earthquake_plates.wgsl` (and the
   warp's copy of the trees and slabs, `eq_tree_data`, `EQ_TREES`, `EQ_SLABS`) are kept in step by `eq_wgsl_in_step` and
-  `eq_tree_wgsl_in_step`. The warp is on from 5.6 to 31 s and culls nothing while it is (the game draws every resident
+  `eq_tree_wgsl_in_step`. The warp is on from 0.6 to 31 s and culls nothing while it is (the game draws every resident
   section): most of its frame time.
-- **The Earthquake's land can't carry block states**: `world.read-columns` answers names only, so stairs, slabs,
-  fences, panes and doors on land that moves are written in their plain shape (only two-high halves, leaves'
-  persistence and logs' axes are worked out), and blocks that hold items lose what they hold.
+- **The Earthquake's land carries the states of what is built, and nothing else's**: its read is the fork's
+  `world.read-column-states` (`columns::with_states`), which names the blocks on `EQ_STATES` (stairs, slabs, fences,
+  walls, panes, doors, trapdoors, beds, signs, rails, crops, lying logs and the like: tags and names, each as
+  `fill ... replace` takes a block) with their properties, and every other block by its name alone, as
+  `world.read-columns` does. A plate moves by whole blocks and never turns, so a state read is the state written. The
+  rest of eq_land.rs expects plain names (water and lava written as sources, leaves kept, a two-block plant's halves
+  and a lying plain log's axis worked out): add a kind to `EQ_STATES` only if nothing there matches it by its whole
+  name. Blocks that hold items still lose what they hold (the read has no block entities). A name the game doesn't
+  know is passed over with a warning in the log.
+- **To the Earthquake's land a building stands on the land, it isn't the land**: what people put up (`put_up`:
+  strike/hu_blocks.rs's classes 6 and 7) counts as standing when a column's ground is found (`take_in`), as a tree
+  does, and so does land held between two of theirs within `HELD` (a terracotta wall on its floor under its roof);
+  and a column is lined with rock as a face only where the strike bared it (`Work::bared`: it stands over a
+  neighbour at rest by more than its source stood over its own neighbour that way). Without both, a wall or a roof's
+  edge four over the ground beside it was taken for a cliff and rock was written under its top three blocks.
 - **A strike's world changes go through a budget**: at most 20,000 blocks and 400 commands a tick (`BLOCK_BUDGET`,
   `CARVE_CMDS` in lib.rs); the rest wait. Thousands of small commands in one tick hitch the game as much as too many
   blocks. `carve_queue` prints a laser's busiest ticks and commonest commands. Those count commands only: the Crystal

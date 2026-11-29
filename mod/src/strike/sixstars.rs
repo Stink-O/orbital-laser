@@ -54,19 +54,19 @@ pub(super) const SS_H: f64 = 520.0;
 pub(super) const SS_BACK: f64 = 140.0;
 /// The crater: its points out to SS_TIP, the land between them in to SS_IN; deepest SS_DEPTH in the middle, the
 /// trenches SS_TIP_DEPTH at their tips (at their middles; their walls steep).
-pub(super) const SS_TIP: f64 = 170.0;
-pub(super) const SS_IN: f64 = 60.0;
+pub(crate) const SS_TIP: f64 = 170.0;
+pub(crate) const SS_IN: f64 = 60.0;
 const SS_DEPTH: f64 = 40.0;
 const SS_TIP_DEPTH: f64 = 15.0;
 /// The rim's heap out to SS_RIM of its edge; the band of black round the star out to SS_BURN of it.
 const SS_RIM: f64 = 1.22;
-const SS_BURN: f64 = 1.42;
+pub(crate) const SS_BURN: f64 = 1.42;
 /// The land flattened and the trees felled out to SS_FLAT, the crowns stripped SS_BAND past it, the grass charred in
 /// rays out to SS_CHAR, the rubble out to SS_RUBBLE.
-const SS_FLAT: f64 = 225.0;
-const SS_BAND: f64 = 40.0;
+pub(crate) const SS_FLAT: f64 = 225.0;
+pub(crate) const SS_BAND: f64 = 40.0;
 const SS_CHAR: f64 = 255.0;
-const SS_RUBBLE: f64 = 268.0;
+pub(crate) const SS_RUBBLE: f64 = 268.0;
 /// The ejecta's rays (the charring and the rubble follow them).
 const SS_RAYS: f64 = 17.0;
 /// The land read: every column out to SS_READ, SS_BELOW under its top.
@@ -404,7 +404,7 @@ fn take_in(land: &mut Land, a: &crate::columns::Answer, bx: i32, bz: i32, part: 
 // ---- the crater and what lies round it -------------------------------------------------------------------------------
 /// How far out the star's edge lies at `d` radians off the nearest point's axis (0 to PI/5): on the straight line from
 /// its tip (`tip` out on the axis) to its inner corner (`inner` out, PI/5 round).
-fn star_edge(d: f64, tip: f64, inner: f64) -> f64 {
+pub(crate) fn star_edge(d: f64, tip: f64, inner: f64) -> f64 {
     let (c, s) = ((PI / 5.0).cos(), (PI / 5.0).sin());
     let (ex, ez) = (inner * c - tip, inner * s);
     // (where the ray at d meets that line: |p1 x e| / |dir x e|)
