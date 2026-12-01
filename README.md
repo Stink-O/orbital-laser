@@ -29,6 +29,12 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
   <a href="https://ko-fi.com/stinkoh"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white"></a>
 </p>
 
+> [!NOTE]
+> **A Java Edition port is on the way.** After leadership issues around Horizon, and seeing the project as a sinking ship,
+> I've decided to port Orbital Laser directly to Minecraft Java Edition. I have a working build and I'm ironing out its
+> issues now. Until it's out, this Horizon version keeps working: `./play.sh` sets up everything it needs from this repo
+> and my fork.
+
 > [!TIP]
 > **Make your own giants.** Each of the Colossi started as four pictures of it: front, back and both sides.
 > [Tripo](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1) turned them into a textured 3D model and [model2mc](https://github.com/Stink-O/model2mc) turned that
