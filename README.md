@@ -43,7 +43,7 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
 > month of Pro. *(Affiliate link.)*
 
 <p align="center">
-  <img alt="The Sky Breaks: a huge eye flaring in a black hole punched through the cracked sky, broken panes round it, dust rising off the land below" width="720" src="docs/62-skybreak-eye-flare.jpg">
+  <img alt="The Colossi: a stone giant swings its glowing hammer over the land, more giants rising in their dust beyond" width="720" src="docs/85-colossi-slam.jpg">
 </p>
 
 > [!WARNING]
