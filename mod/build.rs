@@ -117,5 +117,12 @@ fn main() {
     let fold = write("pass_fold.wgsl".into(), passbuild::own_pass(&shader, &(passbuild::warp_shared(&read("fold_warp.wgsl")) + &read("fold.wgsl"))));
     writeln!(rs, "/// The Fold's (no half-size stage: its cost is the warp, drawn whole).").unwrap();
     writeln!(rs, "const PASS_FOLD: &str = {fold};").unwrap();
+    // (its own file up to [ul stages], its void, its falling land, then its stages)
+    let ul_own = read("unloading.wgsl");
+    let at = ul_own.find("// ==== [ul stages]").expect("unloading.wgsl's [ul stages]");
+    let ul_all = ul_own[..at].to_string() + &read("unloading_void.wgsl") + &read("unloading_fall.wgsl") + &ul_own[at..];
+    let ul = write("pass_unloading.wgsl".into(), passbuild::own_pass(&shader, &ul_all));
+    writeln!(rs, "/// The Unloading's (no half-size stage).").unwrap();
+    writeln!(rs, "const PASS_UNLOADING: &str = {ul};").unwrap();
     std::fs::write(out.join("passes.rs"), rs).unwrap();
 }

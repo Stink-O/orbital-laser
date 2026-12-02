@@ -29,6 +29,7 @@ mod strike;
 mod surge;
 mod eq_ride;
 mod tune;
+mod void;
 mod wheel;
 mod uplink;
 
@@ -171,6 +172,7 @@ fn pass_of(l: &lasers::Laser) -> usize {
         "earthquake" => 17,
         "sixstars" => 18,
         "colossi" => 19,
+        "unloading" => 20,
         _ => 0,
     }
 }
@@ -599,9 +601,9 @@ struct Loading {
 
 struct Orbital {
     /// The post passes (0 the other lasers', 1 the downfall's, 2 the planet killer's, 3 the crystal bloom's, 4 the
-    /// sinkhole's, 5 the payload's, 6 the nuke's, 7 the rod's, 8 the supercell's, 9 the hurricane's, 10 the fold's, 11 the supervolcano's, 12 the tsunami's, 13 the sky breaks', 14 the carpet bomb's, 15 the world eater's, 16 the convergence's, 17 the earthquake's, 18 the six stars', 19 the colossi's), the one the
+    /// sinkhole's, 5 the payload's, 6 the nuke's, 7 the rod's, 8 the supercell's, 9 the hurricane's, 10 the fold's, 11 the supervolcano's, 12 the tsunami's, 13 the sky breaks', 14 the carpet bomb's, 15 the world eater's, 16 the convergence's, 17 the earthquake's, 18 the six stars', 19 the colossi's, 20 the unloading's), the one the
     /// game last compiled, and whether it is being now, ahead of a strike (see `frame`).
-    passes: [&'static str; 20],
+    passes: [&'static str; 21],
     compiled: Option<usize>,
     warming: bool,
     /// The loaded laser's pass is not ready yet (the game builds it on a thread of its own, `render.post-ready`): LOADING
@@ -713,6 +715,12 @@ struct Orbital {
     carry_held: bool,
     /// The Tsunami's surge carrying the player (`surge.rs`), while its strike is under way and the knockback is on.
     surging: Option<surge::Surge>,
+    /// The Unloading's void catching a player whose chunk went out from under them (`void.rs`), while its strike is
+    /// under way with the terrain and the knockback on.
+    voiding: Option<void::Void>,
+    /// The Unloading's anchor: where the player is, eased, which the pass's falling plates keep clear of
+    /// (strike/unloading.rs's `UlAnchor`).
+    anchoring: Option<strike::UlAnchor>,
     /// The Earthquake's walk (`eq_ride.rs`): the player on a moving plate sees it from where it is drawn while they
     /// walk where it really is, and is handed over onto it before the land at rest goes in under them.
     quaking: Option<eq_ride::EqRide>,
@@ -794,7 +802,7 @@ impl Orbital {
     fn new(settings: Settings) -> Orbital {
         let Settings { laser, terrain, hud, approach, arrival, page, colours, fly, blast_alt, fast, lite, impact, knock, follow, follow_distance, seed_lock, impact_style, fold_pattern, carry_turn, we_scripted } = settings;
         Orbital {
-            passes: [PASS_OWN[0], PASS_OWN[1], PASS_OWN[2], PASS_OWN[3], PASS_OWN[4], payload_pass(fast), nuke_pass(fast), rod_pass(fast), supercell_pass(fast), hurricane_pass(fast), PASS_FOLD, volcano_pass(fast), tsunami_pass(fast), skybreak_pass(fast), carpet_pass(fast), worldeater_pass(fast), convergence_pass(fast), earthquake_pass(fast), sixstars_pass(fast), colossi_pass(fast)],
+            passes: [PASS_OWN[0], PASS_OWN[1], PASS_OWN[2], PASS_OWN[3], PASS_OWN[4], payload_pass(fast), nuke_pass(fast), rod_pass(fast), supercell_pass(fast), hurricane_pass(fast), PASS_FOLD, volcano_pass(fast), tsunami_pass(fast), skybreak_pass(fast), carpet_pass(fast), worldeater_pass(fast), convergence_pass(fast), earthquake_pass(fast), sixstars_pass(fast), colossi_pass(fast), PASS_UNLOADING],
             compiled: None,
             warming: false,
             loading: None,
@@ -853,6 +861,8 @@ impl Orbital {
             carrying: None,
             carry_held: true,
             surging: None,
+            voiding: None,
+            anchoring: None,
             quaking: None,
             since_tick: 0.0,
             view_clear: true,
@@ -1640,6 +1650,35 @@ impl Orbital {
             world::play_sound(&event, None, volume, pitch);
         }
     }
+    /// The Unloading's void this tick (`void.rs`): a player who fell with their chunk caught and carried to the last one.
+    fn void_tick(&mut self) {
+        let Some(t) = self.strike.as_ref().map(|s| f64::from(s.ticks) * 0.05) else { return };
+        let Some(c) = &mut self.voiding else { return };
+        if c.over(t) {
+            self.voiding = None;
+            return;
+        }
+        let Some(p) = game::get_player() else { return };
+        let o = c.tick(t, [p.x, p.y, p.z], self.carry_held, game::player_flying(), f64::from(p.yaw), self.carry_turn);
+        // (put down: a push while carried is what the game lets them go with, out of flight)
+        if let Some([x, y, z]) = o.throw {
+            world::push_player(x, y, z);
+            log::write(log::Level::Info, &format!("unloading: the void put the player down at {:.1} {:.1} {:.1}, {t:.2} s in", p.x, p.y, p.z));
+        }
+        if !o.cmds.is_empty() {
+            world::run_commands(&o.cmds);
+            log::write(log::Level::Info, &format!("unloading: the void caught the player at {:.1} {:.1} {:.1}, {t:.2} s in", p.x, p.y, p.z));
+        }
+        // (the game's answer: whether the carry it was asked for before held them)
+        let held = match o.carry {
+            Some([x, y, z]) => world::carry_player(x, y, z, o.turn),
+            None => true,
+        };
+        self.carry_held = held;
+        for (event, volume, pitch) in o.sounds {
+            world::play_sound(&event, None, volume, pitch);
+        }
+    }
     /// The Earthquake's walk this tick (`eq_ride.rs`): the plate under the player's real feet found (the frame draws the
     /// view from it), and before the land at rest goes in under them, handed over: put where they are seen and held
     /// there with their plate until the real land is swapped in at rest.
@@ -1917,6 +1956,7 @@ impl Orbital {
                         "earthquake" => "READING FAULTS",
                         "sixstars" => "HEAT RISING",
                         "colossi" => "WAKING THE GIANTS",
+                        "unloading" => "SAVING CHUNKS",
                         "worldeater" => "STIRRING THE DEEP",
                         _ => "ACQUIRING TARGET",
                     };
@@ -1948,6 +1988,10 @@ impl Orbital {
             hit.z += dz;
             hit.block_x = hit.x.floor() as i32;
             hit.block_z = hit.z.floor() as i32;
+        }
+        // (the Unloading's last chunk is the one aimed at, however far: one standing on far land is fetched by the void)
+        if laser.key == "unloading" {
+            log::write(log::Level::Info, &format!("unloading: aimed at {:.1} {:.1} {:.1} from {:.1} {:.1} {:.1}", hit.x, hit.y, hit.z, me[0], me[1], me[2]));
         }
         let target = Target { block: [hit.block_x, hit.block_y, hit.block_z], point: [hit.x, hit.y, hit.z] };
         let clock = game::get_clock().map_or(0, |c| c.game_time);
@@ -2066,6 +2110,15 @@ impl Orbital {
         self.carrying = (laser.key == "hurricane" && self.knock && player.is_some()).then(|| carry::Carry::new([hit.block_x as f64 + 0.5, hit.block_y as f64 + 1.0, hit.block_z as f64 + 0.5]));
         // (the Tsunami's surge carrying the player along once the water has them, with the knockback on)
         self.surging = (laser.key == "tsunami" && self.knock && player.is_some()).then(|| surge::Surge::new(strike::TsGeo::new(&target, me, seed)));
+        // (the Unloading's void catching the player when their chunk goes, with the terrain and the knockback on; the
+        // last chunk's top asked of the world for where it puts them down)
+        self.voiding = (laser.key == "unloading" && self.knock && self.terrain && player.is_some()).then(|| {
+            let geo = strike::UlGeo::new(&target, seed);
+            ground::ask(ground::new_tag(), geo.top_columns());
+            void::Void::new(geo, me)
+        });
+        // (the Unloading's anchor, which its falling plates keep clear of: always, since a plate is never to touch them)
+        self.anchoring = (laser.key == "unloading" && player.is_some()).then(|| strike::UlAnchor::new(&target));
         // (the Earthquake's walk on the plate under the player: always, the KNOCKBACK switch or not, since the land they
         // stand on moves)
         self.quaking = (laser.key == "earthquake" && player.is_some()).then(|| eq_ride::EqRide::new(strike::eq_plates(&target, me, seed, self.terrain)));
@@ -2296,6 +2349,21 @@ impl Orbital {
             meter::spend(strike::we_pieces_tick(&mut s.data, now, s.params[8]));
             s.data_sent = false;
         }
+        // (the Unloading's anchor, a tick on: its words in the pass's table, sent when they change)
+        if s.key == "unloading"
+            && let Some(a) = &mut self.anchoring
+            && let Some(p) = game::get_player()
+        {
+            let w = a.tick(s.ticks, [p.x, p.y + 1.62, p.z]);
+            let at = strike::ULA_WORD;
+            if s.data.len() < at + w.len() {
+                s.data.resize(at + w.len(), 0);
+            }
+            if s.data[at..at + w.len()] != w {
+                s.data[at..at + w.len()].copy_from_slice(&w);
+                s.data_sent = false;
+            }
+        }
         if !s.data_sent || tune::dirty() {
             tune::send(&s.data, s.key);
             s.data_sent = true;
@@ -2362,6 +2430,12 @@ impl Orbital {
         self.unfollow();
         self.carrying = None;
         self.surging = None;
+        // (the Unloading's void stopped with them in its hands: let go out of flight; Resistance V spares the fall)
+        if let Some(v) = self.voiding.take()
+            && let Some([x, y, z]) = v.set_down()
+        {
+            world::push_player(x, y, z);
+        }
         // (the Earthquake's walk stopped part way: the view back where they are, let go out of flight if held,
         // Resistance V spares the fall)
         if let Some(q) = self.quaking.take() {
@@ -2831,6 +2905,7 @@ impl Mod for Orbital {
         self.follow_tick();
         self.carry_tick();
         self.surge_tick();
+        self.void_tick();
         self.quake_tick();
         self.quake_ground();
         self.update_panel();

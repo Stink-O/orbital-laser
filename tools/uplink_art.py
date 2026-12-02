@@ -39,6 +39,7 @@ ART = {
     "earthquake": "78-earthquake-cliff",
     "sixstars": "83-sixstars-impact",
     "colossi": "85-colossi-slam",
+    "unloading": "91-unloading-fall",
 }
 # The part of a source picture to use, as fractions of it (left, top, right, bottom): these two were taken with the
 # old status panel in their top right corner, which the wheel's plate must not show.

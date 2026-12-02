@@ -1146,7 +1146,15 @@ fn loaded_sits_where_the_orbit_runs_flat() {
             assert_eq!(tags.len(), 1, "{s:?} {}: LOADED once", LASERS[i].key);
             let r = tags[0].rect;
             let (x, y) = (r.x + r.w / 2.0 - cx, r.y + r.h / 2.0 - cy);
-            assert!(y.abs() / x.hypot(y) > 0.6, "{s:?} {}: LOADED at the wheel's side ({x}, {y})", LASERS[i].key);
+            // (a class of seven, EARTH with the Unloading, has blades whose flatter end is itself near the side: there
+            // LOADED is held to that end, never the other)
+            let class = catalog::entry(LASERS[i].key).class;
+            let members = catalog::members_of(class);
+            let j = members.iter().position(|&k| k == i).unwrap();
+            let (md, hd) = (mid(j, members.len()), half(members.len()));
+            let flat_end = (md - hd).to_radians().sin().abs().max((md + hd).to_radians().sin().abs());
+            let want = if flat_end > 0.75 { 0.6 } else { flat_end - 0.2 };
+            assert!(y.abs() / x.hypot(y) > want, "{s:?} {}: LOADED at the wheel's side ({x}, {y})", LASERS[i].key);
         }
     }
 }

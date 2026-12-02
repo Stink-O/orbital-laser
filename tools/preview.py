@@ -27,9 +27,9 @@ from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHADERS = ROOT / "mod" / "shaders"
-LASERS = ["plasma", "godly", "blackhole", "meteor", "mothership", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi"]
+LASERS = ["plasma", "godly", "blackhole", "meteor", "mothership", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading"]
 # the shader's laser number where it is not the list's place (lasers.rs's index)
-INDEX = {"supercell": 12, "hurricane": 13, "fold": 14, "supervolcano": 15, "tsunami": 16, "skybreak": 17, "carpetbomb": 18, "worldeater": 19, "convergence": 20, "earthquake": 21, "sixstars": 22, "colossi": 23}
+INDEX = {"supercell": 12, "hurricane": 13, "fold": 14, "supervolcano": 15, "tsunami": 16, "skybreak": 17, "carpetbomb": 18, "worldeater": 19, "convergence": 20, "earthquake": 21, "sixstars": 22, "colossi": 23, "unloading": 24}
 # the shader's file where it is not the laser's name
 SHADER = {"supervolcano": "volcano"}
 # Where the eye is (the target is at 0.5 65 0.5, the player 60 blocks south of it, so the ships lie away north)
@@ -579,6 +579,42 @@ VIEWS = {
     "clburstup": "cx=40 cy=330 cz=-110 lx=0 ly=60 lz=-200 flat=1 fov=60 reach=320",
     "clhead": "cx=40 cy=80 cz=-140 lx=0 ly=40 lz=-225 flat=1 fov=50 reach=100",
 }
+# the unloading (its real chunks cut out of the scene: unl=1): from the player's spot 60 blocks from the last chunk, the
+# same looking up at the sky's tiles, from the last chunk itself looking out, from 150 off in the air as it is filmed, and
+# from high over it
+VIEWS.update({
+    "ulplayer": "cx=0 cy=72 cz=60 lx=0.5 ly=62 lz=-40 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "ulup": "cx=0 cy=72 cz=60 lx=0.5 ly=190 lz=-120 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "ullast": "cx=6 cy=68 cz=10 lx=140 ly=40 lz=-90 unl=1 trees=1 hills=14 flush=1 fov=85",
+    "ulair": "cx=110 cy=118 cz=150 lx=0.5 ly=40 lz=0.5 unl=1 trees=1 hills=14 flush=1 fov=70",
+    "ulaerial": "cx=0 cy=420 cz=330 lx=0.5 ly=20 lz=0.5 unl=1 trees=1 hills=14 flush=1 fov=70",
+    # (on open, nearly flat land with a long view, from a rise: the horizon going)
+    "ulopen": "cx=0 cy=84 cz=70 lx=0.5 ly=62 lz=-200 unl=1 trees=1 hills=5 flush=1 fov=80",
+    "ulfar": "cx=0 cy=100 cz=600 lx=0.5 ly=90 lz=0.5 unl=1 trees=1 hills=14 flush=1 fov=70",
+    # (the target high on hilly land, the far land well under it: far tiles fall at the height they are drawn at)
+    "ulhill": "cx=0 cy=135 cz=300 lx=0.5 ly=60 lz=-200 unl=1 trees=1 hills=70 flush=1 fov=80",
+    "ulhillfar": "cx=0 cy=210 cz=600 lx=0.5 ly=60 lz=0.5 unl=1 trees=1 hills=70 flush=1 fov=70",
+    "ulhillair": "cx=0 cy=420 cz=330 lx=0.5 ly=20 lz=0.5 unl=1 trees=1 hills=70 flush=1 fov=70",
+    # (the same as ulhill from 6 blocks to one side and 3 up: a far tile's shape must not change as the eye moves)
+    "ulhillb": "cx=6 cy=138 cz=300 lx=6.5 ly=63 lz=-200 unl=1 trees=1 hills=70 flush=1 fov=80",
+    # (the eye a fifth of a block along between each pair, a frame's worth in flight: what falls must be the same
+    # solid in both. From over the real zone's edge looking out at the far land close by, at a low angle; looking
+    # down 60 degrees, the far land that stood over the picture's top falling into it; and from over the middle with
+    # the target high on hilly land, the far land low. `--set leafholes=1`: the trees' leaves cut out, as the game's)
+    "ulrim": "cx=0 cy=95 cz=150 lx=0.5 ly=40 lz=500 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "ulrimb": "cx=0.18 cy=95 cz=150 lx=0.68 ly=40 lz=500 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "uldown": "cx=0 cy=125 cz=150 lx=0.5 ly=38.4 lz=200 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "uldownb": "cx=0.18 cy=125 cz=150 lx=0.68 ly=38.4 lz=200 unl=1 trees=1 hills=14 flush=1 fov=80",
+    "ullow": "cx=0 cy=110 cz=70 lx=0.5 ly=40 lz=500 unl=1 trees=1 hills=70 flush=1 fov=80",
+    "ullowb": "cx=0.18 cy=110 cz=70 lx=0.68 ly=40 lz=500 unl=1 trees=1 hills=70 flush=1 fov=80",
+    # (the sky's plates and the player: looking up from under a plate's path, the camera 0, 2, 5 and 10 blocks along
+    # (with `--set ulanchor=44,70,46` the anchor stays put and the plates with it); and that spot from 70 off)
+    "uldg0": "cx=44 cy=70 cz=46 lx=44 ly=300 lz=60 unl=1 trees=1 hills=14 flush=1 fov=100",
+    "uldg2": "cx=46 cy=70 cz=46 lx=46 ly=300 lz=60 unl=1 trees=1 hills=14 flush=1 fov=100",
+    "uldg5": "cx=49 cy=70 cz=46 lx=49 ly=300 lz=60 unl=1 trees=1 hills=14 flush=1 fov=100",
+    "uldg10": "cx=54 cy=70 cz=46 lx=54 ly=300 lz=60 unl=1 trees=1 hills=14 flush=1 fov=100",
+    "uldgside": "cx=44 cy=74 cz=120 lx=44 ly=100 lz=46 unl=1 trees=1 hills=14 flush=1 fov=80",
+})
 DEFAULT_VIEWS = {"downfall": "player,far,side", "mothership": "player,far", "planetkiller": "player,far,side",
                  "crystalbloom": "cbplayer,cbfar,spire", "sinkhole": "shplayer,shedge,shdown",
                  "payload": "plplayer,plsky,pltop", "nuke": "nkplayer,nkfar,nkclose",
@@ -594,7 +630,8 @@ DEFAULT_VIEWS = {"downfall": "player,far,side", "mothership": "player,far", "pla
                  "worldeater": "weplayer,wefar",
                  "convergence": "cvplayer,cvup,cvfar,cvaerial",
                  "earthquake": "eqplayer,eqaerial,eqtop",
-                 "sixstars": "ssplayer,ssup,ssaerial"}
+                 "sixstars": "ssplayer,ssup,ssaerial",
+                 "unloading": "ulplayer,ulair,ulaerial"}
 
 
 def build_pass(laser: str, out: pathlib.Path, fast: bool = False, sets: tuple = ()) -> pathlib.Path:
@@ -603,7 +640,7 @@ def build_pass(laser: str, out: pathlib.Path, fast: bool = False, sets: tuple = 
     half-size stage (`[half stage]`) kept only for QUALITY FAST (`fast`)."""
     path = out / ("pass-fast.wgsl" if fast else "pass.wgsl")
     strike = (SHADERS / "strike.wgsl").read_text()
-    if laser in ("downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi"):
+    if laser in ("downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading"):
         own = (SHADERS / f"{SHADER.get(laser, laser)}.wgsl").read_text()
         if laser == "worldeater":
             # (its path (with the constants we_path.rs gives: `cargo test we_wgsl_in_step` keeps this copy right), its
@@ -614,6 +651,13 @@ def build_pass(laser: str, out: pathlib.Path, fast: bool = False, sets: tuple = 
             # (its own file up to [eq stages], its dust, then its stages)
             at = own.index("// ==== [eq stages]")
             own = (SHADERS / "earthquake_plates.wgsl").read_text() + own[:at] + (SHADERS / "earthquake_dust.wgsl").read_text() + own[at:]
+        if laser == "unloading":
+            # (its own file up to [ul stages], its void, its falling land, then its stages: mod/build.rs)
+            at = own.index("// ==== [ul stages]")
+            own = own[:at] + (SHADERS / "unloading_void.wgsl").read_text() + (SHADERS / "unloading_fall.wgsl").read_text() + own[at:]
+            if "fall=0" in sets:
+                # (the pass without its falling land, to time the rest against: `--set fall=0`)
+                own = own.replace("    if (!ulf_ready() ||", "    if (true) {\n        return hit;\n    }\n    if (!ulf_ready() ||", 1)
         if laser == "convergence":
             # (its own file up to [cv stages], its sky side, its ground side, its cracks, then its stages: mod/build.rs)
             at = own.index("// ==== [cv stages]")
@@ -696,6 +740,54 @@ def mod_data(laser: str, out: pathlib.Path, sets: list, pl_reach: str = "300") -
             lines = [ln for ln in path.read_text().splitlines() if ln.split()[:1] != ["1"]]
             path.write_text("\n".join(lines + [f"1 {float(seam)}"]) + "\n")
         return dict(os.environ, PREVIEW_DATA=str(path))
+    if laser == "unloading":
+        # (its table, and the real chunks with the second each goes, cut out of the scene from then: `unl=1`)
+        seed = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("seed=")), "37")
+        path = (out / "data.txt").resolve()
+        chunks = (out / "chunks.txt").resolve()
+        env = dict(os.environ, CB_SEED=seed, CB_OUT=str(path), UL_CHUNKS=str(chunks))
+        if ATLAS:
+            # (the dirt's layer in the stand-in atlas)
+            for ln in (ATLAS / "atlas.txt").read_text().splitlines():
+                f = ln.split("|")
+                if f[0] in ("dirt", "minecraft:dirt") and len(f) > 2 and f[2]:
+                    env["UL_DIRT"] = f[2].split(";")[0].split(",")[0]
+        subprocess.run(["cargo", "test", "--release", "--quiet", "--lib", "ul_write_table", "--", "--ignored"],
+                       cwd=ROOT / "mod", env=env, check=True, capture_output=True)
+        # (the falling land's own table over the preview's land, strike/ul_land.rs's ul_land_write: the directories and
+        # every real chunk's columns; `never=1` the chunks east of x 64 never loaded, `terrain=0` the terrain off)
+        land = (out / "land.txt").resolve()
+        env["UL_LAND_OUT"] = str(land)
+        env["UL_HILLS"] = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("hills=")), "14")
+        env["UL_NEVER"] = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("never=")), "0")
+        # (`farpic=1`: the far land's single chunks without their columns, drawn from the picture as the far squares are)
+        env["UL_FAR_PICTURE"] = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("farpic=")), "0")
+        terrain = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("terrain=")), "1")
+        env["UL_TERRAIN"] = terrain
+        if ATLAS:
+            # (the materials' textures, from the stand-in atlas)
+            env["HU_ATLAS_JSON"] = str(ATLAS / "atlas.txt")
+        subprocess.run(["cargo", "test", "--release", "--quiet", "--lib", "ul_land_write", "--", "--ignored"],
+                       cwd=ROOT / "mod", env=env, check=True, capture_output=True)
+        if terrain == "0":
+            # (word 2 as `UL_TERRAIN` has it: ul_write_table writes it too, this for an older one)
+            lines = [ln for ln in path.read_text().splitlines() if ln.split()[:1] != ["2"]]
+            path.write_text("\n".join(lines + ["2 0u"]) + "\n")
+        text = path.read_text() + land.read_text()
+        # (`--set ulanchor=X,Y,Z`: the anchor the mod feeds the pass every tick (strike/unloading.rs's UlAnchor, words
+        # 3 to 15: where the player is, eased, which the sky's plates keep clear of) put there, standing still, the
+        # player's eye at Y; `ulahead=X,Z` where they are heading (the anchor, if not given), `ulkept=X,Z` the place
+        # it was kept at as every plate took its side. Without it the pass takes the camera for the anchor.)
+        anchor = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("ulanchor=")), None)
+        if anchor is not None:
+            import struct
+            ax, ay, az = (float(v) for v in anchor.split(","))
+            pair = lambda key: tuple(float(v) for v in next((kv.split("=", 1)[1] for kv in sets if kv.startswith(key)), f"{ax},{az}").split(","))
+            place = lambda x, z: (round(x * 16) & 0xFFFF) | (round(z * 16) & 0xFFFF) << 16
+            words = [0x554C4100 | 255, 0xFFFFF, struct.unpack("<I", struct.pack("<f", ay))[0], place(ax, az), place(*pair("ulahead="))] + [place(*pair("ulkept="))] * 8
+            text += "".join(f"{3 + i} {w}u\n" for i, w in enumerate(words))
+        path.write_text(text)
+        return dict(os.environ, PREVIEW_DATA=str(path), PREVIEW_UNLOAD=str(chunks))
     if laser == "colossi":
         # (the strike's own table: the packed meshes and the five giants placed, as strike/colossi.rs writes it; the meshes
         # from mod/colossi/view.bin, which tools/colossi_assets.py makes)
@@ -824,18 +916,18 @@ def main() -> int:
     out = a.out / a.laser
     out.mkdir(parents=True, exist_ok=True)
     views = (a.views or DEFAULT_VIEWS.get(a.laser, "player")).split(",")
-    if a.laser in ("hurricane", "tsunami", "skybreak", "worldeater", "convergence") and not a.notex:
+    if a.laser in ("hurricane", "tsunami", "skybreak", "worldeater", "convergence", "unloading") and not a.notex:
         atlas(out)
     qualities = ["full", "fast"] if a.quality == "both" else [a.quality]
     w, h = a.size.split("x")
-    common = [f"laser={INDEX.get(a.laser, LASERS.index(a.laser))}", "clouds=0", f"w={w}", f"h={h}", f"frames={9 if a.bench else 1}", *(kv for kv in a.set if not kv.startswith("hdpose="))]
+    common = [f"laser={INDEX.get(a.laser, LASERS.index(a.laser))}", "clouds=0", f"w={w}", f"h={h}", f"frames={9 if a.bench else 1}", *(kv for kv in a.set if not kv.startswith(("hdpose=", "ulanchor=", "ulahead=", "ulkept=", "farpic=")))]
     if a.laser == "fold":
         # (the pass's history, the frames before each moment: trails; and the mandala's blocks for the aerial views)
         common += ["hist=8", "hdt=0.05", "mode=0", "style=65"]
         vox = ROOT / "dist" / "preview" / "fold_land.txt"
         if vox.exists():
             env_vox = str(vox)
-    if a.laser in ("payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars"):
+    if a.laser in ("payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "unloading"):
         # (where the player stood as it fired, in the params the pass reads it from: payload.wgsl's `me`)
         common += ["mode=0", "style=65", "reach=300"]
     if a.laser == "skybreak":
@@ -848,7 +940,7 @@ def main() -> int:
     # (the payload's player: 300 blocks south, or as far as the first view puts them)
     pl_reach = next((kv.split("=", 1)[1] for kv in VIEWS[views[0]].split() + a.set if kv.startswith("reach=")), "300")
     # (and on the first view's land: its hills, if any, in the payload's heightfield)
-    env = mod_data(a.laser, out, [kv for kv in VIEWS[views[0]].split() if kv.startswith("hills=") or kv == "vox=2"] + a.set, pl_reach) if a.laser in ("crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi") else None
+    env = mod_data(a.laser, out, [kv for kv in VIEWS[views[0]].split() if kv.startswith("hills=") or kv == "vox=2"] + a.set, pl_reach) if a.laser in ("crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading") else None
     env = dict(env or os.environ)
     if a.laser == "fold" and (ROOT / "dist" / "preview" / "fold_land.txt").exists():
         env["PREVIEW_VOXELS"] = str(ROOT / "dist" / "preview" / "fold_land.txt")

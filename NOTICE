@@ -176,6 +176,26 @@ orbital-sounds/assets/orbital/sounds/sixstars/*.ogg
   "Woosh (stick swung in the air)" by Dalesome (https://freesound.org/s/352719/), the whoosh as the star lifts away
   into the sky.
 
+orbital-sounds/assets/orbital/sounds/unloading/*.ogg  (details: tools/sound_sources/unloading/README.md)
+  The Unloading's land (rock breaking, stone tearing loose and sliding away, rock seating on rock, a tree going, the
+  rumble under it, the air after it) and its designed voice (the scan's beats, every switch-off and switch-on, the
+  read-out as the world is switched back on: the land's own sound caught, repeated and dropped in rate) are cut from thirteen recordings from
+  Freesound, each dedicated to the public domain (CC0 1.0) by its author, by tools/sounds_unloading.py, over synthesized
+  layers (the booms under the drop and the last chunk, the chime the scan opens with and its answer at the end). Ten are in tools/sound_sources/unloading/ (the long
+  ones as excerpts): "Cracking Earthquake (cracking soil, cracking stone)" by uagadugu
+  (https://freesound.org/s/222521/), "DéplacementRoche.wav" by davidou (https://freesound.org/s/88496/), "Rock sliding"
+  by Throndronis (https://freesound.org/s/799521/), "Stone Slab Door Grinding - Heavy Rock Scrape" by NahuelMartinez
+  (https://freesound.org/s/844329/), "Stone slab.wav" by Scottrex05 (https://freesound.org/s/593489/), "Big Tree Fall in
+  Forest" by Kinoton (https://freesound.org/s/494071/), "Tall dead tree splintering then falling to ground" by
+  ozymandias37 (https://freesound.org/s/869103/), "Rushing Waterfall (Aira Force)" by Colonnades
+  (https://freesound.org/s/760050/, used for air), "R29-03-Long Rumble for Earthquake or Explosion"
+  (https://freesound.org/s/483287/) and "G43-11-Earth Quake.wav" (https://freesound.org/s/438690/) by craigsmith; and
+  three are the Earthquake's and the Sky Breaks': "Rock destroy" by Bertsz (https://freesound.org/s/524312/) and
+  "RockCrack03" by falcospizaetus (https://freesound.org/s/489905/), every rock break, and "S41-12 Large pane of glass
+  breaks; dull; sweetener.wav" by craigsmith (https://freesound.org/s/675853/), slowed, the sky's plates. (The builder
+  can also cut takes for listening from "R28-12-Glass Windows Break.wav" by craigsmith,
+  https://freesound.org/s/487138/; none is in the shipped files.)
+
 tools/bake_hand.py's source mesh
   The Sky Breaks' arm and hand are sculpted from MakeHuman's base mesh (base.obj, default.mhskel, default_weights.mhw),
   dedicated to the public domain (CC0 1.0) by the MakeHuman team (http://www.makehumancommunity.org). The mesh itself is

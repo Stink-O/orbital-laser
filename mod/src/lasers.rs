@@ -770,7 +770,34 @@ pub const COLOSSI: Laser = Laser {
     particle_b: "particle minecraft:cloud {x} {y} {z} {r} 2 {r} 0.2 20 force",
 };
 
-pub const LASERS: [&Laser; 24] = [&PLASMA, &GODLY, &BLACK_HOLE, &METEOR, &MOTHERSHIP, &DOWNFALL, &PLANET_KILLER, &CRYSTAL_BLOOM, &SINKHOLE, &PAYLOAD, &NUKE, &ROD, &SUPERCELL, &HURRICANE, &TSUNAMI, &FOLD, &SUPERVOLCANO, &SKYBREAK, &CARPET_BOMB, &WORLD_EATER, &CONVERGENCE, &EARTHQUAKE, &SIX_STARS, &COLOSSI];
+/// The Unloading, planned in `strike::unloading_plan` (strike/unloading.rs; the pass shaders/unloading.wgsl). No beam: the
+/// world's chunks switch off in grid squares from the horizon inward, the sky with them, the void behind; the
+/// target's chunk is the last one left, and the chunks round it are really gone when the world loads back. The crater
+/// fields below are only what the shared tests read.
+pub const UNLOADING: Laser = Laser {
+    key: "unloading",
+    index: 24,
+    title: "UNLOADING",
+    rgb: 0xF000DC,
+    blurb: "The world unloads, chunk by chunk, from the horizon in. You are left on the last one.",
+    icon_model: "orbital:unloading_icon",
+    length: 46.3,
+    range: 1000.0,
+    scorch: &[],
+    bowl_r: 10,
+    bowl_d: 2,
+    bowl_rough: 0.1,
+    shaft_r: 0,
+    shaft_min: 0,
+    shaft_rough: 0.0,
+    lining: &[("minecraft:stone", 1.0)],
+    bowl_floor: ("minecraft:stone", 0.0, "minecraft:stone"),
+    bottom: &[],
+    particle_a: "particle minecraft:large_smoke {x} {y} {z} {r} 2 {r} 0.02 20 force",
+    particle_b: "particle minecraft:ash {x} {y} {z} {r} 2 {r} 0.05 8 force",
+};
+
+pub const LASERS: [&Laser; 25] = [&PLASMA, &GODLY, &BLACK_HOLE, &METEOR, &MOTHERSHIP, &DOWNFALL, &PLANET_KILLER, &CRYSTAL_BLOOM, &SINKHOLE, &PAYLOAD, &NUKE, &ROD, &SUPERCELL, &HURRICANE, &TSUNAMI, &FOLD, &SUPERVOLCANO, &SKYBREAK, &CARPET_BOMB, &WORLD_EATER, &CONVERGENCE, &EARTHQUAKE, &SIX_STARS, &COLOSSI, &UNLOADING];
 
 /// The ship lasers: they share the mothership's arrival and its approach and arrival choices.
 pub fn is_ship(l: &Laser) -> bool {

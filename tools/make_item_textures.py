@@ -70,6 +70,7 @@ K = {  # palette
     "*": (255, 106, 31, 255),     # its ember orange
     "+": (255, 214, 96, 255),     # the fire in its ring
     "=": (140, 34, 14, 255),      # its dull red
+    "?": (248, 0, 220, 255),      # the missing texture's pink
     "1": (24, 78, 92, 255),       # the tsunami's deep water
     "2": (42, 128, 142, 255),     # its sunlit water
     "3": (92, 178, 184, 255),     # its thin crest
@@ -567,13 +568,32 @@ COLOSSI_ICON = [         # a stone giant with its hammer raised in the fist, gre
     "................",
 ]
 
-GRIDS = {"colossi_icon": COLOSSI_ICON, "sixstars_icon": SIXSTARS_ICON, "earthquake_icon": EARTHQUAKE_ICON, "convergence_icon": CONVERGENCE_ICON, "worldeater_icon": WORLDEATER_ICON, "carpetbomb_icon": CARPETBOMB_ICON, "supervolcano_icon": SUPERVOLCANO_ICON, "skybreak_icon": SKYBREAK_ICON, "tsunami_icon": TSUNAMI_ICON, "hurricane_icon": HURRICANE_ICON, "supercell_icon": SUPERCELL_ICON, "rod_icon": ROD_ICON, "nuke_icon": NUKE_ICON, "payload_icon": PAYLOAD_ICON, "sinkhole_icon": SINKHOLE_ICON, "plasma_icon": PLASMA_ICON, "godly_icon": GODLY_ICON, "blackhole_icon": BLACKHOLE_ICON,
+UNLOADING_ICON = [       # the last chunk, grass to bedrock, the chunks beside it gone to the missing texture
+    "................",
+    ".....tttttt.....",
+    ".??kktTttTt.....",
+    ".??kkjjjjjj??kk.",
+    ".kk??jJjjJj??kk.",
+    ".kk??llllllkk??.",
+    ".....lLllLlkk??.",
+    ".....llLlll.....",
+    ".....lLllLl.....",
+    ".....llllLl.....",
+    ".....lLlLll.....",
+    ".....llLlll.....",
+    ".....LlLLlL.....",
+    ".....LLLLLL.....",
+    ".....dddddd.....",
+    "................",
+]
+
+GRIDS = {"unloading_icon": UNLOADING_ICON, "colossi_icon": COLOSSI_ICON, "sixstars_icon": SIXSTARS_ICON, "earthquake_icon": EARTHQUAKE_ICON, "convergence_icon": CONVERGENCE_ICON, "worldeater_icon": WORLDEATER_ICON, "carpetbomb_icon": CARPETBOMB_ICON, "supervolcano_icon": SUPERVOLCANO_ICON, "skybreak_icon": SKYBREAK_ICON, "tsunami_icon": TSUNAMI_ICON, "hurricane_icon": HURRICANE_ICON, "supercell_icon": SUPERCELL_ICON, "rod_icon": ROD_ICON, "nuke_icon": NUKE_ICON, "payload_icon": PAYLOAD_ICON, "sinkhole_icon": SINKHOLE_ICON, "plasma_icon": PLASMA_ICON, "godly_icon": GODLY_ICON, "blackhole_icon": BLACKHOLE_ICON,
          "downfall_icon": DOWNFALL_ICON, "crystalbloom_icon": CRYSTALBLOOM_ICON}
 DRAWN = {"laser_designator": designator, "meteor_icon": meteor_icon, "mothership_icon": mothership_icon,
          "planetkiller_icon": planetkiller_icon}
 
 names = ("laser_designator", "plasma_icon", "godly_icon", "blackhole_icon", "meteor_icon", "mothership_icon", "downfall_icon",
-         "planetkiller_icon", "crystalbloom_icon", "sinkhole_icon", "payload_icon", "nuke_icon", "rod_icon", "supercell_icon", "hurricane_icon", "tsunami_icon", "supervolcano_icon", "skybreak_icon", "carpetbomb_icon", "worldeater_icon", "convergence_icon", "earthquake_icon", "sixstars_icon", "colossi_icon")
+         "planetkiller_icon", "crystalbloom_icon", "sinkhole_icon", "payload_icon", "nuke_icon", "rod_icon", "supercell_icon", "hurricane_icon", "tsunami_icon", "supervolcano_icon", "skybreak_icon", "carpetbomb_icon", "worldeater_icon", "convergence_icon", "earthquake_icon", "sixstars_icon", "colossi_icon", "unloading_icon")
 sheet = Image.new("RGBA", (20 * len(names) - 4, 16), (0, 0, 0, 0))
 for i, name in enumerate(names):
     if name in GRIDS:

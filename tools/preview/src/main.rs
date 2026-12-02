@@ -206,11 +206,27 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
             }
         }
     }
+    // (`unl=1`: the Unloading's real chunks, $PREVIEW_UNLOAD a line `x z t` each (its low corner's block, the second
+    // it goes: strike/unloading.rs's ul_write_table), gone down to the bottom layer of bedrock from then)
+    let mut unload: HashMap<(i32, i32), f32> = Default::default();
+    if g("unl", 0.0) > 0.5 {
+        if let Ok(path) = std::env::var("PREVIEW_UNLOAD") {
+            for l in std::fs::read_to_string(path).unwrap_or_default().lines() {
+                let v: Vec<f32> = l.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+                if v.len() == 3 {
+                    unload.insert(((v[0] as i32).div_euclid(16), (v[1] as i32).div_euclid(16)), v[2]);
+                }
+            }
+        }
+    }
+    let unl = !unload.is_empty();
+    let unloaded = |x: f32, z: f32| unl && unload.get(&((x.floor() as i32).div_euclid(16), (z.floor() as i32).div_euclid(16))).is_some_and(|t| time >= *t);
     let hills = g("hills", 0.0);
     let flush = g("flush", 0.0) > 0.5;
     let pit = g("pit", 0.0) > 0.5;
     // (`trees=1`: a wood of blocky trees, as a heightfield (their crowns reach the ground), none within 45 of the eye)
     let trees = g("trees", 0.0) > 0.5;
+    let leafholes = g("leafholes", 0.0) > 0.5;
     // (`hustrip=1`: the trees the hurricane's front has reached by `t` torn up: strike/hurricane.rs's front_t)
     let hustrip = g("hustrip", 0.0) > 0.5;
     let hu_front = |r: f32| -> f32 {
@@ -220,7 +236,10 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
         if r < 62.0 { 15.0 + 3.0 * (62.0 - r) / 30.0 } else { 15.0 + 20.0 * ((r - 62.0) / 88.0).powf(1.25) }
     };
     let tree_h = |x: f32, z: f32| -> Option<f32> {
-        if !trees || (x - cam[0]).hypot(z - cam[2]) < 45.0 {
+        // (`unl`: none where the Unloading's views stand, wherever this one is: its land is one for them all, as
+        // strike/ul_land.rs's ul_land_write has it)
+        let near = if unl { (x.floor() - 0.0).hypot(z.floor() - 62.0) < 28.0 || (x.floor() - 6.0).hypot(z.floor() - 10.0) < 22.0 } else { (x - cam[0]).hypot(z - cam[2]) < 45.0 };
+        if !trees || near {
             return None;
         }
         if hustrip && hu_front((x.floor() + 0.5 - tgt[0]).hypot(z.floor() + 0.5 - tgt[2])) <= time {
@@ -277,7 +296,10 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
             crater_h(x, z, crater)
         }
     };
-    let ground = |x: f32, z: f32, crater: bool| ground(x, z, crater) + if hole.contains_key(&(x.floor() as i32, z.floor() as i32)) { 0.0 } else { tree_h(x, z).map_or(0.0, |h| h.floor()) };
+    // (`unl`: the land in blocks, a height a column, as the falling chunks carry it)
+    let ground = |x: f32, z: f32, crater: bool| if unl { ground(x.floor() + 0.5, z.floor() + 0.5, crater).floor() } else { ground(x, z, crater) } + if hole.contains_key(&(x.floor() as i32, z.floor() as i32)) { 0.0 } else { tree_h(x, z).map_or(0.0, |h| h.floor()) };
+    let land = ground;
+    let ground = |x: f32, z: f32, crater: bool| if unloaded(x, z) { -63.0 } else { land(x, z, crater) };
     let night = g("night", 0.0) > 0.5;
     // (sunel=DEGREES: the sun that high (below the horizon if negative), sunaz=DEGREES round from +x towards +z: the
     // sky reddens towards it near the horizon and darkens as it sets)
@@ -330,6 +352,7 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
                 let mut t = 0.5;
                 let crater = g("crater", 0.0) > 0.5;
                 let mut prev = cam[1] - ground(cam[0], cam[2], crater);
+                let mut last_step = 0.5f32;
                 while t < 3500.0 {
                     let p = [cam[0] + d[0] * t, cam[1] + d[1] * t, cam[2] + d[2] * t];
                     if d[1] > 0.2 && p[1] > tgt[1] + 82.0 {
@@ -338,6 +361,19 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
                     let s = p[1] - ground(p[0], p[2], crater);
                     if s < 0.0 {
                         let tt = t - s / (s - prev) * -1.0 * 0.0;
+                        // (`unl`: a chunk's bare side is sheer; the step that crossed it is halved back onto it)
+                        let (mut t, mut p) = (t, p);
+                        if unl {
+                            let (mut lo, mut hi) = (t - last_step, t);
+                            for _ in 0..12 {
+                                let m = 0.5 * (lo + hi);
+                                let q = [cam[0] + d[0] * m, cam[1] + d[1] * m, cam[2] + d[2] * m];
+                                if q[1] - ground(q[0], q[2], crater) < 0.0 { hi = m } else { lo = m }
+                            }
+                            t = hi;
+                            p = [cam[0] + d[0] * t, cam[1] + d[1] * t, cam[2] + d[2] * t];
+                        }
+                        let tt = if unl { t } else { tt };
                         hit_t = tt;
                         let bx = p[0].floor() as i32;
                         let bz = p[2].floor() as i32;
@@ -355,6 +391,13 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
                         c = [(0.18 + 0.06 * n) * lit, (0.36 + 0.1 * n) * lit, (0.12 + 0.04 * n) * lit];
                         if tree_h(p[0], p[2]).is_some() {
                             c = [(0.07 + 0.03 * n) * lit, (0.17 + 0.06 * n) * lit, (0.06 + 0.02 * n) * lit];
+                        }
+                        if unl {
+                            // (the game's own grass and leaves, a block a colour, tops lit flat: what the falling
+                            // chunks are made of)
+                            let k = if tree_h(p[0], p[2]).is_some() { [0.263f32, 0.379, 0.104] } else { [0.329, 0.427, 0.2] };
+                            let v = 1.0 + 0.3 * (n - 0.5);
+                            c = [(k[0] * v).powf(2.2), (k[1] * v).powf(2.2), (k[2] * v).powf(2.2)];
                         }
                         let (fx, fz) = ((p[0].floor() - tgt[0].floor()), (p[2].floor() - tgt[2].floor()));
                         if rdpit && fx * fx + fz * fz <= 37.0 && p[1] > tgt[1] - 81.0 {
@@ -393,12 +436,36 @@ fn shot(kv: &HashMap<String, f32>) -> Shot {
                             let k = if dep < 4.0 { [0.27, 0.19, 0.13] } else if dep > 70.0 { [0.2, 0.2, 0.22] } else { [0.4, 0.39, 0.38] };
                             c = [k[0] * (0.85 + 0.3 * band) * lit, k[1] * (0.85 + 0.3 * band) * lit, k[2] * (0.85 + 0.3 * band) * lit];
                         }
-                        let fog = 1.0 - (-t / 1800.0).exp();
+                        if unl {
+                            // (a chunk's bare side: grass, dirt, stone in beds, deepslate under 0, bedrock at the foot)
+                            let dep = land(p[0], p[2], crater) - p[1];
+                            if dep > 0.6 {
+                                let bed = hash((p[1] / 2.0).floor() as i32, 7 + (p[0] / 5.0).floor() as i32 + (p[2] / 5.0).floor() as i32);
+                                let k = if p[1] < -62.0 { [0.09, 0.09, 0.09] } else if tree_h(p[0], p[2]).is_some_and(|h| dep < h.floor()) { [0.05, 0.11, 0.012] } else if dep < 1.0 { [0.1, 0.16, 0.03] } else if dep < 4.5 { [0.24, 0.115, 0.053] } else if p[1] < 2.0 { [0.078, 0.078, 0.083] } else { [0.208, 0.208, 0.208] };
+                                let side = if d[0].abs() > d[2].abs() { 0.33 } else { 0.61 };
+                                c = [k[0] * (0.82 + 0.3 * bed) * side, k[1] * (0.82 + 0.3 * bed) * side, k[2] * (0.82 + 0.3 * bed) * side];
+                            }
+                            if p[1] < -62.5 {
+                                c = [0.1, 0.1, 0.1];
+                            }
+                            // (`leafholes=1`: the trees' leaves cut out as the game's are: through a third of their
+                            // texels the pixel shows a face a block or so behind, darker)
+                            if leafholes && tree_h(p[0], p[2]).is_some() {
+                                let (tx, ty, tz) = ((p[0] * 16.0).floor() as i32, (p[1] * 16.0).floor() as i32, (p[2] * 16.0).floor() as i32);
+                                if hash(tx.wrapping_mul(31) ^ ty.wrapping_mul(131), tz ^ ty.wrapping_mul(7)) < 0.35 {
+                                    hit_t = tt + 0.9 + hash(tx ^ tz, ty) * 0.8;
+                                    c = [c[0] * 0.55, c[1] * 0.55, c[2] * 0.55];
+                                }
+                            }
+                        }
+                        // (`unl`: the game's fog, none until far off: near land is as clear as the falling chunks)
+                        let fog = 1.0 - (-if unl { (t - 420.0).max(0.0) } else { t } / 1800.0).exp();
                         c = [c[0] + (0.6 - c[0]) * fog, c[1] + (0.72 - c[1]) * fog, c[2] + (0.95 - c[2]) * fog];
                         break;
                     }
                     prev = s;
-                    t += (s * 0.5).max(0.2).min(4.0);
+                    last_step = (s * 0.5).max(0.2).min(4.0);
+                    t += last_step;
                 }
             }
             // the blocks: through the grid of them (a DDA), the nearest in front of the ground

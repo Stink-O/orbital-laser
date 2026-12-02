@@ -1,6 +1,19 @@
 # Changes
 
-What each release of Orbital Laser added, newest first. The current release is in the [README](../README.md#new-in-0519); each release's notes are in [docs/releases](releases).
+What each release of Orbital Laser added, newest first. The current release is in the [README](../README.md#new-in-0520); each release's notes are in [docs/releases](releases).
+
+## 0.5.20
+
+A new laser, the Unloading (the wheel's EARTH class, `/orbital unloading`). The world is scanned from the block you aim
+at, lets go and falls into a void from the horizon inward, chunk by chunk, the sky with it in plates, until only the
+chunk you aimed at is left; then it loads back as a wave from the middle outward and is switched back on from that
+chunk in a front of green light. Near the target about 380 chunks are really deleted, down to the bottom of the world:
+a hole about 350 blocks across with the last chunk standing in its middle. With knockback and terrain damage on, the
+void catches you if the ground goes out from under you and carries you to the last chunk; holding sneak breaks free.
+`/orbital terrain off` plays the same picture and deletes nothing. Its sounds are cut from CC0 recordings (credited in
+NOTICE). On the fork it needs `orbital-mod-api-14`, as 0.5.19 did; it isn't in the native version. **Photosensitivity
+and motion:** hundreds of chunks and sky tiles flicker pink and black, bright green and white light at the end, camera
+shakes; nothing softens it. See [The lasers](LASERS.md#the-unloading).
 
 ## 0.5.19
 

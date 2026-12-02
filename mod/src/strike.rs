@@ -42,6 +42,9 @@ pub(crate) mod sinkhole;
 pub(crate) mod storm;
 mod ts_sounds;
 pub(crate) mod tsunami;
+mod ul_land;
+mod ul_sounds;
+mod unloading;
 pub(crate) mod vc_land;
 mod vc_hand;
 mod vc_lodge;
@@ -70,6 +73,7 @@ pub(crate) use tsunami::{TS_DRAIN, TS_HOLD, TS_LEN, TsGeo};
 pub(crate) use hurricane::{HU_FLING, HU_R_EYE, front_t as hu_front_t, hu_repack, omega as hu_omega, spin as hu_spin};
 /// Where a Supervolcano's vent goes for a designated point (at least VC_NEAR in front of the player).
 pub(crate) use volcano::vc_vent;
+pub(crate) use unloading::{UL_RC, ULA_WORD, UlAnchor, UlGeo, ul_real};
 /// A number from 0 to 1 for `k`, the same every time (the carry's choice of sounds).
 pub(crate) fn hash01(k: u32) -> f64 {
     mh(k, 0x51ed, 0x77)
@@ -859,6 +863,9 @@ pub fn plan(laser: &'static Laser, target: &Target, terrain: bool, dimension: &s
     }
     if laser.key == "colossi" {
         return colossi::colossi_plan(laser, target, terrain, dimension, shader_seed, me);
+    }
+    if laser.key == "unloading" {
+        return unloading::unloading_plan(laser, target, terrain, dimension, shader_seed, me);
     }
     if laser.key == "supervolcano" {
         return volcano::volcano_plan(laser, target, terrain, dimension, shader_seed, me);
@@ -4632,7 +4639,8 @@ mod tests {
             // (nor the hurricane: it tears up only what stands on the land and its top; strike/hurricane.rs's tests check it)
             // (nor the tsunami: it sweeps what stands on the land it read, under its water; strike/tsunami.rs's tests check it)
             // (nor the colossi: it clears the footprints it rises from and digs and scorches round its target; strike/colossi.rs's tests check it)
-            if laser.key == "payload" || laser.key == "nuke" || laser.key == "rod" || laser.key == "supercell" || laser.key == "hurricane" || laser.key == "tsunami" || laser.key == "colossi" || laser.key == "fold" || laser.key == "supervolcano" || laser.key == "skybreak" || laser.key == "carpetbomb" || laser.key == "convergence" || laser.key == "worldeater" || laser.key == "earthquake" || laser.key == "sixstars" {
+            // (nor the unloading: the target's chunk is the one it leaves; strike/unloading.rs's tests check the rest)
+            if laser.key == "payload" || laser.key == "nuke" || laser.key == "rod" || laser.key == "supercell" || laser.key == "hurricane" || laser.key == "tsunami" || laser.key == "colossi" || laser.key == "fold" || laser.key == "supervolcano" || laser.key == "skybreak" || laser.key == "carpetbomb" || laser.key == "convergence" || laser.key == "worldeater" || laser.key == "earthquake" || laser.key == "sixstars" || laser.key == "unloading" {
                 continue;
             }
             for (dimension, sky) in [("minecraft:overworld", 319), ("minecraft:the_nether", 122)] {

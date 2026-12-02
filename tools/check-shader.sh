@@ -50,12 +50,17 @@ body() {
         sed -e '/^\/\/ ==== \[cv stages\]/,$d' "$shaders/convergence.wgsl"
         cat "$shaders/convergence_sky.wgsl" "$shaders/convergence_ground.wgsl" "$shaders/convergence_cracks.wgsl"
         sed -n -e '/^\/\/ ==== \[cv stages\]/,$p' "$shaders/convergence.wgsl"
+    elif [ "$1" = unloading ]; then
+        # (its own file up to [ul stages], its void, its falling land, then its stages: mod/build.rs)
+        sed -n -e '/^\/\/ ==== \[ul stages\]/q;p' "$shaders/unloading.wgsl"
+        cat "$shaders/unloading_void.wgsl" "$shaders/unloading_fall.wgsl"
+        sed -n -e '/^\/\/ ==== \[ul stages\]/,$p' "$shaders/unloading.wgsl"
     else
         cat "$shaders/$1.wgsl"
     fi
     [ "$1" != volcano ] || cat "$shaders/volcano_mount.wgsl"
 }
-for own in downfall planetkiller crystalbloom sinkhole payload nuke rod supercell hurricane tsunami fold volcano skybreak carpetbomb worldeater convergence earthquake sixstars colossi; do
+for own in downfall planetkiller crystalbloom sinkhole payload nuke rod supercell hurricane tsunami fold volcano skybreak carpetbomb worldeater convergence earthquake sixstars colossi unloading; do
     { cat "$prelude"; pre "$own"; body "$own"; } > "$tmp"
     out=$("$bin" "$tmp" 2>&1) || { echo "the $own pass (strike.wgsl up to its fs_main, then $own.wgsl):"; echo "$out"; exit 1; }
     # the game takes a pass of 256 KiB at most

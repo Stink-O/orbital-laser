@@ -547,6 +547,8 @@ impl Uplink {
         crate::trace("diagram: rim");
         // what else it leaves, crossfading as the laser changes
         let mut words = Vec::new();
+        // (a Region's outlines, on the screen, with their colour: drawn after the labels, which they stop short of)
+        let mut outlines: Vec<(Vec<(f32, f32)>, u32)> = Vec::new();
         for q in self.xs {
             let (Some(i), xo, k) = (q.0, q.1 * o, q.2) else { continue };
             if xo < 0.01 {
@@ -567,6 +569,11 @@ impl Uplink {
                 };
                 pt(dx + x * dr * k, dy + y * dr * k)
             };
+            for (_, outline) in &pr.regions {
+                for l in outline {
+                    outlines.push((l.iter().map(at).map(|q| (q.x, q.y)).collect(), argb(xo, lc)));
+                }
+            }
             let key = Key::new(5).u(i as u32).f(f).f(dx).f(dy).f(dr).f(k).f(xo).f(m.u);
             if !p.keep(key) {
                 let from = p.part();
@@ -576,6 +583,13 @@ impl Uplink {
                     let (sx, sy) = f.iter().fold((0.0, 0.0), |a, v| (a.0 + v.0, a.1 + v.1));
                     p.fan(at(&(sx / n, sy / n)), pts.clone(), argb(xo, DARK), argb(xo, DARK));
                     p.line(pts, m.l(1.2), argb(xo, lc), true);
+                }
+                for (parts, _) in &pr.regions {
+                    for f in parts {
+                        let n = f.len().max(1) as f32;
+                        let (sx, sy) = f.iter().fold((0.0, 0.0), |a, v| (a.0 + v.0, a.1 + v.1));
+                        p.fan(at(&(sx / n, sy / n)), f.iter().map(at).collect(), argb(xo, DARK), argb(xo, DARK));
+                    }
                 }
                 for (l, closed) in &pr.lines {
                     p.line(l.iter().map(at).collect(), m.l(1.0), argb(0.8 * xo, lc), *closed);
@@ -681,6 +695,37 @@ impl Uplink {
         }
         for (at, word, xo) in words {
             backed(p, word, at.x, at.y - th / 2.0, argb(xo, 0xE6E9EF), Align::Center);
+        }
+        // a Region's outline over the labels' backings, stopping the same `gap` short of each label and of where you
+        // stand on both sides, so it reads as one line with a gap left for each, not one running under it
+        if !outlines.is_empty() {
+            let gap = m.l(2.5);
+            let ydot = m.l(5.5) + gap;
+            let mut keep: Vec<Rect> = taken.iter().map(|t| rect(t.x - gap, t.y - gap, t.w + 2.0 * gap, t.h + 2.0 * gap)).collect();
+            keep.push(rect(dx - ydot, dy + yd - ydot, 2.0 * ydot, 2.0 * ydot));
+            let mut key = Key::new(6).f(dx).f(dy).f(dr).f(m.u);
+            for r in &keep {
+                key = key.f(r.x).f(r.y).f(r.w);
+            }
+            for (l, col) in &outlines {
+                key = key.u(*col).u(l.len() as u32).f(l.first().map_or(0.0, |q| q.0));
+            }
+            if !p.keep(key) {
+                let from = p.part();
+                // (each edge its own stroke, run on half the stroke's width past each end so the corners close square:
+                // as one line the game joins steps this short across their corners, in diagonal slivers)
+                let w = m.l(1.2);
+                for (l, col) in &outlines {
+                    for k in 0..l.len() {
+                        for (a, b) in cut(l[k], l[(k + 1) % l.len()], &keep, 0.0) {
+                            let len = (b.0 - a.0).hypot(b.1 - a.1);
+                            let (ux, uy) = ((b.0 - a.0) / len * w / 2.0, (b.1 - a.1) / len * w / 2.0);
+                            p.line(vec![pt(a.0 - ux, a.1 - uy), pt(b.0 + ux, b.1 + uy)], w, *col, false);
+                        }
+                    }
+                }
+                p.end(key, from);
+            }
         }
         let _ = c;
     }

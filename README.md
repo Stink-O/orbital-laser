@@ -29,11 +29,10 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
   <a href="https://ko-fi.com/stinkoh"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white"></a>
 </p>
 
-> [!NOTE]
-> **A Java Edition port is on the way.** After leadership issues around Horizon, and seeing the project as a sinking ship,
-> I've decided to port Orbital Laser directly to Minecraft Java Edition. I have a working build and I'm ironing out its
-> issues now. Until it's out, this Horizon version keeps working: `./play.sh` sets up everything it needs from this repo
-> and my fork.
+**A Java Edition port is on the way.** After leadership issues around Horizon, and seeing the project as a sinking ship,
+I've decided to port Orbital Laser directly to Minecraft Java Edition. I have a working build and I'm ironing out its
+issues now. Until it's out, this Horizon version keeps working: `./play.sh` sets up everything it needs from this repo
+and my fork.
 
 > [!TIP]
 > **Make your own giants.** Each of the Colossi started as four pictures of it: front, back and both sides.
@@ -51,24 +50,55 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
 > 480 blocks across, the Fold one about 530 and the Supervolcano a caldera about 560, so stand well back. The wheel's TERRAIN DAMAGE switch (or `/orbital terrain off`) makes strikes
 > light and sound only. [What each laser destroys](docs/HOW-IT-WORKS.md#what-each-strike-destroys).
 
-> [!IMPORTANT]
-> **How to play.** Orbital Laser runs on the Orbital Laser build of Horizon ([Getting started](#getting-started)), which
-> has every laser. The native version for regular Horizon is off for now: Horizon's launcher moved to a new mod format
-> on 18 November and no longer installs it ([Native version](#native-version-regular-horizon)). You need your own copy
-> of Minecraft Java Edition 26.3: nothing from Minecraft is in this repository or the downloads. [Setup](docs/SETUP.md)
-> has every step and option.
+**How to play.** Orbital Laser runs on the Orbital Laser build of Horizon ([Getting started](#getting-started)), which
+has every laser. The native version for regular Horizon is off for now: Horizon's launcher moved to a new mod format
+on 18 November and no longer installs it ([Native version](#native-version-regular-horizon)). You need your own copy
+of Minecraft Java Edition 26.3: nothing from Minecraft is in this repository or the downloads. [Setup](docs/SETUP.md)
+has every step and option.
 
-> [!WARNING]
-> **Early and experimental.** Developed and tested on one Linux PC (Fedora, NVIDIA). Reported working on Windows 11 by
-> a user (the fork built from source); on macOS the Downfall's effects may not draw. The ready-built Horizon is for
-> Linux x86-64, with a Windows test build that has only been run under Wine so far.
+**Early and experimental.** Developed and tested on one Linux PC (Fedora, NVIDIA). Reported working on Windows 11 by
+a user (the fork built from source); on macOS the Downfall's effects may not draw. The ready-built Horizon is for
+Linux x86-64, with a Windows test build that has only been run under Wine so far.
 
-**Contents:** [New in 0.5.19](#new-in-0519) · [Getting started](#getting-started) · [Native version](#native-version-regular-horizon) ·
+**Contents:** [New in 0.5.20](#new-in-0520) · [Getting started](#getting-started) · [Native version](#native-version-regular-horizon) ·
 [How to play](#how-to-play) · [The lasers](#the-lasers) · [If something goes wrong](#if-something-goes-wrong) ·
 [Credits and licence](#credits-and-licence)
 
 **More:** [Setup](docs/SETUP.md) · [Playing](docs/PLAYING.md) · [The lasers](docs/LASERS.md) ·
 [Troubleshooting](docs/TROUBLESHOOTING.md) · [How it works](docs/HOW-IT-WORKS.md) · [Changes](docs/CHANGES.md)
+
+## New in 0.5.20
+
+A new laser, **the Unloading**. The world is scanned from the block you aim at, then lets go and falls into a void
+from the horizon inward, chunk by chunk, each one losing its textures, turning to the pink and black missing texture
+and dropping away from grass to bedrock, the sky coming down with it in plates. Behind it is the void: the chunk grid
+carried on for ever, other worlds hanging in it and signs reading "Unloading terrain". When one chunk is left, the one
+you aimed at, the world loads back as a wave from the middle outward, the fall played backwards, and is switched back
+on from that chunk in a front of green light with a pillar on every chunk. Near the target about 380 chunks really go:
+it leaves a hole about 350 blocks across down to the bottom of the world, the last chunk standing in its middle. If the
+ground goes out from under you, the void catches you and carries you to the last chunk (`/orbital knockback off` leaves
+you alone; holding sneak breaks free). It's in the wheel's EARTH class and `/orbital unloading`. It isn't in the
+native version. [More on the Unloading](docs/LASERS.md#the-unloading).
+
+<p align="center">
+  <img alt="The land breaking up into chunks and falling into a dark void, plates of sky falling with it" width="720" src="docs/91-unloading-fall.jpg">
+</p>
+<p align="center">
+  <img alt="One chunk of land standing alone in the void, a few plates of sky falling past it" width="356" src="docs/92-unloading-last-chunk.jpg">
+  <img alt="A wall of green light running out over the land from the last chunk, pillars of light standing on every chunk" width="356" src="docs/94-unloading-switch-on.jpg">
+</p>
+
+> [!CAUTION]
+> **Photosensitivity and motion:** every chunk and every tile of the sky flickers to a pink and black checker for
+> under half a second before it goes, hundreds of them, and again for an instant as each one comes back (about 33 to 37
+> seconds). Near the end a wave dims the world and closes in a flash on the aimed block at about 39.7 seconds, and the
+> world is switched back on in about two seconds of bright green and white light, pillars of light and every chunk
+> flashing as its textures come back. The camera shakes as the last chunks go and at the end, and the void carries you
+> through the air. No setting softens it.
+
+It deletes everything in those chunks, chests included: fire it in a world you don't mind losing a piece of, or with
+`/orbital terrain off`, which plays the same picture and deletes nothing. The fork version needs `orbital-mod-api-14`,
+as 0.5.19 did. [All the changes](docs/CHANGES.md#0520).
 
 ## New in 0.5.19
 
@@ -110,28 +140,6 @@ of Horizon after asking, has Horizon's resources made from your own Minecraft, i
 The fork version needs the new release `orbital-mod-api-14`: an older build won't start it. The native version is still
 off: see [Native version](#native-version-regular-horizon). [All the changes](docs/CHANGES.md#0519).
 
-## New in 0.5.18
-
-A new laser, **the Colossi**. Five stone giants about 220 blocks tall heave themselves out of the earth in a ring 300
-blocks round the target, tearing the land up round their feet. Each stamps a foot down, hauls its hammer up over its
-shoulder and slams it into the ground in front of it, one after another, then all five together. Green cracks run from
-the blows to the middle and meet, and the land bursts in a crown of earth round a column of dark smoke some 500 blocks
-high while a wall of dust races out past the giants. Light runs back up each hammer into the arms holding it and they
-burst into flying rock; the giants sink onto one knee and a glowing line sweeps down each, turning it into real blocks.
-It leaves five kneeling statues round a terraced crater about 317 blocks across, split by glowing green fissures, the
-hammers' wrecks lying in it and the trees felled round it. It's in the wheel's EARTH class and `/orbital colossi`. It
-isn't in the native version. The giants and their hammer were made in [Tripo](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1) and turned into
-blocks with [model2mc](https://github.com/Stink-O/model2mc); this laser was sponsored by Tripo.
-**Photosensitivity:** as the land bursts there are half a second of hard black-and-white impact frames and a white flash;
-`/orbital impactframes off` or the wheel's FLASHES row (SOFT) leaves out the impact frames and holds the flash down.
-See [The lasers](docs/LASERS.md#the-colossi).
-
-Also a fix for the Earthquake. Where its fault ran through water, the slabs breaking off the low edge took the water and the
-seabed with them, drawn as stretched blue and black sheets. Now only slabs standing dry break away. The fork version
-needs `orbital-mod-api-13`, as 0.5.17 did. [All the changes](docs/CHANGES.md#0518).
-
-The native version is off for now: see [Native version](#native-version-regular-horizon).
-
 Earlier versions: [docs/CHANGES.md](docs/CHANGES.md).
 
 ## Getting started
@@ -139,7 +147,7 @@ Earlier versions: [docs/CHANGES.md](docs/CHANGES.md).
 The fork version, on the Orbital Laser build of Horizon. You need Linux (x86-64), Python 3 and your own Minecraft
 Java Edition 26.3, played once from your launcher. On Windows or macOS, see [Setup](docs/SETUP.md#fork-version).
 
-1. **Download** `orbital-laser-v0.5.19.zip` from the
+1. **Download** `orbital-laser-v0.5.20.zip` from the
    [latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and unzip it.
 2. **Run `./play.sh`** in a terminal, from that folder. The first time it sets everything up, a line for each step:
    - **The game.** It downloads the Orbital Laser build of Horizon (release `orbital-mod-api-14`, about 25 MB, from
@@ -217,7 +225,7 @@ the Tsunami or the World Eater, and every command: [Playing](docs/PLAYING.md).
 
 ## The lasers
 
-Twenty-four lasers, in five classes on the wheel: BEAMS, ORBIT, BOMBS, STORMS and EARTH. Each name links to its full
+Twenty-five lasers, in five classes on the wheel: BEAMS, ORBIT, BOMBS, STORMS and EARTH. Each name links to its full
 description, which says its class.
 
 | | |
@@ -246,6 +254,7 @@ description, which says its class.
 | <img alt="The land torn open along the fault, one side thrust up into a cliff over a trench of lava" width="240" src="docs/78-earthquake-cliff.jpg"> | **[The Earthquake](docs/LASERS.md#the-earthquake)** (fork only): the land splits along a fault and your side is thrust up into a cliff over a canyon of lava. |
 | <img alt="A five-pointed star burnt into the land, lava in its cracks, the forest flattened round it" width="240" src="docs/80-sixstars-crater.jpg"> | **[The Six Stars](docs/LASERS.md#the-six-stars)**: a wanted level climbs to six stars, the last one tears out of the screen as a burning star the size of a hill and lands, leaving a star burnt into the land. |
 | <img alt="A kneeling stone statue of a giant over a terraced crater, more statues behind it" width="240" src="docs/87-colossi-statues.jpg"> | **[The Colossi](docs/LASERS.md#the-colossi)**: five stone giants rise in a ring, hammer the land until it blows, and are left kneeling as stone statues round the crater. |
+| <img alt="The land breaking up into chunks and falling into a dark void, plates of sky falling with it" width="240" src="docs/91-unloading-fall.jpg"> | **[The Unloading](docs/LASERS.md#the-unloading)**: the world is scanned, lets go and falls into a void chunk by chunk, the sky with it, until one chunk is left; then it loads back and is switched on again. |
 
 ## If something goes wrong
 

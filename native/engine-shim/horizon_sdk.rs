@@ -602,7 +602,7 @@ pub mod native_build {
     /// the Fold (its water drops out at some angles through the world warp), the Earthquake (it needs calls the
     /// upstream mod API lacks) and the Colossi (not yet tried natively; its meshes and sounds would not fit the native
     /// file either). Take one out once it plays right.
-    pub const HELD_BACK: &[&str] = &["fold", "earthquake", "colossi"];
+    pub const HELD_BACK: &[&str] = &["fold", "earthquake", "colossi", "unloading"];
     /// What the wheel, the Designator and `/orbital <laser>` say of an unavailable laser.
     pub const NOT_YET: &str = "On the fork now, native soon";
     /// Whether this build carries out the fork's call `call` (as the fork names it: `render.set-warp`).

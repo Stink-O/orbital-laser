@@ -143,7 +143,7 @@ impl Row {
 /// The lasers that push or carry the player, with a KNOCKBACK switch: every one the plate says PUSHES YOU or CARRIES
 /// YOU of (the Supercell's finale pushes too, by the same switch).
 pub fn knocks(key: &str) -> bool {
-    matches!(key, "nuke" | "rod" | "supercell" | "hurricane" | "tsunami" | "fold" | "supervolcano" | "carpetbomb" | "worldeater" | "convergence" | "earthquake" | "sixstars")
+    matches!(key, "nuke" | "rod" | "supercell" | "hurricane" | "tsunami" | "fold" | "supervolcano" | "carpetbomb" | "worldeater" | "convergence" | "earthquake" | "sixstars" | "unloading")
 }
 /// What the plate says laser `i` does to the player, as the settings stand, so it never says what will not happen: no
 /// push, carry or swallow with KNOCKBACK off, no swallow without terrain damage (the World Eater takes the player only
@@ -346,6 +346,8 @@ pub struct Proj {
     pub reach: f32,
     pub you: f32,
     pub fills: Vec<Vec<(f32, f32)>>,
+    /// The filled shapes drawn piece by piece (`Extra::Region`): the pieces, and the outline.
+    pub regions: Vec<(Vec<Vec<(f32, f32)>>, Vec<Vec<(f32, f32)>>)>,
     pub lines: Vec<(Vec<(f32, f32)>, bool)>,
     pub rings: Vec<(Vec<(f32, f32)>, bool)>,
     pub bands: Vec<(f32, f32)>,
@@ -366,6 +368,77 @@ pub fn project(x: f32, y: f32, e: f32) -> (f32, f32) {
     }
     let k = diagram::scale_in(d, e) / d;
     (x * k, y * k)
+}
+/// A closed outline of square steps (every edge across or along, turning each corner) onto the view, each step one
+/// straight edge and still square there: each edge across stands at its two ends' projected heights' mean, each edge
+/// along at their mean across, and each corner where its two edges meet (on the square-root scale a step's two ends
+/// lie at different distances, so projected as they are it would tilt). Any other outline: its corners projected.
+pub fn squared(pts: &[(f32, f32)], e: f32) -> Vec<(f32, f32)> {
+    let n = pts.len();
+    let p: Vec<(f32, f32)> = pts.iter().map(|&(x, y)| project(x, y, e)).collect();
+    let across = |k: usize| pts[k].1 == pts[(k + 1) % n].1;
+    let square = n >= 4 && n % 2 == 0 && (0..n).all(|k| across(k) != across((k + 1) % n) && (across(k) || pts[k].0 == pts[(k + 1) % n].0));
+    if !square {
+        return p;
+    }
+    // (edge k runs from corner k to corner k + 1: its level, across or along)
+    let level = |k: usize| {
+        let (a, b) = (p[k], p[(k + 1) % n]);
+        if across(k) { (a.1 + b.1) / 2.0 } else { (a.0 + b.0) / 2.0 }
+    };
+    (0..n)
+        .map(|k| {
+            let (before, after) = ((k + n - 1) % n, k);
+            if across(after) { (level(before), level(after)) } else { (level(after), level(before)) }
+        })
+        .collect()
+}
+/// The rectangles that fill closed outlines of square steps (even-odd: inside one loop and not another's): in slabs
+/// between each two heights a corner stands at, each slab's spans between the edges along that cross it, a span that
+/// runs on unchanged into the next slab taken on in the same rectangle. Each as its four corners.
+pub fn rect_pieces(loops: &[Vec<(f32, f32)>]) -> Vec<Vec<(f32, f32)>> {
+    let mut along: Vec<(f32, f32, f32)> = Vec::new();
+    let mut ys: Vec<f32> = Vec::new();
+    for v in loops {
+        for k in 0..v.len() {
+            let (a, b) = (v[k], v[(k + 1) % v.len()]);
+            ys.push(a.1);
+            if a.0 == b.0 && a.1 != b.1 {
+                along.push((a.0, a.1.min(b.1), a.1.max(b.1)));
+            }
+        }
+    }
+    ys.sort_by(f32::total_cmp);
+    ys.dedup();
+    let mut out: Vec<Vec<(f32, f32)>> = Vec::new();
+    // (the rectangles still open: their span and where they began)
+    let mut open: Vec<((f32, f32), f32)> = Vec::new();
+    for w in ys.windows(2) {
+        let (y0, y1) = (w[0], w[1]);
+        let mid = (y0 + y1) / 2.0;
+        let mut xs: Vec<f32> = along.iter().filter(|e| e.1 < mid && e.2 > mid).map(|e| e.0).collect();
+        xs.sort_by(f32::total_cmp);
+        let spans: Vec<(f32, f32)> = xs.chunks_exact(2).map(|c| (c[0], c[1])).collect();
+        let mut still = Vec::new();
+        for (span, from) in open.drain(..) {
+            if spans.contains(&span) {
+                still.push((span, from));
+            } else {
+                out.push(vec![(span.0, from), (span.1, from), (span.1, y0), (span.0, y0)]);
+            }
+        }
+        for s in spans {
+            if !still.iter().any(|o: &((f32, f32), f32)| o.0 == s) {
+                still.push((s, y0));
+            }
+        }
+        open = still;
+    }
+    let top = ys.last().copied().unwrap_or(0.0);
+    for (span, from) in open {
+        out.push(vec![(span.0, from), (span.1, from), (span.1, top), (span.0, top)]);
+    }
+    out
 }
 /// A line in blocks onto the view: cut into steps of 8 blocks so it bends as the scale does.
 fn project_line(pts: &[(f32, f32)], closed: bool, e: f32) -> Vec<(f32, f32)> {
@@ -473,7 +546,7 @@ impl Proj {
         let f = diagram::footprint(key);
         crate::trace("proj: footprint");
         let ext = diagram::extent(key);
-        let mut p = Proj { rim: f.rim, shaft: f.shaft, flattens: f.flattens, reach: f.reach, you: f.you, fills: Vec::new(), lines: Vec::new(), rings: Vec::new(), bands: Vec::new(), words: Vec::new(), ext };
+        let mut p = Proj { rim: f.rim, shaft: f.shaft, flattens: f.flattens, reach: f.reach, you: f.you, fills: Vec::new(), regions: Vec::new(), lines: Vec::new(), rings: Vec::new(), bands: Vec::new(), words: Vec::new(), ext };
         for e in &f.extras {
             match e {
                 Extra::Fill(pts) => {
@@ -485,6 +558,25 @@ impl Proj {
                         })
                         .collect();
                     p.fills.push(pr);
+                }
+                Extra::Region(parts, pts) => {
+                    let inside = |v: Vec<(f32, f32)>| -> Vec<(f32, f32)> {
+                        v.into_iter()
+                            .map(|(x, y)| {
+                                let d = x.hypot(y);
+                                if d > 1.0 { (x / d, y / d) } else { (x, y) }
+                            })
+                            .collect()
+                    };
+                    let outlines: Vec<Vec<(f32, f32)>> = pts.iter().map(|v| inside(squared(v, ext))).collect();
+                    // (outlines of square steps on the view too: filled with the rectangles they close, so the fill
+                    // keeps to them exactly; any other, its pieces projected)
+                    let square = outlines.iter().all(|v| (0..v.len()).all(|k| {
+                        let (a, b) = (v[k], v[(k + 1) % v.len()]);
+                        a.0 == b.0 || a.1 == b.1
+                    }));
+                    let parts = if square { rect_pieces(&outlines) } else { parts.iter().map(|q| inside(project_line(q, true, ext))).collect() };
+                    p.regions.push((parts, outlines));
                 }
                 Extra::Line(pts, closed) => {
                     for piece in clip(&project_line(pts, *closed, ext), *closed) {
@@ -508,6 +600,11 @@ impl Proj {
                 Extra::Band(a, b) => p.bands.push((diagram::scale_in(*a, ext).min(1.0), diagram::scale_in(*b, ext).min(1.0))),
                 Extra::Word((x, y), w) => p.words.push((project(*x, *y, ext), w)),
             }
+        }
+        // (a footprint drawn square step by square step, the Unloading's chunks, is itself what it flattens: no round
+        // ring for that over it, peeping out between its steps; the plate still says how far)
+        if !p.regions.is_empty() {
+            p.flattens = 0.0;
         }
         p
     }

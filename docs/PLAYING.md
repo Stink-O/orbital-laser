@@ -60,8 +60,9 @@ The wheel shows one class of lasers at a time, as blades round a hub: **BEAMS**,
     The Payload's MAIN is deep and rolling, its ALT a sharp crack and a wide roar; the Nuke's MAIN is a hard crack and
     an overdriven boom, its ALT a rounder, bassier boom and a longer thunder roll.
   - **KNOCKBACK** (the Nuke, the Rod, the Supercell, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Carpet
-    Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars): whether the blast pushes you, the wind or
-    the water carries you or the worm can swallow you. One setting for all of them.
+    Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars, the Unloading): whether the blast pushes you,
+    the wind or the water carries you, the worm can swallow you or the void carries you to the last chunk. One setting
+    for all of them.
   - **FOLLOW CAMERA** (the Nuke, the Payload): the follow camera, as `/orbital follow`.
   - **IMPACT FRAMES** (the Rod from God, the Convergence): **OFF**, **KANADA** (the default), **BLACK FLASH** or
     **CINEMATIC**, as `/orbital impactframes`. The Convergence's impact frames have one look of their own: any of the

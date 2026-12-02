@@ -36,11 +36,11 @@ def raster(svg, width):
 def social_preview():
     W, H = 1280, 640
     # a strike on the right of the card (its ship and beam clear of the words), fading into the dark on the left
-    # (the Earthquake erupting: lava fountains all along the new canyon, waterfalls pouring in, a frame from a recording)
-    shot = Image.open(ROOT / "docs" / "branding" / "earthquake-card.jpg").convert("RGB")
+    # (the Unloading: the land coming back as missing-texture walls round the last chunk, a frame from a recording)
+    shot = Image.open(ROOT / "docs" / "branding" / "unloading-card.jpg").convert("RGB")
     shot = shot.resize((round(shot.width * H / shot.height), H), Image.LANCZOS)
     card = Image.new("RGBA", (W, H), (7, 10, 17, 255))
-    card.paste(shot, (W - shot.width, 0))
+    card.paste(shot, (W - shot.width + 220, 0))     # nudged right: the last chunk clear of the words, its right edge cropped
     shade = Image.new("RGBA", (W, H))
     px = shade.load()
     for x in range(W):
@@ -60,9 +60,11 @@ def social_preview():
     tw = round(d.textlength("NEW", font=tag))
     d.rounded_rectangle((80, y, 80 + tw + 24, y + 36), radius=7, fill="#5BE39A")
     d.text((92, y + 5), "NEW", font=tag, fill="#07090F")
-    d.text((80 + tw + 24 + 16, y - 4), "THE EARTHQUAKE ERUPTS", font=ImageFont.truetype(str(FONT), 38), fill="#5BE39A")
-    d.text((80, y + 56), "and 23 more!", font=ImageFont.truetype(str(FONT), 30), fill="#C4CBD4")
+    d.text((80 + tw + 24 + 16, y - 4), "THE WORLD UNLOADS", font=ImageFont.truetype(str(FONT), 38), fill="#5BE39A")
+    d.text((80, y + 56), "and 24 more!", font=ImageFont.truetype(str(FONT), 30), fill="#C4CBD4")
     card.convert("RGB").save(OUT / "social-preview.png", optimize=True)
+    # GitHub's social preview takes 1 MB at most: the PNG of a busy shot is over, so a JPEG beside it for the upload
+    card.convert("RGB").save(OUT / "social-preview.jpg", quality=92, optimize=True)
 
 
 dark("orbital-laser-logo-light.svg", "orbital-laser-logo-dark.svg")

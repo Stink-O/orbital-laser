@@ -551,6 +551,14 @@ the giants standing as statues, all with terrain damage on (off, the giants stil
 The chunks in the square within 400 blocks of the target (about 2,600) are forceloaded from the start and let go at the
 end, and every mob and item within 470 (not players) dies at 20 s.
 
+The **Unloading** (46.3 s; [more](#the-unloading-laser-24)) deletes whole chunks, with terrain damage on: every chunk
+within about 11 chunks of the target's (about 380 of them, its edge ragged), each on the tick the picture switches it
+off between about 8.6 and 26.9 s, every block of it from just over the world's bottom layer to the build limit, with
+every mob and item in it (not players) and with what its chests hold. The target's own chunk is left. Nothing beside a
+deleted chunk is told, so water and lava stand at the cut as walls until something disturbs them. The 841 chunks
+within 14 of the target's are force-loaded from the moment it fires and let go a second before the end. With terrain
+damage off it changes no blocks.
+
 - **The torn land round each giant**, out to about 115 from its feet and along where its hammer came up and came down,
   read as it starts to rise (`world.read-columns`, 36 under each column's top) and torn up a chunk at a time from its
   feet out, from 0.4 to 4.8 s after it starts up: everything standing on it cleared whatever its height (the leaves a
@@ -610,7 +618,7 @@ another laser reads and writes again is still written in each block's plain shap
 |---|---|
 | `/orbital give` | puts the Designator in your inventory |
 | `/orbital wheel` | opens the laser wheel |
-| `/orbital plasma`, `/orbital godly`, `/orbital blackhole`, `/orbital meteor`, `/orbital mothership`, `/orbital downfall`, `/orbital planetkiller`, `/orbital crystalbloom`, `/orbital sinkhole`, `/orbital payload`, `/orbital nuke`, `/orbital rod`, `/orbital supercell`, `/orbital hurricane`, `/orbital tsunami`, `/orbital fold`, `/orbital supervolcano`, `/orbital skybreak`, `/orbital carpetbomb`, `/orbital worldeater`, `/orbital convergence`, `/orbital earthquake`, `/orbital sixstars`, `/orbital colossi` | loads that laser |
+| `/orbital plasma`, `/orbital godly`, `/orbital blackhole`, `/orbital meteor`, `/orbital mothership`, `/orbital downfall`, `/orbital planetkiller`, `/orbital crystalbloom`, `/orbital sinkhole`, `/orbital payload`, `/orbital nuke`, `/orbital rod`, `/orbital supercell`, `/orbital hurricane`, `/orbital tsunami`, `/orbital fold`, `/orbital supervolcano`, `/orbital skybreak`, `/orbital carpetbomb`, `/orbital worldeater`, `/orbital convergence`, `/orbital earthquake`, `/orbital sixstars`, `/orbital colossi`, `/orbital unloading` | loads that laser |
 | `/orbital approach ahead\|behind\|left\|right\|overhead` | where the ship (Mothership, Downfall) comes in from |
 | `/orbital arrival snap\|unfold\|warp` | how the ship arrives |
 | `/orbital terrain on`, `/orbital terrain off` | switches terrain damage (off: light and sound only); also the wheel's TERRAIN DAMAGE switch, at its top left and on its settings page |
@@ -621,7 +629,7 @@ another laser reads and writes again is still written in each block's plain shap
 | `/orbital impactframes kanada`, `/orbital impactframes blackflash`, `/orbital impactframes cinematic`, `/orbital impactframes off` | the Rod from God's impact frames (a fifth of a second of hard cuts as it strikes) in one of three looks, Kanada the default, or off (`on` brings back the last look); the same switch turns the Convergence's impact frames on or off (they have one look of their own: any of the three looks turns them on); kept between sessions; also the wheel's IMPACT FRAMES row (OFF, KANADA, BLACK FLASH, CINEMATIC), in the hub while the Rod or the Convergence is pointed at or loaded, and as on or off its FLASHES row (FULL, SOFT), for the Six Stars and the Colossi |
 | `/orbital foldpattern a`, `b`, `c` | the Fold's crease pattern for its next strike: umbrella (the default), waterbomb or diagonal; kept, also the wheel's PATTERN row |
 | `/orbital seed N`, `/orbital seed lock`, `/orbital seed random` | every strike's seed (what its random choices come from, so its look) held at N (1 to 997), held at the last strike's, or a fresh one each strike (the default); kept; also SEED on the wheel's settings page: a box (the last strike's seed, or one typed in it, which is then held) and LOCKED or RANDOM |
-| `/orbital knockback on`, `/orbital knockback off` | the Nuke's, the Rod's, the Fold's, the Supervolcano's, the Carpet Bomb's, the World Eater's and the Convergence's knockback (`Act::Shove`; the World Eater's `Shove`), the Hurricane's carry, the Tsunami's surge and the World Eater's swallow on (the default) or off; kept; the camera's jolt stays either way; also the wheel's KNOCKBACK row, in the hub while a laser it applies to is pointed at or loaded |
+| `/orbital knockback on`, `/orbital knockback off` | the Nuke's, the Rod's, the Fold's, the Supervolcano's, the Carpet Bomb's, the World Eater's and the Convergence's knockback (`Act::Shove`; the World Eater's `Shove`), the Hurricane's carry, the Tsunami's surge, the World Eater's swallow and the Unloading's void on (the default) or off; kept; the camera's jolt stays either way; also the wheel's KNOCKBACK row, in the hub while a laser it applies to is pointed at or loaded |
 | `/orbital worldeater hunt`, `/orbital worldeater scripted` | the World Eater's take: HUNT (the default) comes after you, surfacing nearer you hop by hop and coming down on you (up to 90 s); SCRIPTED is the one-arch show across your view, the same every time (46 s), for filming; kept; also the wheel's TAKE row, in the hub while the World Eater is pointed at or loaded |
 | `/orbital wormground a`, `b`, `c`, `old`, `off` | the World Eater's sound as it moves under the land: one of three passes over each run (`a`, the default, a rockslide; `b`, the body's segments shoving; `c`, rock dragged and crumbling), the older loop (`old`) or none; for this session only (`strike::WORMGROUND`) |
 | `/orbital carryview turn`, `/orbital carryview still` | while the Hurricane carries you: `turn` (the default) turns your view a little with you round the storm and sways it with the gusts, `still` leaves it your own; kept |
@@ -665,7 +673,7 @@ which is what keeps that true. The fork's later additions (`world.set-flying-spe
 `world.shift-player` and `render.set-warp-data`, the Earthquake's, from `orbital-mod-api-13`, and `ui.paint`,
 `ui.overlay`, `ui.backdrop`, `ui.text-width`, `ui.metrics` and `input.poll-scroll`, the wheel's, `render.post-ready`,
 `render.warp-ready`, `render.distances` and `world.read-column-states` from `orbital-mod-api-14`) are needed too: a fork build without them won't start the mod.
-0.5.17 and 0.5.18 need `orbital-mod-api-13`; 0.5.19, with the new wheel, needs `orbital-mod-api-14`.
+0.5.17 and 0.5.18 need `orbital-mod-api-13`; 0.5.19, with the new wheel, and 0.5.20 need `orbital-mod-api-14`.
 `orbital-mod-api-7` added a half-size stage to a mod's post pass (no new import: the
 pass's source says whether it has one), which QUALITY FAST uses; `orbital-mod-api-9` skips a post pass the graphics
 driver can't build instead of crashing.
@@ -1924,3 +1932,385 @@ pixel grid, new each frame (`cl_jit`). QUALITY FAST runs the whole pass at half 
 lays it over the full-size picture (`fs_join`), weighing the four nearest half-size pixels by how near the land's depth
 under them is to this pixel's, so a hill hiding a giant's foot does not leak. It goes to the game without its comment and
 blank lines (`// [lean pass]`): 172,931 bytes, under the 256 KiB the game takes for one.
+
+## The Unloading (laser 24)
+
+The world is scanned, lets go and falls into a void from the horizon inward, the sky with it, until the target's chunk
+is the last one left; then it loads back as a wave from the middle outward, the scan is answered by a wave coming in
+from the horizon, which leaves the world dim behind it, and from the aimed block the world is switched back on. 46.3 s
+([`strike/unloading.rs`](../mod/src/strike/unloading.rs) the plan and the chunk schedule;
+[`strike/ul_land.rs`](../mod/src/strike/ul_land.rs) the real chunks' columns read and packed for the pass;
+[`strike/ul_sounds.rs`](../mod/src/strike/ul_sounds.rs) the sounds' schedule; [`src/void.rs`](../mod/src/void.rs) the
+player caught and carried; the pass [`shaders/unloading.wgsl`](../mod/shaders/unloading.wgsl) with
+[`unloading_void.wgsl`](../mod/shaders/unloading_void.wgsl) and
+[`unloading_fall.wgsl`](../mod/shaders/unloading_fall.wgsl);
+[`tools/sounds_unloading.py`](../tools/sounds_unloading.py) the sounds). It is on the wheel under EARTH; it isn't in
+the native version yet (`HELD_BACK`). While the designator is held its countdown reads `SAVING CHUNKS`. The last chunk
+is the chunk of the block aimed at, anywhere within the designator's 1000 blocks.
+
+**One schedule.** Everything follows from when each chunk goes and when it is back (`ul_when`, written once in Rust
+and once in the pass; the test `ul_pass_in_step` holds their constants together). Chunks are counted from the last
+one, which never goes. A chunk's time comes from how far it is from the last, a little noise of the strike's seed, and
+which zone it is in:
+
+| Zone | Chunks from the last | Goes | Comes back |
+|---|---|---|---|
+| past the horizon | over 70 | 3.5 to 4.1 s, the furthest first | last, about 36.0 to 36.8 s |
+| the far land | 70 in to 11 | 4.1 to about 9.2 s, in squares of 8, 4 and 2 chunks (from 50, 26 and 14 chunks out) | about 34.7 to 36.0 s, the nearest first |
+| the real chunks | within about 11 (the edge ragged by a chunk) | about 8.6 to 24.4 s, single chunks, one in twenty a straggler 1.5 to 4 s late | never, with terrain damage on (off: about 33.4 to 34.7 s) |
+| the eight round the last | 1 | 24.8 to 26.9 s, one every 0.3 s in an order of the seed's | never, with terrain damage on (off: at about 33.3 to 33.6 s) |
+
+The front slows as it nears: the far land's comes in at a steady rate of its own distance (a logarithm), the real
+chunks' by a power a little over 1 (`UL_P`). The real chunks are a disc 11 chunks in radius (`UL_RC`) with a ragged
+rim (`UL_RAG`): about 380 of them (`ul_real`; the test holds it to between 300 and 460), and a chunk within 104 blocks
+of the last is always one. From 26.9 to 32.2 s (`UL_RELOAD`) the last chunk stands alone.
+
+The way back is one law (`ul_back`, over the 4.55 s of `UL_RELOAD_LEN`): a wave from the middle outward. What is d
+chunks out is back at 33.15 + 3.05 d / (d + 22) s (`UL_BACK0`, 0.95 s after the reload starts; `UL_BACK_RUN`;
+`UL_BACK_D`), and 0.45 s later (`UL_BACK_GAP`) if it is more than 2.3 chunks out (`UL_BACK_MID`). So the four tiles of
+the sky over the last chunk are back first, at about 33.2 to 33.4 s; nothing further out seats until about 33.9 s;
+then ring after ring, a clear step apart near the middle and quickening all the way: 34.6 s at 11 chunks, 35.1 at 22,
+35.9 at 70, the furthest by 36.65. That is the sky's tile there; the land under it is back 0.12 s later
+(`UL_BACK_LAND`). The world is back by about 36.8 s; the strike ends at 46.3 s (`UL_LEN`; the picture is the game's
+own again from about 43.05 s, and the end's sound rolls away for the rest).
+
+**The pass** is three files joined by `mod/build.rs`: `unloading.wgsl` up to its `[ul stages]` line (the clock, the
+schedule, the fronts of the scan, the finale and the boot, the pixel font, the checker: what the other two read),
+then `unloading_void.wgsl` (the void and the sky's plates), `unloading_fall.wgsl` (the falling land), then the rest of
+`unloading.wgsl` (`fs_main`). It has no half-size stage. It rebuilds each pixel's point in the world from the depth
+and looks up that point's chunk; what has let go is found by walking grids along the pixel's ray (the tiles of land a
+slab at a time, the sky's tiles, the void's lattice), never by looping over what there is.
+
+**The scan** (0 to 3.2 s, `UL_SCAN`; the picture only). Until 0.3 s (`UL_SCAN_T0`) a charge comes up at the aimed
+block: the rings of blocks round it light one after the other from eight out in to it, a thin post of light 60 blocks
+high stands on it, and the last chunk's border lights. Then the block flashes and a front leaves it (`ul_scan_r`): an
+exponential of the time, some 14 blocks a second at first and 1200 blocks out (`UL_SCAN_R`) at 3.2 s, then 6400 a
+second, so everything in sight is scanned before the first of it goes. The front is a white line of whole blocks with
+two fainter ones behind it and a glow ahead. Behind it the land is drawn for a moment as data: its own shading in the
+scan's pale blue, in bands four blocks high; every block's outline where blocks are big enough to draw; on sides the
+height's contours every fourth block; on the top of each chunk that goes singly a tag of four by four blocks near one
+corner, its bits flickering for 0.4 s; and each chunk's border left lit in yellow, faintly, until the chunk's last
+moments bring it up again. The front crosses the sky too, on its plane, showing the squares the sky will come down in.
+As it runs out the last of the way a glow builds along the horizon, holds until the first of the world lets go at 3.5
+s and dies by about 4.2 s. Nothing of a chunk or a sky tile goes wrong before the front has passed it.
+
+**A chunk's going** (`ul_stage`). In its last 1.4 s a chunk's border lines come up bright; from 0.9 s its textures go
+flat (each block's face takes the one colour at its middle, found by putting that point back through the camera and
+reading the picture there); from 0.45 s it is the missing texture, a pink and black checker lit as the land was, in
+cells that double with distance so they never shimmer. Both are drawn by where the pixel's land lies and on which
+face of a block, and on leaves neither is the pixel's own to say: through the clear texels of a cut-out block a pixel
+shows what is behind it, a block or more further off, and the face found from a pixel's neighbours is askew wherever
+they lie on something else, so a tree was a noise that boiled as the eye moved. A pixel that lies further off than
+the pixels on both sides of it (one or two away, across or up and down) is taken to be seen through such a hole and
+is drawn as the face in front of it, half way between those two (`ul_hole`), and where the neighbours give no face of
+a block the face is the one the point itself lies on: the axis along which it is at a whole number (`ul_face_of`).
+Then it lets go. Every tile that goes (a chunk near the last
+one, a square of 2, 4 or 8 chunks further out) is a prism on its own footprint from the world's bottom to its top: it
+gives for 0.15 s (`UL_GIVE`), then drops under 17 blocks a second squared (`UL_G`, `ul_drop`), tipping about its own
+middle with its top outward, each its own way and rate, and is drawn for 5.6 s (`UL_FALL`), darkening as it sinks. At
+the instant it lets go it stands exactly where it stood, in the checker, which it sheds a block at a time as it starts
+to move. Its sides are the bare side of a chunk, a block at a time: its top block, soil, stone with beds and pockets
+of other stone, ores, cave mouths, deepslate from a ragged line a little over 0, bedrock at the foot (`ulf_strata`).
+
+**The chunks' own columns.** The chunks the mod deletes are drawn falling as they really are, and so are the far
+land's single chunks round them: every chunk that goes by itself and is no real one, out to where the far land goes
+in squares, 14 chunks from the last (`ul_read`: some 615 chunks in all, 370 to 380 of them real). Those are never
+taken out of the world, but they fall a chunk at a time right beside the real ones; read off the game's picture, as
+the far squares are, a chunk seen from close by changed its height and its shape as the eye moved, since the picture
+holds only what the eye sees of it from where it is. As the strike
+starts their columns are read from the world (`world.read-columns`, 32 blocks under each column's top; 48 chunks a
+query in the order they go, two queries out at a time, each answer worked out in a stage of its own) and each column
+is packed into one word (`ul_col`): its top, how far under it its ground is (under a tree's crown, a pond or snow),
+what both are made of (the materials of [`strike/sh_land.rs`](../mod/src/strike/sh_land.rs)), how thick the crown is,
+and whether a trunk stands under it and of which wood. A chunk is handed to the pass whole, 258 words in `mod_data`,
+with its biome's grass and foliage tints, and its entry in the pass's directory pointed at it. Close to, a falling
+chunk's faces are drawn in the game's own block textures (the `atlas` capability; each material's top and side texture
+is looked up once as the strike fires), further off and where the game gave none in the material's middling colour. A
+chunk not loaded when asked is asked again every half second; none is asked about within 0.35 s of its going (with
+terrain damage on a later answer would read the hole it left); the read is given up at 8.2 s, a second before the
+first real chunk goes, since from then the plan's stages are the chunks' going. A real chunk whose columns never came falls
+as a plain prism in the land's middling colour, a far single one is drawn from the picture as the far squares are,
+and the log says how many did. The land is read with terrain damage on or off, since the pass draws it falling either
+way.
+
+**The far squares off the picture.** The far land's squares (2, 4 and 8 chunks a side) are never read and never
+deleted, so their tops come from the game's own picture. How high one stands is found there alone (`ulf_far_top`): it
+is one fixed column's own height (the middle's, or failing it one of four round it), so it is the same from wherever
+the tile is seen. A point of the column is either hidden (land is drawn in front of it) or seen through (the sky or
+further land shows where it would be drawn, or land right at it), and the column's top is where the one turns into
+the other: that height is bisected between the world's bottom and 330 until it is known to within what the depth can
+tell, a block or two (the depth is a pixel's, and a pixel is wide far off). The first look is at the target's height;
+where a look shows land, the next is just over that land's height, or just under it if the point was seen through
+with that land right behind it, so on land that is nearly level three or four looks settle it and a dozen is the most.
+The height is taken only where the tile's own land is seen right there, about as high (just behind the lowest point
+seen through, or just in front of the highest one hidden), and is then that land's own height. A column off to a side
+of the picture, behind the eye or wholly over its top is not read at all (where it leaves the picture is not where
+its land is); a tile at the picture's edge is tried once more at the column of it nearest the line the eye looks
+along. With no column to be read the tile is as high as the land at the picture's edge nearest where it stood, or
+as the sight line over what hides it, so far land under a mountain falls as low as it is drawn; a tile with only sky
+on its column is not drawn. (The first version made four looks between the world's bottom and 330, which left the
+height known to 25 blocks, and then asked for the tile's own land within 8 blocks of that sight line: seen at a low
+angle that failed as often as not, and the tile stood now at its own height and now at the target's from one frame
+to the next as the eye moved.) How a far tile turns as it falls is set by the target's height, never by that
+reading. The whole pass works from the last chunk's low corner (`ul_lcam`: the camera's place less that corner, its
+rest added after): the camera's place in the world as one f32 has half a block's steps five million blocks out, and
+what was anchored to it jumped as the camera moved. Then a point on the falling tile's top, put back where it stood,
+is looked up in the picture for its height and its colour (`ulf_seen`). Its bare side stands only where the picture
+has land: a point of the side that is seen through on the picture, where it stood, is in the air at the tile's edge,
+and no wall is drawn up to a tree or a rise that stands further in. Land that stands higher than the tile's box is
+drawn as its top there, not as a cut through it. And the missing texture a far tile wears as it lets go lies at the
+land its colour is taken from, on that land's own faces, as it lay there the frame before.
+
+**The walk.** A ray finds its tiles a level at a time, a slab of the grid at a time along its longer axis. A tipped
+tile reaches over its neighbour's ground, so the nearer of two tiles can be in a slab, or a level, further along the
+walk: the walk stops only at what lies wholly behind what the ray has already met, never at the first slab or level
+with a hit (which drew slivers of the further tile through the nearer one's edge, different slivers as the eye
+turned). The table's seconds are the mod's and the land under a pixel goes by the pass's own (`ul_when`, worked out
+again); a tile is drawn the hair of a second the two can differ by before it goes and after it is back, standing
+where it stood, so no frame falls between them with neither the land nor its tile. When each tile goes
+and is back is written into the table once as the strike fires (`ulf_dirs`), so the pass reads a word where it would
+otherwise work the schedule out for every tile its ray passes.
+
+**The sky** is tiles on a flat plane 240 blocks over the target's ground (`UL_SKY_H`), 2, 4 and 8 chunks a side: a
+pixel of sky looks through the tile its ray meets there. Tiles go by the same front a little after the land under them
+(`ul_sky_when`), through the same checker (filtered to its even mix far off, `ulv_checker`); the game's clouds, which
+are in the depth, go with the sky. A tile that has let go is a plate (`ulv_plates`): a slab the size of its tile and a
+few blocks thick. Most swing down from one edge that holds a moment longer, then come free turning as they were; the
+rest turn about a diagonal from the start. Each falls slower than the land and is drawn for 12 s (`ULV_LIFE`). Its
+underside is the sky as it hung there, read off the picture; the sky's own colour comes back on it square by square as
+it tears loose (one plate in eight keeps the checker all the way down); its back is dark with the chunk grid ruled on
+it. The far sky past 170 chunks comes down flat as one sheet, its tiles going out one by one, the furthest first. A
+plate never touches the player (`ulv_dodge`): one whose fall would bring any of its slab within 4 blocks (`ULV_BODY`)
+of the line from their eye to their feet is moved aside, level, by just what it takes to pass by, the move eased in
+while the plate is still high. It is not moved from where the player is now but from an anchor the mod eases after
+them (`UlAnchor`, words 3 to 15 of the pass's table, written on each tick they change): it follows them with a time
+constant of 1 s and no faster than 5.8 blocks a second, carries where they are heading 3 s on, and keeps the eight
+places last noted, so a plate takes its side once, soon after it lets go, and keeps it; a player carried or flown more
+than 24 blocks from it has the dodge let go for a second while it is put on them. So a plate drifts, and never slides
+as the player moves; and close round the body every plate thins to nothing.
+
+**The sky's way back.** As the world loads back a plate does nothing until the wave is all but on it. Then its fall
+is played backwards, tumble and all, some ten times as fast as it fell (`ulv_sp`, `ulv_up`). A plate long gone comes
+up out of the dark from 11 s of fall down (`ULV_UP`, and up to 0.6 s more by its own number, `ULV_UP_MORE`), some 460
+to 500 blocks under the sky's plane and well under the land; it leaves fast (`ULV_UP_V`), has most of its way behind
+it early, is still moving as it reaches its seat, and stops hard there. One still falling as it is called back (the
+last few round the middle) falls on a moment, is slowed, turned and brought up from where it was, with no jump in its
+speed. The way up takes 0.66 s near the middle (`ULV_RISE`) and up to 0.5 s longer for the furthest (`ULV_RISE_FAR`,
+`ulv_rise_len`), and 0.22 s longer for the first of all, the four over the middle (`ULV_RISE_MID`), which are seen
+all the way up and lock before the next set off; each plate's own is up to 10% shorter or longer (`ULV_RISE_VAR`,
+`ulv_rise_of`), and none sets off before the reload. So what is on its way up at any moment is a ring of plates,
+lowest at its outer edge, and the ring runs outward (`ulv_rise_d` says how far out they have set off). Each plate is
+in its seat exactly as its tile is back (`ul_sky_back`: `ul_back` and 0.06 s either way), through the far sheet to
+the horizon by 36.7 s. A plate takes the checker on again only in the instant before it seats, and its tile is the
+checker for under a tenth of a second more; as it locks the tile flashes pale and its outline stays lit for 0.4 s
+(in `fs_main`, and only until the finale begins). So the seating shows as a thin ring of checker and a line of
+light running out across the sky. The dodge holds on the way up too: a plate long gone takes its side from the place
+the anchor was kept at just before it started.
+
+**The void** (`ulv_void`) is what is behind the world once it has gone. It is a place, fixed in the world: the game's
+chunk grid carried on for ever, a post at every chunk corner where the world has gone, a heavier one at every 4th,
+16th, 64th and 256th, each kind seen only so far that its posts are never closer than a few pixels; and the grid again
+on levels far below and two above. In it are other loaded worlds: rough discs of tiles some 700 to 1,900 blocks
+across, strata under them and a dome of their sky's glow over them, four of them neighbours of ours near enough to
+make out their chunks. Through the strike some of them unload tile by tile down to one last tile, as ours does, and
+load back as ours does. Further off are the lights of worlds too far to make out, two in three of which go dark
+through the strike and come back on. Four signs hang in it round our world, one on each of the grid's bearings, 1280
+blocks from the middle of the last chunk and 128 over its ground, facing in, 100 by 14 cells of 16 blocks, each font
+pixel a lit cell, each sign thrown up by a projector far below and behind it whose rays show in the dark. They print
+in from the left from 3.6 s: "Unloading terrain" and under it a bar, how much of the world is left. From 32.2 s the
+"Un" goes cell by cell ("Loading terrain") and the bar fills, full at 35.75 s.
+
+**The reload and the finale.** From 32.2 s (`UL_RELOAD`) the world comes back over 4.55 s (`UL_RELOAD_LEN`): the fall
+played backwards, as a wave from the middle outward. Each plate of the sky comes up in the second or so before its
+tile is back and stops hard in its seat; the four over the last chunk lock at about 33.2 to 33.4 s, nothing more for
+0.45 s, then ring after ring outward to the horizon. The land under each tile follows 0.12 s behind its own sky: each
+tile of land rises into its place over a second (`ULF_RISE`), its fall played backwards, takes the checker on again
+over its last fifth of a second, and is the game's own after a tenth of a second of checker and one of flat colour.
+With terrain damage on the real chunks stay gone (word 2 of the table says so). At 36.75 s (`UL_FIN`), as the last
+far land seats, the scan is answered: a glow builds along the horizon, the signs show once more through the sky that
+is back in front of them, turn to "Terrain loaded" and flare (they print out from 37.35 s). At 37.05 s (`UL_FIN_GO`)
+one wave leaves the horizon, 1200 blocks out, and comes back in over the land and the sky: the scan turned round,
+fast far off and slowing all the way in, with the scan's own look behind it; between its front on the land and its
+front on the sky stands a round wall of the lattice, faint far out and gathering as it closes; behind it each tile of
+the sky is the void's dark for a moment; what lies under the target's ground, the hole's sides and floor, it runs
+down at 240 blocks a second. What the wave has passed is left dim and cold, the land and the sky over it: the standby
+(`UL_STANDBY`: over 0.45 s the picture goes 0.8 of the way to a blue-grey at 0.62 of its own brightness), which holds
+from the horizon inward until the boot, going out, switches each place back on. The wave closes on the aimed block
+2.6 s after it left, at 39.65 s (`UL_FIN_SEAT`): the block and the blocks round it flash, and the wall gathers into a
+post of light from the ground to the sky's plane, a glow about it, which goes out from its foot upward. Nothing of
+the finale's own is left by 40.95 s (`UL_FIN_OUT`).
+
+**The boot** (the `UL_SWP*` constants in the pass, where it is called the boot; the sounds' schedule and builder call
+its front the wall of light and the last scan; from 39.75 s, `UL_SWP`, a tenth of a second after the seat; the picture
+only) switches the world back on. One front leaves the aimed block and runs back out over the land to the
+horizon, in the green of what is sound (`UL_OK_COL`, the signs' bar's; the scan's colour is blue, the borders'
+yellow, the missing texture's magenta). Its law is `ul_swp_at`: s seconds after it leaves, the front is `UL_SWP_A`
+(exp(`UL_SWP_K` s) - 1) blocks out, with `UL_SWP_A` 80 and `UL_SWP_K` 1.4: 112 blocks a second at first and faster
+all the way, 81 blocks out after 0.5 s, 244 after 1, 573 after 1.5 and 1,236 after 2, and nothing waits longer than
+2.05 s for it (`UL_SWP_RUN`).
+
+| Part | What it is |
+|---|---|
+| the column | as the front leaves, a thick column of light on the aimed block from the ground to the sky's plane, swelling with the seat's flash and going out from its foot upward within about a second; the land round the block lit for an instant |
+| the front | a band of white and green light on the land wherever the land lies, light running ahead of it and dying behind; the standby goes as it passes |
+| the curtain (`ul_swp_wall`) | a wall of light standing on the front from the land to the sky's plane, all the way round: thick near the land, thinning upward and gathering again under the sky, a post in it where it crosses a chunk's border and a rule every sixteen blocks up; white-hot at its foot, a band 5 blocks high and 3 more every 100 blocks out (`ul_wall_h`) with a line along its top, which follows the land's every rise and fall (its height over the land is read off the depth, in steps and then by halving); over the hole it stands where the land was, a veil of its light hanging down under it |
+| a chunk's drawing of itself | as the front reaches the middle of the chunk, or of the square of far land it went in: its own shading in the green, every block's outline, every fourth block's height along its sides, its border bright, a pool of light at its middle; 0.4 s later (`UL_SWP_HOLD`), and up to 0.25 s more, each its own, its textures are back with a flash, its border fading over half a second |
+| the pillars (`ul_swp_pillars`) | on every chunk the front has reached, at its middle, a pillar of light from the land to the sky's plane: up within 0.07 s, standing 0.4 s (`UL_SWP_HOLD`), then letting go of the land and drawn up into the sky, gone 0.55 s later (`UL_SWP_LIFT`); at any moment a ring of hundreds running outward. One a chunk near the eye; further off only every second, fourth and eighth chunk's is drawn, heavier (18 grid lines of each kind, `UL_SWP_SEEN`); none within 12 blocks of the aimed block |
+| the hole | what lies under the target's ground round the middle: the light pours down the sides a layer of four blocks at a time at 260 blocks a second (`UL_SWP_DOWN`), never longer than 0.6 s (`UL_SWP_POUR`), and out over the floor; with terrain damage on the pillars over it stand on its floor |
+| the sky | the front crosses the sky's plane over where it is on the land; each tile it has reached is the void's dark behind its own green outline, then the sky is back in it with a flash |
+
+The real zone's outline and the last chunk's border, which the finale's wave left lit, go as the front passes them.
+Nothing of the boot is drawn further out than 1280 blocks (`UL_SWP_FAR`; it thins away from 900). As the front
+reaches the horizon a thin green line shows along it, from about 41.3 s. Nothing of it is left 3.3 s after it left
+(`UL_SWP_END`), at 43.05 s: from there to the strike's end the picture is the game's own.
+
+**The land.** With terrain damage on, each real chunk is one edit through `world.edit-blocks` on the tick the pass
+switches it off (`ul_chunk`): 256 runs of air, one a column, from one block over the world's bottom to the build limit
+(-63 to 319 in the overworld). Nothing round it is told (as `fill ... strict`), so the chunks beside it are redrawn
+with their sides bare, and water and lava at the cut stand as walls until something disturbs them. A `kill` over the
+chunk's box takes its mobs and items, never players. The 841 chunks within 14 of the last are force-loaded from the
+moment it fires and let go a second before the end. What is left is a hole on the chunk grid about 350 blocks across,
+down to the bottom layer of bedrock, the last chunk standing in its middle.
+
+**The camera's shakes** are the plan's: a little as each of the eight goes and, with terrain damage on, as any real
+chunk within 2.6 chunks of the player goes (strength 0.12 of 1, or 0.22 for a chunk within a chunk and a half of
+them), faintly for 0.8 s as the finale opens (0.06), and at the end five in a row: a jolt as the
+wave closes on the aimed block (0.2), a harder one a tenth of a second on as the boot leaves (0.42),
+two aftershocks 0.3 and 0.46 s after the seat as the first pillars come up round the player (0.2 and 0.13), and the
+land humming under the boot's front for 1.5 s from 0.6 s after the seat (0.07).
+
+**The player.** With terrain damage and KNOCKBACK both on, a player who has been eight ticks in a chunk that has gone,
+falling or already down in the hole it left, is caught ([`src/void.rs`](../mod/src/void.rs)): their fall is slowed to
+a stop over 0.8 s, then they are carried, through `world.carry-player` as the Tsunami carries them, up to 26 blocks
+over the higher of where they were caught and where they are going, across once they are near that height (so the
+hole's side is cleared first), and down over the last 48 blocks onto the last chunk. The carry moves them at most 2.4
+blocks a tick up and 2.8 across, and never changes its move by more than 0.22 a tick, so there is no jerk; if land
+bars the way the height it crosses at is raised until the way is clear. They are put down at the last chunk's brink on
+the side they came from, 5.5 blocks from its middle, or on the nearest dry, level ground to that (a pond or a trunk
+there is stepped round; the chunk's ground is asked of the world as the strike fires), let go a block over it with a
+small push so a creative player is not put back into flight. As they come in their view is brought round, at most 3
+degrees a tick, to look out from the last chunk the way they came (`/orbital carryview still` leaves the view their
+own). One standing on far land, which is seen to go but never deleted, stands on nothing they can see: the void takes
+them from it the same way once it has gone from the picture (`UlGeo::far_gone`: from a quarter of `UL_FALL`, 1.4 s,
+after its time until that land is back) and carries them all the way to the last chunk. It happens again if they walk
+off onto a chunk that then goes; nobody is taken from 33.15 s on (`UlGeo::until`: `UL_RELOAD` + `UL_BACK0`, as the
+first of the sky seats), though one already in its hands is carried on. The carry gives up and lets go where they are
+16 s after it began, and 0.03 s later
+for every block of the way. A flying player is never taken; sneak held half a second breaks free, and they are then
+left alone until they have stood a second on land that is still there; a player not in creative or spectator gets
+Resistance V for 30 s as they are caught; a stopped strike lets go of one it holds.
+
+**Its sounds** are 40 files (`unloading.*`), built by `tools/sounds_unloading.py`, which uses no other laser's built
+sound. The land (rock cracking, stone grinding and sliding, trees going, a long low rumble) and the designed voice
+over it (the scan's twelve beats, the switch-off on everything that goes, the switch-on on everything that comes back)
+are both cut from CC0 recordings from Freesound, credited in NOTICE
+([`tools/sound_sources/unloading/README.md`](../tools/sound_sources/unloading/README.md) says which seconds of each).
+What is synthesised is the boom, the chime the scan opens with (its charge and ping), the chime on the seat (the same
+notes an octave up) and a soft low under the void's catch. Three designed voices were built on the same beats and
+cues; the builder's `VOICE` picks the one in the mod (2,
+the land's own sound failing as an audio buffer does: a grain held and repeated, its rate dropped, gated to nothing).
+What else the builder settles:
+
+| In the builder | What it settles |
+|---|---|
+| `SCAN_GEST`, `HEAVY_FROM` | each of the scan's twelve beats is its own gesture of the voice; they are light and without lows until the last three |
+| `glitches` | in the long beds while things fall (`land`, `horizon`), the world's sound failing: the bed drops out for an instant, a stretch of it is caught and repeated, light glitches of rock cut across it, more as it closes in; never a beat |
+| `BOOM_TRIM` | where the synthesised boom is left: whole under the drop and the eighth (`drop_sub`, `last_sub`), 10 dB down under the far slabs and 9 under the rings, none under tears, the sky's plates and the reload's seatings, and none from the reload on |
+| `low_swell` | what stands in for the boom: a stretch of the real rumble under 150 Hz, up fast and away; `seat_sub` is that alone |
+| `heavy` | the ending's weight: three heavy stones landing as one, slowed, with the breaks' own lows and no oscillator, under the reload's turn, each seating, the seat, the end's sound and the land coming back on in `pass` |
+| `DEEP` | the stone recordings play 1.8 to 2.7 times as long wherever a second or more of them slides, grinds or pours: an octave and more down for most |
+| `CHIME` | the scan's chime (5: an octave down, ringing longer, its first instant caught and repeated before it lands) |
+| `FULCRUM` | the chime on the seat, the file `chime` (4: an octave over the scan's, short and exact, its first instant caught three times closing on it) |
+| `DONE` | the end's sound (8: the read-out, locked to the boot's front, with no note in it; 9, the surge, and 10, power returning, are among those built for listening only) |
+| `reload`, `back_at` | the reload's sound follows the wave: `back_at` is the plan's `ul_back`, read from its constants |
+| `passing` | the file `pass`: the boot's front reaching the player |
+
+The finale has no beats: it is the wave's air swelling in and the land's breaks turned round, sooner and nearer,
+gathered into the seat. `--voice N`, `--chime N`, `--fulcrum N` or `--done N` with `--scratch DIR` builds another for
+listening, and `--listen DIR --cues 60=FILE` mixes a strike's cues (written by the ignored test `ul_write_cues`) as
+the game does.
+
+The schedule is `ul_cues` in `strike/ul_sounds.rs`, every time taken from the plan's clock. Every cue follows the
+player (the game plays such a voice dead centre, so a level is what is heard), and since the player may be up to 1,000
+blocks from the last chunk and may be carried to it, most of it is worked out in stages as it comes due, for wherever
+the player is by then:
+
+| Sound | When | What |
+|---|---|---|
+| `scan` | 0 | the charge and the ping, then twelve beats, each sooner after the last, the twelfth on 3.2 s |
+| `drop`, `drop_sub` | 3.2 s | the world lets go |
+| `horizon` | 3.3 s | the far land going, under the slabs |
+| `slab_near1-2`, `slab_mid1-2`, `slab_far1-2` | as each goes | up to 14 of the great squares of far land nearest the player, the take by the distance |
+| `land` | 8.8 s | the real chunks that have no cue of their own |
+| `tear1-5` | as each goes | a real chunk within 5 chunks of the player, louder nearer |
+| `thud1-3` | as each goes, late | a real chunk further off, out to 30 chunks |
+| `sky1-3` | as each goes | a plate of the sky over the player |
+| `ring1-4`, `ring_far` | 24.8 s on | the first seven of the eight round the last, a step lower and louder each time |
+| `last`, `last_sub`, `last_far` | 26.9 s | the eighth |
+| `hold` | 26.9 s | the last chunk in the void, nothing else until the reload |
+| `reload` | 32.2 s | the world coming back as a wave: the turn (something heavy takes hold, breaking the hold); the first plates up from right under, one sheet of air swelling, the fall's sound turned round, and seated hard overhead at 33.15 s, the heaviest; a beat with nothing; then twelve seatings on the wave's own times (`back_at`), from about 33.9 to 36.4 s, each a shorter sheet of air, a switch-on and rock seating on rock, sooner after the last, smaller, darker and further off, out to the horizon; the world's air coming back under it all |
+| `finale` | 36.75 s | the world seating itself: the wave's air and the land's breaks turned round, gathered into the seat |
+| `seat`, `seat_sub`, `seat_far` | 39.65 s | the last hit: rock seating on rock at its heaviest, the last beat let run, the land's own lows under it; the far take at most 0.4 s late |
+| `chime` | 39.65 s (its note; the file starts 0.6 s before, `CHIME_LEAD`) | the scan's chime answered as the wave closes on the aimed block: its notes an octave up, short. At full from anywhere |
+| `done` | 39.75 s | the end's own sound, the read-out, locked to the boot's front (the builder reads `UL_SWP_A` and `UL_SWP_K` from the pass): real weight as it leaves, its air racing out, its pitch falling as it goes (the waterfall whole and the rock-sliding recording slowed, laid together and carried by the movement: `moving_air`, the same air as `pass`'s going by and rising with the pillar), a tick for every chunk the front passes until they are one rising zip; then the land's rumble and stone sliding far off, rolling away to the file's end. It is 6.6 s long: over as the strike is, some 3.2 s after the picture. At full from anywhere |
+| `pass` | as the boot's front reaches the player | cued by the front's own law for how far they are from the last chunk's middle (`pass_after`, with `SWP_A` and `SWP_K` the pass's; never later than 2 s after it left), its moment 0.4 s into its file (`PASS_LEAD`): its air going by, then half a second on their own land slamming back on and its pillar drawn up into the sky. At 0.4 of its level within 8 blocks of the last chunk's middle, all of it from 58 |
+| `caught` | from `src/void.rs` | the void catching a falling player |
+
+Tears, thuds and plates are never two of a kind together, and no take plays twice running. What happens at the last
+chunk (the eight, the seat) crosses from its own sound to its far take between 250 and 600 blocks from it, and what is
+far off is late by the distance at 343 blocks a second, never more than 1.5 s. The seat's sounds and `pass` are
+worked out half a second before the seat, for where the player is then.
+
+**The table** (`mod_data`). Words 0 to 15 are the header (`ul_table`): 0 `UL_MAGIC` once it is in, 1 a slot for the
+dirt block's layer in the game's block sprites, which the plan leaves empty (0xFFFFFFFF), 2 whether terrain damage is
+on, 3 to 15 the anchor the sky's plates keep clear of (`UlAnchor`, written on each tick it changes); the pass reads
+0, 2 and the anchor. From word 16 (`UL_LAND`) is
+the falling land's ([`strike/ul_land.rs`](../mod/src/strike/ul_land.rs), read by `unloading_fall.wgsl`;
+`ul_land_in_step` holds the two together): its own first word once it is in, the land's middling colour, the materials
+from 32 (four words each: two of colours, then the top's and the side's texture), the chunks' directory from 288 (the
+33 by 33 chunks round the last, three words each: when it goes, when it is back, where its columns are), the
+directories of the tiles of 2, 4 and 8 chunks from 3568, and the chunks' columns from 9728, 258 words a chunk as they
+come in.
+
+**Its cost.** The pass has no half-size stage, so QUALITY does not change it. It is 234,284 bytes of the 262,144 the
+game takes, its comments included. In the game at 2560x1440 on an RTX 4070 Super with terrain damage on, flying and
+turning over the land 70 blocks from the last chunk the pass took 5.3 ms on the card in the median, 7.7 ms in the
+median of its worst second (as the real chunks go) and 9.9 ms in its worst frame; flying low over the chunks as they
+go, 5.4, 8.4 and 12.7 ms; standing on the last chunk, 2.6, 4.0 and 7.1 ms; carried in from the ground, 2.6, 5.8 and
+9.3 ms. A ray whose own pixel shows something beyond a far square's room is not tried against that square, which is
+most of what the far land's fall costs. The mod's busiest tick used 20% of a tick's fuel; the fork's
+`mod_soak` with `SOAK_LASERS=unloading SOAK_FULL=1`, six strikes a seed, had a worst tick of 16.0%, 12.8% and 17.8%
+on seeds 7, 9 and 11.
+
+**Photosensitivity.** Every chunk and every tile of the sky turns to a pink and black checker for 0.45 s before it
+goes, and the falling land and the sky's plates wear it a little longer: hundreds of them from 3.5 to 27 s. As the
+world loads back each takes it on again only as it seats (a plate in its last instant, the land over its last fifth of
+a second, and a tenth of a second more once seated), and each tile of the sky flashes pale as it locks, its outline
+lit for 0.4 s more: a thin ring of checker and of light runs out across the sky and the land from about 33.1 to 36.9
+s. The aimed block flashes as the scan leaves it at 0.3 s; a small tag on each chunk near the last flickers for 0.4 s
+as the scan passes; a glow flares along the horizon from 2.6 to about 4.2 s and again from 36.75 to about 37.85 s;
+the finale's wave turns each tile of the sky dark for a moment as it passes, leaves the land and the sky behind it
+dimmed, and closes at 39.65 s in a flash on the aimed block and the blocks round it and a post of light. From 39.75 s
+the boot crosses all the land and sky in about two seconds: a thick column of light on the aimed block and the land
+round it lit for an instant; a white and green front with a curtain of light standing on it from the land to the sky;
+the dimmed world back at its full brightness as the front passes; every chunk for about half a second a green drawing
+of itself under a pillar of light, hundreds of pillars standing at once, and then flashing as its textures come back;
+every tile of the sky dark behind a green outline and then back with a flash; the hole's sides lit a layer at a time;
+a green line along the horizon. All of it is gone by about 43.05 s. The camera shakes as the last eight chunks go,
+faintly as the finale opens, and in four jolts and a hum over the two seconds from the seat. The pass reads no
+setting, so nothing softens any of it.
+
+Tests: `ul_pass_in_step`, `the_real_chunks_close_in_on_the_last`, `the_far_land_goes_in_squares_and_comes_back`,
+`every_real_chunk_is_taken_out_once_and_the_last_is_left`, `far_land_is_gone_for_one_standing_on_it`,
+`ul_anchor_in_step` and `ul_anchor_never_jumps`; the land's
+`ul_land_in_step`, `ul_land_directories_are_the_schedule`, `ul_land_columns`,
+`ul_land_is_in_before_the_first_chunk_goes` and `ul_land_waits_for_chunks_not_loaded`; the sounds'
+`ul_cues_are_sorted_and_its_own`, `ul_every_cue_has_its_file_and_ends_by_the_end`,
+`ul_tears_are_near_and_thuds_are_far`, `ul_slabs_are_the_far_land_nearest_the_player`,
+`ul_the_eight_round_the_last_rise_to_the_heaviest`, `ul_it_builds_holds_and_comes_back`,
+`ul_the_wall_of_light_is_the_pass_s` and `ul_one_carried_in_hears_what_is_near_them_by_then`; the void's
+`the_void_catches_a_fallen_player_and_puts_them_on_the_last_chunk`, `a_wall_in_the_way_is_climbed`,
+`one_standing_on_far_land_is_fetched`, `one_on_the_holes_floor_is_taken`,
+`the_void_leaves_the_flying_and_the_standing_alone` and `breaking_free_lets_go`. Offscreen, `tools/preview.py
+unloading` has the views `ul*`; the ignored tests `ul_write_table` and `ul_land_write` write its table, its real
+chunks and the falling land's table over the preview's land.

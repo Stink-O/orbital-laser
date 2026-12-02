@@ -8282,5 +8282,365 @@
       }
     ],
     "subtitle": "subtitles.orbital.colossi.rumble"
+  },
+  "unloading.scan": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/scan",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.scan"
+  },
+  "unloading.drop": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/drop",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.drop"
+  },
+  "unloading.drop_sub": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/drop_sub",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.drop_sub"
+  },
+  "unloading.horizon": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/horizon",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.horizon"
+  },
+  "unloading.land": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/land",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.land"
+  },
+  "unloading.slab_near1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_near1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_near1"
+  },
+  "unloading.slab_near2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_near2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_near2"
+  },
+  "unloading.slab_mid1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_mid1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_mid1"
+  },
+  "unloading.slab_mid2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_mid2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_mid2"
+  },
+  "unloading.slab_far1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_far1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_far1"
+  },
+  "unloading.slab_far2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/slab_far2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.slab_far2"
+  },
+  "unloading.tear1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/tear1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.tear1"
+  },
+  "unloading.tear2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/tear2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.tear2"
+  },
+  "unloading.tear3": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/tear3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.tear3"
+  },
+  "unloading.tear4": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/tear4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.tear4"
+  },
+  "unloading.tear5": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/tear5",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.tear5"
+  },
+  "unloading.thud1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/thud1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.thud1"
+  },
+  "unloading.thud2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/thud2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.thud2"
+  },
+  "unloading.thud3": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/thud3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.thud3"
+  },
+  "unloading.sky1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/sky1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.sky1"
+  },
+  "unloading.sky2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/sky2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.sky2"
+  },
+  "unloading.sky3": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/sky3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.sky3"
+  },
+  "unloading.ring1": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/ring1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.ring1"
+  },
+  "unloading.ring2": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/ring2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.ring2"
+  },
+  "unloading.ring3": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/ring3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.ring3"
+  },
+  "unloading.ring4": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/ring4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.ring4"
+  },
+  "unloading.ring_far": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/ring_far",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.ring_far"
+  },
+  "unloading.last": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/last",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.last"
+  },
+  "unloading.last_sub": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/last_sub",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.last_sub"
+  },
+  "unloading.last_far": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/last_far",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.last_far"
+  },
+  "unloading.hold": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/hold",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.hold"
+  },
+  "unloading.reload": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/reload",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.reload"
+  },
+  "unloading.finale": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/finale",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.finale"
+  },
+  "unloading.seat": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/seat",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.seat"
+  },
+  "unloading.seat_sub": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/seat_sub",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.seat_sub"
+  },
+  "unloading.seat_far": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/seat_far",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.seat_far"
+  },
+  "unloading.chime": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/chime",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.chime"
+  },
+  "unloading.done": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/done",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.done"
+  },
+  "unloading.pass": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/pass",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.pass"
+  },
+  "unloading.caught": {
+    "sounds": [
+      {
+        "name": "orbital:unloading/caught",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbital.unloading.caught"
   }
 }

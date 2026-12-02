@@ -37,6 +37,10 @@ pub struct Footprint {
 pub enum Extra {
     /// A closed filled shape (a second crater, a wreck, a statue's base): its outline points in blocks.
     Fill(Vec<(f32, f32)>),
+    /// A filled shape that would fold over its middle if fanned from it (the Unloading's chunks, notched by its ragged
+    /// rim): drawn as a Fill is, but filled piece by piece (each fans from its own middle) and outlined along each of
+    /// `.1`'s closed loops.
+    Region(Vec<Vec<(f32, f32)>>, Vec<Vec<(f32, f32)>>),
     /// An open or closed line (a trench, a fault, the edge of a swath); the bool closes it.
     Line(Vec<(f32, f32)>, bool),
     /// A ring about a point (an eye wall, a stripped band's edge): centre, radius, dashed or not.
@@ -629,6 +633,159 @@ fn colossi() -> Footprint {
     f
 }
 
+/// The Unloading's hole: the real chunks (unloading.rs's `ul_real`, for the one seed `SEED`) and the last chunk, (0, 0),
+/// standing in their middle, each chunk a square 16 blocks a side, the target in the last chunk's middle (chunk (i, j)
+/// spans 16 i - 8 to 16 i + 8 across, 16 j - 8 to 16 j + 8 towards the player).
+fn ul_hole() -> std::collections::HashSet<(i32, i32)> {
+    let mut real: std::collections::HashSet<(i32, i32)> = strike::ul_real(SEED as u32).into_iter().map(|(i, j, _)| (i, j)).collect();
+    real.insert((0, 0));
+    real
+}
+/// How coarse the hub draws the Unloading's hole, in chunks: 1, every chunk as it goes; 2, on a grid of 2 by 2 chunks
+/// (a square of the grid in if two or more of its chunks are), for drawing only. 1 is the default.
+pub const UL_HUB_GRAIN: i32 = 1;
+/// The most the hub moves a corner of the hole's outline to keep each step square on its square-root scale, in shares
+/// of the view's radius (where the scale squeezes along the radius twice what it does across it, near 45 degrees, a
+/// step drawn between its true corners leans by up to 20 degrees).
+#[cfg(test)]
+const UL_SQUARED: f32 = 0.04;
+/// The hole as drawn, in squares of `grain` chunks (square (I, J) the chunks grain I to grain I + grain - 1 across, the
+/// same down): every square of the hole, and every square the hole closes round (chunks left standing inside it are
+/// drawn as the hole, so its outline is its outer edge alone).
+fn ul_hole_drawn(grain: i32) -> std::collections::HashSet<(i32, i32)> {
+    use std::collections::{HashMap, HashSet};
+    let hole = ul_hole();
+    let mut count: HashMap<(i32, i32), i32> = HashMap::new();
+    for &(i, j) in &hole {
+        *count.entry((i.div_euclid(grain), j.div_euclid(grain))).or_default() += 1;
+    }
+    let need = if grain == 1 { 1 } else { (grain * grain + 1) / 2 };
+    let cells: HashSet<(i32, i32)> = count.into_iter().filter(|&(_, n)| n >= need).map(|(c, _)| c).collect();
+    // (what the outside reaches, side to side, from a frame one square round the hole: the rest is in it)
+    let lo = cells.iter().fold((i32::MAX, i32::MAX), |m, c| (m.0.min(c.0), m.1.min(c.1)));
+    let hi = cells.iter().fold((i32::MIN, i32::MIN), |m, c| (m.0.max(c.0), m.1.max(c.1)));
+    let (lo, hi) = ((lo.0 - 1, lo.1 - 1), (hi.0 + 1, hi.1 + 1));
+    let mut out: HashSet<(i32, i32)> = HashSet::new();
+    let mut todo = vec![lo];
+    while let Some(c) = todo.pop() {
+        if c.0 < lo.0 || c.1 < lo.1 || c.0 > hi.0 || c.1 > hi.1 || cells.contains(&c) || !out.insert(c) {
+            continue;
+        }
+        todo.extend([(c.0 + 1, c.1), (c.0 - 1, c.1), (c.0, c.1 + 1), (c.0, c.1 - 1)]);
+    }
+    (lo.0..=hi.0).flat_map(|i| (lo.1..=hi.1).map(move |j| (i, j))).filter(|c| !out.contains(c)).collect()
+}
+/// The outline of a set of squares `size` chunks a side (square (i, j) from chunk corner (size i, size j)), square edge
+/// by square edge, as closed loops of corners in blocks, going round anticlockwise in x and y, only the corners where it
+/// turns. Where two squares touch only at a corner it turns there towards the other (clockwise), so the outline runs on
+/// round both as one loop touching itself at that corner, never two loops side by side.
+fn chunk_outline(cells: &std::collections::HashSet<(i32, i32)>, size: i32) -> Vec<Vec<(i32, i32)>> {
+    use std::collections::HashMap;
+    // every square's edges, anticlockwise, in square corners; an edge two squares share goes both ways and cancels
+    let mut next: HashMap<(i32, i32), Vec<(i32, i32)>> = HashMap::new();
+    for &(i, j) in cells {
+        for (a, b, n) in [((i, j), (i + 1, j), (i, j - 1)), ((i + 1, j), (i + 1, j + 1), (i + 1, j)), ((i + 1, j + 1), (i, j + 1), (i, j + 1)), ((i, j + 1), (i, j), (i - 1, j))] {
+            if !cells.contains(&n) {
+                next.entry(a).or_default().push(b);
+            }
+        }
+    }
+    // (the way on from `at`, come in from `from`: the one turning furthest clockwise)
+    let take = |next: &mut HashMap<(i32, i32), Vec<(i32, i32)>>, from: (i32, i32), at: (i32, i32)| {
+        let outs = next.get_mut(&at)?;
+        let din = (at.0 - from.0, at.1 - from.1);
+        let turn = |o: &(i32, i32)| {
+            let d = (o.0 - at.0, o.1 - at.1);
+            // (clockwise -1, straight 0, anticlockwise 1, back 2)
+            let cross = din.0 * d.1 - din.1 * d.0;
+            let dot = din.0 * d.0 + din.1 * d.1;
+            if cross < 0 { -1 } else if cross > 0 { 1 } else if dot > 0 { 0 } else { 2 }
+        };
+        let k = (0..outs.len()).min_by_key(|&k| turn(&outs[k]))?;
+        let out = outs.swap_remove(k);
+        if outs.is_empty() {
+            next.remove(&at);
+        }
+        Some(out)
+    };
+    let mut loops = Vec::new();
+    while let Some(&start) = next.keys().min() {
+        let first = next.get_mut(&start).and_then(Vec::pop).unwrap();
+        if next.get(&start).is_some_and(Vec::is_empty) {
+            next.remove(&start);
+        }
+        let mut lp = vec![start];
+        let (mut prev, mut at) = (start, first);
+        while at != start {
+            lp.push(at);
+            let Some(n) = take(&mut next, prev, at) else { break };
+            (prev, at) = (at, n);
+        }
+        let n = lp.len();
+        let turns: Vec<(i32, i32)> = (0..n)
+            .filter(|&k| {
+                let (p, c, q) = (lp[(k + n - 1) % n], lp[k], lp[(k + 1) % n]);
+                (c.0 - p.0) * (q.1 - c.1) - (c.1 - p.1) * (q.0 - c.0) != 0
+            })
+            .map(|k| (lp[k].0 * 16 * size - 8, lp[k].1 * 16 * size - 8))
+            .collect();
+        loops.push(turns);
+    }
+    loops
+}
+
+/// The Unloading: no round rim (`rim` all zero) but the hole as the chunks it deletes, stepped on the chunk grid
+/// (`ul_hole_drawn` at `UL_HUB_GRAIN`, `chunk_outline`): its outer edge alone (chunks left standing inside it drawn as
+/// the hole), filled a few squares of a row at a time (so no piece folds over its middle where the ragged rim notches
+/// it, nor on the view's square-root scale) and outlined as a filled shape is; to bedrock everywhere but the last
+/// chunk, which stands in its middle (outlined); nothing past the hole is marked. `flattens` is the catalog's: UL_RC
+/// chunks.
+fn unloading() -> Footprint {
+    unloading_at(UL_HUB_GRAIN)
+}
+pub(crate) fn unloading_at(grain: i32) -> Footprint {
+    let hole = ul_hole_drawn(grain);
+    let loops = chunk_outline(&hole, grain);
+    let reach = loops.iter().flatten().map(|&(x, y)| f64::from(x).hypot(f64::from(y))).fold(0.0, f64::max);
+    // (the player in the hole, where the void catches whoever its chunks go from under)
+    let mut f = base("unloading", [0.0; RIM], false, reach, 150.0);
+    // (a row's squares side by side, UL_RUN chunks at most to a piece and spanning at most UL_SPAN radians seen from
+    // the target: longer or wider, a piece folds on the view's square-root scale)
+    const UL_RUN: i32 = 4;
+    const UL_SPAN: f64 = 0.4;
+    let side = 16 * grain;
+    let corners = |i0: i32, i1: i32, j: i32| [(i0 * side - 8, j * side - 8), ((i1 + 1) * side - 8, j * side - 8), ((i1 + 1) * side - 8, (j + 1) * side - 8), (i0 * side - 8, (j + 1) * side - 8)].map(|(x, y)| (f64::from(x), f64::from(y)));
+    let span = |i0: i32, i1: i32, j: i32| {
+        let c = corners(i0, i1, j);
+        let mut most: f64 = 0.0;
+        for a in c {
+            for b in c {
+                let cos = (a.0 * b.0 + a.1 * b.1) / (a.0.hypot(a.1) * b.0.hypot(b.1));
+                most = most.max(cos.clamp(-1.0, 1.0).acos());
+            }
+        }
+        most
+    };
+    let mut cells: Vec<(i32, i32)> = hole.into_iter().collect();
+    cells.sort_by_key(|&(i, j)| (j, i));
+    let mut pieces = Vec::new();
+    let mut k = 0;
+    while k < cells.len() {
+        let (i0, j) = cells[k];
+        let mut i1 = i0;
+        while k + 1 < cells.len() && cells[k + 1] == (i1 + 1, j) && (i1 - i0 + 2) * grain <= UL_RUN && span(i0, i1 + 1, j) <= UL_SPAN {
+            k += 1;
+            i1 += 1;
+        }
+        pieces.push(corners(i0, i1, j).map(|(x, y)| pt(x, y)).to_vec());
+        k += 1;
+    }
+    let outlines = loops.into_iter().map(|lp| lp.into_iter().map(|(x, y)| pt(f64::from(x), f64::from(y))).collect()).collect();
+    f.extras.push(Extra::Region(pieces, outlines));
+    f.extras.push(Extra::Line(vec![pt(8.0, 8.0), pt(-8.0, 8.0), pt(-8.0, -8.0), pt(8.0, -8.0)], true));
+    f
+}
+
 /// A laser's footprint by its key; an unknown key gets a plain disc from its `bowl_r` and no extras.
 pub fn footprint(key: &str) -> Footprint {
     match key {
@@ -656,6 +813,7 @@ pub fn footprint(key: &str) -> Footprint {
         "earthquake" => earthquake(),
         "sixstars" => sixstars(),
         "colossi" => colossi(),
+        "unloading" => unloading(),
         _ => {
             let r = LASERS.iter().find(|l| l.key == key).map_or(0.0, |l| l.bowl_r as f32);
             let flattens = catalog::entry(key).flattens;
@@ -682,6 +840,91 @@ mod tests {
         assert!(d.extras.is_empty() && d.rim.iter().all(|r| *r == 0.0));
     }
 
+    /// The Unloading's hole as the hub draws it, at either grain: one loop round its outer edge (no edge inside it, none
+    /// twice, chunks touching only at a corner taken round in the same loop), every corner on the grid and every edge
+    /// square, its fill exactly what the loop closes, every chunk the strike deletes inside it, nothing far outside;
+    /// and on the hub's scale every step still square.
+    #[test]
+    fn the_unloadings_hole_is_one_clean_stepped_edge() {
+        let deleted: Vec<(i32, i32)> = strike::ul_real(SEED as u32).into_iter().map(|(i, j, _)| (i, j)).collect();
+        let shoelace = |v: &Vec<(f32, f32)>| (0..v.len()).map(|k| v[k].0 * v[(k + 1) % v.len()].1 - v[(k + 1) % v.len()].0 * v[k].1).sum::<f32>() / 2.0;
+        for grain in [1, 2] {
+            let f = unloading_at(grain);
+            assert!(f.rim.iter().all(|r| *r == 0.0));
+            let Some(Extra::Region(pieces, loops)) = f.extras.iter().find(|e| matches!(e, Extra::Region(..))) else { panic!("no hole") };
+            assert_eq!(loops.len(), 1, "grain {grain}: one loop");
+            let lp = &loops[0];
+            let side = 16.0 * grain as f32;
+            let on = |v: f32| (v + 8.0).rem_euclid(side) == 0.0;
+            let mut seen = std::collections::HashSet::new();
+            for k in 0..lp.len() {
+                let (a, b) = (lp[k], lp[(k + 1) % lp.len()]);
+                assert!(on(a.0) && on(a.1), "grain {grain}: {a:?} off the grid");
+                assert!((a.0 == b.0) != (a.1 == b.1), "grain {grain}: {a:?} {b:?} not square");
+                // (each grid edge of it once)
+                let steps = ((b.0 - a.0).abs() + (b.1 - a.1).abs()) / side;
+                for s in 0..steps as i32 {
+                    let t = |u: f32, v: f32, s: i32| u + (v - u) * s as f32 / steps;
+                    let (p, q) = ((t(a.0, b.0, s), t(a.1, b.1, s)), (t(a.0, b.0, s + 1), t(a.1, b.1, s + 1)));
+                    let e = (p.0.min(q.0) as i32, p.1.min(q.1) as i32, a.0 == b.0);
+                    assert!(seen.insert(e), "grain {grain}: an edge twice at {e:?}");
+                }
+            }
+            assert!(shoelace(lp) > 0.0, "anticlockwise");
+            assert_eq!(pieces.iter().map(shoelace).sum::<f32>(), shoelace(lp), "grain {grain}: the fill is what the loop closes");
+            // (every chunk it deletes inside the loop, at grain 1; at 2 most of them: a square half in is in)
+            let inside = |x: f32, y: f32| {
+                let mut c = false;
+                for k in 0..lp.len() {
+                    let (a, b) = (lp[k], lp[(k + 1) % lp.len()]);
+                    if (a.1 > y) != (b.1 > y) && x < a.0 + (y - a.1) * (b.0 - a.0) / (b.1 - a.1) {
+                        c = !c;
+                    }
+                }
+                c
+            };
+            let n_in = deleted.iter().filter(|&&(i, j)| inside(16.0 * i as f32 + 0.5, 16.0 * j as f32 + 0.5)).count();
+            if grain == 1 {
+                assert_eq!(n_in, deleted.len());
+            } else {
+                assert!(n_in as f32 >= 0.95 * deleted.len() as f32, "{n_in} of {}", deleted.len());
+            }
+            assert!(shoelace(lp) <= 1.08 * 256.0 * (deleted.len() + 1) as f32, "grain {grain}: little drawn that stands");
+            // (onto the hub: still square, each step one edge; the corners moved a little to keep it so, at most
+            // UL_SQUARED of the view's radius; no two edges crossing; and its fill there the rectangles it closes)
+            let q = crate::uplink::squared(lp, extent("unloading"));
+            assert_eq!(q.len(), lp.len());
+            for k in 0..q.len() {
+                let (a, b) = (q[k], q[(k + 1) % q.len()]);
+                assert!((a.0 - b.0).abs() < 1e-6 || (a.1 - b.1).abs() < 1e-6, "grain {grain}: {a:?} {b:?} tilted on the hub");
+                let (p, r) = (crate::uplink::project(lp[k].0, lp[k].1, extent("unloading")), a);
+                assert!((p.0 - r.0).hypot(p.1 - r.1) < UL_SQUARED, "grain {grain}: a corner moved {:?} {:?}", p, r);
+            }
+            let n = q.len();
+            for k in 0..n {
+                for l in k + 2..n {
+                    if (l + 1) % n == k {
+                        continue;
+                    }
+                    let (a, b, c, d) = (q[k], q[(k + 1) % n], q[l], q[(l + 1) % n]);
+                    let within = |v: f32, s: f32, t: f32| v > s.min(t) + 1e-6 && v < s.max(t) - 1e-6;
+                    // (an edge across and one along crossing inside both)
+                    let crosses = if (a.1 - b.1).abs() < 1e-6 && (c.0 - d.0).abs() < 1e-6 {
+                        within(c.0, a.0, b.0) && within(a.1, c.1, d.1)
+                    } else if (a.0 - b.0).abs() < 1e-6 && (c.1 - d.1).abs() < 1e-6 {
+                        within(a.0, c.0, d.0) && within(c.1, a.1, b.1)
+                    } else {
+                        false
+                    };
+                    assert!(!crosses, "grain {grain}: edges {k} and {l} cross on the hub");
+                }
+            }
+            let rects = crate::uplink::rect_pieces(std::slice::from_ref(&q));
+            let area: f32 = rects.iter().map(|r| (r[1].0 - r[0].0) * (r[2].1 - r[1].1)).sum();
+            assert!((area - shoelace(&q)).abs() < 1e-4, "grain {grain}: the hub's fill {area} the outline's {}", shoelace(&q));
+        }
+    }
+
     #[test]
     fn every_value_is_finite_and_never_negative() {
         for (key, f) in all() {
@@ -697,6 +940,7 @@ mod tests {
                 let ok = |p: &(f32, f32)| p.0.is_finite() && p.1.is_finite();
                 match e {
                     Extra::Fill(v) => assert!(v.len() >= 3 && v.iter().all(ok), "{key}"),
+                    Extra::Region(parts, v) => assert!(!v.is_empty() && v.iter().chain(parts).all(|p| p.len() >= 3 && p.iter().all(ok)), "{key}"),
                     Extra::Line(v, _) => assert!(v.len() >= 2 && v.iter().all(ok), "{key}"),
                     Extra::Ring(c, r, _) => assert!(ok(c) && r.is_finite() && *r > 0.0, "{key}"),
                     Extra::Band(a, b) => assert!(a.is_finite() && b.is_finite() && 0.0 <= *a && a < b, "{key}"),
@@ -726,6 +970,7 @@ mod tests {
         for e in &f.extras {
             m = m.max(match e {
                 Extra::Fill(v) | Extra::Line(v, _) => v.iter().map(d).fold(0.0, f32::max),
+                Extra::Region(_, v) => v.iter().flatten().map(d).fold(0.0, f32::max),
                 Extra::Ring(c, r, _) => d(c) + r,
                 Extra::Band(_, b) => *b,
                 Extra::Word(c, _) => d(c),
@@ -761,8 +1006,17 @@ mod tests {
     fn every_fill_fans_from_its_middle() {
         for (key, f) in all() {
             let ext = extent(key);
-            for e in &f.extras {
-                let Extra::Fill(v) = e else { continue };
+            // (a Fill fans from its middle, and so does each piece of a Region)
+            let shapes: Vec<&Vec<(f32, f32)>> = f
+                .extras
+                .iter()
+                .flat_map(|e| match e {
+                    Extra::Fill(v) => vec![v],
+                    Extra::Region(parts, _) => parts.iter().collect(),
+                    _ => vec![],
+                })
+                .collect();
+            for v in shapes {
                 // (cut every 8 blocks, as the wheel draws it)
                 let mut cut = Vec::new();
                 for i in 0..v.len() {
@@ -1016,6 +1270,14 @@ mod tests {
             for e in &f.extras {
                 if let Extra::Fill(v) = e {
                     let _ = write!(s, r##"<polygon points="{}" fill="#030406" stroke="{lc}" stroke-width="1.2"/>"##, cut(v, true));
+                }
+                if let Extra::Region(parts, v) = e {
+                    for p in parts {
+                        let _ = write!(s, r##"<polygon points="{}" fill="#030406" stroke="#030406" stroke-width="0.6"/>"##, cut(p, true));
+                    }
+                    for v in v {
+                        let _ = write!(s, r##"<polygon points="{}" fill="none" stroke="{lc}" stroke-width="1.2"/>"##, cut(v, true));
+                    }
                 }
             }
             for e in &f.extras {

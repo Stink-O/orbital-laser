@@ -23,7 +23,7 @@ Edition 26.3: nothing from Minecraft is in this repository or the downloads.
 
 **Not in the native version yet: the Fold and the Earthquake.** They aren't playable in the native file,
 `orbital-laser-native-v0.5.17.hnmod` (what the launcher's Mods page installs): they show greyed out in the wheel, saying
-"On the fork now, native soon". To play them now, use the fork version, `orbital-laser-v0.5.19.zip`, on the Orbital Laser
+"On the fork now, native soon". To play them now, use the fork version, `orbital-laser-v0.5.20.zip`, on the Orbital Laser
 build of Horizon ([Fork version](#fork-version)). Every other laser plays on both.
 
 **The native version is built on a Horizon with the fixes I sent upstream:** the sound stopping during a heavy strike
@@ -81,7 +81,7 @@ the game is for Linux x86-64.
 
 ### The quick way: `./play.sh`
 
-1. Download `orbital-laser-v0.5.19.zip` from the
+1. Download `orbital-laser-v0.5.20.zip` from the
    [latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and unzip it.
 2. In a terminal, from that folder, run:
 
@@ -207,7 +207,7 @@ The same four steps, if you'd rather do them yourself or the setup can't.
    If resources are already prepared on this computer, skip that and point `HORIZON_RESOURCES` at them (a folder
    `.local/horizon-client/26.3`).
 
-3. **Install the mod.** Download `orbital-laser-v0.5.19.zip` from the
+3. **Install the mod.** Download `orbital-laser-v0.5.20.zip` from the
    [latest release](https://github.com/Stink-O/orbital-laser/releases/latest), unzip it, and with the game closed run:
 
    ```sh

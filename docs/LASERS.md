@@ -4,9 +4,9 @@ Every laser in Orbital Laser. The wheel shows them a class at a time (BEAMS, ORB
 laser's class is under its name here. The [README](../README.md#the-lasers) has the short list. [How it works](HOW-IT-WORKS.md#the-lasers-in-detail) describes each one from start to finish, and
 [What each strike destroys](HOW-IT-WORKS.md#what-each-strike-destroys) what it leaves.
 
-**Contents:** [Plasma](#plasma) · [Godly](#godly) · [Black Hole](#black-hole) · [Meteor Storm](#meteor-storm) · [Mothership](#mothership) · [Downfall](#downfall) · [Planet Killer](#planet-killer) · [Crystal Bloom](#crystal-bloom) · [Sinkhole](#sinkhole) · [Payload](#payload) · [Nuke](#nuke) · [Rod from God](#rod-from-god) · [Supercell](#supercell) · [Hurricane](#hurricane) · [Tsunami](#tsunami) · [The Fold](#the-fold) · [Supervolcano](#supervolcano) · [The Sky Breaks](#the-sky-breaks) · [The Carpet Bomb](#the-carpet-bomb) · [The World Eater](#the-world-eater) · [The Convergence](#the-convergence) · [The Earthquake](#the-earthquake) · [The Six Stars](#the-six-stars) · [The Colossi](#the-colossi)
+**Contents:** [Plasma](#plasma) · [Godly](#godly) · [Black Hole](#black-hole) · [Meteor Storm](#meteor-storm) · [Mothership](#mothership) · [Downfall](#downfall) · [Planet Killer](#planet-killer) · [Crystal Bloom](#crystal-bloom) · [Sinkhole](#sinkhole) · [Payload](#payload) · [Nuke](#nuke) · [Rod from God](#rod-from-god) · [Supercell](#supercell) · [Hurricane](#hurricane) · [Tsunami](#tsunami) · [The Fold](#the-fold) · [Supervolcano](#supervolcano) · [The Sky Breaks](#the-sky-breaks) · [The Carpet Bomb](#the-carpet-bomb) · [The World Eater](#the-world-eater) · [The Convergence](#the-convergence) · [The Earthquake](#the-earthquake) · [The Six Stars](#the-six-stars) · [The Colossi](#the-colossi) · [The Unloading](#the-unloading)
 
-Plasma, Godly, the Black Hole and the Meteor Storm reach 200 blocks; the Mothership, the Downfall, the Planet Killer, the Crystal Bloom, the Sinkhole, the Payload, the Nuke, the Rod from God, the Supercell, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Sky Breaks, the Carpet Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars and the Colossi reach 1000.
+Plasma, Godly, the Black Hole and the Meteor Storm reach 200 blocks; the Mothership, the Downfall, the Planet Killer, the Crystal Bloom, the Sinkhole, the Payload, the Nuke, the Rod from God, the Supercell, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Sky Breaks, the Carpet Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars, the Colossi and the Unloading reach 1000.
 
 ## Plasma
 
@@ -467,3 +467,86 @@ out the impact frames and holds the flash down.
 | The rise | The blows | The blast | What it leaves |
 |---|---|---|---|
 | ![Five stone giants rising out of the earth in a ring, the ground torn up round them](84-colossi-rise.jpg) | ![A stone giant slamming its hammer into the ground](85-colossi-slam.jpg) | ![The land bursting in the middle of the ring, a column of dark smoke](86-colossi-blast.jpg) | ![Kneeling stone statues round a terraced crater](87-colossi-statues.jpg) |
+
+## The Unloading
+
+*On the wheel under EARTH. Fork version only for now: greyed out in the native version.*
+
+The world stops being a world. No beam. First it is scanned: a charge lights the block you aimed at, and at 0.3
+seconds a front of pale light leaves it and runs out over the land and across the sky, slowly and then faster and
+faster. Behind it the land shows for a moment as data, every block outlined and the heights ruled off, and every
+chunk's border is left lit in yellow. The front reaches the horizon at 3.2 seconds, and what it found is taken apart.
+
+From 3.5 seconds the land lets go and falls, from the horizon inward: first in great squares eight chunks a side, then
+four, two, and single chunks. Each one shows its chunk borders, loses its textures to flat colours, turns to the pink
+and black missing texture, then drops as a whole column of land from its grass down to bedrock, tipping as it sinks
+into the dark. The sky comes down the same way, in square plates, most of them swinging loose from one edge before
+they fall past you; they move aside rather than touch you. Behind it all is the void: the chunk grid carried on for
+ever as a lattice of faint posts, other worlds hanging in it as small lit discs, some of them unloading too, and four
+great signs round your world reading "Unloading terrain" over a bar that drains.
+
+From about 9 seconds the chunks that go are real: the ones within about 11 chunks of the one you aimed at, about 380
+of them. They are deleted one after another, so the ones still standing show their bare sides from grass down to
+bedrock, with water and lava standing in them as walls, and a few stragglers hang on as lone pillars before they go
+too. These fall with their own trees, ponds and snow on them, in the game's own textures close up. Mobs and items go
+with their chunk. If the ground goes out from under you, you fall, and the void catches you, lifts you out of the hole
+and carries you over what is left to the last chunk, setting you down at its edge looking back the way you came (with
+KNOCKBACK and terrain damage on; a flying player is left alone, and holding sneak breaks free). The eight chunks round
+the last go one at a time from about 25 seconds, and from 27 seconds there is one chunk, the one you aimed at, alone
+in the void.
+
+At 32 seconds the world loads back, and it is the fall played backwards, as a wave from the middle outward. A plate of
+the sky does nothing until the wave is nearly on it; then it comes up out of the dark far below you, past the land's
+height and up to its place, tumbling the other way, in about a second, and stops hard, its tile flashing pale and its
+outline lit for a moment as it locks. The four plates over the last chunk come first and are home at about 33.3
+seconds. There is a beat with nothing, and then ring after ring seats outward, quicker and quicker, to the horizon by
+about 36.7 seconds, each piece of land rising into place just behind its own sky, while the signs read "Loading
+terrain" and the bar fills. At about 36.8 seconds the world is back and the scan is answered. The horizon lights, the
+signs show once more through the sky and read "Terrain loaded", and one wave comes back in from the horizon over the
+land and the sky, slowing as it comes. What it has passed is left dim and cold, standing by. It closes on the block
+you aimed at in a flash and a post of light at about 39.7 seconds.
+
+From that post, at once, the world is switched back on. A thick column of light stands on the aimed block and the
+land round it flashes, and a green and white front races back out over the land to the horizon in about two seconds,
+slowly and then faster and faster. A curtain of light stands on it from the land up to the sky, white-hot at its foot
+where it follows every rise and fall of the ground. Each chunk it reaches is for about half a second a drawing of
+itself in green light, every block outlined, with a pillar of light standing on it from the land to the sky, hundreds
+of them at once in a ring that runs outward. Then the chunk's textures come back with a flash at their full
+brightness, and its pillar lets go of the land and is drawn up into the sky. Over the hole the curtain stands where
+the land was, the pillars stand on the hole's floor and the light pours down its sides layer by layer; overhead each
+tile of the sky is dark behind a green outline for a moment and then back. The picture is the plain world again from
+about 43 seconds; the sound rolls away until the strike ends at 46.3 seconds.
+
+The chunks that really went do not come back. It leaves a hole on the chunk grid about 350 blocks across, down to the
+bottom layer of bedrock, its edge ragged in whole chunks, the last chunk standing in its middle from bedrock to grass.
+Unlike the other lasers it deletes everything in those chunks, chests and what they hold included. The last chunk is
+the one you aim at, however far, up to 1000 blocks. If you stand outside the hole, the land under you is only seen to
+fall and is still there, but the void takes you from it all the same and carries you all the way in to the last chunk.
+With terrain damage off the picture is the same, nothing is deleted and nobody is carried.
+
+Its sounds are cut from real recordings: rock cracking, stone grinding and sliding, trees going over, a long low
+rumble, and over them a designed voice made from the same recordings (twelve beats for the scan, a switch-off on
+everything that goes, a switch-on on everything that comes back). A chunk going beside you is loud and close; the same
+thing far off is a small thud, late by the distance. While the land falls the sound itself fails now and then,
+dropping out for an instant or catching and repeating. The reload follows the wave: a heavy turn, the first plates
+coming up from right under you as a swelling sheet of air and seating hard overhead, a beat of nothing, then seatings
+one after another, sooner and further off, out to the horizon. As the wave closes on the aimed block the chime the
+scan opened with answers, an octave up and short. The world switching back on has a sound of its own, in time with
+its front: real weight as it leaves, a rush of air rising in pitch and a read-out ticking once for every chunk it
+passes, then the land's rumble rolling away into the distance. And as the front reaches you, wherever you stand, you
+hear its air go by, then your own land slam back on and its pillar drawn up into the sky.
+
+It isn't in the native version. **Photosensitivity:** every chunk and every tile of the sky flickers to a pink and
+black checker for under half a second before it goes, hundreds of them through the strike, and again for an instant
+as each one seats when the world loads back (about 33 to 37 seconds), each tile of the sky flashing pale as it locks.
+The aimed block flashes as the scan leaves it, a glow flares along the horizon at about 3 seconds and again at about
+37, and the wave that comes back in dims the land and the sky behind it and closes in a flash and a post of light on
+the aimed block at about 39.7 seconds. From that moment the world is switched back on in about two seconds: a thick
+column of light on the aimed block, a bright green and white front with a curtain of light on it from the land to the
+sky, hundreds of pillars of light, every chunk a green drawing of itself for about half a second and then flashing as
+its textures come back, the dimmed world brightening as the front passes; that is over by about 43 seconds. The camera
+shakes as the last eight chunks go and several times at the end. No setting softens these.
+
+| The land going | The last chunk | The world loading back | Switched back on |
+|---|---|---|---|
+| ![The land breaking up into chunks and falling into a dark void, plates of sky falling with it](91-unloading-fall.jpg) | ![One chunk of land standing alone in the void, a few plates of sky falling past it](92-unloading-last-chunk.jpg) | ![Chunks of land rising back round the last chunk in the pink and black of a missing texture, plates of sky coming up over them](93-unloading-return.jpg) | ![A wall of green light running out over the land from the last chunk, pillars of light standing on every chunk](94-unloading-switch-on.jpg) |

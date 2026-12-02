@@ -49,7 +49,7 @@ use Effect::{Carries, Flashing, Moves, Pushes, Swallows};
 // - Pushes: every laser whose plan pushes an `Act::Shove` (lib.rs plays it with KNOCKBACK on): the Nuke, the Rod, the
 //   Supercell's finale (storm.rs: 0.7 out, 0.5 up, to 450), the Fold,
 //   the Supervolcano, the Carpet Bomb, the World Eater, the Convergence, the Earthquake and the Six Stars.
-// - Carries: the Hurricane (carry.rs) and the Tsunami (surge.rs), through `world.carry-player`.
+// - Carries: the Hurricane (carry.rs), the Tsunami (surge.rs) and the Unloading (void.rs), through `world.carry-player`.
 // - Swallows: the World Eater (`Catch`).
 // - Moves: the Earthquake (eq_ride.rs: the player walks their moving plate).
 // - Flashing: the lasers docs/LASERS.md gives a photosensitivity note: the Rod, the Hurricane, the Tsunami, the Fold,
@@ -97,6 +97,9 @@ pub fn entry(key: &str) -> Entry {
         "earthquake" => e(EARTH, "a cliff 54 high", 0.0, &[Moves, Pushes]),
         "sixstars" => e(ORBIT, "a star 340 wide, 40 deep", strike::sixstars::SS_FLAT, &[Pushes, Flashing]),
         "colossi" => e(EARTH, "317 wide, 62 deep", colossi_flat(), &[Flashing]),
+        // unloading.rs: every chunk within UL_RC of the last deleted to bedrock (the rim ragged by UL_RAG, about 350
+        // across), the last chunk left standing in it; the void carries a player whose chunk goes (KNOCKBACK)
+        "unloading" => e(EARTH, "350 wide, to bedrock", f64::from(strike::UL_RC) * 16.0, &[Carries]),
         _ => Entry {
             class: EARTH,
             crater: "?",
@@ -213,6 +216,7 @@ pub fn marks(key: &str) -> f32 {
         "earthquake" => 261.0,
         "sixstars" => 268.0,
         "colossi" => 419.0,
+        "unloading" => 193.7,
         _ => entry(key).flattens,
     }
 }
@@ -254,9 +258,10 @@ pub fn any_far_note(view: View) -> bool {
 
 /// Every key with an entry of its own (the tests hold LASERS to it).
 #[cfg(test)]
-pub(crate) const KNOWN: [&str; 24] = [
+pub(crate) const KNOWN: [&str; 25] = [
     "plasma", "godly", "blackhole", "meteor", "mothership", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod",
     "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi",
+    "unloading",
 ];
 
 #[cfg(test)]
@@ -291,7 +296,7 @@ mod tests {
         assert_eq!(names(ORBIT), ["meteor", "mothership", "downfall", "rod", "skybreak", "sixstars"]);
         assert_eq!(names(BOMBS), ["payload", "nuke", "carpetbomb"]);
         assert_eq!(names(STORMS), ["supercell", "hurricane", "tsunami"]);
-        assert_eq!(names(EARTH), ["sinkhole", "fold", "supervolcano", "worldeater", "earthquake", "colossi"]);
+        assert_eq!(names(EARTH), ["sinkhole", "fold", "supervolcano", "worldeater", "earthquake", "colossi", "unloading"]);
     }
 
     #[test]
@@ -337,6 +342,7 @@ mod tests {
         for e in &f.extras {
             m = m.max(match e {
                 Extra::Fill(v) | Extra::Line(v, _) => v.iter().map(d).fold(0.0, f32::max),
+                Extra::Region(_, v) => v.iter().flatten().map(d).fold(0.0, f32::max),
                 Extra::Ring(c, r, _) => d(c) + r,
                 Extra::Band(_, b) => *b,
                 Extra::Word(..) => 0.0,
@@ -370,14 +376,14 @@ mod tests {
             noted(8, 0, Far::Recommended),
             [
                 "meteor", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak",
-                "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi"
+                "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading"
             ]
         );
         assert_eq!(
             noted(12, 0, Far::Recommended),
             [
                 "meteor", "downfall", "planetkiller", "crystalbloom", "nuke", "rod", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence",
-                "earthquake", "sixstars", "colossi"
+                "earthquake", "sixstars", "colossi", "unloading"
             ]
         );
         assert_eq!(
@@ -431,12 +437,29 @@ mod tests {
     #[test]
     fn the_effects_follow_the_code() {
         // (the lasers the wheel gives a KNOCKBACK switch, `uplink::knocks`: each pushes or carries the player)
-        for key in ["nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars"] {
+        for key in ["nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "unloading"] {
             let e = entry(key).effects;
             assert!(e.contains(&Pushes) || e.contains(&Carries), "{key} has a KNOCKBACK switch");
         }
         assert!(entry("worldeater").effects.contains(&Swallows));
         assert!(entry("earthquake").effects.contains(&Moves));
         assert!(entry("payload").effects.is_empty());
+    }
+
+    /// The Unloading's plate and its target view: the real chunks' hole, its rim from 150 to 200 out, its furthest
+    /// point the marks, the last chunk standing in it.
+    #[test]
+    fn the_unloadings_plate_is_its_hole() {
+        let e = entry("unloading");
+        assert_eq!((e.class, e.crater, e.flattens, e.effects), (EARTH, "350 wide, to bedrock", 176.0, &[Carries][..]));
+        let f = crate::diagram::footprint("unloading");
+        assert!(!f.shaft);
+        // (no round rim: the hole is the chunks themselves, one stepped outline on the chunk grid)
+        assert!(f.rim.iter().all(|r| *r == 0.0));
+        // (its hole: one clean stepped outline, checked in diagram.rs at both grains; its furthest corner the marks)
+        let outlines: Vec<&Vec<(f32, f32)>> = f.extras.iter().filter_map(|e| if let crate::diagram::Extra::Region(_, v) = e { Some(v) } else { None }).flatten().collect();
+        assert_eq!(f.reach, outlines.iter().copied().flatten().map(|p| p.0.hypot(p.1)).fold(0.0f32, f32::max));
+        assert!((marks("unloading") - f.reach).abs() <= 1.0, "marks {} reach {}", marks("unloading"), f.reach);
+        assert!(crate::uplink::knocks("unloading"));
     }
 }
