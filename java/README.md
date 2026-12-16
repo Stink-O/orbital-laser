@@ -12,6 +12,8 @@
 
 <p align="center">
   <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.1-java"><b>Download from GitHub</b></a>
+  &nbsp;·&nbsp;
+  <a href="../HORIZON.md"><b>Horizon version</b></a>
 </p>
 
 Orbital Laser started out as one orbital laser. It's grown to over 20 unique strikes since then, and I'm still adding to
