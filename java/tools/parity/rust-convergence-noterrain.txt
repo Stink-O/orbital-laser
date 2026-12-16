@@ -1,0 +1,278 @@
+sound 0.0000 orbital:convergence.nether_near 1.000 1.00 -
+job 0.0500
+table 0.0500 n=188 hash=c6acbe9418732b68
+job 0.1000
+survey 0.1000 n=42 depth=- hash=9a526e412b8f96df
+shake 0.3000 0.04 0.50
+job 0.4000
+words 0.4000 index=145 n=43 hash=a33074dddc751865
+sound 0.5000 orbital:convergence.aether_near 1.000 1.00 -
+shake 0.8481 0.04 0.50
+shake 1.4946 0.05 0.50
+shake 2.0184 0.05 0.50
+shake 2.7099 0.06 0.50
+sound 3.0000 orbital:convergence.erupt_near 1.000 1.00 -
+sound 3.0000 orbital:convergence.erupt_near 0.200 1.00 -
+sound 3.0000 orbital:convergence.hell_near 1.000 1.00 -
+shake 3.0934 0.06 0.50
+shake 3.6418 0.06 0.50
+shake 4.1694 0.06 0.50
+shake 4.5800 0.07 0.50
+sound 4.8000 orbital:convergence.thunder_near 1.000 1.00 -
+sound 5.0000 orbital:convergence.fire_near 1.000 1.00 -
+sound 5.0000 orbital:convergence.choir_near 1.000 1.00 -
+shake 5.0000 0.22 1.20
+cmd 5.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 5.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 5.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 5.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+sound 6.0000 orbital:convergence.furnace_near 1.000 1.00 -
+cmd 6.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 6.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 6.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 6.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 7.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 7.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 7.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 7.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 8.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 8.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 8.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 8.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 8.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 8.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 9.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 9.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 9.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 9.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 9.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 9.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 10.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 10.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 10.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 10.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 10.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 10.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 11.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 11.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 11.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 11.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 11.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 11.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+sound 12.0000 orbital:convergence.impact_near 1.000 1.00 -
+sound 12.0000 orbital:convergence.impact_near 0.350 1.00 -
+cmd 12.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 12.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 12.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+cmd 12.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 30 force
+cmd 12.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 15 force
+cmd 12.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 10 force
+sound 13.0000 orbital:convergence.clash_near 1.000 1.00 -
+cmd 13.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 13.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 13.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 13.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 13.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 13.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 14.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 14.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+sound 14.1100 orbital:convergence.surge_1_near 1.000 1.00 -
+cmd 14.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 14.3702 0.86 0.90
+cmd 14.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 14.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 14.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 15.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 15.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 15.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 15.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 15.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 15.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+sound 15.8700 orbital:convergence.surge_2_near 1.000 1.00 -
+cmd 16.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 16.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 16.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 16.4527 0.56 0.70
+cmd 16.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 16.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 16.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 17.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 17.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 17.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+sound 17.4300 orbital:convergence.surge_3_near 1.000 1.00 -
+cmd 17.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 17.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 17.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 18.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 18.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 18.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 18.2936 0.59 0.70
+cmd 18.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 18.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 18.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 19.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+sound 19.0600 orbital:convergence.surge_4_near 1.000 1.00 -
+cmd 19.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 19.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 19.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 19.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+shake 19.6951 0.62 0.70
+cmd 19.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 20.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 20.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 20.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 20.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 20.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+sound 20.6700 orbital:convergence.surge_5_near 1.000 1.00 -
+cmd 20.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 21.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 21.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 21.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 21.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 21.5200 0.64 0.70
+cmd 21.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 21.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+sound 21.8900 orbital:convergence.surge_6_near 1.000 1.00 -
+cmd 22.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 22.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 22.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+cmd 22.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+cmd 22.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 22.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+sound 23.0000 orbital:convergence.drive_near 1.000 1.00 -
+cmd 23.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 23.0000 0.09 0.40
+shake 23.0436 0.67 0.70
+cmd 23.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 23.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 23.2500 0.11 0.40
+cmd 23.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 23.5000 0.13 0.40
+cmd 23.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 23.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 23.7500 0.15 0.40
+cmd 24.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 24.0000 0.17 0.40
+cmd 24.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 24.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 24.2500 0.19 0.40
+shake 24.3804 0.70 0.70
+cmd 24.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 24.5000 0.21 0.40
+cmd 24.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 24.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 24.7500 0.22 0.40
+cmd 25.0000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 25.0000 0.24 0.40
+cmd 25.1000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 25.2000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+shake 25.2500 0.26 0.40
+cmd 25.5000 particle minecraft:lava 10.5 65.5 -2.5 18 1 18 0 60 force
+shake 25.5000 0.28 0.40
+cmd 25.6000 particle minecraft:flame 10.5 68.0 -2.5 6 4 6 0.08 30 force
+cmd 25.7000 particle minecraft:end_rod 10.5 125.0 -2.5 30 20 30 0.02 20 force
+sound 25.7500 orbital:convergence.blast_near 1.000 1.00 -
+sound 25.7500 orbital:convergence.blast_near 1.000 1.00 -
+shake 25.7500 0.30 0.40
+sound 26.0000 orbital:convergence.sunder_near 1.000 1.00 -
+sound 26.0000 orbital:convergence.sunder_near 0.600 1.00 -
+shake 26.0000 0.60 0.50
+cmd 26.0500 particle minecraft:explosion_emitter 10.5 67.0 -2.5 12 4 12 0 12 force
+cmd 26.1000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..200]
+sound 26.1565 orbital:convergence.quake 1.000 1.00 -
+shake 26.8827 1.00 1.80
+shove 26.8827 10.5000 65.0000 -2.5000 0.7000 0.5000 450.0000
+sound 26.9000 orbital:convergence.win_near 1.000 1.00 -
+shake 26.9327 1.00 0.20
+cmd 27.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..200]
+shake 27.0127 0.97 0.20
+shake 27.0927 0.93 0.20
+shake 27.1727 0.90 0.20
+shake 27.1827 0.65 6.00
+shake 27.2527 0.87 0.20
+shake 27.3327 0.83 0.20
+shake 27.4127 0.80 0.20
+shake 27.4927 0.77 0.20
+shake 27.5727 0.73 0.20
+shake 27.6527 0.70 0.20
+shake 27.7327 0.67 0.20
+shake 27.8127 0.63 0.20
+cmd 28.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 28.0827 0.68 0.28
+shake 28.2127 0.66 0.28
+cmd 28.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 28.3454 0.63 0.28
+shake 28.4809 0.61 0.28
+cmd 28.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 28.6192 0.59 0.28
+cmd 28.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 28.7604 0.56 0.28
+shake 28.9045 0.54 0.28
+cmd 29.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..200]
+cmd 29.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 29.0516 0.52 0.28
+shake 29.2018 0.49 0.28
+cmd 29.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 29.3551 0.47 0.28
+cmd 29.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 29.5116 0.45 0.28
+shake 29.6714 0.42 0.28
+cmd 29.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 29.8345 0.40 0.28
+cmd 30.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 30.0010 0.37 0.28
+shake 30.1710 0.35 0.28
+cmd 30.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 30.3445 0.33 0.28
+cmd 30.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 30.5216 0.30 0.28
+shake 30.7024 0.28 0.28
+cmd 30.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 30.8870 0.26 0.28
+cmd 31.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 31.0754 0.23 0.28
+cmd 31.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 31.2677 0.21 0.28
+sound 31.3827 orbital:convergence.after_near 1.000 1.00 -
+shake 31.4641 0.19 0.28
+cmd 31.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 31.6645 0.17 0.28
+cmd 31.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 31.8692 0.15 0.28
+cmd 32.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..200]
+cmd 32.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 32.0780 0.13 0.28
+cmd 32.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+shake 32.2913 0.11 0.28
+cmd 32.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+shake 32.5090 0.10 0.28
+shake 32.7312 0.08 0.28
+cmd 32.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 33.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 33.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 33.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 33.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 34.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 34.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 34.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 34.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 35.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 35.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 35.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 35.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 36.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 36.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 36.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 36.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 37.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 37.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 37.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 37.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 38.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 38.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 38.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 38.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 39.0000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 39.2500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force
+cmd 39.5000 particle minecraft:white_ash 10.5 95.0 -2.5 50 25 50 0 200 force
+cmd 39.7500 particle minecraft:end_rod 10.5 135.0 -2.5 40 30 40 0.01 30 force

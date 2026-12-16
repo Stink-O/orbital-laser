@@ -1,6 +1,6 @@
 # Playing Orbital Laser
 
-The [README](../README.md#how-to-play) has the first steps. This page has the rest: the wheel and its settings, what
+The [Horizon README](../HORIZON.md#how-to-play) has the first steps. This page has the rest: the wheel and its settings, what
 shows over the game, how long each strike takes, being caught in one, and every command. [The lasers](LASERS.md) describes each laser.
 
 | The laser wheel |

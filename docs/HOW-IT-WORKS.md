@@ -1,6 +1,6 @@
 # How Orbital Laser works
 
-The [README](../README.md) covers installing and playing. This page has the detail: what each laser does from start to
+The [Horizon README](../HORIZON.md) covers installing and playing. This page has the detail: what each laser does from start to
 finish, every command, and how the mod, its effects and its sounds are made. For building and testing the mod, see
 [CONTRIBUTING.md](../CONTRIBUTING.md).
 

@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "dev.orbital.neoforge.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"LevelRendererEndMainMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

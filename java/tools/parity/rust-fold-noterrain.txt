@@ -1,0 +1,29 @@
+sound -4.0000 orbital:fold.descent 1.000 1.00 -
+sound 2.8000 orbital:fold.wobble 1.000 1.00 -
+sound 4.2819 orbital:fold.air 1.000 1.00 -
+sound 4.5000 orbital:fold.letgo 1.000 1.00 -
+sound 5.6000 orbital:fold.meld 1.000 1.00 -
+sound 7.5000 orbital:fold.ripple 1.000 1.00 -
+sound 12.0000 orbital:fold.score 1.000 1.00 -
+sound 19.0000 orbital:fold.groan 1.000 1.00 -
+sound 32.5000 orbital:fold.boil 1.000 1.00 -
+sound 37.7200 orbital:fold.drip 1.000 1.00 -
+sound 37.8000 orbital:fold.ding 1.000 1.00 -
+sound 40.5000 orbital:fold.reverse 1.000 1.00 -
+shake 42.0000 0.10 1.60
+sound 43.3000 orbital:fold.bang1 1.000 1.00 -
+shake 44.1000 0.28 0.60
+sound 44.4000 orbital:fold.bang2 1.000 1.00 -
+shake 45.2000 0.33 0.83
+sound 45.5000 orbital:fold.bang3 1.000 1.00 -
+shake 46.3000 0.39 1.05
+sound 46.6000 orbital:fold.bang4 1.000 1.00 -
+shake 47.4000 0.45 1.27
+sound 47.9000 orbital:fold.fall 1.000 1.00 -
+sound 48.7000 orbital:fold.slam 1.000 1.00 -
+sound 48.7000 orbital:fold.sink 1.000 1.00 -
+shake 48.7000 0.50 1.50
+sound 49.9000 orbital:fold.erupt 1.000 1.00 -
+shake 49.9000 0.63 2.60
+shove 50.3321 10.5000 64.0000 -2.5000 0.9000 0.6000 700.0000
+sound 53.3000 orbital:fold.comedown 1.000 1.00 -

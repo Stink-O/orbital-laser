@@ -1,0 +1,295 @@
+sound 2.9800 orbital:mothership.arrival 1.000 1.00 -
+shake 3.2000 0.35 1.00
+sound 4.0000 orbital:mothership.charge 1.000 1.00 -
+cmd 4.3000 particle minecraft:white_ash 10.5 66 -2.5 10.0 1 10.0 0 90 force
+cmd 4.3000 particle minecraft:poof 10.5 65.5 -2.5 10.0 0.3 10.0 0.04 30 force
+cmd 4.3000 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 6 force
+sound 4.5067 orbital:mothership.boom 1.000 1.00 -
+shake 4.5067 0.85 3.50
+cmd 4.7500 particle minecraft:white_ash 10.5 66 -2.5 9.0 1 9.0 0 90 force
+cmd 4.7500 particle minecraft:poof 10.5 65.5 -2.5 9.0 0.3 9.0 0.04 30 force
+cmd 4.7500 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 9 force
+sound 4.8067 orbital:mothership.hum 0.800 1.00 -
+cmd 5.2000 particle minecraft:white_ash 10.5 66 -2.5 8.0 1 8.0 0 90 force
+cmd 5.2000 particle minecraft:poof 10.5 65.5 -2.5 8.0 0.3 8.0 0.04 30 force
+cmd 5.2000 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 12 force
+cmd 5.6500 particle minecraft:white_ash 10.5 66 -2.5 7.0 1 7.0 0 90 force
+cmd 5.6500 particle minecraft:poof 10.5 65.5 -2.5 7.0 0.3 7.0 0.04 30 force
+cmd 5.6500 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 15 force
+shake 6.0000 0.15 1.50
+cmd 6.1000 particle minecraft:white_ash 10.5 66 -2.5 6.0 1 6.0 0 90 force
+cmd 6.1000 particle minecraft:poof 10.5 65.5 -2.5 6.0 0.3 6.0 0.04 30 force
+cmd 6.1000 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 18 force
+cmd 6.5500 particle minecraft:white_ash 10.5 66 -2.5 5.0 1 5.0 0 90 force
+cmd 6.5500 particle minecraft:poof 10.5 65.5 -2.5 5.0 0.3 5.0 0.04 30 force
+cmd 6.5500 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 21 force
+shake 7.0000 0.22 1.50
+cmd 7.0000 particle minecraft:white_ash 10.5 66 -2.5 4.0 1 4.0 0 90 force
+cmd 7.0000 particle minecraft:poof 10.5 65.5 -2.5 4.0 0.3 4.0 0.04 30 force
+cmd 7.0000 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 24 force
+cmd 7.4500 particle minecraft:white_ash 10.5 66 -2.5 3.0 1 3.0 0 90 force
+cmd 7.4500 particle minecraft:poof 10.5 65.5 -2.5 3.0 0.3 3.0 0.04 30 force
+cmd 7.4500 particle minecraft:end_rod 10.5 66 -2.5 2 0.5 2 0.08 27 force
+cmd 8.2000 particle minecraft:explosion_emitter 10.5 66 -2.5 2 1 2 0 4 force
+cmd 8.2500 particle minecraft:block{block_state:"minecraft:obsidian"} 10.5 66 -2.5 3 1 3 2.0 500 force
+cmd 8.3000 particle minecraft:block{block_state:"minecraft:stone"} 10.5 66 -2.5 5 1 5 1.6 400 force
+cmd 8.3000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+sound 8.3500 orbital:mothership.beam1 1.000 1.00 -
+cmd 8.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 8.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 8.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 8.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 8.4000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..16]
+cmd 8.6500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 8.6500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 8.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 8.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 8.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 8.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 8.9000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..16]
+cmd 9.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+sound 9.0819 orbital:mothership.fire 1.000 1.00 -
+shake 9.0819 0.50 4.00
+cmd 9.1500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 9.1500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 9.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 9.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 9.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 9.4000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 9.4000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..16]
+cmd 9.6500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 9.6500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 9.8000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 9.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 9.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 9.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 9.9000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 9.9000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..16]
+shake 10.0819 0.13 1.30
+cmd 10.1500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 10.1500 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+sound 10.2819 orbital:mothership.rumble 0.900 1.00 -
+cmd 10.2819 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep1 block @a ~ ~ ~ 6 1 0.50
+cmd 10.4000 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 10.4000 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 10.4000 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 10.4000 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 10.4000 execute positioned 10.5 65 -3.1 run kill @e[type=!minecraft:player,distance=..16]
+cmd 10.6500 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 10.6500 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 10.9000 execute positioned 10 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 10.9000 execute positioned 10 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 10.9000 execute positioned 10 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 10.9000 execute positioned 10 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 10.9000 execute positioned 10.5 65 -5.3 run kill @e[type=!minecraft:player,distance=..16]
+shake 11.0819 0.13 1.30
+cmd 11.1500 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 11.1500 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 11.2000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 11.4000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 11.4000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 11.4000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 11.4000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 11.4000 execute positioned 10.5 65 -9.0 run kill @e[type=!minecraft:player,distance=..16]
+cmd 11.6377 execute positioned 10 0 -5 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep2 block @a ~ ~ ~ 6 1 0.50
+cmd 11.6500 execute positioned 10 0 -12 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 11.6500 execute positioned 10 0 -12 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 11.7000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 11.7000 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 11.9000 execute positioned 10 0 -14 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 11.9000 execute positioned 10 0 -14 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 11.9000 execute positioned 10 0 -14 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 11.9000 execute positioned 10 0 -14 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 11.9000 execute positioned 10.5 65 -14.0 run kill @e[type=!minecraft:player,distance=..16]
+shake 12.0819 0.13 1.30
+cmd 12.1500 execute positioned 10 0 -17 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 12.1500 execute positioned 10 0 -17 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 12.4000 execute positioned 10 0 -21 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 12.4000 execute positioned 10 0 -21 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 12.4000 execute positioned 10 0 -21 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 12.4000 execute positioned 10 0 -21 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 12.4000 execute positioned 10.5 65 -20.0 run kill @e[type=!minecraft:player,distance=..16]
+cmd 12.4000 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 12.4000 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 12.6500 execute positioned 10 0 -24 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 12.6500 execute positioned 10 0 -24 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 12.9000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 12.9000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 12.9000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 12.9000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 12.9000 execute positioned 10.5 65 -27.0 run kill @e[type=!minecraft:player,distance=..16]
+cmd 13.0221 execute positioned 10 0 -17 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep1 block @a ~ ~ ~ 6 1 0.50
+shake 13.0819 0.13 1.30
+cmd 13.1000 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 13.1000 execute positioned 10 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 13.1500 execute positioned 10 0 -31 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 13.1500 execute positioned 10 0 -31 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 13.4000 execute positioned 10 0 -35 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 13.4000 execute positioned 10 0 -35 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 13.4000 execute positioned 10 0 -35 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 13.4000 execute positioned 10 0 -35 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 13.4000 execute positioned 10.5 65 -34.5 run kill @e[type=!minecraft:player,distance=..16]
+cmd 13.6500 execute positioned 10 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 13.6500 execute positioned 10 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 13.8000 execute positioned 10 0 -18 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 13.8000 execute positioned 10 0 -18 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 13.9000 execute positioned 10 0 -43 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 13.9000 execute positioned 10 0 -43 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 13.9000 execute positioned 10 0 -43 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 13.9000 execute positioned 10 0 -43 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 13.9000 execute positioned 10.5 65 -42.6 run kill @e[type=!minecraft:player,distance=..16]
+shake 14.0819 0.13 1.30
+sound 14.1000 orbital:mothership.beam2 1.000 1.00 -
+cmd 14.1500 execute positioned 10 0 -47 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 14.1500 execute positioned 10 0 -47 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 14.4000 execute positioned 10 0 -51 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 14.4000 execute positioned 10 0 -51 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 14.4000 execute positioned 10 0 -51 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 14.4000 execute positioned 10 0 -51 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 14.4000 execute positioned 10.5 65 -50.8 run kill @e[type=!minecraft:player,distance=..16]
+cmd 14.4276 execute positioned 10 0 -36 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep2 block @a ~ ~ ~ 6 1 0.50
+cmd 14.5000 execute positioned 10 0 -34 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 14.5000 execute positioned 10 0 -34 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 14.6500 execute positioned 10 0 -55 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 14.6500 execute positioned 10 0 -55 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 14.9000 execute positioned 10 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 14.9000 execute positioned 10 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 14.9000 execute positioned 10 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 14.9000 execute positioned 10 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 14.9000 execute positioned 10.5 65 -59.1 run kill @e[type=!minecraft:player,distance=..16]
+shake 15.0819 0.13 1.30
+cmd 15.1500 execute positioned 10 0 -64 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 15.1500 execute positioned 10 0 -64 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 15.2000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 15.2000 execute positioned 10 0 -27 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 15.4000 execute positioned 10 0 -68 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 15.4000 execute positioned 10 0 -68 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 15.4000 execute positioned 10 0 -68 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 15.4000 execute positioned 10 0 -68 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 15.4000 execute positioned 10.5 65 -67.3 run kill @e[type=!minecraft:player,distance=..16]
+cmd 15.6500 execute positioned 10 0 -72 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 15.6500 execute positioned 10 0 -72 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 15.8423 execute positioned 10 0 -58 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep1 block @a ~ ~ ~ 6 1 0.50
+cmd 15.9000 execute positioned 10 0 -61 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 15.9000 execute positioned 10 0 -61 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 15.9000 execute positioned 10 0 -76 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 15.9000 execute positioned 10 0 -76 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 15.9000 execute positioned 10 0 -76 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 15.9000 execute positioned 10 0 -76 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 15.9000 execute positioned 10.5 65 -75.1 run kill @e[type=!minecraft:player,distance=..16]
+shake 16.0819 0.13 1.30
+cmd 16.1500 execute positioned 10 0 -79 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 16.1500 execute positioned 10 0 -79 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 16.4000 execute positioned 10 0 -83 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 16.4000 execute positioned 10 0 -83 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 16.4000 execute positioned 10 0 -83 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 16.4000 execute positioned 10 0 -83 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 16.4000 execute positioned 10.5 65 -82.3 run kill @e[type=!minecraft:player,distance=..16]
+sound 16.4819 orbital:mothership.rumble 0.800 1.00 -
+cmd 16.6000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 16.6000 execute positioned 10 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 16.6500 execute positioned 10 0 -86 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 16.6500 execute positioned 10 0 -86 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 16.9000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 16.9000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 16.9000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 16.9000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 16.9000 execute positioned 10.5 65 -88.7 run kill @e[type=!minecraft:player,distance=..16]
+shake 17.0819 0.13 1.30
+cmd 17.1500 execute positioned 10 0 -92 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 17.1500 execute positioned 10 0 -92 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 17.2543 execute positioned 10 0 -79 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep2 block @a ~ ~ ~ 6 1 0.50
+cmd 17.3000 execute positioned 10 0 -49 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 17.3000 execute positioned 10 0 -49 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 17.4000 execute positioned 10 0 -95 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 17.4000 execute positioned 10 0 -95 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 17.4000 execute positioned 10 0 -95 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 17.4000 execute positioned 10 0 -95 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 17.4000 execute positioned 10.5 65 -94.1 run kill @e[type=!minecraft:player,distance=..16]
+cmd 17.6500 execute positioned 10 0 -97 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 17.6500 execute positioned 10 0 -97 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 17.9000 execute positioned 10 0 -99 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 17.9000 execute positioned 10 0 -99 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 17.9000 execute positioned 10 0 -99 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 17.9000 execute positioned 10 0 -99 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 17.9000 execute positioned 10.5 65 -98.4 run kill @e[type=!minecraft:player,distance=..16]
+cmd 18.0000 execute positioned 10 0 -48 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 18.0000 execute positioned 10 0 -48 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+shake 18.0819 0.13 1.30
+cmd 18.1500 execute positioned 10 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 18.1500 execute positioned 10 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 18.4000 execute positioned 10 0 -102 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 18.4000 execute positioned 10 0 -102 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 18.4000 execute positioned 10 0 -102 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 18.4000 execute positioned 10 0 -102 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 18.4000 execute positioned 10.5 65 -101.2 run kill @e[type=!minecraft:player,distance=..16]
+cmd 18.6500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 18.6500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 18.6519 execute positioned 10 0 -96 positioned over motion_blocking_no_leaves run playsound orbital:mothership.sweep1 block @a ~ ~ ~ 6 1 0.50
+cmd 18.7000 execute positioned 10 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 18.7000 execute positioned 10 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 18.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 18.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 18.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 18.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 18.9000 execute positioned 10.5 65 -102.5 run kill @e[type=!minecraft:player,distance=..16]
+shake 19.0819 0.13 1.30
+cmd 19.1500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 19.1500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 19.4000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 19.4000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 19.4000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 19.4000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 19.4000 execute positioned 10.5 65 -102.5 run kill @e[type=!minecraft:player,distance=..16]
+cmd 19.4000 execute positioned 10 0 -97 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 19.4000 execute positioned 10 0 -97 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 19.6500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 19.6500 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 19.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:lava ~ ~1 ~ 2 1 2 0 14 force
+cmd 19.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:flame ~ ~0.5 ~ 2.5 0.6 2.5 0.12 30 force
+cmd 19.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:explosion ~ ~1 ~ 2 1 2 0 3 force
+cmd 19.9000 execute positioned 10 0 -103 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~ ~2 ~ 2.5 2 2.5 0.06 24 force
+cmd 19.9000 execute positioned 10.5 65 -102.5 run kill @e[type=!minecraft:player,distance=..16]
+shake 20.0819 0.13 1.30
+cmd 20.1000 execute positioned 10 0 -67 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 20.1000 execute positioned 10 0 -67 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 20.8000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 20.8000 execute positioned 10 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+sound 21.1735 orbital:mothership.cutoff 0.900 1.00 -
+shake 21.1735 0.45 2.00
+cmd 21.5000 execute positioned 10 0 -33 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 21.5000 execute positioned 10 0 -33 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+sound 22.2000 orbital:mothership.depart 1.000 1.00 -
+cmd 22.2000 execute positioned 10 0 -41 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 22.2000 execute positioned 10 0 -41 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 22.9000 execute positioned 10 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 22.9000 execute positioned 10 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+shake 23.0000 0.55 2.00
+cmd 23.6000 execute positioned 10 0 -94 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 23.6000 execute positioned 10 0 -94 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 24.3000 execute positioned 10 0 -66 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 24.3000 execute positioned 10 0 -66 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+sound 24.5067 orbital:mothership.boom 0.800 1.00 -
+shake 24.5067 0.60 3.00
+cmd 25.0000 execute positioned 10 0 -87 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 25.0000 execute positioned 10 0 -87 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 25.7000 execute positioned 10 0 -31 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 25.7000 execute positioned 10 0 -31 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 26.4000 execute positioned 10 0 -57 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 26.4000 execute positioned 10 0 -57 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 27.1000 execute positioned 10 0 -92 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 27.1000 execute positioned 10 0 -92 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 27.8000 execute positioned 10 0 -49 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 27.8000 execute positioned 10 0 -49 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 28.5000 execute positioned 10 0 -9 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 28.5000 execute positioned 10 0 -9 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 29.2000 execute positioned 10 0 -74 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 29.2000 execute positioned 10 0 -74 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 29.9000 execute positioned 10 0 -93 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 29.9000 execute positioned 10 0 -93 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 30.6000 execute positioned 10 0 -82 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 30.6000 execute positioned 10 0 -82 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 31.3000 execute positioned 10 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 31.3000 execute positioned 10 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force
+cmd 32.0000 execute positioned 10 0 -40 positioned over motion_blocking_no_leaves run particle minecraft:campfire_cosy_smoke ~ ~0.5 ~ 3 0.5 3 0.03 14 force
+cmd 32.0000 execute positioned 10 0 -40 positioned over motion_blocking_no_leaves run particle minecraft:cloud ~ ~1 ~ 3 1 3 0.04 18 force

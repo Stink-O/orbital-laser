@@ -1,0 +1,63 @@
+// Append this to mod/src/strike/payload.rs of the Rust mod (main, 0.5.16) to write the plan's events as text for tools/PlCheck.java:
+//   JP_OUT=DIR/plan.txt cargo test --release jp_dump -- --ignored
+#[cfg(test)]
+mod jp_dump {
+    use super::*;
+    use crate::strike::plan;
+
+    fn g(x: i32, z: i32) -> Option<i32> {
+        if (x * 3 + z).rem_euclid(97) == 0 { None } else { Some(60 + (x * 7 + z * 13).rem_euclid(11)) }
+    }
+    fn fnv(w: &[u32]) -> u64 {
+        let mut h = 0xcbf29ce484222325u64;
+        for x in w {
+            h = (h ^ u64::from(*x)).wrapping_mul(0x100000001b3);
+        }
+        h
+    }
+    fn dump(evs: Vec<(f32, Act)>, out: &mut String) {
+        use std::fmt::Write;
+        for (t, a) in evs {
+            match a {
+                Act::Cmd(c) => writeln!(out, "{t:.3} cmd {c}").unwrap(),
+                Act::Sound { event, at, volume, pitch } => writeln!(out, "{t:.3} sound {event} {at:?} {volume:.3} {pitch:.3}").unwrap(),
+                Act::Shake { strength, seconds } => writeln!(out, "{t:.3} shake {strength:.3} {seconds:.3}").unwrap(),
+                Act::Table(w) => writeln!(out, "{t:.3} table {} {:x}", w.len(), fnv(&w)).unwrap(),
+                Act::Words { index, words } => writeln!(out, "{t:.3} words {index} {} {:x}", words.len(), fnv(&words)).unwrap(),
+                Act::Survey { tag, columns } => {
+                    crate::ground::test_answer(tag, &columns);
+                    writeln!(out, "{t:.3} survey {} {:x}", columns.len(), fnv(&columns.iter().flat_map(|c| [c.0 as u32, c.1 as u32]).collect::<Vec<_>>())).unwrap()
+                }
+                Act::Later(job) | Act::Soon(job) | Act::Cleanup(job) => {
+                    writeln!(out, "{t:.3} stage").unwrap();
+                    dump(job(), out)
+                }
+                _ => {}
+            }
+        }
+    }
+    /// `JP_OUT=path cargo test --release jp_dump -- --ignored`
+    #[test]
+    #[ignore]
+    fn jp_dump() {
+        let mut out = String::new();
+        let target = Target { block: [10, 64, -3], point: [10.5, 65.0, -2.5] };
+        for (i, (me, alt, seed)) in [
+            ([10.5, 66.0, 450.0], false, 37.0f32),
+            ([10.5, 66.0, 450.0], true, 37.0),
+            ([12.0, 70.0, 20.0], false, 411.0),
+            ([-600.0, 90.0, 300.0], false, 5.0),
+            ([10.5, 66.0, 1200.0], true, 777.0),
+            ([10.5, 66.0, 2500.0], false, 123.0),
+        ]
+        .iter()
+        .enumerate()
+        {
+            crate::ground::set_test(Some(g));
+            out += &format!("== case {i}\n");
+            let t = Target { block: target.block, point: target.point };
+            dump(plan(&crate::lasers::PAYLOAD, &t, false, "minecraft:overworld", *seed, *me, usize::from(*alt)), &mut out);
+        }
+        std::fs::write(std::env::var("JP_OUT").unwrap(), out).unwrap();
+    }
+}

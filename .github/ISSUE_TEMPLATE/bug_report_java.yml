@@ -1,0 +1,50 @@
+name: Bug report (Java, Fabric or NeoForge)
+description: "For the Java version: something broke, didn't start, or a strike looks or sounds wrong"
+labels: [bug]
+body:
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Fabric or NeoForge?
+      options:
+        - Fabric
+        - NeoForge
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Orbital Laser version
+      placeholder: 0.6.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your PC
+      description: Operating system, graphics card and memory
+      placeholder: Windows 11, RTX 3060, 16 GB
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which laser it was, whether terrain damage was on, and what you saw or heard.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods and shader packs
+      description: A list or a screenshot of your mods folder is fine.
+  - type: textarea
+    id: log
+    attributes:
+      label: Game log
+      description: Drag `latest.log` in here, from the `logs` folder of your game folder. If the game crashed, add the newest file in `crash-reports` too.
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or clip
+      description: Of the moment it goes wrong, if you can.

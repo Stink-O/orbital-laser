@@ -1,0 +1,112 @@
+// The loader-independent code: built against the plain game (Fabric Loom gives it the game's classes; no loader, no Fabric API),
+// so nothing here can use a loader by mistake. Each loader's project compiles these sources into its own jar. The unit tests and
+// the parity dumps (tools/parity) run here, from the java/ folder as before the split.
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base {
+	archivesName = "orbital-laser-common"
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	// (for building only: orbital.accesswidener says why)
+	accessWidenerPath = file("orbital.accesswidener")
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// the mixins' annotations (each loader brings Mixin itself)
+	compileOnly("net.fabricmc:sponge-mixin:${project.mixin_version}") { transitive = false }
+	// Distant Horizons' API and Sodium (compile only: the port works with or without them; the same classes on every loader)
+	compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
+	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+
+	testImplementation platform("org.junit:junit-bom:5.11.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// (nothing to ship from here: the loaders' jars carry these classes and assets)
+tasks.named("jar") { enabled = false }
+tasks.matching { it.name == "sourcesJar" }.configureEach { enabled = false }
+// (nor anything to run: Loom gives this project a client and a server too, which can't start without a loader, and
+// `./gradlew runClient` or `runServer` from java/ runs every project's: the Fabric game started, then the build failed on
+// this one's "ClassNotFoundException: ...KnotServer". Only fabric/ and neoforge/ start the game.)
+tasks.matching { it.name in ["runClient", "runServer"] }.configureEach { enabled = false }
+loom.runs.configureEach { ideConfigGenerated = false }
+
+// No loader's names here: the common code reaches its loader only through dev.orbital.platform (Services).
+tasks.register("checkNoLoader") {
+	group = "verification"
+	description = "Fails if the common sources name a loader's API (net.fabricmc or net.neoforged)."
+	def roots = [file("src/main/java"), file("src/client/java")]
+	inputs.files(roots.collect { fileTree(it) })
+	doLast {
+		def bad = []
+		roots.each { r ->
+			r.eachFileRecurse { f ->
+				if (f.name.endsWith(".java") && (f.text.contains("net.fabricmc.") || f.text.contains("net.neoforged."))) {
+					bad << r.toPath().relativize(f.toPath()).toString()
+				}
+			}
+		}
+		if (!bad.isEmpty()) {
+			throw new GradleException("common names a loader's API (use dev.orbital.platform): " + bad.join(", "))
+		}
+	}
+}
+tasks.named("check") { dependsOn "checkNoLoader" }
+
+// `./gradlew test` runs the quick unit tests; the parity dump of any laser (tools/parity/compare.py) is tagged `parity`, left out
+// of it, and run by `./gradlew parityDump` (it writes build/parity/java-LASER*.txt, in the java/ folder's build/).
+test {
+	workingDir = rootProject.projectDir
+	maxHeapSize = "2g"
+	useJUnitPlatform {
+		excludeTags "parity"
+	}
+}
+
+tasks.register("parityDump", Test) {
+	group = "verification"
+	description = "Plays a Java laser's plan (-Plaser=, default the Payload) over the synthetic land and writes the parity dump (see tools/parity)."
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	workingDir = rootProject.projectDir
+	useJUnitPlatform {
+		includeTags "parity"
+	}
+	// -Plaser=nuke -Pscenarios=near,1,0,300:far,1,0,2000 -Pland=land-big.txt.gz (tools/parity/compare.py passes them)
+	maxHeapSize = "3g"
+	jvmArgs "-XX:+ExitOnOutOfMemoryError", "-XX:MaxDirectMemorySize=512m", "-XX:MaxMetaspaceSize=512m"
+	systemProperty "parity.land", rootProject.file("tools/parity/" + (project.findProperty("land") ?: "land.txt.gz")).absolutePath
+	systemProperty "parity.laser", project.findProperty("laser") ?: "payload"
+	systemProperty "parity.scenarios", project.findProperty("scenarios") ?: ""
+	systemProperty "parity.out", rootProject.layout.projectDirectory.dir("build/parity").asFile.absolutePath
+	// (-Pfluidcols=off: the land read and the craters' lava as the Rust has them, for parity: dev.orbital.land.Land.FLUID_COLS)
+	if (project.hasProperty("fluidcols")) {
+		systemProperty "orbital.land.fluidcols", project.property("fluidcols")
+	}
+	outputs.upToDateWhen { false }
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = "full"
+	}
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// [safety net] the client unit tests and the Mesa GL 4.1 link check, in `check` (safety-net.gradle; docs/round-2026-12-04-audit/compat.md)
+apply from: "safety-net.gradle"

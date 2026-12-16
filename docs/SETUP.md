@@ -1,6 +1,6 @@
 # Setting up Orbital Laser
 
-The [README](../README.md) has the short version. This page has every step and option for both versions.
+The [Horizon README](../HORIZON.md) has the short version. This page has every step and option for both versions.
 
 **Contents:** [Two ways to play](#two-ways-to-play) · [Native version](#native-version-regular-horizon) ·
 [Fork version](#fork-version) · [Set it up with an AI agent](#set-it-up-with-an-ai-agent)
@@ -232,5 +232,5 @@ The same four steps, if you'd rather do them yourself or the setup can't.
 ## Set it up with an AI agent
 
 If you use a coding agent (Claude Code, Codex, Cursor and the like), it can do the whole setup on your computer: paste
-it the message in the [README](../README.md#set-it-up-with-an-ai-agent).
+it the message in the [Horizon README](../HORIZON.md#set-it-up-with-an-ai-agent).
 

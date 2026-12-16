@@ -10,6 +10,9 @@ any size is welcome: a bug report, a test on your PC, a fix, or taking over a wh
   taking one, so two people don't do the same work.
 - **Pull requests:** welcome, including small ones and drafts.
 
+The Java version (Fabric and NeoForge) is in `java/`, with its own notes in [java/AGENTS.md](java/AGENTS.md). The rest of
+this page is about the Horizon version.
+
 ## What needs doing most
 
 - **Getting the mod capabilities into Horizon.** The mod runs on a fork that adds `input`, `ui`, `render` and `world`

@@ -1,0 +1,388 @@
+read 0.0000 n=511 depth=48+0 hash=ed4c27401140a4f1
+sound 0.0000 orbital:skybreak.tear 0.684 1.00 -
+sound 0.0000 orbital:skybreak.tear_far 0.198 1.00 -
+sound 0.0000 orbital:skybreak.rise 0.874 1.00 -
+cmd 0.0000 forceload add -96 -352 31 -337
+cmd 0.0000 forceload add -128 -336 191 -321
+cmd 0.0000 forceload add -224 -320 223 -305
+cmd 0.0000 forceload add -256 -304 239 -289
+cmd 0.0000 forceload add -272 -288 255 -273
+cmd 0.0000 forceload add -288 -272 271 -257
+cmd 0.0000 forceload add -288 -256 287 -241
+cmd 0.0000 forceload add -304 -240 287 -225
+cmd 0.0000 forceload add -304 -224 287 -209
+cmd 0.0000 forceload add -304 -208 287 -193
+cmd 0.0000 forceload add -320 -192 287 -177
+cmd 0.0000 forceload add -320 -176 287 -161
+cmd 0.0000 forceload add -320 -160 287 -145
+cmd 0.0000 forceload add -304 -144 287 -129
+cmd 0.0000 forceload add -304 -128 287 -113
+cmd 0.0000 forceload add -304 -112 271 -97
+cmd 0.0000 forceload add -288 -96 271 -81
+cmd 0.0000 forceload add -288 -80 287 -65
+cmd 0.0000 forceload add -272 -64 319 -49
+cmd 0.0000 forceload add -256 -48 319 -33
+cmd 0.0000 forceload add -240 -32 335 -17
+cmd 0.0000 forceload add -240 -16 351 -1
+cmd 0.0000 forceload add -240 0 351 15
+cmd 0.0000 forceload add -256 16 351 31
+cmd 0.0000 forceload add -256 32 351 47
+cmd 0.0000 forceload add -272 48 351 63
+cmd 0.0000 forceload add -272 64 351 79
+cmd 0.0000 forceload add -272 80 351 95
+cmd 0.0000 forceload add -272 96 351 111
+cmd 0.0000 forceload add -272 112 351 127
+cmd 0.0000 forceload add -272 128 335 143
+cmd 0.0000 forceload add -272 144 335 159
+cmd 0.0000 forceload add -256 160 319 175
+cmd 0.0000 forceload add -256 176 303 191
+cmd 0.0000 forceload add -240 192 271 207
+cmd 0.0000 forceload add -224 208 143 223
+cmd 0.0000 forceload add 160 208 223 223
+cmd 0.0000 forceload add -208 224 127 239
+cmd 0.0000 forceload add -176 240 -49 255
+cmd 0.0000 forceload add -16 240 95 255
+job 0.0500
+words 0.0500 index=12320 n=32 hash=8902552a4cc62e40
+job 0.0500
+table 0.0500 n=3112 hash=eaf597b10ff14bc0
+words 0.0500 index=24576 n=16 hash=0480cc96126c8829
+job 0.0600
+words 0.0600 index=24592 n=5174 hash=339f50f21c90bfab
+job 0.0700
+words 0.0700 index=65536 n=95133 hash=03d37538419b23cb
+shake 0.0800 0.02 0.12
+cmd 0.0800 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 65.2 -2.5 5.6 0.2 5.6 0.05 40 force
+job 0.1000
+job 0.1000
+survey 0.1000 n=2304 depth=- hash=ca8e89d3556860a5
+words 0.1000 index=12288 n=9856 hash=27e393856264a99b
+job 0.1200
+survey 0.1200 n=49 depth=- hash=25d779e945a60f7b
+job 0.1500
+survey 0.1500 n=575 depth=- hash=fdf2c6c9eb27cc31
+survey 0.1500 n=384 depth=- hash=058fc91abf39dedf
+survey 0.1500 n=387 depth=- hash=ecdb5118dffd4bd7
+survey 0.1500 n=330 depth=- hash=da05b46c8b82d934
+survey 0.1500 n=454 depth=- hash=3cf9238619d481b9
+survey 0.1500 n=427 depth=- hash=1a0a932973c09530
+survey 0.1500 n=248 depth=- hash=5cdf4296256ec9f7
+shake 0.1600 0.03 0.12
+cmd 0.2000 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 65.2 -2.5 5.6 0.2 5.6 0.05 40 force
+job 0.2000
+words 0.2000 index=2192 n=40 hash=6056f48377eb6669
+shake 0.2400 0.04 0.12
+job 0.2500
+words 0.2500 index=2232 n=40 hash=b0d8199acaa191cb
+job 0.3000
+words 0.3000 index=2272 n=40 hash=876dabbd18613906
+shake 0.3200 0.05 0.12
+cmd 0.3200 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 65.2 -2.5 5.6 0.2 5.6 0.05 40 force
+job 0.3500
+words 0.3500 index=2312 n=40 hash=af6009b18b55634c
+shake 0.4000 0.06 0.12
+job 0.4000
+words 0.4000 index=3112 n=2304 hash=a36466d9ef66ff35
+job 0.4000
+words 0.4000 index=2352 n=40 hash=7f57faf1b9833100
+cmd 0.4400 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 65.2 -2.5 5.6 0.2 5.6 0.05 40 force
+job 0.4500
+words 0.4500 index=2392 n=40 hash=32b75eec544ddc3b
+shake 0.4800 0.07 0.12
+job 0.5000
+data 0.5000 index=24581 bits=3f800000
+words 0.5000 index=29766 n=7202 hash=a81e38f30bb0a52e
+job 0.5000
+words 0.5000 index=2432 n=40 hash=e2d73e8f5ce0126e
+shake 0.6000 0.15 0.40
+cmd 0.6000 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 65.5 -2.5 7.0 1.0 7.0 0.3 300 force
+cmd 0.6500 particle minecraft:poof 10.5 65.4 -2.5 8.0 0.4 8.0 0.08 80 force
+sound 3.9000 orbital:skybreak.sink 1.000 1.00 -
+shake 5.3000 0.12 0.20
+sound 5.3500 orbital:skybreak.ripple 1.000 1.00 -
+sound 5.4000 orbital:skybreak.pressure 1.000 1.00 -
+shake 7.5500 0.08 0.25
+shake 7.9500 0.10 0.25
+shake 8.3000 0.10 0.25
+shake 8.8000 0.14 0.25
+shake 8.9000 0.18 0.25
+sound 8.9800 orbital:skybreak.crack 1.000 1.00 -
+shake 9.0000 0.50 0.18
+shake 9.0200 0.62 0.30
+shake 9.1200 0.33 0.12
+shake 9.2300 0.28 0.12
+sound 9.3000 orbital:skybreak.withdraw 1.000 1.00 -
+shake 9.3400 0.24 0.12
+shake 9.4500 0.19 0.12
+sound 9.4800 orbital:skybreak.collapse 1.000 1.00 -
+shake 9.5600 0.14 0.12
+sound 9.6000 orbital:skybreak.strain 1.000 1.00 -
+shake 9.6700 0.10 0.12
+sound 12.0000 orbital:skybreak.gaze 1.000 1.00 -
+sound 15.7363 orbital:skybreak.release 1.000 1.05 -
+sound 17.0716 orbital:skybreak.release2 1.000 0.92 -
+sound 17.4753 orbital:skybreak.fall 0.776 0.99 -
+sound 18.2500 orbital:skybreak.void 1.000 1.00 -
+sound 18.7524 orbital:skybreak.release 1.000 0.97 -
+sound 19.1500 orbital:skybreak.fall 0.776 0.99 -
+shake 19.6000 0.32 0.50
+sound 19.9517 orbital:skybreak.release2 1.000 1.05 -
+sound 20.7113 orbital:skybreak.fall 0.776 1.05 -
+sound 21.5585 orbital:skybreak.release 1.000 1.05 -
+sound 21.8904 orbital:skybreak.fall 0.808 0.99 -
+cmd 22.1753 particle minecraft:explosion_emitter -33.0 66.2 -194.1 8 3 8 0 5 force
+cmd 22.2253 particle minecraft:block{block_state:"minecraft:packed_ice"} -33.0 69.2 -194.1 16 6 16 0.8 300 force
+cmd 22.2753 particle minecraft:block{block_state:"minecraft:dirt"} -33.0 67.2 -194.1 18 5 18 0.8 300 force
+sound 22.3445 orbital:skybreak.ground 0.645 1.00 -
+sound 22.8849 orbital:skybreak.release2 1.000 1.03 -
+sound 23.5015 orbital:skybreak.impact 0.871 0.99 -
+sound 23.5015 orbital:skybreak.impact_far 0.129 1.05 -
+shake 23.5215 0.52 0.70
+shake 23.6215 0.41 0.14
+shake 23.7215 0.36 0.14
+sound 23.7414 orbital:skybreak.fall 0.830 0.99 -
+shake 23.8215 0.31 0.14
+cmd 23.8500 particle minecraft:explosion_emitter 133.5 66.9 -179.3 8 3 8 0 5 force
+sound 23.8515 orbital:skybreak.slam 0.554 1.05 -
+shake 23.8615 0.44 0.35
+cmd 23.9000 particle minecraft:block{block_state:"minecraft:packed_ice"} 133.5 69.9 -179.3 16 6 16 0.8 300 force
+shake 23.9215 0.26 0.14
+cmd 23.9500 particle minecraft:block{block_state:"minecraft:dirt"} 133.5 67.9 -179.3 18 5 18 0.8 300 force
+sound 24.0186 orbital:skybreak.ground 0.645 1.00 -
+shake 24.0215 0.21 0.14
+shake 24.1215 0.23 0.12
+shake 24.2415 0.21 0.12
+sound 24.3131 orbital:skybreak.release 1.000 0.98 -
+shake 24.3615 0.19 0.12
+shake 24.4815 0.17 0.12
+shake 24.6015 0.15 0.12
+shake 24.7215 0.13 0.12
+shake 24.8415 0.11 0.12
+sound 24.8685 orbital:skybreak.fall 0.856 1.02 -
+shake 24.9615 0.09 0.12
+shake 25.0815 0.07 0.12
+sound 25.1728 orbital:skybreak.impact2 0.873 0.87 -
+sound 25.1728 orbital:skybreak.impact_far 0.127 0.92 -
+shake 25.1928 0.52 0.70
+shake 25.2015 0.05 0.12
+shake 25.2928 0.41 0.14
+shake 25.3928 0.36 0.14
+cmd 25.4113 particle minecraft:explosion_emitter -152.6 65.9 -166.7 8 3 8 0 5 force
+cmd 25.4613 particle minecraft:block{block_state:"minecraft:packed_ice"} -152.6 68.9 -166.7 16 6 16 0.8 300 force
+shake 25.4928 0.31 0.14
+cmd 25.5113 particle minecraft:block{block_state:"minecraft:dirt"} -152.6 66.9 -166.7 18 5 18 0.8 300 force
+sound 25.5228 orbital:skybreak.slam 0.554 0.92 -
+shake 25.5328 0.44 0.35
+sound 25.5795 orbital:skybreak.ground 0.645 1.00 -
+shake 25.5928 0.26 0.14
+shake 25.6928 0.21 0.14
+shake 25.7928 0.23 0.12
+shake 25.9128 0.21 0.12
+shake 26.0328 0.19 0.12
+sound 26.0485 orbital:skybreak.fall 0.868 1.04 -
+shake 26.1528 0.17 0.12
+shake 26.2728 0.15 0.12
+shake 26.3928 0.13 0.12
+shake 26.5128 0.11 0.12
+cmd 26.5904 particle minecraft:explosion_emitter -88.7 65.8 -57.7 8 3 8 0 5 force
+shake 26.6328 0.09 0.12
+cmd 26.6404 particle minecraft:block{block_state:"minecraft:packed_ice"} -88.7 68.8 -57.7 16 6 16 0.8 300 force
+sound 26.6869 orbital:skybreak.ground 0.611 1.00 -
+cmd 26.6904 particle minecraft:block{block_state:"minecraft:dirt"} -88.7 66.8 -57.7 18 5 18 0.8 300 force
+sound 26.7326 orbital:skybreak.impact3 0.874 0.92 -
+sound 26.7326 orbital:skybreak.impact_far 0.126 0.97 -
+shake 26.7526 0.52 0.70
+shake 26.7528 0.07 0.12
+shake 26.8526 0.41 0.14
+shake 26.8728 0.05 0.12
+shake 26.9526 0.36 0.14
+shake 27.0526 0.31 0.14
+sound 27.0826 orbital:skybreak.slam 0.555 0.97 -
+shake 27.0926 0.44 0.35
+shake 27.1526 0.26 0.14
+shake 27.2526 0.21 0.14
+shake 27.3526 0.23 0.12
+shake 27.4726 0.21 0.12
+sound 27.5526 orbital:skybreak.impact 0.997 1.02 -
+sound 27.5526 orbital:skybreak.impact_far 0.003 1.05 -
+shake 27.5726 0.62 0.70
+shake 27.5926 0.19 0.12
+shake 27.6726 0.49 0.14
+shake 27.7126 0.17 0.12
+shake 27.7726 0.43 0.14
+shake 27.8326 0.15 0.12
+shake 27.8726 0.37 0.14
+sound 27.9026 orbital:skybreak.slam 0.599 1.05 -
+shake 27.9126 0.53 0.35
+shake 27.9526 0.13 0.12
+shake 27.9726 0.31 0.14
+shake 28.0726 0.11 0.12
+shake 28.0726 0.25 0.14
+shake 28.1726 0.28 0.12
+shake 28.1926 0.09 0.12
+shake 28.2926 0.25 0.12
+shake 28.3126 0.07 0.12
+shake 28.4126 0.23 0.12
+shake 28.4326 0.05 0.12
+cmd 28.4414 particle minecraft:explosion_emitter 195.6 65.7 58.0 8 3 8 0 5 force
+cmd 28.4914 particle minecraft:block{block_state:"minecraft:packed_ice"} 195.6 68.7 58.0 16 6 16 0.8 300 force
+sound 28.4991 orbital:skybreak.ground 0.470 1.00 -
+shake 28.5326 0.20 0.12
+cmd 28.5414 particle minecraft:block{block_state:"minecraft:dirt"} 195.6 66.7 58.0 18 5 18 0.8 300 force
+shake 28.6526 0.18 0.12
+shake 28.7726 0.15 0.12
+shake 28.8926 0.13 0.12
+shake 29.0126 0.11 0.12
+shake 29.1326 0.08 0.12
+sound 29.2097 orbital:skybreak.impact2 1.000 1.00 -
+shake 29.2297 0.69 0.70
+shake 29.2526 0.06 0.12
+shake 29.3297 0.55 0.14
+shake 29.4297 0.48 0.14
+shake 29.5297 0.41 0.14
+sound 29.5597 orbital:skybreak.slam 0.600 1.05 -
+cmd 29.5685 particle minecraft:explosion_emitter -112.0 65.7 98.9 8 3 8 0 5 force
+shake 29.5697 0.59 0.35
+sound 29.5859 orbital:skybreak.ground 0.328 1.00 -
+cmd 29.6185 particle minecraft:block{block_state:"minecraft:packed_ice"} -112.0 68.7 98.9 16 6 16 0.8 300 force
+shake 29.6297 0.35 0.14
+cmd 29.6685 particle minecraft:block{block_state:"minecraft:dirt"} -112.0 66.7 98.9 18 5 18 0.8 300 force
+shake 29.7297 0.28 0.14
+shake 29.8297 0.31 0.12
+shake 29.9497 0.28 0.12
+shake 30.0697 0.26 0.12
+sound 30.1352 orbital:skybreak.impact3 1.000 0.98 -
+shake 30.1552 0.79 0.70
+shake 30.1897 0.23 0.12
+shake 30.2552 0.63 0.14
+shake 30.3097 0.20 0.12
+shake 30.3552 0.55 0.14
+shake 30.4297 0.17 0.12
+shake 30.4552 0.47 0.14
+sound 30.4852 orbital:skybreak.slam 0.600 1.03 -
+shake 30.4952 0.67 0.35
+shake 30.5497 0.15 0.12
+shake 30.5552 0.39 0.14
+shake 30.6552 0.31 0.14
+shake 30.6697 0.12 0.12
+cmd 30.7485 particle minecraft:explosion_emitter 40.4 65.0 94.7 8 3 8 0 5 force
+sound 30.7495 orbital:skybreak.ground 0.272 1.00 -
+shake 30.7552 0.35 0.12
+shake 30.7897 0.09 0.12
+cmd 30.7985 particle minecraft:block{block_state:"minecraft:packed_ice"} 40.4 68.0 94.7 16 6 16 0.8 300 force
+cmd 30.8485 particle minecraft:block{block_state:"minecraft:dirt"} 40.4 66.0 94.7 18 5 18 0.8 300 force
+shake 30.8752 0.32 0.12
+shake 30.9097 0.06 0.12
+shake 30.9952 0.29 0.12
+sound 31.1000 orbital:skybreak.flare 1.000 1.00 -
+shake 31.1152 0.26 0.12
+sound 31.2336 orbital:skybreak.impact 1.000 0.96 -
+shake 31.2352 0.23 0.12
+shake 31.2536 0.83 0.70
+shake 31.3536 0.67 0.14
+shake 31.3552 0.20 0.12
+shake 31.4536 0.58 0.14
+shake 31.4752 0.17 0.12
+shake 31.5536 0.50 0.14
+sound 31.5836 orbital:skybreak.slam 0.600 0.98 -
+shake 31.5936 0.71 0.35
+shake 31.5952 0.13 0.12
+shake 31.6536 0.42 0.14
+shake 31.7152 0.10 0.12
+shake 31.7536 0.33 0.14
+shake 31.8352 0.07 0.12
+shake 31.8536 0.38 0.12
+shake 31.9736 0.34 0.12
+shake 32.0936 0.31 0.12
+shake 32.2136 0.28 0.12
+shake 32.3336 0.24 0.12
+shake 32.4536 0.21 0.12
+shake 32.5736 0.18 0.12
+sound 32.6485 orbital:skybreak.rumble 1.000 1.00 -
+shake 32.6936 0.14 0.12
+shake 32.8136 0.11 0.12
+shake 32.9336 0.08 0.12
+shake 35.1300 0.34 0.90
+sound 36.8819 orbital:skybreak.descend 1.000 1.00 -
+cmd 37.5500 particle minecraft:explosion_emitter 10.5 68.0 -2.5 30 4 30 0 14 force
+cmd 37.6000 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 69.0 -2.5 45 8 45 1.0 700 force
+cmd 37.6500 particle minecraft:block{block_state:"minecraft:obsidian"} 10.5 68.0 -2.5 26 5 26 0.8 320 force
+sound 37.6564 orbital:payload.ground_alt 0.465 1.00 -
+shake 37.6764 0.55 0.30
+shake 37.8264 0.50 3.20
+sound 38.2319 orbital:payload.rush 1.000 1.00 -
+shake 38.2945 1.00 0.80
+shake 38.3445 0.45 3.50
+sound 38.3619 orbital:payload.blast_alt 1.000 1.00 -
+shake 38.3945 1.00 0.14
+shake 38.4945 0.95 0.14
+sound 38.5819 orbital:skybreak.shudder 1.000 1.00 -
+shake 38.5945 0.90 0.14
+shake 38.6945 0.85 0.14
+shake 38.7945 0.80 0.14
+shake 38.8945 0.75 0.14
+shake 38.9945 0.70 0.10
+sound 39.0000 orbital:skybreak.heal 1.000 1.00 -
+shake 39.0945 0.66 0.10
+shake 39.1945 0.61 0.10
+shake 39.2945 0.57 0.10
+shake 39.3903 0.50 1.60
+shake 39.3945 0.53 0.10
+shake 39.4945 0.49 0.10
+shake 39.5945 0.45 0.10
+shake 39.6945 0.41 0.10
+shake 39.7945 0.37 0.10
+shake 39.8945 0.33 0.10
+shake 39.9945 0.29 0.10
+shake 40.0945 0.26 0.10
+shake 40.1945 0.22 0.10
+shake 40.2945 0.19 0.10
+shake 40.3945 0.16 0.10
+shake 40.4945 0.13 0.10
+shake 40.5945 0.10 0.10
+sound 40.7819 orbital:payload.tail 1.000 1.00 -
+shake 40.9945 0.10 0.50
+shake 41.7945 0.07 0.45
+shake 42.8945 0.08 0.55
+shake 43.7945 0.05 0.40
+spare 48.5000 forceload remove -96 -352 31 -337
+spare 48.5000 forceload remove -128 -336 191 -321
+spare 48.5000 forceload remove -224 -320 223 -305
+spare 48.5000 forceload remove -256 -304 239 -289
+spare 48.5000 forceload remove -272 -288 255 -273
+spare 48.5000 forceload remove -288 -272 271 -257
+spare 48.5000 forceload remove -288 -256 287 -241
+spare 48.5000 forceload remove -304 -240 287 -225
+spare 48.5000 forceload remove -304 -224 287 -209
+spare 48.5000 forceload remove -304 -208 287 -193
+spare 48.5000 forceload remove -320 -192 287 -177
+spare 48.5000 forceload remove -320 -176 287 -161
+spare 48.5000 forceload remove -320 -160 287 -145
+spare 48.5000 forceload remove -304 -144 287 -129
+spare 48.5000 forceload remove -304 -128 287 -113
+spare 48.5000 forceload remove -304 -112 271 -97
+spare 48.5000 forceload remove -288 -96 271 -81
+spare 48.5000 forceload remove -288 -80 287 -65
+spare 48.5000 forceload remove -272 -64 319 -49
+spare 48.5000 forceload remove -256 -48 319 -33
+spare 48.5000 forceload remove -240 -32 335 -17
+spare 48.5000 forceload remove -240 -16 351 -1
+spare 48.5000 forceload remove -240 0 351 15
+spare 48.5000 forceload remove -256 16 351 31
+spare 48.5000 forceload remove -256 32 351 47
+spare 48.5000 forceload remove -272 48 351 63
+spare 48.5000 forceload remove -272 64 351 79
+spare 48.5000 forceload remove -272 80 351 95
+spare 48.5000 forceload remove -272 96 351 111
+spare 48.5000 forceload remove -272 112 351 127
+spare 48.5000 forceload remove -272 128 335 143
+spare 48.5000 forceload remove -272 144 335 159
+spare 48.5000 forceload remove -256 160 319 175
+spare 48.5000 forceload remove -256 176 303 191
+spare 48.5000 forceload remove -240 192 271 207
+spare 48.5000 forceload remove -224 208 143 223
+spare 48.5000 forceload remove 160 208 223 223
+spare 48.5000 forceload remove -208 224 127 239
+spare 48.5000 forceload remove -176 240 -49 255
+spare 48.5000 forceload remove -16 240 95 255
+job 1000000000.0000

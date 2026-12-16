@@ -1,7 +1,7 @@
 # The lasers
 
 Every laser in Orbital Laser. The wheel shows them a class at a time (BEAMS, ORBIT, BOMBS, STORMS, EARTH), and each
-laser's class is under its name here. The [README](../README.md#the-lasers) has the short list. [How it works](HOW-IT-WORKS.md#the-lasers-in-detail) describes each one from start to finish, and
+laser's class is under its name here. The [Horizon README](../HORIZON.md#the-lasers) has the short list. [How it works](HOW-IT-WORKS.md#the-lasers-in-detail) describes each one from start to finish, and
 [What each strike destroys](HOW-IT-WORKS.md#what-each-strike-destroys) what it leaves.
 
 **Contents:** [Plasma](#plasma) · [Godly](#godly) · [Black Hole](#black-hole) · [Meteor Storm](#meteor-storm) · [Mothership](#mothership) · [Downfall](#downfall) · [Planet Killer](#planet-killer) · [Crystal Bloom](#crystal-bloom) · [Sinkhole](#sinkhole) · [Payload](#payload) · [Nuke](#nuke) · [Rod from God](#rod-from-god) · [Supercell](#supercell) · [Hurricane](#hurricane) · [Tsunami](#tsunami) · [The Fold](#the-fold) · [Supervolcano](#supervolcano) · [The Sky Breaks](#the-sky-breaks) · [The Carpet Bomb](#the-carpet-bomb) · [The World Eater](#the-world-eater) · [The Convergence](#the-convergence) · [The Earthquake](#the-earthquake) · [The Six Stars](#the-six-stars) · [The Colossi](#the-colossi) · [The Unloading](#the-unloading)

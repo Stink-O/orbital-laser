@@ -1,0 +1,85 @@
+{
+ "_": "Per-laser choices over the measured shapes (the owner's round 2, 2026-12-02): keep_old carries the old entry's signature marks over as they were; detail, min_seen and max_shapes thin the scraps; level, rim_core and rim_smooth fix what the measuring read wrong.",
+ "godly": {
+  "level": true
+ },
+ "earthquake": {
+  "keep_old": [
+   {
+    "kind": "line"
+   }
+  ]
+ },
+ "fold": {
+  "keep_old": [
+   {
+    "kind": "line"
+   }
+  ]
+ },
+ "meteor": {
+  "rim_core": 8,
+  "no_craters": true,
+  "no_heaps": true,
+  "no_swath": true,
+  "keep_old": [
+   {
+    "kind": "fill"
+   },
+   {
+    "kind": "ring"
+   }
+  ]
+ },
+ "hurricane": {
+  "keep_old": [
+   {
+    "kind": "ring",
+    "max_r": 30
+   },
+   {
+    "kind": "word"
+   }
+  ],
+  "detail": 6,
+  "min_seen": 0.06,
+  "max_shapes": 3,
+  "no_swath": true,
+  "close": 12
+ },
+ "colossi": {
+  "no_heaps": true,
+  "keep_old": [
+   {
+    "kind": "fill"
+   }
+  ]
+ },
+ "worldeater": {
+  "word_on_longest": "TRENCH",
+  "reach_in_view": true
+ },
+ "tsunami": {
+  "detail": 3,
+  "min_seen": 0.07,
+  "max_shapes": 3
+ },
+ "skybreak": {
+  "detail": 4,
+  "min_seen": 0.05,
+  "max_shapes": 7,
+  "no_swath": true
+ },
+ "crystalbloom": {
+  "detail": 3,
+  "min_seen": 0.045,
+  "max_shapes": 10
+ },
+ "sixstars": {
+  "rim_smooth": 5,
+  "no_swath": true
+ },
+ "downfall": {
+  "detail": 3
+ }
+}

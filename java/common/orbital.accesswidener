@@ -1,0 +1,6 @@
+accessWidener v2 official
+# What the common code uses that the game keeps private. On Fabric, Fabric API widens these same two (its rendering module's
+# transitive access wideners), so this file is only for building common; NeoForge's layer widens them with its access
+# transformer (neoforge/src/main/resources/META-INF/accesstransformer.cfg). Keep the two in step.
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+accessible field net/minecraft/client/renderer/RenderPipelines MATRICES_FOG_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;

@@ -1,0 +1,174 @@
+Orbital Laser for Minecraft Java (Fabric and NeoForge)
+======================================================
+
+Copyright (c) 2026 Stink-O. The code is under the MIT License; the art (sounds, shaders, textures, models, pictures,
+language and data files, and the scripts that make them) is All Rights Reserved: LICENSE says which files are which and
+what you may do. The material listed under "Third-party material" below keeps its own licence.
+
+An independent fan project. It is not affiliated with or endorsed by Mojang Studios or Microsoft. Minecraft is a
+trademark and work of Mojang Studios and Microsoft. Nothing from Minecraft is in this repository: no game code
+(decompiled or otherwise), textures, sounds or data. The mod is built against the game, Fabric Loader, Fabric API and
+NeoForge, which Gradle downloads when you build it; none of them is included.
+
+The MIT License
+---------------
+
+The parts listed below as used under the MIT License (and only those) are under these terms, with their own copyright
+holders named there.
+
+  MIT License
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+What comes from the Horizon version
+-----------------------------------
+
+common/src/main/java     The strike plans follow the Horizon version's Rust (mod/src/lasers.rs, strike.rs, strike/*.rs):
+                         the same numbers, timelines and random-number generator.
+common/src/main/resources/assets/orbital
+                         Items, models, textures, names, sounds.json and sounds, copied from the Horizon version's
+                         orbital-laser-mod/ and orbital-sounds/. The sounds are synthesized by its tools/ scripts; the
+                         ones with recorded layers are listed under Third-party material. The item textures are drawn
+                         by its tools/make_item_textures.py. The wheel's pictures (textures/gui/uplink/) are taken in
+                         the game with the mod, so they show its terrain as rendered.
+common/src/main/resources/assets/orbital/data/colossi_view.bin, colossi_statues.bin
+                         The Colossi's meshes and statues, made by the Horizon version's tools/colossi_assets.py with
+                         model2mc (https://github.com/Stink-O/model2mc).
+common/src/client/resources/assets/orbital/shaders
+                         GLSL translations of the Horizon version's mod/shaders/*.wgsl, made by tools/build_shader.py and
+                         tools/build_warp.py. They are generated files: regenerate them with the tools, do not edit them.
+                         post/strike.vsh is a full-screen triangle written for this port; core/debris.* are written for
+                         it and use the game's own shader includes.
+
+Third-party material
+--------------------
+
+common/src/main/java/dev/orbital/unloading/UlMath.java (ln, pow)
+  The single-precision logf and powf of Arm Limited's optimized-routines (https://github.com/ARM-software/optimized-routines,
+  math/scalar/ha/logf.c, logf_data.c, powf.c, powf_log2_data.c, exp2f_data.c), Copyright (c) 1999-2022, Arm Limited, under
+  the MIT License, whose text is above (with Arm Limited as its copyright holder for this part): their tables and steps,
+  checked against the published sources, so the Unloading's schedule matches the Horizon version's bit for bit.
+
+common/src/main/java/dev/orbital/orrery/OrMath.java (sin, cos), OrMachineMath.java (sin, cos, exp, pow), OrPow.java (powf)
+  The single-precision sinf, cosf (with their large-argument reduction), expf and powf of Arm Limited's optimized-routines
+  (math/scalar/ha/sinf.c, cosf.c, expf.c, powf.c, powf_log2_data.c, exp2f_data.c, math/scalar/sincosf.h,
+  sincosf_data.c), Copyright (c) 1999-2022, Arm Limited, under the MIT License, as for UlMath above: their tables and
+  steps, checked against the published sources, so the Orrery's poses and rubble match the Horizon version's bit for bit.
+
+common/src/main/java/dev/orbital/earthquake/EqUtil.java (hypot64)
+  Written from C. F. Borges, "An Improved Algorithm for hypot(a,b)" (arXiv 1904.09481, 2019): its operand ordering,
+  rescaling and corrected unfused kernel (Algorithm 4). No library's source was used.
+
+common/src/main/java/dev/orbital/worldeater/WeUtil.java (selectNth)
+  Follows the Rust standard library's select_nth_unstable_by (core::slice::sort::select, Rust 1.99) step by step.
+  The Rust standard library is Copyright (c) The Rust Project Contributors, under the MIT License or the Apache License
+  2.0, and used here under the MIT License, whose text is above (with the Rust Project Contributors as its copyright
+  holders for this part).
+
+common/src/main/resources/assets/orbital/data/sb_hand.bin
+  The Sky Breaks' arm and hand are sculpted from MakeHuman's base mesh (base.obj, default.mhskel, default_weights.mhw),
+  dedicated to the public domain (CC0 1.0) by the MakeHuman team (http://www.makehumancommunity.org). The mesh itself is
+  not included: the Horizon version's tools/bake_hand.py bakes its right arm into the grids the mod carries.
+
+tools/wgsl2glsl
+  Built on naga, the WGSL compiler of the wgpu project (https://github.com/gfx-rs/wgpu, MIT or Apache-2.0), which cargo
+  fetches when the tool is built. naga is not in this repository.
+
+gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar
+  Gradle's wrapper, as Gradle 9.8.2's own `wrapper` task writes it (https://gradle.org, Apache License 2.0).
+
+build.gradle, settings.gradle, gradle.properties, common/build.gradle, fabric/build.gradle
+  Parts follow the Fabric example mod's build (https://github.com/FabricMC/fabric-example-mod), which is CC0 1.0.
+
+Sounds with recorded layers (common/src/main/resources/assets/orbital/sounds/)
+  Every recording below is from Freesound and was dedicated to the public domain (CC0 1.0) by its author. The recordings
+  themselves are not included; the Horizon version's tools/sounds_*.py scripts and its tools/sound_sources/ READMEs say
+  which seconds of each go where.
+
+  unloading/*.ogg: cut from thirteen recordings over synthesized layers. "Cracking Earthquake (cracking soil, cracking
+  stone)" by uagadugu (https://freesound.org/s/222521/), "DéplacementRoche.wav" by davidou
+  (https://freesound.org/s/88496/), "Rock sliding" by Throndronis (https://freesound.org/s/799521/), "Stone Slab Door
+  Grinding - Heavy Rock Scrape" by NahuelMartinez (https://freesound.org/s/844329/), "Stone slab.wav" by Scottrex05
+  (https://freesound.org/s/593489/), "Big Tree Fall in Forest" by Kinoton (https://freesound.org/s/494071/), "Tall dead tree
+  splintering then falling to ground" by ozymandias37 (https://freesound.org/s/869103/), "Rushing Waterfall (Aira Force)" by
+  Colonnades (https://freesound.org/s/760050/), "R29-03-Long Rumble for Earthquake or Explosion"
+  (https://freesound.org/s/483287/), "G43-11-Earth Quake.wav" (https://freesound.org/s/438690/) and "S41-12 Large pane of
+  glass breaks; dull; sweetener.wav" (https://freesound.org/s/675853/) by craigsmith, "Rock destroy" by Bertsz
+  (https://freesound.org/s/524312/) and "RockCrack03" by falcospizaetus (https://freesound.org/s/489905/).
+
+  earthquake/syn_*.ogg: synthesized, but for the rock breaking, cut from "Rock destroy" by Bertsz
+  (https://freesound.org/s/524312/) and "RockCrack03" by falcospizaetus (https://freesound.org/s/489905/).
+
+  skybreak/shudder.ogg: its glass is slices of "LargeGlassHobSplashSheildSmashedByHammer01" by butt.chiara17
+  (https://freesound.org/s/721363/), "R28-12-Glass Windows Break.wav" by craigsmith (https://freesound.org/s/487138/),
+  "BROKEN CAR WINDOW.wav" by thecommondanger (https://freesound.org/s/587928/) and "S41-12 Large pane of glass breaks; dull;
+  sweetener.wav" by craigsmith (https://freesound.org/s/675853/).
+
+  worldeater/breach_burst_*.ogg: nine recordings under synthesized layers. "Dynamite explosion in the mountain" by
+  felix.blume (https://freesound.org/s/251401/), "Earthquake **audible only with appropriate speakers**" by MBARI_MARS
+  (https://freesound.org/s/369485/), "Rocket Launch Rumble (Geofon recording)" by felix.blume
+  (https://freesound.org/s/613617/), "G43-04-AvalancheRockslide.wav" (https://freesound.org/s/438683/) and "G43-05-Small
+  Rockslide.wav" (https://freesound.org/s/438684/) by craigsmith, "Soil Slide" by NeoSpica (https://freesound.org/s/426174/),
+  "Concrete demolition" by AugustSandberg (https://freesound.org/s/270300/), "merrimack-st-demolition.aif" by alienistcog
+  (https://freesound.org/s/125937/) and "Extremely distant thunder" by supercell10 (https://freesound.org/s/393634/).
+
+  worldeater/ground_*.ogg: ten recordings, slowed and low-passed, over a synthesized hum. "demolition1.wav" by
+  schafferdavid (https://freesound.org/s/182397/), "bldg demolition.wav" by cognito perceptu
+  (https://freesound.org/s/35888/), "Concrete demolition" by AugustSandberg (https://freesound.org/s/270300/),
+  "G43-04-AvalancheRockslide.wav" (https://freesound.org/s/438683/) and "G43-05-Small Rockslide.wav"
+  (https://freesound.org/s/438684/) by craigsmith, "RockFall1b.wav" by AlanCat (https://freesound.org/s/381645/), "Rocks
+  falling over rocks, over a steep hill, like a cliff.flac" by gfrog (https://freesound.org/s/190505/), "Soil Slide" by
+  NeoSpica (https://freesound.org/s/426174/), "Rocket Launch Rumble (Geofon recording)" by felix.blume
+  (https://freesound.org/s/613617/) and "Earthquake **audible only with appropriate speakers**" by MBARI_MARS
+  (https://freesound.org/s/369485/).
+
+  convergence/*.ogg: sixteen recordings, cut, slowed, filtered and re-enveloped over synthesized layers (its explosions
+  synthesized). "G08-18-Aircraft-Sonic Boom.wav" by craigsmith (https://freesound.org/s/437881/), "Heavy stone door opens 2"
+  by PostProdDog (https://freesound.org/s/578491/), "stonegrind1.mp3" by j1987 (https://freesound.org/s/95007/), "S24-18
+  Landslide.wav" by craigsmith (https://freesound.org/s/675736/), "Lava Loop 3" by Fission9
+  (https://freesound.org/s/474851/), "Mud Volcano Field - Salton Sea" by RTB45 (https://freesound.org/s/415608/), "Ice -
+  Lake fractures" by Vrymaa (https://freesound.org/s/737896/), "Fire -massive no cracking.wav" by Aegersum
+  (https://freesound.org/s/387924/), "Flamethrower.wav" by sidequesting (https://freesound.org/s/494085/), "Seamless Rocket
+  Booster Roar & Crackle" by NickTimesAudio (https://freesound.org/s/494827/), "tiger, roar, growl, wild" by FALL-E
+  (https://freesound.org/s/696476/), "Lions Roaring 2" by Filmscore (https://freesound.org/s/869003/), "CRWDSing_Ahh Vowel
+  Sung Near F 02_ShaneVincent_GSC24_BIN-AmbeoVR.wav" by ShangusBurger (https://freesound.org/s/764003/), "Voice Choir
+  OOOH.wav" by Uzbazur (https://freesound.org/s/413713/), "Thunder big crack explosive close ms 77mel 190903.flac" by TRP
+  (https://freesound.org/s/574412/) and "Closeup Thunder Strike 01" by loganzsound (https://freesound.org/s/840628/).
+
+  sixstars/*.ogg: sixteen recordings, cut, slowed, filtered and re-enveloped over synthesized layers. "Dynamite explosion
+  in the mountain" by felix.blume (https://freesound.org/s/251401/), "Earthquake **audible only with appropriate
+  speakers**" by MBARI_MARS (https://freesound.org/s/369485/), "Rocket Launch Rumble (Geofon recording)" by felix.blume
+  (https://freesound.org/s/613617/), "merrimack-st-demolition.aif" by alienistcog (https://freesound.org/s/125937/),
+  "Closeup Thunder Strike 01" by loganzsound (https://freesound.org/s/840628/), "Thunder big crack explosive close ms 77mel
+  190903.flac" by TRP (https://freesound.org/s/574412/), "Extremely distant thunder" by supercell10
+  (https://freesound.org/s/393634/), "Seamless Rocket Booster Roar & Crackle" by NickTimesAudio
+  (https://freesound.org/s/494827/), "Flamethrower.wav" by sidequesting (https://freesound.org/s/494085/), "Fire -massive no
+  cracking.wav" by Aegersum (https://freesound.org/s/387924/), "G43-04-AvalancheRockslide.wav" by craigsmith
+  (https://freesound.org/s/438683/), "S24-18 Landslide.wav" by craigsmith (https://freesound.org/s/675736/), "Soil Slide" by
+  NeoSpica (https://freesound.org/s/426174/), "R28-12-Glass Windows Break.wav" by craigsmith
+  (https://freesound.org/s/487138/), "Whoosh - Long Bamboo stick - OS ST 13" by Sadiquecat (https://freesound.org/s/855844/)
+  and "Woosh (stick swung in the air)" by Dalesome (https://freesound.org/s/352719/).
+
+  orbitallaser/sounds/override/*.ogg (the Orbital Override's own sounds): cut from recordings, slowed, filtered and layered,
+  nothing synthesized (tools/sounds/override_samples.py; docs/SOUND-CREDITS.md says what each became). From Freesound, all
+  CC0 1.0: "BowedCymbal.wav" by thecoug (https://freesound.org/s/436678/), "blowtorch light and run flame good detail on
+  off2.flac" by kyles (https://freesound.org/s/453408/), "Heavy steal door closing and locking.WAV" by Sandermotions
+  (https://freesound.org/s/275441/) and "Big Structure Collision Heard from Inside" by Osvoldon
+  (https://freesound.org/s/653294/). Not from Freesound: impactPunch_medium_001 and impactMetal_heavy_004 from Kenney's "Impact Sounds" pack (Kenney, www.kenney.nl,
+  https://kenney.nl/assets/impact-sounds, CC0 1.0).

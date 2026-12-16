@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "orbitallaser",
+	"name": "Orbital Laser",
+	"version": "${version}",
+	"description": "Call down strikes from orbit: 25 lasers, bombs, storms and giants, each with its own look, sound and crater. Strikes destroy the land for good; terrain damage starts off. The Fabric version of Orbital Laser, first made for Horizon.",
+	"authors": ["Stink-O"],
+	"contact": {
+		"homepage": "https://github.com/Stink-O/orbital-laser",
+		"sources": "https://github.com/Stink-O/orbital-laser",
+		"issues": "https://github.com/Stink-O/orbital-laser/issues"
+	},
+	"license": ["MIT", "LicenseRef-All-Rights-Reserved"],
+	"icon": "assets/orbitallaser/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.orbital.fabric.OrbitalFabric"],
+		"client": ["dev.orbital.fabric.client.OrbitalFabricClient"]
+	},
+	"mixins": [
+		"orbitallaser.mixins.json",
+		{"config": "orbitallaser.client.mixins.json", "environment": "client"}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"fabric-api": ">=0.165.0",
+		"minecraft": "~26.3",
+		"java": ">=25"
+	},
+	"suggests": {
+		"sodium": ">=0.9.2",
+		"iris": ">=1.11.7",
+		"distanthorizons": ">=3.3.4"
+	}
+}

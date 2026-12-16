@@ -1,0 +1,60 @@
+// OrShadingDump (package E, 2026-12-10): the fork's box shading (gfx/boxes/shading.rs on its `orrery-engine` branch) run on the machine's
+// real boxes from Horizon's golden dump, for common/src/clientTest/.../OrShadingGoldenTest to compare Java's OrShading with, bit for bit.
+//
+//   mkdir /tmp/shd && cd /tmp/shd
+//   git -C HORIZON_FORK_CHECKOUT show orrery-engine:crates/horizon-client/src/gfx/boxes/shading.rs > shading.rs
+//   cp <this file> main.rs
+//   tools/capped.sh rustc -O --edition 2021 -o shdump main.rs
+//   zcat tools/parity/orrery-golden/rust-orrery-golden-seed37.txt.gz | ./shdump | gzip -9 > tools/parity/orrery-golden/rust-orrery-shading-near.txt.gz
+//
+// Prints "boxes N", "words N" and a line a box of its six side words (hex), "data M" and a line a vec4 of the data's four floats' bits (hex).
+mod shading;
+use shading::{Part, shade};
+use std::io::BufRead;
+
+// the machine's palette (or_machine::PALETTE): solid to look at (no holes, not seen through), and the light each gives
+const SOLID: [bool; 11] = [true, true, true, true, true, true, false, true, true, true, true];
+const LIGHT: [u8; 11] = [0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0];
+
+fn main() {
+    let stdin = std::io::stdin();
+    let mut in_near = false;
+    let mut reading = false;
+    let mut floats: Vec<f32> = Vec::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        let p: Vec<&str> = line.split(' ').collect();
+        match p[0] {
+            "case" => {
+                in_near = p[1] == "near";
+                reading = false;
+            }
+            "boxes" if in_near => {
+                floats = vec![0.0; p[1].parse::<usize>().unwrap()];
+                reading = true;
+            }
+            "b" if reading => {
+                let i: usize = p[1].parse().unwrap();
+                floats[i] = f32::from_bits(u32::from_str_radix(p[2], 16).unwrap());
+            }
+            _ => reading = false,
+        }
+    }
+    let parts: Vec<Part> = floats
+        .chunks_exact(8)
+        .map(|b| {
+            let block = b[6] as usize;
+            Part { centre: [b[0], b[1], b[2]], half: [b[3], b[4], b[5]], group: b[7] as u32, solid: SOLID[block], light: LIGHT[block] }
+        })
+        .collect();
+    let (words, data) = shade(&parts);
+    println!("boxes {}", parts.len());
+    println!("words {}", words.len());
+    for w in &words {
+        println!("{}", w.iter().map(|v| format!("{v:08x}")).collect::<Vec<_>>().join(" "));
+    }
+    println!("data {}", data.len());
+    for d in &data {
+        println!("{}", d.iter().map(|v| format!("{:08x}", v.to_bits())).collect::<Vec<_>>().join(" "));
+    }
+}

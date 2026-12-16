@@ -1,0 +1,134 @@
+{
+  "_about": [
+    "Surge XT 1.3.4 patches for the interface sounds, round 2 (ui_render.py renders them). Every patch starts from Surge's",
+    "built-in Init (one Classic saw, no factory data installed) and sets only what is listed: no factory preset, no factory",
+    "wavetable, no Wavetable/Window oscillator (they read wavetables), no noise/S&H/String/Twist oscillator and no drift",
+    "(Surge seeds those randomly; everything here renders the same samples every run).",
+    "A value is either Surge's own display text (an enum name like \"FM2\", or a number with its unit, found by search) or",
+    "{\"n\": x}, the raw normalised 0..1 value: used for the FM oscillators' own controls, which the plugin's parameter",
+    "names and texts do not follow (FM2: Shape = M1 amount, Width 1 = M1 ratio, Width 2 = M2 amount, Sub Mix = M2 ratio,",
+    "Unison Voices = feedback; FM3: Shape = M1 amount, Width 1 = M1 ratio, Width 2 = M2 amount, Sub Mix = M2 ratio,",
+    "Sync = M3 amount, Unison Detune = M3 frequency, Unison Voices = feedback; Modern: Shape = saw, Width 1 = pulse,",
+    "Width 2 = triangle). Parameters whose names end in Type are set first and given a block to switch."
+  ],
+  "thock": {
+    "_what": "a short knock with body: a sine and a dark two-operator FM partner through a 24 dB OB-Xd lowpass that snaps shut, a soft waveshaper; ui_render drops its pitch 7 semitones into the note",
+    "A Osc 1 Type": "Sine", "A Osc 1 Retrigger": "On",
+    "A Osc 2 Type": "FM2", "A Osc 2 Mute": "Off", "A Osc 2 Retrigger": "On", "A Osc 2 Volume": "-4 dB",
+    "A Osc 2 Shape": {"n": 0.7}, "A Osc 2 Width 1": {"n": 0.0}, "A Osc 2 Width 2": {"n": 0.25}, "A Osc 2 Sub Mix": {"n": 0.07},
+    "A Filter 1 Type": "LP OB-Xd 24 dB", "A Filter 1 Cutoff": "650 Hz", "A Filter 1 Resonance": "12 %",
+    "A Filter 1 FEG Mod Amount": "34 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "22 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "30 ms",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "70 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "40 ms",
+    "A Waveshaper Type": "Soft", "A Waveshaper Drive": "10 dB", "A Highpass": "60 Hz"
+  },
+  "sub": {
+    "_what": "the weight under the bigger sounds: one sine, a slow-ish knee, no filter; ui_render drops its pitch into the note",
+    "A Osc 1 Type": "Sine", "A Osc 1 Retrigger": "On",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "180 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "80 ms",
+    "A Waveshaper Type": "Soft", "A Waveshaper Drive": "3 dB"
+  },
+  "latch": {
+    "_what": "the seat of a latch: a three-operator FM tangle (inharmonic) under a 12 dB lowpass whose envelope closes in a few milliseconds; played high, filtered down in ui_render",
+    "A Osc 1 Type": "FM3", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.8}, "A Osc 1 Width 1": {"n": 0.58}, "A Osc 1 Width 2": {"n": 0.7}, "A Osc 1 Sub Mix": {"n": 0.63},
+    "A Osc 1 Sync": {"n": 0.35}, "A Osc 1 Unison Detune": {"n": 0.41},
+    "A Filter 1 Type": "LP 12 dB", "A Filter 1 Cutoff": "1200 Hz", "A Filter 1 Resonance": "20 %",
+    "A Filter 1 FEG Mod Amount": "30 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "9 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "10 ms",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "16 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "12 ms",
+    "A Highpass": "250 Hz"
+  },
+  "servo": {
+    "_what": "a small motor: a saw with a little pulse through a resonant vintage ladder, an asymmetric shaper for the gear grit; ui_render moves its pitch and cutoff",
+    "A Osc 1 Type": "Modern", "A Osc 1 Retrigger": "On", "A Osc 1 Shape": {"n": 1.0}, "A Osc 1 Width 1": {"n": 0.3},
+    "A Osc 2 Type": "Sine", "A Osc 2 Mute": "Off", "A Osc 2 Retrigger": "On", "A Osc 2 Octave": "-1", "A Osc 2 Volume": "-15 dB",
+    "A Filter 1 Type": "LP Vintage Ladder", "A Filter 1 Cutoff": "700 Hz", "A Filter 1 Resonance": "35 %",
+    "A Amp EG Attack": "12 ms", "A Amp EG Decay": "1 s", "A Amp EG Sustain": "100 %", "A Amp EG Release": "35 ms",
+    "A Waveshaper Type": "Asymmetric", "A Waveshaper Drive": "8 dB", "A Highpass": "60 Hz"
+  },
+  "buzz": {
+    "_what": "an actuator straining: a narrow pulse low down through a 24 dB lowpass, a hard shaper; gated into pulses in ui_render",
+    "A Osc 1 Type": "Classic", "A Osc 1 Retrigger": "On", "A Osc 1 Shape": "100 %", "A Osc 1 Width 1": "22 %",
+    "A Filter 1 Type": "LP 24 dB", "A Filter 1 Cutoff": "520 Hz", "A Filter 1 Resonance": "18 %",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "1 s", "A Amp EG Sustain": "100 %", "A Amp EG Release": "20 ms",
+    "A Waveshaper Type": "Hard", "A Waveshaper Drive": "4 dB", "A Highpass": "50 Hz"
+  },
+  "data": {
+    "_what": "raw material for the glitch set: FM3 at odd ratios with feedback, a busy inharmonic band, a band-pass that keeps it to the mids",
+    "A Osc 1 Type": "FM3", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.85}, "A Osc 1 Width 1": {"n": 0.61}, "A Osc 1 Width 2": {"n": 0.75}, "A Osc 1 Sub Mix": {"n": 0.47},
+    "A Osc 1 Sync": {"n": 0.5}, "A Osc 1 Unison Detune": {"n": 0.33}, "A Osc 1 Unison Voices": {"n": 0.25},
+    "A Filter 1 Type": "BP 12 dB", "A Filter 1 Cutoff": "1400 Hz", "A Filter 1 Resonance": "10 %",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "1 s", "A Amp EG Sustain": "100 %", "A Amp EG Release": "5 ms",
+    "A Waveshaper Type": "Digital", "A Waveshaper Drive": "2 dB", "A Highpass": "150 Hz"
+  },
+  "grit": {
+    "_what": "a second, rougher glitch source: a hard-synced saw (sync swept in ui_render) through a lowpass, folded",
+    "A Osc 1 Type": "Classic", "A Osc 1 Retrigger": "On", "A Osc 1 Sync": "19 semitones",
+    "A Filter 1 Type": "LP OB-Xd 12 dB", "A Filter 1 Cutoff": "2200 Hz", "A Filter 1 Resonance": "8 %",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "1 s", "A Amp EG Sustain": "100 %", "A Amp EG Release": "5 ms",
+    "A Waveshaper Type": "Single Fold", "A Waveshaper Drive": "3 dB", "A Highpass": "120 Hz"
+  },
+  "body": {
+    "_what": "the bulkhead's thud: a dark FM2 body (ratio 1, a little feedback) under a K35 lowpass with a slow-ish close, saturated",
+    "A Osc 1 Type": "FM2", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.45}, "A Osc 1 Width 1": {"n": 0.0}, "A Osc 1 Width 2": {"n": 0.3}, "A Osc 1 Sub Mix": {"n": 0.0},
+    "A Osc 1 Unison Voices": {"n": 0.6},
+    "A Osc 2 Type": "Sine", "A Osc 2 Mute": "Off", "A Osc 2 Retrigger": "On", "A Osc 2 Octave": "-1", "A Osc 2 Volume": "-3 dB",
+    "A Filter 1 Type": "LP K35", "A Filter 1 Cutoff": "380 Hz", "A Filter 1 Resonance": "10 %",
+    "A Filter 1 FEG Mod Amount": "30 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "45 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "60 ms",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "140 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "90 ms",
+    "A Waveshaper Type": "Medium", "A Waveshaper Drive": "7 dB", "A Highpass": "30 Hz"
+  },
+  "ring": {
+    "_what": "the metal of a big structure answering: FM3 at inharmonic ratios, low, under a lowpass that closes over a quarter second",
+    "A Osc 1 Type": "FM3", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.6}, "A Osc 1 Width 1": {"n": 0.555}, "A Osc 1 Width 2": {"n": 0.45}, "A Osc 1 Sub Mix": {"n": 0.6},
+    "A Osc 1 Sync": {"n": 0.2}, "A Osc 1 Unison Detune": {"n": 0.27},
+    "A Filter 1 Type": "LP 24 dB", "A Filter 1 Cutoff": "500 Hz", "A Filter 1 Resonance": "8 %",
+    "A Filter 1 FEG Mod Amount": "24 semitones",
+    "A Filter EG Attack": "4 ms", "A Filter EG Decay": "120 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "120 ms",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "400 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "200 ms",
+    "A Highpass": "70 Hz"
+  },
+  "tap3": {
+    "_what": "round 3: the thock made clean: a sine and a gentle two-operator FM partner through a plain 12 dB lowpass whose envelope closes quickly; no waveshaper, no resonance; ui_render3 settles its pitch a few semitones into the note",
+    "A Osc 1 Type": "Sine", "A Osc 1 Retrigger": "On",
+    "A Osc 2 Type": "FM2", "A Osc 2 Mute": "Off", "A Osc 2 Retrigger": "On", "A Osc 2 Volume": "-3 dB",
+    "A Osc 2 Shape": {"n": 0.6}, "A Osc 2 Width 1": {"n": 0.0}, "A Osc 2 Width 2": {"n": 0.3}, "A Osc 2 Sub Mix": {"n": 0.07},
+    "A Filter 1 Type": "LP 12 dB", "A Filter 1 Cutoff": "900 Hz", "A Filter 1 Resonance": "0 %",
+    "A Filter 1 FEG Mod Amount": "24 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "18 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "20 ms",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "45 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "25 ms",
+    "A Highpass": "60 Hz"
+  },
+  "tick3": {
+    "_what": "round 3: the presence layer: a gentle FM2 (ratio 1, low index) played high under a 12 dB lowpass that opens for a few milliseconds; clean definition at 1-3 kHz instead of round 2's inharmonic latch",
+    "A Osc 1 Type": "FM2", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.55}, "A Osc 1 Width 1": {"n": 0.0}, "A Osc 1 Width 2": {"n": 0.25}, "A Osc 1 Sub Mix": {"n": 0.0},
+    "A Filter 1 Type": "LP 12 dB", "A Filter 1 Cutoff": "1500 Hz", "A Filter 1 Resonance": "0 %",
+    "A Filter 1 FEG Mod Amount": "18 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "10 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "10 ms",
+    "A Amp EG Attack": "0 ms", "A Amp EG Decay": "14 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "10 ms",
+    "A Highpass": "300 Hz"
+  },
+  "body3": {
+    "_what": "round 3: the bulkhead body made clean: FM2 (ratio 1, little feedback) with a sine an octave under, a plain 12 dB lowpass closing over ~40 ms; no waveshaper",
+    "A Osc 1 Type": "FM2", "A Osc 1 Retrigger": "On",
+    "A Osc 1 Shape": {"n": 0.55}, "A Osc 1 Width 1": {"n": 0.0}, "A Osc 1 Width 2": {"n": 0.2}, "A Osc 1 Sub Mix": {"n": 0.0},
+    "A Osc 1 Unison Voices": {"n": 0.25},
+    "A Osc 2 Type": "Sine", "A Osc 2 Mute": "Off", "A Osc 2 Retrigger": "On", "A Osc 2 Octave": "-1", "A Osc 2 Volume": "-9 dB",
+    "A Filter 1 Type": "LP 12 dB", "A Filter 1 Cutoff": "700 Hz", "A Filter 1 Resonance": "0 %",
+    "A Filter 1 FEG Mod Amount": "24 semitones",
+    "A Filter EG Attack": "0 ms", "A Filter EG Decay": "40 ms", "A Filter EG Sustain": "0 %", "A Filter EG Release": "40 ms",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "90 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "50 ms",
+    "A Highpass": "45 Hz"
+  },
+  "low3": {
+    "_what": "round 3: the calm low under load, stop and warn: one sine, a gentle knee, no shaper",
+    "A Osc 1 Type": "Sine", "A Osc 1 Retrigger": "On",
+    "A Amp EG Attack": "4 ms", "A Amp EG Decay": "120 ms", "A Amp EG Sustain": "0 %", "A Amp EG Release": "60 ms"
+  }
+}

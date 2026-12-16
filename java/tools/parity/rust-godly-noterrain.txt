@@ -1,0 +1,76 @@
+sound 0.0000 orbital:godly.charge 1.000 1.00 -
+cmd 0.3000 particle minecraft:end_rod 10.5 65.5 -2.5 6.0 0.1 6.0 0.01 14 force
+cmd 0.7500 particle minecraft:end_rod 10.5 65.5 -2.5 5.4 0.1 5.4 0.01 14 force
+cmd 1.2000 particle minecraft:end_rod 10.5 65.5 -2.5 4.8 0.1 4.8 0.01 14 force
+cmd 1.6500 particle minecraft:end_rod 10.5 65.5 -2.5 4.2 0.1 4.2 0.01 14 force
+cmd 2.1000 particle minecraft:end_rod 10.5 65.5 -2.5 3.6 0.1 3.6 0.01 14 force
+cmd 2.5500 particle minecraft:end_rod 10.5 65.5 -2.5 3.0 0.1 3.0 0.01 14 force
+cmd 3.0000 particle minecraft:end_rod 10.5 65.5 -2.5 2.4 0.1 2.4 0.01 14 force
+sound 3.4000 orbital:godly.lockon 0.800 1.00 -
+cmd 3.4500 particle minecraft:end_rod 10.5 65.5 -2.5 1.8 0.1 1.8 0.01 14 force
+sound 4.0000 orbital:godly.fire 1.000 1.00 -
+sound 4.0000 minecraft:entity.generic.explode 1.000 0.42 -
+cmd 4.0000 particle minecraft:explosion_emitter 10.5 66 -2.5 0 0 0 0 1 force
+sound 4.0500 minecraft:entity.lightning_bolt.thunder 0.900 0.55 -
+cmd 4.0500 particle minecraft:block{block_state:"minecraft:calcite"} 10.5 66 -2.5 3 1 3 2.2 700 force
+sound 4.0600 minecraft:entity.generic.explode 1.000 0.55 -
+cmd 4.1000 particle minecraft:block{block_state:"minecraft:stone"} 10.5 66 -2.5 5 1 5 1.6 500 force
+cmd 4.1500 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+sound 4.2000 minecraft:entity.generic.explode 1.000 0.70 -
+sound 4.2000 orbital:godly.beam 0.900 1.00 -
+cmd 4.4000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+sound 4.5000 minecraft:entity.generic.explode 1.000 0.50 -
+sound 4.6000 orbital:godly.rumble 0.900 0.95 -
+cmd 4.6000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+shake 4.8819 0.28 3.00
+sound 4.9000 minecraft:entity.lightning_bolt.thunder 0.600 0.75 -
+cmd 4.9000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 5.0000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 5.0000 execute positioned 10.5 65 -2.5 run effect give @a[distance=..60] minecraft:regeneration 15 1 true
+cmd 5.0000 execute positioned 10.5 65 -2.5 run effect give @a[distance=..60] minecraft:absorption 30 1 true
+sound 5.4000 orbital:godly.accent 0.700 0.85 -
+cmd 5.6000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+shake 5.6819 0.04 1.60
+cmd 5.8000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 6.2000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 6.5000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 6.8000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 7.0000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+shake 7.0819 0.04 1.60
+cmd 7.4000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+sound 7.6000 orbital:godly.beam 0.900 1.00 -
+sound 7.9000 orbital:godly.accent 0.800 1.21 -
+cmd 8.0000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+sound 8.2000 orbital:godly.rumble 0.800 0.85 -
+cmd 8.2000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+shake 8.4819 0.04 1.60
+cmd 8.6000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 9.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 9.2000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 9.4000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 9.8000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+shake 9.8819 0.04 1.60
+cmd 10.4000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+sound 10.6000 orbital:godly.accent 0.700 1.09 -
+cmd 10.6000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+sound 11.0000 orbital:godly.beam 0.900 1.00 -
+cmd 11.0000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+shake 11.2819 0.04 1.60
+cmd 11.6000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 11.8000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 12.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..40]
+cmd 12.2000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+shake 12.6819 0.04 1.60
+cmd 12.8000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 13.0000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+sound 13.2000 orbital:godly.shutdown 0.900 1.00 -
+cmd 13.4000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 14.0000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 14.2000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 14.6000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 15.2000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 15.4000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 15.8000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 16.4000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force
+cmd 16.6000 particle minecraft:white_ash 10.5 95 -2.5 24 18 24 0 260 force
+cmd 17.0000 particle minecraft:end_rod 10.5 67 -2.5 9 2 9 0.06 45 force

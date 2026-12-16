@@ -1,0 +1,239 @@
+// ---- the Java port's golden files (the port's copy only; the Region arm is 0.5.20's, which the Orrery's branch has) -----------------------------------------------------------
+fn jshapes(out: &mut String, shapes: &[horizon_mod_sdk::ui::Shape]) {
+    use horizon_mod_sdk::ui::{Align, Shape, Stroke};
+    use std::fmt::Write;
+    let st = |s: &Option<Stroke>| match s {
+        Some(s) => format!("{:?} {:08x} {:?} {:?}", s.width, s.color, s.dash_on, s.dash_off),
+        None => "-".to_string(),
+    };
+    for sh in shapes {
+        match sh {
+            Shape::Sector((s, a, b, k)) => writeln!(out, "sector {:?} {:?} {:?} {:?} {:?} {:?} {:08x} {:08x} {}", s.center.x, s.center.y, s.inner, s.outer, s.start, s.end, a, b, st(k)).unwrap(),
+            Shape::Line((ps, k, closed)) => {
+                write!(out, "line {} {} {}", u8::from(*closed), st(&Some(*k)), ps.len()).unwrap();
+                for p in ps {
+                    write!(out, " {:?} {:?}", p.x, p.y).unwrap();
+                }
+                out.push('\n');
+            }
+            Shape::Fan((c, rim, a, b)) => {
+                write!(out, "fan {:?} {:?} {:08x} {:08x} {}", c.x, c.y, a, b, rim.len()).unwrap();
+                for p in rim {
+                    write!(out, " {:?} {:?}", p.x, p.y).unwrap();
+                }
+                out.push('\n');
+            }
+            Shape::Rounded((r, rad, fill, k)) => writeln!(out, "rounded {:?} {:?} {:?} {:?} {:?} {:08x} {}", r.x, r.y, r.w, r.h, rad, fill, st(k)).unwrap(),
+            Shape::Image((n, r, tint, rad)) => writeln!(out, "image {} {:?} {:?} {:?} {:?} {:08x} {:?}", n, r.x, r.y, r.w, r.h, tint, rad).unwrap(),
+            Shape::Label((t, p, s)) => writeln!(out, "label {:?} {:?} {:?} {:08x} {} {}", p.x, p.y, s.size, s.color, match s.align { Align::Left => 'L', Align::Center => 'C', Align::Right => 'R' }, t).unwrap(),
+            Shape::Basic(_) => out.push_str("basic\n"),
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn java_golden() {
+    use std::fmt::Write;
+    let dir = std::env::var("UPLINK_GOLDEN").expect("UPLINK_GOLDEN=DIR");
+    std::fs::create_dir_all(&dir).unwrap();
+    // the footprints, in blocks
+    let mut f = String::new();
+    for l in LASERS {
+        let fp = diagram::footprint(l.key);
+        writeln!(f, "laser {}", l.key).unwrap();
+        writeln!(f, "ext {:?}", diagram::extent(l.key)).unwrap();
+        writeln!(f, "flattens {:?}", fp.flattens).unwrap();
+        writeln!(f, "reach {:?}", fp.reach).unwrap();
+        writeln!(f, "you {:?}", fp.you).unwrap();
+        writeln!(f, "shaft {}", u8::from(fp.shaft)).unwrap();
+        write!(f, "rim").unwrap();
+        for r in fp.rim {
+            write!(f, " {r:?}").unwrap();
+        }
+        f.push('\n');
+        for e in &fp.extras {
+            match e {
+                Extra::Fill(v) => {
+                    write!(f, "fill").unwrap();
+                    for p in v {
+                        write!(f, " {:?} {:?}", p.0, p.1).unwrap();
+                    }
+                    f.push('\n');
+                }
+                Extra::Line(v, c) => {
+                    write!(f, "line {}", u8::from(*c)).unwrap();
+                    for p in v {
+                        write!(f, " {:?} {:?}", p.0, p.1).unwrap();
+                    }
+                    f.push('\n');
+                }
+                // (0.5.20's, the Unloading's: filled piece by piece, outlined along its loops; the Java loader of 0.5.19's lines
+                // has no such record: `region P L`, then P lines `rp x y ...` and L lines `rl x y ...`)
+                Extra::Region(parts, loops) => {
+                    writeln!(f, "region {} {}", parts.len(), loops.len()).unwrap();
+                    for (tag, shapes) in [("rp", parts), ("rl", loops)] {
+                        for v in shapes {
+                            write!(f, "{tag}").unwrap();
+                            for p in v {
+                                write!(f, " {:?} {:?}", p.0, p.1).unwrap();
+                            }
+                            f.push('\n');
+                        }
+                    }
+                }
+                Extra::Ring(c, r, d) => writeln!(f, "ring {:?} {:?} {:?} {}", c.0, c.1, r, u8::from(*d)).unwrap(),
+                Extra::Band(a, b) => writeln!(f, "band {a:?} {b:?}").unwrap(),
+                Extra::Word(c, w) => writeln!(f, "word {:?} {:?} {}", c.0, c.1, w).unwrap(),
+            }
+        }
+        f.push_str("end\n");
+    }
+    std::fs::write(format!("{dir}/footprints.txt"), &f).unwrap();
+    // the catalog
+    let mut c = String::new();
+    for (i, l) in LASERS.iter().enumerate() {
+        let e = catalog::entry(l.key);
+        let fx: Vec<&str> = e.effects.iter().map(|e| e.label()).collect();
+        writeln!(c, "{}|{}|{}|{:?}|{}|{:?}|{:?}|{:?}|{:?}|{}", l.key, e.class, e.crater, e.flattens, fx.join(","), catalog::marks(l.key), catalog::sight_of(i), l.length, l.range, l.title).unwrap();
+    }
+    std::fs::write(format!("{dir}/catalog.txt"), &c).unwrap();
+    // where every blade's icon and name go
+    let mut p = String::new();
+    for s in SIZES.iter().chain([SMALLEST].iter()) {
+        let m = gui(*s);
+        let mut fonts = geo::Fonts::default();
+        fonts.at(m);
+        for g in 0..CLASSES.len() {
+            let mem = catalog::members(g);
+            let n = mem.len();
+            for (j, &i) in mem.iter().enumerate() {
+                for unfired in [false, true] {
+                    for zp in [1.0f32, 0.75, 0.625] {
+                        let r0 = m.l(geo::BASE) + zp * m.l(geo::GAP);
+                        let sub = unfired.then(|| (draw::UNFIRED, m.size(geo::font::LOADED)));
+                        let pl = geo::place(&mut fonts, &m, LASERS[i].title, mid(j, n).to_radians(), half(n).to_radians(), r0, r0 + zp * m.l(geo::BW), zp * m.l(48.0), m.size(geo::font::BLADE), sub);
+                        writeln!(p, "{:?} {:?} {:?} {} {} {:?} | {:?} {:?} {:?} {:?} {:?} {:?} | {}", s.0, s.1, s.2, LASERS[i].key, u8::from(unfired), zp, pl.ix, pl.iy, pl.nx, pl.ny, pl.size, pl.sub, pl.lines.join("/")).unwrap();
+                    }
+                }
+            }
+        }
+    }
+    std::fs::write(format!("{dir}/place.txt"), &p).unwrap();
+    // whole frames of the wheel at rest, in its states
+    let key = |k: &str| LASERS.iter().position(|l| l.key == k).unwrap();
+    let mut out = String::new();
+    let mut frame = |out: &mut String, name: &str, s: (f32, f32, f32), u: &mut Uplink, c: &Ctx, m: Map, cur: Option<(f32, f32)>| {
+        settle(u, c, m, cur);
+        let shapes = u.frame(1.0 / 60.0, c, m, cur);
+        writeln!(out, "frame {:?} {:?} {:?} {}", s.0, s.1, s.2, name).unwrap();
+        jshapes(out, &shapes);
+        for (b, h) in u.hits() {
+            if let Back::Rect(r) = b {
+                writeln!(out, "hit {:?} {:?} {:?} {:?} {:?}", r.x, r.y, r.w, r.h, h).unwrap();
+            }
+        }
+    };
+    for s in [(640.0, 360.0, 4.0), (1280.0, 720.0, 2.0), SMALLEST] {
+        let m = gui(s);
+        let full = s.0 == 640.0;
+        let mut c = ctx(key("nuke"));
+        c.fired = vec![0; LASERS.len()];
+        c.fired[key("nuke")] = 3;
+        c.fired[key("plasma")] = 12;
+        let mut u = Uplink::open(&c, m);
+        frame(&mut out, "open nuke", s, &mut u, &c, m, Some(background(m)));
+        for g in 0..CLASSES.len() {
+            u.set_group(g, 1.0);
+            frame(&mut out, &format!("class {}", CLASSES[g]), s, &mut u, &c, m, Some(background(m)));
+            if full || g == 1 {
+                for i in catalog::members(g) {
+                    let at = at_blade(&u, i);
+                    frame(&mut out, &format!("pointed {}", LASERS[i].key), s, &mut u, &c, m, Some(at));
+                }
+                frame(&mut out, &format!("class {} again", CLASSES[g]), s, &mut u, &c, m, Some(background(m)));
+            }
+        }
+        c.striking = true;
+        c.terrain = false;
+        frame(&mut out, "striking", s, &mut u, &c, m, Some(background(m)));
+        let Some((Back::Rect(r), _)) = u.hits().iter().find(|h| h.1 == Hit::Settings).copied() else { panic!() };
+        u.click(centre(&r).0, centre(&r).1, &c);
+        frame(&mut out, "settings", s, &mut u, &c, m, Some(background(m)));
+        // (a laser with three rows loaded, its pass being built, the settings short)
+        let mut c = ctx(key("mothership"));
+        c.loading = Some(5.0);
+        c.view = Some(catalog::View { render: 12, far: 0 });
+        c.knock = false;
+        c.approach = 2;
+        c.arrival = 1;
+        c.colours[key("mothership")] = 3;
+        let mut u = Uplink::open(&c, m);
+        frame(&mut out, "mothership loading", s, &mut u, &c, m, Some(background(m)));
+        let mut c2 = ctx(key("fold"));
+        c2.view = Some(catalog::View { render: 12, far: 0 });
+        c2.pattern = 1;
+        c2.impact = 2;
+        let mut u = Uplink::open(&c2, m);
+        frame(&mut out, "fold far", s, &mut u, &c2, m, Some(background(m)));
+        // (the wheel a quarter of a second in, and a pick a quarter of a second on: the motion itself)
+        let c3 = ctx(key("rod"));
+        let mut u = Uplink::open(&c3, m);
+        for _ in 0..14 {
+            u.frame(1.0 / 60.0, &c3, m, Some(background(m)));
+        }
+        let shapes = u.frame(1.0 / 60.0, &c3, m, Some(background(m)));
+        writeln!(out, "frame {:?} {:?} {:?} opening rod", s.0, s.1, s.2).unwrap();
+        jshapes(&mut out, &shapes);
+    }
+    std::fs::write(format!("{dir}/frames.txt"), &out).unwrap();
+    // the overlay: the mark, the charge, the fire, a line said, LOADING, the far line
+    let mut o = String::new();
+    for s in [(640.0, 360.0, 4.0), (1280.0, 720.0, 2.0), SMALLEST] {
+        let m = gui(s);
+        let nuke = key("nuke");
+        let mut ov = overlay::Overlay::default();
+        let mut last = Vec::new();
+        let mut run = |ov: &mut overlay::Overlay, last: &mut Vec<horizon_mod_sdk::ui::Shape>, n: usize, mark: Option<usize>, terrain: bool, load: Option<overlay::Load>| {
+            for _ in 0..n {
+                if let Some(sh) = ov.frame(1.0 / 60.0, mark, terrain, load, m) {
+                    *last = sh;
+                }
+            }
+        };
+        let mut note = |o: &mut String, name: &str, last: &Vec<horizon_mod_sdk::ui::Shape>| {
+            writeln!(o, "frame {:?} {:?} {:?} {}", s.0, s.1, s.2, name).unwrap();
+            jshapes(o, last);
+        };
+        run(&mut ov, &mut last, 90, Some(nuke), true, None);
+        note(&mut o, "mark", &last);
+        ov.aim(Some(9.0 / 14.0), Some(("DESIGNATING ...".into(), LASERS[nuke].rgb)));
+        run(&mut ov, &mut last, 60, Some(nuke), true, None);
+        note(&mut o, "charge", &last);
+        ov.fired();
+        run(&mut ov, &mut last, 12, Some(nuke), true, None);
+        note(&mut o, "fired", &last);
+        run(&mut ov, &mut last, 90, Some(nuke), true, None);
+        ov.say("NO TARGET IN RANGE", 0xC9CED8);
+        run(&mut ov, &mut last, 40, Some(nuke), false, None);
+        note(&mut o, "said", &last);
+        run(&mut ov, &mut last, 200, Some(nuke), false, None);
+        let mut t = 0.0;
+        for _ in 0..120 {
+            t += 1.0 / 60.0;
+            if let Some(sh) = ov.frame(1.0 / 60.0, Some(nuke), false, Some(overlay::Load { laser: nuke, t, now: false }), m) {
+                last = sh;
+            }
+        }
+        note(&mut o, "loading", &last);
+        run(&mut ov, &mut last, 200, Some(nuke), false, None);
+        ov.far(Some(catalog::Far::Recommended));
+        let fold = key("fold");
+        run(&mut ov, &mut last, 120, Some(fold), true, None);
+        note(&mut o, "far", &last);
+        ov.aim(Some(0.5), Some(("ATTUNING ..".into(), LASERS[fold].rgb)));
+        run(&mut ov, &mut last, 60, Some(fold), true, None);
+        note(&mut o, "charge far", &last);
+    }
+    std::fs::write(format!("{dir}/overlay.txt"), &o).unwrap();
+}

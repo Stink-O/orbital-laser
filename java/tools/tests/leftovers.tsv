@@ -1,0 +1,16 @@
+# The server game tests' leftovers, per laser (tools/tests/leftovers.py record): the most each kind came to over the runs
+# recorded. `leftovers.py check` fails a run only where it is worse than this or new. A laser with no line left nothing.
+# runs: in how many of the recorded runs the kind showed. note: why it is accepted, kept across records.
+# Recorded 2026-12-05 from jf2-tidy (one full run, the machine's load 4-5), after world/Leftovers began sweeping what strikes leave
+# hanging: the lasers left here are those not swept by design (the Godly's hanging ground, the Black Hole's ring, the Convergence's
+# islands) and what a diagonal laser's edges still hold (the Sky Breaks' lodged pane, the Supervolcano's root clumps). Before it, the
+# same suite left about 1,570 pieces (1,342 outside the three kept by design) (docs/round-2026-12-04-refactor/w2-tidy.md has the run-by-run table).
+laser	kind	count	blocks	runs	note
+blackhole	floating	196	318	1/1	by design: the ring and streams it leaves hanging (Leftovers KEEP)
+convergence	floating	18	37271	1/1	by design: the Aether islands (Leftovers KEEP)
+godly	floating	15	329	1/1	by design: its chunks of ground hanging over the crater (Leftovers KEEP)
+hurricane	floating	2	23	1/1	
+meteor	floating	1	12	1/1	
+skybreak	floating	4	427	1/1	a lodged pane held by its edges (Leftovers DIAGONAL)
+supercell	floating	1	2	1/1	
+supervolcano	floating	208	1130	1/1	root and leaf clumps held by edges (Leftovers DIAGONAL)

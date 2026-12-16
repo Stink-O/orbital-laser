@@ -1,0 +1,142 @@
+job 0.0500
+table 0.0500 n=944 hash=d883ecb2c4e20d78
+words 0.0500 index=10496 n=1600 hash=61fa2edc0205ba70
+job 0.1000
+survey 0.1000 n=9216 depth=- hash=9a641b5bfa118bad
+job 0.4000
+job 0.4500
+job 0.5000
+job 0.5500
+words 0.5500 index=1024 n=9224 hash=27597fbc0d1bbb44
+sound 1.5000 orbital:nuke.fall 1.000 1.00 -
+cmd 11.1000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..300]
+cmd 11.1000 particle minecraft:explosion_emitter 10.5 68.0 -2.5 20 6 20 0 20 force
+sound 11.1565 orbital:nuke.ground 0.546 1.00 -
+shake 11.1765 0.50 0.60
+cmd 11.2000 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 69.0 -2.5 40 8 40 1.0 800 force
+sound 11.6825 orbital:nuke.shockwave 0.688 1.00 -
+sound 11.8625 orbital:nuke.blast 1.000 1.00 -
+sound 11.8625 orbital:nuke.blast_far 0.000 1.00 -
+shake 11.8825 1.00 2.60
+shove 11.8825 10.5000 77.0000 -2.5000 0.8000 0.5500 600.0000
+shake 11.9425 1.00 0.22
+cmd 12.0000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 12.0325 0.98 0.22
+shake 12.1225 0.96 0.22
+shake 12.2125 0.94 0.22
+shake 12.2825 0.80 9.00
+shake 12.3025 0.92 0.22
+shake 12.3925 0.90 0.22
+shake 12.4825 0.88 0.22
+cmd 12.5000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..300]
+shake 12.5725 0.86 0.22
+shake 12.6625 0.84 0.22
+shake 12.7525 0.82 0.22
+shake 12.8425 0.81 0.22
+shake 12.9325 0.79 0.22
+shake 13.0225 0.77 0.22
+shake 13.1125 0.75 0.22
+shake 13.2025 0.73 0.22
+shake 13.2925 0.71 0.22
+sound 13.3825 orbital:nuke.rumble 1.000 1.00 -
+shake 13.3825 0.69 0.22
+shake 13.4725 0.67 0.22
+shake 13.5825 0.87 0.30
+cmd 13.6000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 13.7025 0.85 0.30
+shake 13.8242 0.84 0.30
+shake 13.9475 0.82 0.30
+shake 14.0725 0.81 0.30
+shake 14.1992 0.79 0.30
+shake 14.3276 0.77 0.30
+shake 14.4578 0.76 0.30
+shake 14.5898 0.74 0.30
+shake 14.7236 0.72 0.30
+shake 14.8592 0.70 0.30
+sound 14.8825 orbital:nuke.debris 0.784 1.00 -
+shake 14.9967 0.69 0.30
+cmd 15.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..300]
+cmd 15.0825 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 41 force @s
+shake 15.1361 0.67 0.30
+cmd 15.1825 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 82 force @s
+cmd 15.2000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 15.2774 0.65 0.30
+shake 15.4206 0.63 0.30
+cmd 15.5317 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 17 force @s
+shake 15.5658 0.62 0.30
+cmd 15.6318 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 34 force @s
+shake 15.7130 0.60 0.30
+shake 15.8621 0.58 0.30
+shake 16.0134 0.56 0.30
+shake 16.1667 0.54 0.30
+cmd 16.2798 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 20 force @s
+shake 16.3221 0.53 0.30
+cmd 16.3798 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 40 force @s
+shake 16.4796 0.51 0.30
+shake 16.6393 0.49 0.30
+cmd 16.8000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 16.8012 0.47 0.30
+shake 16.9652 0.45 0.30
+shake 17.1316 0.44 0.30
+cmd 17.1587 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 27 force @s
+cmd 17.2587 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 54 force @s
+shake 17.3002 0.42 0.30
+shake 17.4711 0.40 0.30
+shake 17.6444 0.38 0.30
+shake 17.8200 0.36 0.30
+cmd 17.8387 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 37 force @s
+cmd 17.9387 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 74 force @s
+shake 17.9981 0.34 0.30
+shake 18.1786 0.33 0.30
+cmd 18.2335 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 45 force @s
+cmd 18.3335 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 90 force @s
+shake 18.3615 0.31 0.30
+cmd 18.4000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 18.5470 0.29 0.30
+cmd 18.6333 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 20 force @s
+cmd 18.7333 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 40 force @s
+shake 18.7350 0.27 0.30
+shake 18.9256 0.26 0.30
+cmd 19.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..300]
+shake 19.1188 0.24 0.30
+cmd 19.2004 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 30 force @s
+cmd 19.3004 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 60 force @s
+shake 19.3146 0.22 0.30
+shake 19.5131 0.21 0.30
+cmd 19.6383 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 47 force @s
+shake 19.7144 0.19 0.30
+cmd 19.7383 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 94 force @s
+shake 19.9184 0.17 0.30
+cmd 20.0000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+cmd 20.0030 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 35 force @s
+cmd 20.1030 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 70 force @s
+shake 20.1252 0.16 0.30
+shake 20.3348 0.15 0.30
+shake 20.5473 0.13 0.30
+shake 20.7627 0.12 0.30
+cmd 20.8215 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 16 force @s
+shake 20.8825 0.06 0.82
+sound 20.8825 orbital:nuke.debris 0.477 0.90 -
+cmd 20.9215 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 32 force @s
+cmd 21.2986 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 18 force @s
+cmd 21.3986 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 36 force @s
+cmd 21.5889 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 20 force @s
+cmd 21.6000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+cmd 21.6889 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 40 force @s
+shake 21.7300 0.09 0.45
+cmd 22.4618 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 38 force @s
+cmd 22.5618 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 76 force @s
+shake 22.6268 0.06 0.49
+cmd 22.9172 execute at @s run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~14 ~ 18 6 18 0.6 25 force @s
+cmd 23.0172 execute at @s run particle minecraft:falling_dust{block_state:"minecraft:sand"} ~ ~10 ~ 16 6 16 0 50 force @s
+cmd 23.2000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 23.7915 0.07 0.83
+shake 24.5021 0.05 0.60
+cmd 24.8000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 25.6404 0.07 0.82
+shake 26.3382 0.06 0.84
+cmd 26.4000 particle minecraft:campfire_signal_smoke 10.5 66.0 -2.5 30 3 30 0.03 60 force
+shake 27.1621 0.04 0.75
+shake 28.2893 0.08 0.60
+shake 29.0471 0.09 0.88
+shake 29.5786 0.07 0.61

@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "dev.orbital.test.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"FlatLevelSourceMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"client": [
+		"client.FrameClockMixin",
+		"client.StrikePassClockMixin",
+		"client.ShowSelfMixin"
+	]
+}

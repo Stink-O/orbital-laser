@@ -1,0 +1,515 @@
+job 0.0500
+table 0.0500 n=120 hash=42dd22f621355698
+words 0.0500 index=10496 n=3600 hash=2304e98e53dc846f
+job 0.1000
+sound 0.1000 orbital:carpetbomb.drone 0.450 1.04 -
+survey 0.1000 n=9229 depth=- hash=4847aca0f6fdc83d
+job 0.4000
+words 0.4000 index=1024 n=9224 hash=5ae2d03d342e5d3f
+words 0.4000 index=0 n=120 hash=7bbb72a8acdfcfe9
+sound 3.3000 orbital:carpetbomb.drone 0.700 1.03 -
+sound 6.2000 orbital:carpetbomb.drone 1.000 1.00 -
+cmd 7.1000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 7.1000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+cmd 7.2000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 7.3182 0.13 0.30
+cmd 7.6457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 7.6457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+cmd 7.7457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 7.8520 0.13 0.30
+cmd 8.0000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+cmd 8.2512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..41]
+cmd 8.2512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+cmd 8.3512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 8.4445 0.13 0.30
+cmd 8.5000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 8.5457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+sound 8.5609 orbital:carpetbomb.blast_far1 0.629 0.96 -
+shake 8.5909 0.32 0.80
+shake 8.6409 0.14 3.50
+shake 8.6909 0.32 0.14
+shake 8.7909 0.30 0.14
+cmd 8.8751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..38]
+cmd 8.8751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 8.8909 0.29 0.14
+cmd 8.9751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 8.9909 0.27 0.14
+cmd 9.0457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+sound 9.0471 orbital:carpetbomb.blast_far2 0.643 1.04 -
+shake 9.0554 0.14 0.30
+shake 9.0771 0.33 0.80
+shake 9.0909 0.26 0.14
+sound 9.1000 orbital:carpetbomb.drone 0.700 0.95 -
+shake 9.1271 0.15 3.50
+cmd 9.1512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 9.1771 0.33 0.14
+shake 9.1909 0.24 0.14
+shake 9.2771 0.31 0.14
+shake 9.2909 0.22 0.10
+shake 9.3771 0.29 0.14
+shake 9.3909 0.21 0.10
+cmd 9.4724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..39]
+cmd 9.4724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 9.4771 0.28 0.14
+sound 9.4808 orbital:carpetbomb.blast_far1 0.299 0.95 -
+shake 9.4909 0.20 0.10
+cmd 9.5724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 9.5771 0.26 0.14
+sound 9.5876 orbital:carpetbomb.blast_far3 0.660 1.02 -
+shake 9.5909 0.18 0.10
+cmd 9.6000 execute positioned -131 0 -228 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 9.6176 0.34 0.80
+shake 9.6420 0.14 0.30
+cmd 9.6512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..41]
+shake 9.6676 0.15 3.50
+shake 9.6771 0.25 0.14
+shake 9.6909 0.17 0.10
+shake 9.7176 0.34 0.14
+cmd 9.7751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 9.7771 0.23 0.10
+shake 9.7909 0.16 0.10
+sound 9.8022 orbital:carpetbomb.blast_far2 0.256 0.95 -
+shake 9.8176 0.32 0.14
+shake 9.8771 0.21 0.10
+shake 9.8909 0.14 0.10
+shake 9.9176 0.30 0.14
+shake 9.9771 0.20 0.10
+shake 9.9909 0.13 0.10
+shake 10.0176 0.29 0.14
+shake 10.0771 0.19 0.10
+shake 10.0909 0.12 0.10
+cmd 10.1032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 10.1032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 10.1176 0.27 0.14
+cmd 10.1457 execute positioned -121 0 -209 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+sound 10.1468 orbital:carpetbomb.blast_far1 0.679 0.96 -
+shake 10.1768 0.35 0.80
+shake 10.1771 0.17 0.10
+shake 10.1909 0.11 0.10
+cmd 10.2032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 10.2176 0.25 0.14
+shake 10.2268 0.16 3.50
+shake 10.2626 0.14 0.30
+cmd 10.2751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..38]
+shake 10.2768 0.35 0.14
+shake 10.2771 0.16 0.10
+shake 10.2909 0.09 0.10
+shake 10.3176 0.24 0.10
+cmd 10.3724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 10.3768 0.33 0.14
+shake 10.3771 0.15 0.10
+shake 10.3909 0.08 0.10
+shake 10.4176 0.22 0.10
+shake 10.4768 0.31 0.14
+shake 10.4771 0.13 0.10
+shake 10.4909 0.07 0.10
+shake 10.5176 0.21 0.10
+shake 10.5768 0.29 0.14
+shake 10.5771 0.12 0.10
+shake 10.5909 0.06 0.10
+shake 10.6176 0.19 0.10
+shake 10.6768 0.28 0.14
+shake 10.6771 0.11 0.10
+cmd 10.6838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..43]
+cmd 10.6838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+sound 10.6905 orbital:carpetbomb.blast1 0.009 1.03 -
+sound 10.6905 orbital:carpetbomb.blast_far2 0.686 1.03 -
+shake 10.6909 0.05 0.10
+shake 10.7176 0.18 0.10
+shake 10.7205 0.35 0.80
+cmd 10.7512 execute positioned -111 0 -189 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 10.7705 0.16 3.50
+shake 10.7768 0.26 0.14
+shake 10.7771 0.10 0.10
+cmd 10.7838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 10.7909 0.04 0.10
+sound 10.8027 orbital:carpetbomb.blast_far3 0.258 0.98 -
+shake 10.8176 0.16 0.10
+shake 10.8205 0.35 0.14
+shake 10.8318 0.15 0.30
+cmd 10.8724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..39]
+shake 10.8768 0.24 0.10
+shake 10.8771 0.08 0.10
+shake 10.8909 0.03 0.10
+shake 10.9176 0.15 0.10
+shake 10.9205 0.34 0.14
+shake 10.9768 0.23 0.10
+shake 10.9771 0.07 0.10
+cmd 11.0032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 11.0176 0.14 0.10
+shake 11.0205 0.32 0.14
+shake 11.0768 0.21 0.10
+shake 11.0771 0.06 0.10
+shake 11.1176 0.12 0.10
+shake 11.1205 0.30 0.14
+shake 11.1768 0.20 0.10
+shake 11.1771 0.05 0.10
+shake 11.2176 0.11 0.10
+shake 11.2205 0.28 0.14
+sound 11.2704 orbital:carpetbomb.blast2 0.035 1.00 -
+sound 11.2704 orbital:carpetbomb.blast_far3 0.678 1.00 -
+shake 11.2768 0.18 0.10
+shake 11.2771 0.04 0.10
+shake 11.3004 0.36 0.80
+cmd 11.3128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 11.3128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 11.3176 0.10 0.10
+shake 11.3205 0.27 0.14
+shake 11.3504 0.16 3.50
+cmd 11.3751 execute positioned -99 0 -169 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 11.3768 0.17 0.10
+shake 11.3771 0.03 0.10
+shake 11.4004 0.36 0.14
+cmd 11.4128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 11.4176 0.09 0.10
+shake 11.4205 0.25 0.10
+shake 11.4484 0.15 0.30
+shake 11.4768 0.15 0.10
+shake 11.5004 0.34 0.14
+cmd 11.5032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+shake 11.5176 0.07 0.10
+shake 11.5205 0.23 0.10
+shake 11.5768 0.14 0.10
+cmd 11.5838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 11.6004 0.33 0.14
+shake 11.6176 0.06 0.10
+shake 11.6205 0.22 0.10
+shake 11.6768 0.13 0.10
+shake 11.7004 0.31 0.14
+shake 11.7176 0.05 0.10
+shake 11.7205 0.20 0.10
+shake 11.7768 0.11 0.10
+sound 11.7940 orbital:carpetbomb.blast3 0.084 1.01 -
+sound 11.7940 orbital:carpetbomb.blast_far1 0.651 1.01 -
+shake 11.8004 0.29 0.14
+shake 11.8176 0.04 0.10
+shake 11.8205 0.19 0.10
+shake 11.8240 0.37 0.80
+cmd 11.8524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..38]
+cmd 11.8524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 11.8740 0.17 3.50
+shake 11.8768 0.10 0.10
+sound 11.8926 orbital:carpetbomb.blast_far1 0.349 0.90 -
+shake 11.9004 0.27 0.14
+shake 11.9176 0.03 0.10
+shake 11.9205 0.17 0.10
+shake 11.9240 0.37 0.14
+cmd 11.9524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+cmd 11.9724 execute positioned -88 0 -152 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 11.9757 0.16 0.30
+shake 11.9768 0.09 0.10
+sound 12.0000 orbital:carpetbomb.drone 0.400 0.92 -
+shake 12.0004 0.25 0.10
+shake 12.0205 0.16 0.10
+shake 12.0240 0.35 0.14
+shake 12.0768 0.08 0.10
+cmd 12.0838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..43]
+shake 12.1004 0.24 0.10
+shake 12.1205 0.14 0.10
+shake 12.1240 0.33 0.14
+shake 12.1768 0.07 0.10
+shake 12.2004 0.22 0.10
+cmd 12.2128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 12.2205 0.13 0.10
+shake 12.2240 0.32 0.14
+shake 12.2768 0.05 0.10
+shake 12.3004 0.21 0.10
+shake 12.3205 0.12 0.10
+shake 12.3240 0.30 0.14
+sound 12.3607 orbital:carpetbomb.blast4 0.157 1.00 -
+sound 12.3607 orbital:carpetbomb.blast_far2 0.605 1.00 -
+shake 12.3768 0.04 0.10
+shake 12.3907 0.38 0.80
+shake 12.4004 0.19 0.10
+shake 12.4205 0.10 0.10
+shake 12.4240 0.28 0.14
+shake 12.4407 0.17 3.50
+shake 12.4768 0.03 0.10
+sound 12.4776 orbital:carpetbomb.blast_far2 0.313 0.96 -
+shake 12.4907 0.38 0.14
+shake 12.5004 0.18 0.10
+cmd 12.5150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..41]
+cmd 12.5150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 12.5205 0.09 0.10
+shake 12.5240 0.26 0.10
+shake 12.5907 0.36 0.14
+shake 12.6004 0.16 0.10
+cmd 12.6032 execute positioned -75 0 -137 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+cmd 12.6150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 12.6205 0.08 0.10
+shake 12.6240 0.24 0.10
+shake 12.6253 0.16 0.30
+shake 12.6907 0.35 0.14
+shake 12.7004 0.15 0.10
+cmd 12.7128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+shake 12.7205 0.07 0.10
+shake 12.7240 0.23 0.10
+cmd 12.7524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 12.7907 0.33 0.14
+shake 12.8004 0.13 0.10
+shake 12.8205 0.06 0.10
+shake 12.8240 0.21 0.10
+sound 12.8392 orbital:carpetbomb.blast1 0.248 0.96 -
+sound 12.8392 orbital:carpetbomb.blast_far3 0.543 0.96 -
+shake 12.8692 0.40 0.80
+shake 12.8907 0.31 0.14
+shake 12.9004 0.12 0.10
+shake 12.9192 0.18 3.50
+shake 12.9205 0.05 0.10
+shake 12.9240 0.20 0.10
+shake 12.9692 0.40 0.14
+shake 12.9907 0.29 0.14
+shake 13.0004 0.11 0.10
+shake 13.0205 0.04 0.10
+shake 13.0240 0.18 0.10
+cmd 13.0399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..44]
+cmd 13.0399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 13.0692 0.38 0.14
+shake 13.0907 0.27 0.10
+shake 13.1004 0.09 0.10
+shake 13.1240 0.17 0.10
+shake 13.1379 0.17 0.30
+cmd 13.1399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+shake 13.1692 0.36 0.14
+cmd 13.1838 execute positioned -62 0 -120 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 13.1907 0.25 0.10
+shake 13.2004 0.08 0.10
+shake 13.2240 0.15 0.10
+cmd 13.2524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..38]
+shake 13.2692 0.34 0.14
+shake 13.2907 0.24 0.10
+shake 13.3004 0.07 0.10
+shake 13.3240 0.14 0.10
+shake 13.3692 0.32 0.14
+sound 13.3847 orbital:carpetbomb.blast_far3 0.368 0.93 -
+shake 13.3907 0.22 0.10
+shake 13.4004 0.06 0.10
+cmd 13.4150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 13.4240 0.12 0.10
+sound 13.4367 orbital:carpetbomb.blast2 0.362 0.95 -
+sound 13.4367 orbital:carpetbomb.blast_far1 0.465 0.95 -
+shake 13.4667 0.41 0.80
+shake 13.4692 0.30 0.14
+shake 13.4907 0.20 0.10
+shake 13.5004 0.05 0.10
+shake 13.5167 0.18 3.50
+shake 13.5240 0.11 0.10
+shake 13.5667 0.41 0.14
+shake 13.5692 0.28 0.10
+shake 13.5907 0.19 0.10
+shake 13.6004 0.04 0.10
+shake 13.6240 0.10 0.10
+shake 13.6667 0.39 0.14
+shake 13.6692 0.26 0.10
+shake 13.6907 0.17 0.10
+cmd 13.6947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+cmd 13.6947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 3 2 3 0 3 force
+shake 13.7240 0.08 0.10
+shake 13.7667 0.37 0.14
+shake 13.7692 0.24 0.10
+shake 13.7811 0.17 0.30
+shake 13.7907 0.16 0.10
+cmd 13.7947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 7 4 7 0.8 120 force
+cmd 13.8128 execute positioned -48 0 -100 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 13.8240 0.07 0.10
+shake 13.8667 0.35 0.14
+shake 13.8692 0.23 0.10
+shake 13.8907 0.14 0.10
+sound 13.9001 orbital:carpetbomb.blast3 0.485 0.95 -
+sound 13.9001 orbital:carpetbomb.blast_far2 0.381 0.95 -
+cmd 13.9150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..41]
+shake 13.9240 0.06 0.10
+shake 13.9301 0.42 0.80
+cmd 13.9399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+sound 13.9540 orbital:carpetbomb.blast_far1 0.224 0.95 -
+shake 13.9667 0.33 0.14
+shake 13.9692 0.21 0.10
+shake 13.9801 0.19 3.50
+shake 13.9907 0.13 0.10
+shake 14.0240 0.05 0.10
+shake 14.0301 0.42 0.14
+shake 14.0667 0.31 0.14
+shake 14.0692 0.19 0.10
+shake 14.0907 0.11 0.10
+shake 14.1240 0.04 0.10
+shake 14.1301 0.40 0.14
+shake 14.1667 0.29 0.10
+shake 14.1692 0.18 0.10
+shake 14.1907 0.10 0.10
+shake 14.2301 0.38 0.14
+shake 14.2667 0.27 0.10
+shake 14.2692 0.16 0.10
+shake 14.2907 0.09 0.10
+shake 14.3301 0.36 0.14
+cmd 14.3524 execute positioned -38 0 -81 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 14.3667 0.25 0.10
+shake 14.3692 0.15 0.10
+shake 14.3907 0.07 0.10
+shake 14.4301 0.34 0.14
+cmd 14.4399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..44]
+shake 14.4667 0.23 0.10
+shake 14.4692 0.13 0.10
+shake 14.4907 0.06 0.10
+sound 14.4967 orbital:carpetbomb.blast4 0.610 1.03 -
+sound 14.4967 orbital:carpetbomb.blast_far3 0.298 1.03 -
+shake 14.5267 0.44 0.80
+shake 14.5301 0.32 0.14
+shake 14.5667 0.22 0.10
+shake 14.5692 0.12 0.10
+shake 14.5767 0.20 3.50
+shake 14.5907 0.05 0.10
+cmd 14.5947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 14.6267 0.44 0.14
+shake 14.6301 0.30 0.10
+shake 14.6667 0.20 0.10
+shake 14.6692 0.10 0.10
+shake 14.6907 0.04 0.10
+cmd 14.6947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..124]
+cmd 14.6947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~2 ~ 5 2 5 0 6 force
+shake 14.7267 0.41 0.14
+shake 14.7301 0.28 0.10
+sound 14.7511 orbital:payload.ground_alt 0.700 0.90 -
+shake 14.7667 0.18 0.10
+shake 14.7692 0.09 0.10
+shake 14.7711 0.30 0.30
+cmd 14.7947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:block{block_state:"minecraft:dirt"} ~ ~4 ~ 12 4 12 0.8 300 force
+shake 14.8267 0.39 0.14
+shake 14.8301 0.26 0.10
+sound 14.8511 orbital:carpetbomb.blast_far2 0.321 0.93 -
+shake 14.8667 0.17 0.10
+shake 14.8692 0.07 0.10
+shake 14.9267 0.37 0.14
+shake 14.9301 0.24 0.10
+shake 14.9667 0.15 0.10
+shake 14.9692 0.06 0.10
+cmd 15.0150 execute positioned -26 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 15.0267 0.35 0.14
+shake 15.0301 0.22 0.10
+shake 15.0667 0.14 0.10
+shake 15.0692 0.05 0.10
+cmd 15.0947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..40]
+shake 15.1267 0.33 0.14
+shake 15.1301 0.21 0.10
+shake 15.1667 0.12 0.10
+shake 15.1692 0.04 0.10
+shake 15.2267 0.30 0.10
+shake 15.2301 0.19 0.10
+shake 15.2667 0.11 0.10
+sound 15.3266 orbital:payload.rush 1.000 1.00 -
+shake 15.3267 0.29 0.10
+shake 15.3301 0.17 0.10
+shake 15.3667 0.09 0.10
+shake 15.4267 0.27 0.10
+shake 15.4301 0.16 0.10
+sound 15.4566 orbital:payload.blast_alt 1.000 0.92 -
+sound 15.4566 orbital:nuke.blast_alt 0.800 1.00 -
+sound 15.4566 orbital:nuke.blast_alt 0.500 0.80 -
+shake 15.4667 0.08 0.10
+shake 15.4766 1.00 2.60
+shove 15.4766 10.5000 65.0000 -2.5000 0.7500 0.5000 320.0000
+shake 15.5267 0.25 0.10
+shake 15.5301 0.14 0.10
+shake 15.5366 1.00 0.22
+cmd 15.5399 execute positioned -15 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 15.5667 0.06 0.10
+sound 15.5833 orbital:carpetbomb.blast_far3 0.288 0.95 -
+cmd 15.5947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 15.6266 0.98 0.22
+shake 15.6267 0.23 0.10
+shake 15.6301 0.12 0.10
+shake 15.6667 0.05 0.10
+shake 15.7166 0.96 0.22
+shake 15.7267 0.21 0.10
+shake 15.7301 0.11 0.10
+shake 15.7667 0.04 0.10
+shake 15.8066 0.94 0.22
+shake 15.8267 0.20 0.10
+shake 15.8301 0.09 0.10
+shake 15.8766 0.80 9.00
+shake 15.8966 0.92 0.22
+shake 15.9267 0.18 0.10
+shake 15.9301 0.08 0.10
+shake 15.9866 0.90 0.22
+shake 16.0267 0.16 0.10
+shake 16.0301 0.07 0.10
+shake 16.0766 0.88 0.22
+cmd 16.0947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..124]
+shake 16.1267 0.14 0.10
+shake 16.1301 0.05 0.10
+shake 16.1666 0.86 0.22
+cmd 16.1947 execute positioned -5 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 16.2267 0.13 0.10
+shake 16.2301 0.04 0.10
+shake 16.2566 0.84 0.22
+shake 16.3267 0.11 0.10
+shake 16.3466 0.82 0.22
+shake 16.4267 0.10 0.10
+shake 16.4366 0.81 0.22
+shake 16.5266 0.79 0.22
+shake 16.5267 0.08 0.10
+shake 16.6166 0.77 0.22
+shake 16.6267 0.07 0.10
+shake 16.7066 0.75 0.22
+shake 16.7267 0.06 0.10
+shake 16.7966 0.73 0.22
+shake 16.8267 0.04 0.10
+shake 16.8866 0.71 0.22
+shake 16.9766 0.69 0.22
+shake 17.0666 0.67 0.22
+shake 17.1766 0.87 0.30
+cmd 17.1947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 17.2966 0.85 0.30
+shake 17.4183 0.84 0.30
+shake 17.5416 0.82 0.30
+shake 17.6666 0.81 0.30
+shake 17.7933 0.79 0.30
+sound 17.8766 orbital:payload.tail 1.000 1.00 -
+shake 17.9217 0.77 0.30
+shake 18.0520 0.76 0.30
+shake 18.0766 0.06 0.55
+shake 18.1839 0.74 0.30
+shake 18.3177 0.72 0.30
+shake 18.4534 0.70 0.30
+shake 18.5909 0.69 0.30
+cmd 18.5947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..124]
+shake 18.7302 0.67 0.30
+cmd 18.7947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 18.8715 0.65 0.30
+shake 18.9241 0.07 0.33
+shake 19.0147 0.63 0.30
+shake 19.1599 0.62 0.30
+shake 19.3071 0.60 0.30
+shake 19.4563 0.58 0.30
+shake 19.6075 0.56 0.30
+shake 19.7608 0.54 0.30
+shake 19.8209 0.05 0.35
+shake 19.9162 0.53 0.30
+shake 20.0737 0.51 0.30
+shake 20.2334 0.49 0.30
+cmd 20.3947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 20.3953 0.47 0.30
+shake 20.5594 0.45 0.30
+shake 20.7257 0.44 0.30
+shake 20.8943 0.42 0.30
+shake 20.9856 0.06 0.56
+shake 21.0653 0.40 0.30
+shake 21.2385 0.38 0.30
+shake 21.4142 0.36 0.30
+shake 21.5922 0.34 0.30
+shake 21.6962 0.05 0.42
+shake 21.7727 0.33 0.30
+shake 21.9557 0.31 0.30
+cmd 21.9947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 22.1411 0.29 0.30
+shake 22.3291 0.27 0.30
+shake 22.5197 0.26 0.30
+shake 22.7129 0.24 0.30
+shake 22.9088 0.22 0.30
+shake 23.1073 0.21 0.30
+shake 23.3085 0.19 0.30
+shake 23.5125 0.17 0.30
+cmd 23.5947 execute positioned 10 0 -3 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 6 2 6 0.02 16 force
+shake 23.7193 0.16 0.30
+shake 23.9289 0.15 0.30
+shake 24.1414 0.13 0.30
+shake 24.3568 0.12 0.30

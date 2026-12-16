@@ -1,0 +1,15 @@
+{
+	"required": false,
+	"plugin": "dev.orbital.MixinAudit",
+	"package": "dev.orbital.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EntityCollideMixin",
+		"StopPayloadMixin",
+		"TicketStorageAccess",
+		"LightCheckMixin",
+		"FloorKeptMixin",
+		"LightStorageGuardMixin",
+		"PlayerLoadingWidthMixin"
+	]
+}

@@ -1,0 +1,207 @@
+// OrFlightDump (package E, job E3, 2026-12-10): the fork's own rubble maths, run on real and made-up pieces, for
+// common/src/clientTest/.../OrFlightTest to hold Java's OrFlight (the pack the card is given, the flight the vertex shader works out) to.
+//
+// The functions are the fork's, not rewritten: `piece`, `hashes`, `stop` and `fallen` are cut verbatim out of gfx/debris.rs on its
+// `orrery-engine` branch (lines 52-67 and 236-347), and `vs_debris`'s arithmetic (mod_blocks.wgsl: `travelled`, `rotation` and the body of
+// the vertex stage) is written out in f32 below it, line for line, as the shader does it on the card.
+//
+//   mkdir /tmp/fld && cd /tmp/fld
+//   git -C HORIZON_FORK_CHECKOUT show orrery-engine:crates/horizon-client/src/gfx/debris.rs > debris.rs
+//   { sed -n '24p;26p' debris.rs
+//     echo '#[derive(Clone, Copy, Debug, PartialEq)]'
+//     sed -n '55,67p;236,347p' debris.rs; } > engine.rs
+//   cp <this file> main.rs
+//   tools/capped.sh rustc -O --edition 2021 -o fldump main.rs
+//   zcat tools/parity/orrery-golden/rust-orrery-golden-seed37.txt.gz tools/parity/orrery-golden/rust-orrery-golden-seed911.txt.gz \
+//     | ./fldump | gzip -9 > tools/parity/orrery-golden/rust-orrery-flight.txt.gz
+//
+// Reads Horizon's golden dumps on stdin (the `d INDEX K BITS` lines: every 97th piece of each seed's `near` case's rubble, 14 floats' bits) and adds
+// made-up pieces for the edges (drag 0, tiny, at the series' bound, big; never at rest; lifting gravity; rising and falling; rest above the
+// start; a life of a day and of the largest float; sizes over a block; blocks that are not there, a NaN).
+// Prints: "there N b..." (the palette blocks that are there), then a line a piece:
+//   p INDEX in0..in13 (bits) | out0..out19 (bits) or "-" when the fork leaves the piece out
+// and, for each piece kept, a line for each of a dozen ages of its life:
+//   s INDEX CLOCK (bits) | x y z half (bits) + rot0..8 (bits) or "-" when the shader draws it not there
+include!("engine.rs");
+
+fn bits(v: f32) -> String {
+    format!("{:08x}", v.to_bits())
+}
+
+// ---- mod_blocks.wgsl's vs_debris, in f32 (the card's arithmetic) ----
+fn travelled(v: [f32; 3], g: f32, k: f32, t: f32) -> [f32; 3] {
+    let x = k * t;
+    let (e, f);
+    if x < 0.1 {
+        e = t * (1.0 - x * (0.5 - x * (1.0 / 6.0 - x / 24.0)));
+        f = t * t * (0.5 - x * (1.0 / 6.0 - x * (1.0 / 24.0 - x / 120.0)));
+    } else {
+        e = (1.0 - (-x).exp()) / k;
+        f = (t - e) / k;
+    }
+    [v[0] * e, v[1] * e - g * f, v[2] * e]
+}
+
+fn rotation(a: [f32; 3], angle: f32) -> [f32; 9] {
+    let c = angle.cos();
+    let s = angle.sin();
+    let t = [a[0] * (1.0 - c), a[1] * (1.0 - c), a[2] * (1.0 - c)];
+    [
+        t[0] * a[0] + c, t[0] * a[1] + s * a[2], t[0] * a[2] - s * a[1],
+        t[1] * a[0] - s * a[2], t[1] * a[1] + c, t[1] * a[2] + s * a[0],
+        t[2] * a[0] + s * a[1], t[2] * a[1] - s * a[0], t[2] * a[2] + c,
+    ]
+}
+
+/// The middle (from the anchor), the half edge and the rotation of a piece at `clock`; None when it is not there.
+fn state(p: &Piece, clock: f32) -> Option<([f32; 4], [f32; 9])> {
+    let size = p.shape[0];
+    let stop = p.shape[2];
+    let life = p.shape[3];
+    let age = clock - p.start[3];
+    if !(age >= 0.0 && age < life) {
+        return None;
+    }
+    let moving = age.min(stop);
+    let half = 0.5 * size * ((life - age) / 0.6).clamp(0.0, 1.0);
+    let t = travelled([p.velocity[0], p.velocity[1], p.velocity[2]], p.velocity[3], p.more[0], moving);
+    let mut c = [p.start[0] + t[0], p.start[1] + t[1], p.start[2] + t[2]];
+    if age >= stop {
+        c[1] -= 0.5 * size - half;
+    }
+    let r = rotation([p.spin_axis[0], p.spin_axis[1], p.spin_axis[2]], p.spin_axis[3] + p.shape[1] * moving);
+    Some(([c[0], c[1], c[2], half], r))
+}
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> f32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        ((self.0 >> 40) as f32) / (1u32 << 24) as f32
+    }
+    fn range(&mut self, a: f32, b: f32) -> f32 {
+        a + (b - a) * self.next()
+    }
+    fn pick(&mut self, v: &[f32]) -> f32 {
+        v[(self.next() * v.len() as f32) as usize % v.len()]
+    }
+}
+
+fn emit(index: u32, p: [f32; FLOATS], there: &[bool], full: bool) {
+    let ins: Vec<String> = p.iter().map(|v| bits(*v)).collect();
+    match piece(index, p, there) {
+        None => println!("p {} {} | -", index, ins.join(" ")),
+        Some(q) => {
+            let outs: Vec<String> = q
+                .start
+                .iter()
+                .chain(q.velocity.iter())
+                .chain(q.spin_axis.iter())
+                .chain(q.shape.iter())
+                .chain(q.more.iter())
+                .map(|v| bits(*v))
+                .collect();
+            println!("p {} {} | {}", index, ins.join(" "), outs.join(" "));
+            let born = q.start[3];
+            let life = q.shape[3];
+            let stop = q.shape[2];
+            let mut ages = if full {
+                vec![-0.1f32, 0.0, 0.05, 0.3, 1.0, 2.5, life - 1.0, life - 0.5, life - 0.3, life - 0.0005, life, life + 1.0]
+            } else {
+                vec![0.0f32, 0.3, 2.5, life - 0.3, life - 0.0005, life]
+            };
+            if stop < f32::MAX {
+                ages.extend(if full { vec![0.5 * stop, stop - 0.01, stop, stop + 0.01, stop + 1.0] } else { vec![stop - 0.01, stop + 0.01, stop + 1.0] });
+            }
+            for a in ages {
+                let clock = born + a;
+                match state(&q, clock) {
+                    None => println!("s {} {} | -", index, bits(clock)),
+                    Some((c, r)) => {
+                        let v: Vec<String> = c.iter().chain(r.iter()).map(|v| bits(*v)).collect();
+                        println!("s {} {} | {}", index, bits(clock), v.join(" "));
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn main() {
+    use std::io::BufRead;
+    // the palette: the rubble's 21 blocks, the 16th (andesite) missing so a piece of it is left out
+    let there: Vec<bool> = (0..21).map(|i| i != 15).collect();
+    println!("there {}", there.iter().map(|t| if *t { "1" } else { "0" }).collect::<Vec<_>>().join(" "));
+    // the golden's pieces: every 97th of each case, with their places in the list
+    let mut cur: std::collections::BTreeMap<u32, [u32; 14]> = Default::default();
+    let flush = |cur: &mut std::collections::BTreeMap<u32, [u32; 14]>| {
+        for (index, b) in cur.iter() {
+            let mut p = [0f32; FLOATS];
+            for k in 0..14 {
+                p[k] = f32::from_bits(b[k]);
+            }
+            emit(*index, p, &there, false);
+        }
+        cur.clear();
+    };
+    let mut keep = false;
+    for line in std::io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let t: Vec<&str> = line.split(' ').collect();
+        if t[0] == "case" {
+            flush(&mut cur);
+            keep = t[1] == "near";
+        } else if keep && t[0] == "d" && t.len() >= 4 {
+            let index: u32 = t[1].parse().unwrap();
+            let k: usize = t[2].parse().unwrap();
+            cur.entry(index).or_insert([0; 14])[k] = u32::from_str_radix(t[3], 16).unwrap();
+        }
+    }
+    flush(&mut cur);
+
+    // made-up pieces, with places in the list that are not the golden's
+    let mut rng = Rng(0x2545F4914F6CDD1D);
+    let mut index = 100_000u32;
+    let drags = [0.0, 1.0e-4, 0.0333, 0.0999, 0.1001, 0.15, 0.7, 5.0, -0.2];
+    let gravities = [16.0, 20.0, 24.0, 0.0, 3.0, -2.0];
+    let lives = [0.3, 0.7, 2.5, 4.5, 8.0, 30.0, 86_400.0, 1.0e7, f32::MAX];
+    let sizes = [0.1, 0.35, 0.6, 0.9, 1.0, 1.5, 2.3];
+    for n in 0..1500 {
+        let size = rng.pick(&sizes) * if n % 5 == 0 { rng.range(0.5, 1.0) } else { 1.0 };
+        let rest = match n % 6 {
+            0 => -1.0e9,
+            1 => 0.0,
+            2 => rng.range(-60.0, 0.0),
+            3 => rng.range(0.0, 8.0),
+            4 => -1.0e8,
+            _ => rng.range(-20.0, 20.0),
+        };
+        let y = rng.range(-5.0, 40.0);
+        let p = [
+            rng.range(-100.0, 100.0), y, rng.range(-100.0, 100.0), rng.range(0.0, 36.0),
+            rng.range(-12.0, 12.0), rng.range(-20.0, 30.0), rng.range(-12.0, 12.0), rng.pick(&gravities),
+            size, rng.range(-6.0, 6.0), (rng.range(0.0, 21.0)).floor(), rest, rng.pick(&lives), rng.pick(&drags),
+        ];
+        emit(index, p, &there, true);
+        index += 1 + (n as u32 % 7) * 1000;
+    }
+    // pieces that are never seen
+    let good = [3.0, 20.0, 1.0, 1.0, 0.0, 0.0, 0.0, 10.0, 0.5, 2.0, 0.0, 15.0, 8.0, 0.0];
+    for (at, v) in [(0, f32::NAN), (6, f32::INFINITY), (8, 0.0), (8, -1.0), (10, 15.0), (10, 21.0), (10, 7000.0), (10, -1.0), (10, -0.4), (10, 20.5), (12, 0.0), (12, -3.0), (13, f32::NEG_INFINITY)] {
+        let mut p = good;
+        p[at] = v;
+        emit(7 + at as u32, p, &there, true);
+    }
+    // a block number that rounds: half away from zero
+    for b in [0.49999997f32, 0.5, 1.5, 2.4999998, 19.5, 20.49, -0.4, -0.5] {
+        let mut p = good;
+        p[10] = b;
+        emit(900, p, &there, true);
+    }
+    // ties and extremes of the first indices (the hash's first numbers)
+    for i in [0u32, 1, 2, 3, 65_535, 65_536, 4_294_967_295] {
+        emit(i, good, &there, true);
+    }
+}

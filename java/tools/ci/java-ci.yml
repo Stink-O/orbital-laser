@@ -1,0 +1,107 @@
+# DRAFT, not switched on: the Java port's continuous integration (docs/round-2026-12-04-audit/compat.md). GitHub runs only what is
+# in .github/workflows/, so this does nothing where it is. To switch it on (Kyle's call): copy it to .github/workflows/java-ci.yml.
+#
+# What it runs, on every push to a java* branch and every pull request that touches java/:
+#   - build: `./gradlew build` on Linux, Windows and macOS (Java 25): both loaders' jars, the unit tests (common's `test` and
+#     `clientTest`: the passes' lists, INLINE_ALL, the packet codecs, the mixins' targets), checkNoLoader, and on Linux the Mesa
+#     GL 4.1 link of every program (mesaCheck; skipped elsewhere).
+#   - gametest (Linux): two strikes on the headless server (the Plasma and the Payload: quick ones, every kind of check), judged
+#     against the recorded leftovers (tools/tests/leftovers.py) rather than by the suite's own red.
+# Gradle downloads the game, Fabric and NeoForge as it does on a desktop (nothing is committed). The game tests' server runs with
+# the EULA unaccepted (fabric/build.gradle: eula = false), as the local runs do; whether to run Minecraft on GitHub's machines at
+# all is Kyle's call.
+name: Java port
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["java/**", ".github/workflows/java-ci.yml"]
+  pull_request:
+    paths: ["java/**", ".github/workflows/java-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: java
+    env:
+      # (tools/capped.sh, which the Mesa check runs under, needs a user systemd for its memory cap; the runner is the cap here)
+      MEMCAP_ACTIVE: "1"
+      GRADLE_OPTS: "-Xmx2g -XX:+ExitOnOutOfMemoryError"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Mesa (the GL 4.1 link check)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl-mesa0 libgl1-mesa-dri libegl-dev libopengl-dev
+      - name: Build, unit tests, checks
+        shell: bash
+        run: ./gradlew build --console=plain --stacktrace
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.os }}
+          path: |
+            java/common/build/reports/tests/
+            java/build/maccheck/link.txt
+            java/build/maccheck/translate.txt
+          if-no-files-found: ignore
+
+  gametest:
+    name: server game tests (Linux)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: java
+    env:
+      MEMCAP_ACTIVE: "1"
+      GRADLE_OPTS: "-Xmx2g -XX:+ExitOnOutOfMemoryError"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Plasma and Payload on the headless server
+        shell: bash
+        run: |
+          set +e
+          mkdir -p ../ci-reports
+          for laser in plasma payload; do
+            ./gradlew runGameTest --console=plain -Plaser=$laser -Pgamejvm="-Xmx5G"
+            echo "the suite exited $? for $laser (judged against the baseline below)"
+            cp build/tests/report.md ../ci-reports/$laser.md
+          done
+          python3 tools/tests/leftovers.py check ../ci-reports/plasma.md ../ci-reports/payload.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Game test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-reports
+          path: ci-reports/
+          if-no-files-found: ignore

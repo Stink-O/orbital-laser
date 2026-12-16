@@ -1,0 +1,2026 @@
+job 0.0500
+table 0.0500 n=8062 hash=7c4246ef17569bea
+job 0.1000
+read 0.1000 n=4571 depth=24+1 hash=3f58cdc8ee5fa1e2
+job 0.1500
+read 0.1500 n=8690 depth=24+1 hash=e58c1684569c0f28
+job 0.2000
+read 0.2000 n=10442 depth=24+1 hash=20e7c23b00accd7f
+job 0.2500
+job 0.2500
+read 0.2500 n=11348 depth=24+1 hash=147fdf95a8fb5e68
+survey 0.2500 n=1399 depth=- hash=26d4a078f7ecd68a
+job 0.3000
+job 0.3000
+read 0.3000 n=9924 depth=24+1 hash=cdf39b61880b1e74
+job 0.3500
+read 0.3500 n=3464 depth=24+1 hash=a0887401c534e38b
+job 0.3500
+job 0.4000
+job 0.4500
+job 0.5000
+job 0.5500
+job 0.6000
+job 0.6500
+job 0.7000
+job 0.7500
+job 0.8000
+data 0.8000 index=103 bits=40400000
+data 0.8000 index=104 bits=3e85d4fb
+data 0.8000 index=105 bits=3dae7015
+data 0.8000 index=127 bits=3f800000
+data 0.8000 index=128 bits=3eabcdbc
+data 0.8000 index=129 bits=3e27f830
+data 0.8000 index=151 bits=3f800000
+data 0.8000 index=152 bits=3e9d3e1a
+data 0.8000 index=153 bits=3e754bcb
+data 0.8000 index=175 bits=40800000
+data 0.8000 index=176 bits=3e88cc32
+data 0.8000 index=177 bits=3e5e4229
+data 0.8000 index=199 bits=40a00000
+data 0.8000 index=200 bits=3e4566ce
+data 0.8000 index=201 bits=3d002de4
+data 0.8000 index=223 bits=40400000
+data 0.8000 index=224 bits=3e1be60a
+data 0.8000 index=225 bits=bd70a973
+data 0.8000 index=247 bits=c0000000
+data 0.8000 index=248 bits=3eb91d0c
+data 0.8000 index=249 bits=3e54d514
+data 0.8000 index=271 bits=c0800000
+data 0.8000 index=272 bits=3e63bd14
+data 0.8000 index=273 bits=3d0db1d3
+data 0.8000 index=295 bits=c0800000
+data 0.8000 index=296 bits=3e567706
+data 0.8000 index=297 bits=3ca9dfba
+data 0.8000 index=319 bits=c0000000
+data 0.8000 index=320 bits=3e46ac65
+data 0.8000 index=321 bits=3dbd153e
+data 0.8000 index=343 bits=40400000
+data 0.8000 index=344 bits=3e97390f
+data 0.8000 index=345 bits=3e56ac89
+data 0.8000 index=367 bits=40e00000
+data 0.8000 index=368 bits=bbfda946
+data 0.8000 index=369 bits=bcbd60f2
+data 0.8000 index=391 bits=40c00000
+data 0.8000 index=392 bits=bdd84527
+data 0.8000 index=393 bits=be435391
+data 0.8000 index=415 bits=40800000
+data 0.8000 index=416 bits=bdcd5fa5
+data 0.8000 index=417 bits=be34ba8a
+data 0.8000 index=439 bits=3f800000
+data 0.8000 index=440 bits=3c68e1c2
+data 0.8000 index=441 bits=bdfa249a
+data 0.8000 index=463 bits=00000000
+data 0.8000 index=464 bits=bd8c44d4
+data 0.8000 index=465 bits=be51aa1d
+data 0.8000 index=487 bits=40000000
+data 0.8000 index=488 bits=bac6895f
+data 0.8000 index=489 bits=be45c327
+data 0.8000 index=511 bits=3f800000
+data 0.8000 index=512 bits=3e42f515
+data 0.8000 index=513 bits=3dac8585
+data 0.8000 index=535 bits=c0800000
+data 0.8000 index=536 bits=3e82969f
+data 0.8000 index=537 bits=3e3978a2
+data 0.8000 index=559 bits=c0e00000
+data 0.8000 index=560 bits=bc048ab7
+data 0.8000 index=561 bits=bda754c2
+data 0.8000 index=583 bits=c0800000
+data 0.8000 index=584 bits=bd9276f9
+data 0.8000 index=585 bits=be629c42
+data 0.8000 index=607 bits=c0000000
+data 0.8000 index=608 bits=bd68cb0a
+data 0.8000 index=609 bits=be893f4d
+data 0.8000 index=631 bits=bf800000
+data 0.8000 index=632 bits=bdfb9725
+data 0.8000 index=633 bits=be1da221
+data 0.8000 index=655 bits=c0000000
+data 0.8000 index=656 bits=bc7ecd54
+data 0.8000 index=657 bits=3a26ad33
+data 0.8000 index=679 bits=40000000
+data 0.8000 index=680 bits=3e6ef4dc
+data 0.8000 index=681 bits=3e4b4c44
+data 0.8000 index=703 bits=40e00000
+data 0.8000 index=704 bits=3d1f3170
+data 0.8000 index=705 bits=3d902e75
+data 0.8000 index=727 bits=40a00000
+data 0.8000 index=728 bits=be14ef57
+data 0.8000 index=729 bits=be17d1c8
+data 0.8000 index=751 bits=40000000
+data 0.8000 index=752 bits=be000b63
+data 0.8000 index=753 bits=be06461d
+data 0.8000 index=775 bits=c0800000
+data 0.8000 index=776 bits=be150b63
+data 0.8000 index=777 bits=be49d05e
+data 0.8000 index=799 bits=c0000000
+data 0.8000 index=800 bits=bd961adb
+data 0.8000 index=801 bits=be2fc70c
+data 0.8000 index=823 bits=00000000
+data 0.8000 index=824 bits=bd03642f
+data 0.8000 index=825 bits=be1951b2
+data 0.8000 index=847 bits=40000000
+data 0.8000 index=848 bits=3ce144da
+data 0.8000 index=849 bits=bdaa5594
+data 0.8000 index=871 bits=40000000
+data 0.8000 index=872 bits=bdf595af
+data 0.8000 index=873 bits=be1ddfe8
+data 0.8000 index=895 bits=00000000
+data 0.8000 index=896 bits=be613679
+data 0.8000 index=897 bits=bdf6ed6c
+data 0.8000 index=919 bits=c0000000
+data 0.8000 index=920 bits=3d541db8
+data 0.8000 index=921 bits=3e08005e
+data 0.8000 index=943 bits=40a00000
+data 0.8000 index=944 bits=3dcf06d9
+data 0.8000 index=945 bits=3e8e0e52
+data 0.8000 index=967 bits=40c00000
+data 0.8000 index=968 bits=be099ea5
+data 0.8000 index=969 bits=bd5e118f
+data 0.8000 index=991 bits=40800000
+data 0.8000 index=992 bits=be4172ae
+data 0.8000 index=993 bits=be24b7b9
+data 0.8000 index=1015 bits=40000000
+data 0.8000 index=1016 bits=be75a580
+data 0.8000 index=1017 bits=3e58ac0a
+data 0.8000 index=1039 bits=40400000
+data 0.8000 index=1040 bits=3e39744f
+data 0.8000 index=1041 bits=3df130c0
+data 0.8000 index=1063 bits=3f800000
+data 0.8000 index=1064 bits=3e2e297d
+data 0.8000 index=1065 bits=3ce07e0e
+data 0.8000 index=1087 bits=bf800000
+data 0.8000 index=1088 bits=3e2701b6
+data 0.8000 index=1089 bits=3d4e6b43
+data 0.8000 index=1111 bits=bf800000
+data 0.8000 index=1112 bits=be09e726
+data 0.8000 index=1113 bits=bde99a54
+data 0.8000 index=1135 bits=40000000
+data 0.8000 index=1136 bits=3d284635
+data 0.8000 index=1137 bits=bd33f8b5
+data 0.8000 index=1159 bits=c0000000
+data 0.8000 index=1160 bits=3ec975e0
+data 0.8000 index=1161 bits=3e6f8ec1
+data 0.8000 index=1183 bits=c0e00000
+data 0.8000 index=1184 bits=3de232b7
+data 0.8000 index=1185 bits=bde4d638
+data 0.8000 index=1207 bits=bf800000
+data 0.8000 index=1208 bits=3e47a1d9
+data 0.8000 index=1209 bits=3d8bdb12
+data 0.8000 index=1231 bits=00000000
+data 0.8000 index=1232 bits=3e48a747
+data 0.8000 index=1233 bits=3e0eed7f
+data 0.8000 index=1255 bits=40000000
+data 0.8000 index=1256 bits=3ddc2e7e
+data 0.8000 index=1257 bits=3de02d0a
+data 0.8000 index=1279 bits=40400000
+data 0.8000 index=1280 bits=bd311c57
+data 0.8000 index=1281 bits=3d14c8b6
+data 0.8000 index=1303 bits=00000000
+data 0.8000 index=1304 bits=be4e3335
+data 0.8000 index=1305 bits=bdd53ae7
+data 0.8000 index=1327 bits=c0800000
+data 0.8000 index=1328 bits=bd775e4b
+data 0.8000 index=1329 bits=3cab4f24
+data 0.8000 index=1351 bits=00000000
+data 0.8000 index=1352 bits=3e3ddb78
+data 0.8000 index=1353 bits=3e9d8afc
+data 0.8000 index=1375 bits=40c00000
+data 0.8000 index=1376 bits=bd92a8e9
+data 0.8000 index=1377 bits=3de173e4
+data 0.8000 index=1399 bits=40400000
+data 0.8000 index=1400 bits=be82be4f
+data 0.8000 index=1401 bits=bdea9be8
+data 0.8000 index=1423 bits=3f800000
+data 0.8000 index=1424 bits=bcaf7ea3
+data 0.8000 index=1425 bits=3d892bec
+data 0.8000 index=1447 bits=40400000
+data 0.8000 index=1448 bits=3da62d13
+data 0.8000 index=1449 bits=3e16f508
+data 0.8000 index=1471 bits=40a00000
+data 0.8000 index=1472 bits=3d83239a
+data 0.8000 index=1473 bits=3d9a3335
+data 0.8000 index=1495 bits=40a00000
+data 0.8000 index=1496 bits=3d28fb12
+data 0.8000 index=1497 bits=bd442c8f
+data 0.8000 index=1519 bits=40800000
+data 0.8000 index=1520 bits=3df16887
+data 0.8000 index=1521 bits=bd9a40e9
+data 0.8000 index=1543 bits=40000000
+data 0.8000 index=1544 bits=3ddbabd4
+data 0.8000 index=1545 bits=bbfd4f1b
+data 0.8000 index=1567 bits=c0000000
+data 0.8000 index=1568 bits=3e3aeaae
+data 0.8000 index=1569 bits=3deeab40
+data 0.8000 index=1591 bits=c0400000
+data 0.8000 index=1592 bits=bd9d8407
+data 0.8000 index=1593 bits=bd8af292
+data 0.8000 index=1615 bits=3f800000
+data 0.8000 index=1616 bits=be12ba28
+data 0.8000 index=1617 bits=bded1b87
+data 0.8000 index=1639 bits=00000000
+data 0.8000 index=1640 bits=3e2890cf
+data 0.8000 index=1641 bits=3e851c80
+data 0.8000 index=1663 bits=c0c00000
+data 0.8000 index=1664 bits=3d94b601
+data 0.8000 index=1665 bits=3e54e25b
+data 0.8000 index=1687 bits=c0a00000
+data 0.8000 index=1688 bits=be62ccb4
+data 0.8000 index=1689 bits=be0571bb
+data 0.8000 index=1711 bits=c0000000
+data 0.8000 index=1712 bits=be25d1ac
+data 0.8000 index=1713 bits=bd34ff6e
+data 0.8000 index=1735 bits=c0000000
+data 0.8000 index=1736 bits=bdce1ddd
+data 0.8000 index=1737 bits=be453300
+data 0.8000 index=1759 bits=c0000000
+data 0.8000 index=1760 bits=3dffc544
+data 0.8000 index=1761 bits=3dec5940
+data 0.8000 index=1783 bits=00000000
+data 0.8000 index=1784 bits=bdff0313
+data 0.8000 index=1785 bits=bd21256d
+data 0.8000 index=1807 bits=c0800000
+data 0.8000 index=1808 bits=be398b7f
+data 0.8000 index=1809 bits=bded11b1
+data 0.8000 index=1831 bits=c0800000
+data 0.8000 index=1832 bits=3dd6abb8
+data 0.8000 index=1833 bits=3e239593
+data 0.8000 index=1855 bits=3f800000
+data 0.8000 index=1856 bits=3e54ee2f
+data 0.8000 index=1857 bits=3e907487
+data 0.8000 index=1879 bits=40800000
+data 0.8000 index=1880 bits=becda8a5
+data 0.8000 index=1881 bits=be2b2a73
+data 0.8000 index=1903 bits=3f800000
+data 0.8000 index=1904 bits=be91981d
+data 0.8000 index=1905 bits=bdd2397d
+data 0.8000 index=1927 bits=bf800000
+data 0.8000 index=1928 bits=bd96bde2
+data 0.8000 index=1929 bits=3d6bc549
+data 0.8000 index=1951 bits=40000000
+data 0.8000 index=1952 bits=3d40edb7
+data 0.8000 index=1953 bits=3e4a66a4
+data 0.8000 index=1975 bits=40800000
+data 0.8000 index=1976 bits=bdf0182a
+data 0.8000 index=1977 bits=3d992b8b
+data 0.8000 index=1999 bits=40400000
+data 0.8000 index=2000 bits=be55bae4
+data 0.8000 index=2001 bits=be5cffef
+data 0.8000 index=2023 bits=40000000
+data 0.8000 index=2024 bits=be820683
+data 0.8000 index=2025 bits=be4a515d
+data 0.8000 index=2047 bits=3f800000
+data 0.8000 index=2048 bits=3bb227be
+data 0.8000 index=2049 bits=be85258d
+data 0.8000 index=2071 bits=00000000
+data 0.8000 index=2072 bits=be0d0854
+data 0.8000 index=2073 bits=be9fe272
+data 0.8000 index=2095 bits=00000000
+data 0.8000 index=2096 bits=be24e9b5
+data 0.8000 index=2097 bits=be8f7d9b
+data 0.8000 index=2119 bits=3f800000
+data 0.8000 index=2120 bits=bd5fb738
+data 0.8000 index=2121 bits=bdad4840
+data 0.8000 index=2143 bits=3f800000
+data 0.8000 index=2144 bits=3d99e76f
+data 0.8000 index=2145 bits=3e068927
+data 0.8000 index=2167 bits=c0000000
+data 0.8000 index=2168 bits=3d8553ea
+data 0.8000 index=2169 bits=3e0f1545
+data 0.8000 index=2191 bits=c0000000
+data 0.8000 index=2192 bits=be1636bc
+data 0.8000 index=2193 bits=bd4d9c50
+data 0.8000 index=2215 bits=40000000
+data 0.8000 index=2216 bits=be4d53cb
+data 0.8000 index=2217 bits=bd8abe6c
+data 0.8000 index=2239 bits=40000000
+data 0.8000 index=2240 bits=3d9ec649
+data 0.8000 index=2241 bits=3e82231c
+data 0.8000 index=2263 bits=c0000000
+data 0.8000 index=2264 bits=3e4290af
+data 0.8000 index=2265 bits=3eac2f11
+data 0.8000 index=2287 bits=c0a00000
+data 0.8000 index=2288 bits=be039f84
+data 0.8000 index=2289 bits=ba7fa6ae
+data 0.8000 index=2311 bits=bf800000
+data 0.8000 index=2312 bits=be5143ed
+data 0.8000 index=2313 bits=bdcdc43c
+data 0.8000 index=2335 bits=bf800000
+data 0.8000 index=2336 bits=bc4939fb
+data 0.8000 index=2337 bits=3de49f3f
+data 0.8000 index=2359 bits=c0400000
+data 0.8000 index=2360 bits=3d6119e0
+data 0.8000 index=2361 bits=3e3b3545
+data 0.8000 index=2383 bits=c0a00000
+data 0.8000 index=2384 bits=3de74325
+data 0.8000 index=2385 bits=3e159a64
+data 0.8000 index=2407 bits=c0a00000
+data 0.8000 index=2408 bits=3d946885
+data 0.8000 index=2409 bits=3d8c2c87
+data 0.8000 index=2431 bits=c0800000
+data 0.8000 index=2432 bits=3df01c88
+data 0.8000 index=2433 bits=bd9cad9b
+data 0.8000 index=2455 bits=c0400000
+data 0.8000 index=2456 bits=3bcec025
+data 0.8000 index=2457 bits=bdd98310
+data 0.8000 index=2479 bits=c0000000
+data 0.8000 index=2480 bits=3bae3666
+data 0.8000 index=2481 bits=bd40461f
+data 0.8000 index=2503 bits=bf800000
+data 0.8000 index=2504 bits=3d1ac0af
+data 0.8000 index=2505 bits=3d94eb56
+data 0.8000 index=2527 bits=00000000
+data 0.8000 index=2528 bits=3da4b8fe
+data 0.8000 index=2529 bits=3e3c85ab
+data 0.8000 index=2551 bits=3f800000
+data 0.8000 index=2552 bits=3d91fcdd
+data 0.8000 index=2553 bits=3e35b0df
+data 0.8000 index=2575 bits=c0000000
+data 0.8000 index=2576 bits=bd59e0bf
+data 0.8000 index=2577 bits=bc7a4885
+data 0.8000 index=2599 bits=c0a00000
+data 0.8000 index=2600 bits=be287f71
+data 0.8000 index=2601 bits=be026ab6
+data 0.8000 index=2623 bits=c0a00000
+data 0.8000 index=2624 bits=3e3d4566
+data 0.8000 index=2625 bits=3e1360a9
+data 0.8000 index=2647 bits=40000000
+data 0.8000 index=2648 bits=3e1131ca
+data 0.8000 index=2649 bits=3e22da05
+data 0.8000 index=2671 bits=40000000
+data 0.8000 index=2672 bits=be5919f9
+data 0.8000 index=2673 bits=bddf2cac
+data 0.8000 index=2695 bits=c0000000
+data 0.8000 index=2696 bits=be4cea35
+data 0.8000 index=2697 bits=bdd11c12
+data 0.8000 index=2719 bits=c0000000
+data 0.8000 index=2720 bits=3d94f5c7
+data 0.8000 index=2721 bits=3dedf33b
+data 0.8000 index=2743 bits=40000000
+data 0.8000 index=2744 bits=bb5e62af
+data 0.8000 index=2745 bits=3d935213
+data 0.8000 index=2767 bits=3f800000
+data 0.8000 index=2768 bits=be87a016
+data 0.8000 index=2769 bits=be1c9e13
+data 0.8000 index=2791 bits=c0000000
+data 0.8000 index=2792 bits=be9191f1
+data 0.8000 index=2793 bits=bdc1bdff
+data 0.8000 index=2815 bits=c0400000
+data 0.8000 index=2816 bits=bd1c6d0d
+data 0.8000 index=2817 bits=bdcdd9af
+data 0.8000 index=2839 bits=c0400000
+data 0.8000 index=2840 bits=3d334661
+data 0.8000 index=2841 bits=3bec3652
+data 0.8000 index=2863 bits=c0800000
+data 0.8000 index=2864 bits=3c866c93
+data 0.8000 index=2865 bits=bdf46062
+data 0.8000 index=2887 bits=c0a00000
+data 0.8000 index=2888 bits=bd2f9459
+data 0.8000 index=2889 bits=be0af1ff
+data 0.8000 index=2911 bits=c0c00000
+data 0.8000 index=2912 bits=bdadacce
+data 0.8000 index=2913 bits=be6f39a9
+data 0.8000 index=2935 bits=c0000000
+data 0.8000 index=2936 bits=be83eaaf
+data 0.8000 index=2937 bits=be4ccaf1
+data 0.8000 index=2959 bits=3f800000
+data 0.8000 index=2960 bits=bdd67dd5
+data 0.8000 index=2961 bits=bd14048d
+data 0.8000 index=2983 bits=3f800000
+data 0.8000 index=2984 bits=3dca3265
+data 0.8000 index=2985 bits=3e3853ba
+data 0.8000 index=3007 bits=c0000000
+data 0.8000 index=3008 bits=bda07e7a
+data 0.8000 index=3009 bits=bd8e721f
+data 0.8000 index=3031 bits=3f800000
+data 0.8000 index=3032 bits=be6513f0
+data 0.8000 index=3033 bits=bd8e395b
+data 0.8000 index=3055 bits=40a00000
+data 0.8000 index=3056 bits=bccfaa10
+data 0.8000 index=3057 bits=3db186bd
+data 0.8000 index=3079 bits=3f800000
+data 0.8000 index=3080 bits=3e3da03c
+data 0.8000 index=3081 bits=3ea8bc45
+data 0.8000 index=3103 bits=c0400000
+data 0.8000 index=3104 bits=bdc71cba
+data 0.8000 index=3105 bits=3d7e28b9
+data 0.8000 index=3127 bits=3f800000
+data 0.8000 index=3128 bits=be4f11e3
+data 0.8000 index=3129 bits=be139d6f
+data 0.8000 index=3151 bits=3f800000
+data 0.8000 index=3152 bits=bd417bd4
+data 0.8000 index=3153 bits=3de422a9
+data 0.8000 index=3175 bits=c0000000
+data 0.8000 index=3176 bits=3c1be6cc
+data 0.8000 index=3177 bits=3e3ec913
+data 0.8000 index=3199 bits=c0a00000
+data 0.8000 index=3200 bits=bd3dc56d
+data 0.8000 index=3201 bits=3c9d551d
+data 0.8000 index=3223 bits=c0a00000
+data 0.8000 index=3224 bits=be346fc5
+data 0.8000 index=3225 bits=be10e030
+data 0.8000 index=3247 bits=c0800000
+data 0.8000 index=3248 bits=be2ecc6f
+data 0.8000 index=3249 bits=be37892e
+data 0.8000 index=3271 bits=c0000000
+data 0.8000 index=3272 bits=be300e35
+data 0.8000 index=3273 bits=be8cbed0
+data 0.8000 index=3295 bits=40000000
+data 0.8000 index=3296 bits=be229815
+data 0.8000 index=3297 bits=be949129
+data 0.8000 index=3319 bits=40000000
+data 0.8000 index=3320 bits=be37793b
+data 0.8000 index=3321 bits=be8635f3
+data 0.8000 index=3343 bits=00000000
+data 0.8000 index=3344 bits=be1dbeef
+data 0.8000 index=3345 bits=be2bb45a
+data 0.8000 index=3367 bits=c0000000
+data 0.8000 index=3368 bits=be281ccf
+data 0.8000 index=3369 bits=bd209427
+data 0.8000 index=3391 bits=c0400000
+data 0.8000 index=3392 bits=bc9db097
+data 0.8000 index=3393 bits=3e105608
+data 0.8000 index=3415 bits=c0000000
+data 0.8000 index=3416 bits=3dd7ae5a
+data 0.8000 index=3417 bits=3e53b98c
+data 0.8000 index=64 bits=00000000
+job 0.8000
+job 0.8500
+sound 0.8819 orbital:sinkhole.rumble 1.000 1.00 -
+job 0.9000
+job 0.9500
+job 1.0000
+job 1.0500
+job 1.1000
+job 1.1500
+shake 1.1819 0.01 0.80
+job 1.2000
+job 1.2500
+words 1.2500 index=8192 n=217083 hash=163772c09c7927ff
+words 1.2500 index=65 n=1 hash=103d57920a27a7c0
+data 1.2500 index=111 bits=3f800000
+data 1.2500 index=114 bits=42f20000
+data 1.2500 index=115 bits=43070000
+data 1.2500 index=116 bits=430a0000
+data 1.2500 index=117 bits=43170000
+data 1.2500 index=118 bits=c1900000
+data 1.2500 index=119 bits=41300000
+data 1.2500 index=135 bits=3f800000
+data 1.2500 index=138 bits=42e80000
+data 1.2500 index=139 bits=43010000
+data 1.2500 index=140 bits=43050000
+data 1.2500 index=141 bits=43100000
+data 1.2500 index=142 bits=c1a80000
+data 1.2500 index=143 bits=41300000
+data 1.2500 index=159 bits=3f800000
+data 1.2500 index=162 bits=42f20000
+data 1.2500 index=163 bits=42e80000
+data 1.2500 index=164 bits=430b0000
+data 1.2500 index=165 bits=43050000
+data 1.2500 index=166 bits=c1a80000
+data 1.2500 index=167 bits=41200000
+data 1.2500 index=183 bits=3f800000
+data 1.2500 index=186 bits=43060000
+data 1.2500 index=187 bits=42e80000
+data 1.2500 index=188 bits=43150000
+data 1.2500 index=189 bits=43070000
+data 1.2500 index=190 bits=c1980000
+data 1.2500 index=191 bits=41880000
+data 1.2500 index=207 bits=3f800000
+data 1.2500 index=210 bits=43070000
+data 1.2500 index=211 bits=43070000
+data 1.2500 index=212 bits=43170000
+data 1.2500 index=213 bits=43160000
+data 1.2500 index=214 bits=c1000000
+data 1.2500 index=215 bits=41600000
+data 1.2500 index=231 bits=3f800000
+data 1.2500 index=234 bits=42e40000
+data 1.2500 index=235 bits=43120000
+data 1.2500 index=236 bits=43080000
+data 1.2500 index=237 bits=43240000
+data 1.2500 index=238 bits=c1800000
+data 1.2500 index=239 bits=41500000
+data 1.2500 index=255 bits=3f800000
+data 1.2500 index=258 bits=42ca0000
+data 1.2500 index=259 bits=430a0000
+data 1.2500 index=260 bits=42f20000
+data 1.2500 index=261 bits=431d0000
+data 1.2500 index=262 bits=c1b80000
+data 1.2500 index=263 bits=41400000
+data 1.2500 index=279 bits=3f800000
+data 1.2500 index=282 bits=42c80000
+data 1.2500 index=283 bits=42f80000
+data 1.2500 index=284 bits=42ee0000
+data 1.2500 index=285 bits=430d0000
+data 1.2500 index=286 bits=c1b00000
+data 1.2500 index=287 bits=41000000
+data 1.2500 index=303 bits=3f800000
+data 1.2500 index=306 bits=42da0000
+data 1.2500 index=307 bits=42d80000
+data 1.2500 index=308 bits=42fe0000
+data 1.2500 index=309 bits=43000000
+data 1.2500 index=310 bits=c1b80000
+data 1.2500 index=311 bits=40e00000
+data 1.2500 index=327 bits=3f800000
+data 1.2500 index=330 bits=42f60000
+data 1.2500 index=331 bits=42c80000
+data 1.2500 index=332 bits=430e0000
+data 1.2500 index=333 bits=42f00000
+data 1.2500 index=334 bits=c1880000
+data 1.2500 index=335 bits=41400000
+data 1.2500 index=351 bits=3f800000
+data 1.2500 index=354 bits=430b0000
+data 1.2500 index=355 bits=42ca0000
+data 1.2500 index=356 bits=431f0000
+data 1.2500 index=357 bits=42fa0000
+data 1.2500 index=358 bits=c1800000
+data 1.2500 index=359 bits=41400000
+data 1.2500 index=375 bits=3f800000
+data 1.2500 index=378 bits=43140000
+data 1.2500 index=379 bits=42ea0000
+data 1.2500 index=380 bits=43240000
+data 1.2500 index=381 bits=430a0000
+data 1.2500 index=382 bits=c1100000
+data 1.2500 index=383 bits=41900000
+data 1.2500 index=399 bits=3f800000
+data 1.2500 index=402 bits=43110000
+data 1.2500 index=403 bits=43090000
+data 1.2500 index=404 bits=43250000
+data 1.2500 index=405 bits=431b0000
+data 1.2500 index=406 bits=c1600000
+data 1.2500 index=407 bits=41500000
+data 1.2500 index=423 bits=3f800000
+data 1.2500 index=426 bits=43080000
+data 1.2500 index=427 bits=43120000
+data 1.2500 index=428 bits=43180000
+data 1.2500 index=429 bits=43260000
+data 1.2500 index=430 bits=c1400000
+data 1.2500 index=431 bits=41200000
+data 1.2500 index=447 bits=3f800000
+data 1.2500 index=450 bits=43170000
+data 1.2500 index=451 bits=431a0000
+data 1.2500 index=452 bits=43290000
+data 1.2500 index=453 bits=432e0000
+data 1.2500 index=454 bits=c1400000
+data 1.2500 index=455 bits=41300000
+data 1.2500 index=471 bits=3f800000
+data 1.2500 index=474 bits=43070000
+data 1.2500 index=475 bits=43230000
+data 1.2500 index=476 bits=431e0000
+data 1.2500 index=477 bits=43350000
+data 1.2500 index=478 bits=c1a80000
+data 1.2500 index=479 bits=41200000
+data 1.2500 index=495 bits=3f800000
+data 1.2500 index=498 bits=42ee0000
+data 1.2500 index=499 bits=43200000
+data 1.2500 index=500 bits=43060000
+data 1.2500 index=501 bits=43340000
+data 1.2500 index=502 bits=c1a00000
+data 1.2500 index=503 bits=41300000
+data 1.2500 index=519 bits=3f800000
+data 1.2500 index=522 bits=42c80000
+data 1.2500 index=523 bits=431d0000
+data 1.2500 index=524 bits=42f60000
+data 1.2500 index=525 bits=432c0000
+data 1.2500 index=526 bits=c1800000
+data 1.2500 index=527 bits=40c00000
+data 1.2500 index=543 bits=3f800000
+data 1.2500 index=546 bits=42ac0000
+data 1.2500 index=547 bits=43110000
+data 1.2500 index=548 bits=42de0000
+data 1.2500 index=549 bits=43270000
+data 1.2500 index=550 bits=c1a00000
+data 1.2500 index=551 bits=41100000
+data 1.2500 index=567 bits=3f800000
+data 1.2500 index=570 bits=42a80000
+data 1.2500 index=571 bits=42fe0000
+data 1.2500 index=572 bits=42ce0000
+data 1.2500 index=573 bits=43150000
+data 1.2500 index=574 bits=c1c80000
+data 1.2500 index=575 bits=40a00000
+data 1.2500 index=591 bits=3f800000
+data 1.2500 index=594 bits=42b00000
+data 1.2500 index=595 bits=42e20000
+data 1.2500 index=596 bits=42dc0000
+data 1.2500 index=597 bits=43000000
+data 1.2500 index=598 bits=c1880000
+data 1.2500 index=599 bits=40e00000
+data 1.2500 index=615 bits=3f800000
+data 1.2500 index=618 bits=42c60000
+data 1.2500 index=619 bits=42be0000
+data 1.2500 index=620 bits=42ea0000
+data 1.2500 index=621 bits=42ec0000
+data 1.2500 index=622 bits=c1a00000
+data 1.2500 index=623 bits=41100000
+data 1.2500 index=639 bits=3f800000
+data 1.2500 index=642 bits=42da0000
+data 1.2500 index=643 bits=42b00000
+data 1.2500 index=644 bits=43050000
+data 1.2500 index=645 bits=42d80000
+data 1.2500 index=646 bits=c1980000
+data 1.2500 index=647 bits=41200000
+data 1.2500 index=663 bits=3f800000
+data 1.2500 index=666 bits=43060000
+data 1.2500 index=667 bits=42a80000
+data 1.2500 index=668 bits=43180000
+data 1.2500 index=669 bits=42cc0000
+data 1.2500 index=670 bits=c1600000
+data 1.2500 index=671 bits=41300000
+data 1.2500 index=687 bits=3f800000
+data 1.2500 index=690 bits=43130000
+data 1.2500 index=691 bits=42aa0000
+data 1.2500 index=692 bits=43260000
+data 1.2500 index=693 bits=42e20000
+data 1.2500 index=694 bits=c1800000
+data 1.2500 index=695 bits=41200000
+data 1.2500 index=711 bits=3f800000
+data 1.2500 index=714 bits=431d0000
+data 1.2500 index=715 bits=42d20000
+data 1.2500 index=716 bits=432e0000
+data 1.2500 index=717 bits=42fa0000
+data 1.2500 index=718 bits=c1000000
+data 1.2500 index=719 bits=41900000
+data 1.2500 index=735 bits=3f800000
+data 1.2500 index=738 bits=43210000
+data 1.2500 index=739 bits=42f40000
+data 1.2500 index=740 bits=43330000
+data 1.2500 index=741 bits=430e0000
+data 1.2500 index=742 bits=c1700000
+data 1.2500 index=743 bits=41400000
+data 1.2500 index=759 bits=3f800000
+data 1.2500 index=762 bits=431e0000
+data 1.2500 index=763 bits=430d0000
+data 1.2500 index=764 bits=43340000
+data 1.2500 index=765 bits=43240000
+data 1.2500 index=766 bits=c1500000
+data 1.2500 index=767 bits=41300000
+data 1.2500 index=783 bits=3f800000
+data 1.2500 index=786 bits=428c0000
+data 1.2500 index=787 bits=42fe0000
+data 1.2500 index=788 bits=42ac0000
+data 1.2500 index=789 bits=43130000
+data 1.2500 index=790 bits=c1d00000
+data 1.2500 index=791 bits=40800000
+data 1.2500 index=807 bits=3f800000
+data 1.2500 index=810 bits=42900000
+data 1.2500 index=811 bits=42d80000
+data 1.2500 index=812 bits=42c20000
+data 1.2500 index=813 bits=42fe0000
+data 1.2500 index=814 bits=c1900000
+data 1.2500 index=815 bits=41100000
+data 1.2500 index=831 bits=3f800000
+data 1.2500 index=834 bits=42aa0000
+data 1.2500 index=835 bits=42b20000
+data 1.2500 index=836 bits=42cc0000
+data 1.2500 index=837 bits=42e40000
+data 1.2500 index=838 bits=c1800000
+data 1.2500 index=839 bits=41100000
+data 1.2500 index=855 bits=3f800000
+data 1.2500 index=858 bits=42be0000
+data 1.2500 index=859 bits=42a40000
+data 1.2500 index=860 bits=42e20000
+data 1.2500 index=861 bits=42c20000
+data 1.2500 index=862 bits=c1880000
+data 1.2500 index=863 bits=41100000
+data 1.2500 index=879 bits=3f800000
+data 1.2500 index=882 bits=42d60000
+data 1.2500 index=883 bits=42900000
+data 1.2500 index=884 bits=43030000
+data 1.2500 index=885 bits=42bc0000
+data 1.2500 index=886 bits=c1800000
+data 1.2500 index=887 bits=41700000
+data 1.2500 index=903 bits=3f800000
+data 1.2500 index=906 bits=43030000
+data 1.2500 index=907 bits=428c0000
+data 1.2500 index=908 bits=43190000
+data 1.2500 index=909 bits=42ae0000
+data 1.2500 index=910 bits=c1a00000
+data 1.2500 index=911 bits=41200000
+data 1.2500 index=927 bits=3f800000
+data 1.2500 index=930 bits=43160000
+data 1.2500 index=931 bits=428a0000
+data 1.2500 index=932 bits=432c0000
+data 1.2500 index=933 bits=42c00000
+data 1.2500 index=934 bits=c1a80000
+data 1.2500 index=935 bits=41000000
+data 1.2500 index=951 bits=3f800000
+data 1.2500 index=954 bits=43220000
+data 1.2500 index=955 bits=42a60000
+data 1.2500 index=956 bits=43360000
+data 1.2500 index=957 bits=42da0000
+data 1.2500 index=958 bits=c1980000
+data 1.2500 index=959 bits=41500000
+data 1.2500 index=975 bits=3f800000
+data 1.2500 index=978 bits=432d0000
+data 1.2500 index=979 bits=42d00000
+data 1.2500 index=980 bits=433b0000
+data 1.2500 index=981 bits=42f40000
+data 1.2500 index=982 bits=c1100000
+data 1.2500 index=983 bits=41600000
+data 1.2500 index=999 bits=3f800000
+data 1.2500 index=1002 bits=432f0000
+data 1.2500 index=1003 bits=42ee0000
+data 1.2500 index=1004 bits=43450000
+data 1.2500 index=1005 bits=430b0000
+data 1.2500 index=1006 bits=c1300000
+data 1.2500 index=1007 bits=41300000
+data 1.2500 index=1023 bits=3f800000
+data 1.2500 index=1026 bits=43330000
+data 1.2500 index=1027 bits=430b0000
+data 1.2500 index=1028 bits=43420000
+data 1.2500 index=1029 bits=43200000
+data 1.2500 index=1030 bits=c1500000
+data 1.2500 index=1031 bits=41600000
+data 1.2500 index=1047 bits=3f800000
+data 1.2500 index=1050 bits=43270000
+data 1.2500 index=1051 bits=431c0000
+data 1.2500 index=1052 bits=43400000
+data 1.2500 index=1053 bits=43340000
+data 1.2500 index=1054 bits=c1500000
+data 1.2500 index=1055 bits=41700000
+data 1.2500 index=1071 bits=3f800000
+data 1.2500 index=1074 bits=431c0000
+data 1.2500 index=1075 bits=43280000
+data 1.2500 index=1076 bits=43320000
+data 1.2500 index=1077 bits=433e0000
+data 1.2500 index=1078 bits=c1500000
+data 1.2500 index=1079 bits=41200000
+data 1.2500 index=1095 bits=3f800000
+data 1.2500 index=1098 bits=430c0000
+data 1.2500 index=1099 bits=43330000
+data 1.2500 index=1100 bits=43220000
+data 1.2500 index=1101 bits=43420000
+data 1.2500 index=1102 bits=c1980000
+data 1.2500 index=1103 bits=40a00000
+data 1.2500 index=1119 bits=3f800000
+data 1.2500 index=1122 bits=42ea0000
+data 1.2500 index=1123 bits=432d0000
+data 1.2500 index=1124 bits=430d0000
+data 1.2500 index=1125 bits=43450000
+data 1.2500 index=1126 bits=c1980000
+data 1.2500 index=1127 bits=41400000
+data 1.2500 index=1143 bits=3f800000
+data 1.2500 index=1146 bits=42c40000
+data 1.2500 index=1147 bits=432b0000
+data 1.2500 index=1148 bits=42f00000
+data 1.2500 index=1149 bits=43390000
+data 1.2500 index=1150 bits=c1400000
+data 1.2500 index=1151 bits=41500000
+data 1.2500 index=1167 bits=3f800000
+data 1.2500 index=1170 bits=42a20000
+data 1.2500 index=1171 bits=43220000
+data 1.2500 index=1172 bits=42d00000
+data 1.2500 index=1173 bits=43340000
+data 1.2500 index=1174 bits=c1a00000
+data 1.2500 index=1175 bits=41100000
+data 1.2500 index=1191 bits=3f800000
+data 1.2500 index=1194 bits=428c0000
+data 1.2500 index=1195 bits=43110000
+data 1.2500 index=1196 bits=42be0000
+data 1.2500 index=1197 bits=432b0000
+data 1.2500 index=1198 bits=c1f00000
+data 1.2500 index=1199 bits=40c00000
+data 1.2500 index=1215 bits=3f800000
+data 1.2500 index=1218 bits=428e0000
+data 1.2500 index=1219 bits=429c0000
+data 1.2500 index=1220 bits=42ba0000
+data 1.2500 index=1221 bits=42d20000
+data 1.2500 index=1222 bits=c1800000
+data 1.2500 index=1223 bits=41100000
+data 1.2500 index=1239 bits=3f800000
+data 1.2500 index=1242 bits=42a60000
+data 1.2500 index=1243 bits=428e0000
+data 1.2500 index=1244 bits=42d40000
+data 1.2500 index=1245 bits=42b20000
+data 1.2500 index=1246 bits=c1b00000
+data 1.2500 index=1247 bits=41100000
+data 1.2500 index=1263 bits=3f800000
+data 1.2500 index=1266 bits=42cc0000
+data 1.2500 index=1267 bits=425c0000
+data 1.2500 index=1268 bits=42f60000
+data 1.2500 index=1269 bits=42a00000
+data 1.2500 index=1270 bits=c1300000
+data 1.2500 index=1271 bits=41700000
+data 1.2500 index=1287 bits=3f800000
+data 1.2500 index=1290 bits=42f20000
+data 1.2500 index=1291 bits=42540000
+data 1.2500 index=1292 bits=43080000
+data 1.2500 index=1293 bits=42940000
+data 1.2500 index=1294 bits=c1300000
+data 1.2500 index=1295 bits=41300000
+data 1.2500 index=1311 bits=3f800000
+data 1.2500 index=1314 bits=43090000
+data 1.2500 index=1315 bits=42580000
+data 1.2500 index=1316 bits=431f0000
+data 1.2500 index=1317 bits=42940000
+data 1.2500 index=1318 bits=c1a80000
+data 1.2500 index=1319 bits=41300000
+data 1.2500 index=1335 bits=3f800000
+data 1.2500 index=1338 bits=431c0000
+data 1.2500 index=1339 bits=425c0000
+data 1.2500 index=1340 bits=43330000
+data 1.2500 index=1341 bits=429c0000
+data 1.2500 index=1342 bits=c1a00000
+data 1.2500 index=1343 bits=40800000
+data 1.2500 index=1359 bits=3f800000
+data 1.2500 index=1362 bits=432b0000
+data 1.2500 index=1363 bits=42840000
+data 1.2500 index=1364 bits=433f0000
+data 1.2500 index=1365 bits=42b80000
+data 1.2500 index=1366 bits=c1980000
+data 1.2500 index=1367 bits=41700000
+data 1.2500 index=1383 bits=3f800000
+data 1.2500 index=1386 bits=43320000
+data 1.2500 index=1387 bits=42a00000
+data 1.2500 index=1388 bits=43450000
+data 1.2500 index=1389 bits=42dc0000
+data 1.2500 index=1390 bits=c1200000
+data 1.2500 index=1391 bits=41800000
+data 1.2500 index=1407 bits=3f800000
+data 1.2500 index=1410 bits=43370000
+data 1.2500 index=1411 bits=42d40000
+data 1.2500 index=1412 bits=434a0000
+data 1.2500 index=1413 bits=42f60000
+data 1.2500 index=1414 bits=c1a00000
+data 1.2500 index=1415 bits=41700000
+data 1.2500 index=1431 bits=3f800000
+data 1.2500 index=1434 bits=43400000
+data 1.2500 index=1435 bits=42f40000
+data 1.2500 index=1436 bits=43560000
+data 1.2500 index=1437 bits=430b0000
+data 1.2500 index=1438 bits=c1600000
+data 1.2500 index=1439 bits=41100000
+data 1.2500 index=1455 bits=3f800000
+data 1.2500 index=1458 bits=43420000
+data 1.2500 index=1459 bits=430a0000
+data 1.2500 index=1460 bits=43560000
+data 1.2500 index=1461 bits=431c0000
+data 1.2500 index=1462 bits=c1600000
+data 1.2500 index=1463 bits=41800000
+data 1.2500 index=1479 bits=3f800000
+data 1.2500 index=1482 bits=43400000
+data 1.2500 index=1483 bits=43180000
+data 1.2500 index=1484 bits=43530000
+data 1.2500 index=1485 bits=43310000
+data 1.2500 index=1486 bits=c1000000
+data 1.2500 index=1487 bits=41800000
+data 1.2500 index=1503 bits=3f800000
+data 1.2500 index=1506 bits=43310000
+data 1.2500 index=1507 bits=432a0000
+data 1.2500 index=1508 bits=434b0000
+data 1.2500 index=1509 bits=43410000
+data 1.2500 index=1510 bits=c1300000
+data 1.2500 index=1511 bits=41700000
+data 1.2500 index=1527 bits=3f800000
+data 1.2500 index=1530 bits=43230000
+data 1.2500 index=1531 bits=43360000
+data 1.2500 index=1532 bits=433a0000
+data 1.2500 index=1533 bits=43510000
+data 1.2500 index=1534 bits=c1500000
+data 1.2500 index=1535 bits=41200000
+data 1.2500 index=1551 bits=3f800000
+data 1.2500 index=1554 bits=43150000
+data 1.2500 index=1555 bits=43400000
+data 1.2500 index=1556 bits=432c0000
+data 1.2500 index=1557 bits=43520000
+data 1.2500 index=1558 bits=c1700000
+data 1.2500 index=1559 bits=41200000
+data 1.2500 index=1575 bits=3f800000
+data 1.2500 index=1578 bits=43030000
+data 1.2500 index=1579 bits=43430000
+data 1.2500 index=1580 bits=43180000
+data 1.2500 index=1581 bits=43530000
+data 1.2500 index=1582 bits=c1b00000
+data 1.2500 index=1583 bits=41200000
+data 1.2500 index=1599 bits=3f800000
+data 1.2500 index=1602 bits=42e00000
+data 1.2500 index=1603 bits=433b0000
+data 1.2500 index=1604 bits=43020000
+data 1.2500 index=1605 bits=43530000
+data 1.2500 index=1606 bits=c1900000
+data 1.2500 index=1607 bits=40c00000
+data 1.2500 index=1623 bits=3f800000
+data 1.2500 index=1626 bits=42b80000
+data 1.2500 index=1627 bits=43350000
+data 1.2500 index=1628 bits=42e80000
+data 1.2500 index=1629 bits=434a0000
+data 1.2500 index=1630 bits=c1800000
+data 1.2500 index=1631 bits=41500000
+data 1.2500 index=1647 bits=3f800000
+data 1.2500 index=1650 bits=42920000
+data 1.2500 index=1651 bits=43300000
+data 1.2500 index=1652 bits=42c80000
+data 1.2500 index=1653 bits=43430000
+data 1.2500 index=1654 bits=c1b00000
+data 1.2500 index=1655 bits=41000000
+data 1.2500 index=1671 bits=3f800000
+data 1.2500 index=1674 bits=42600000
+data 1.2500 index=1675 bits=43260000
+data 1.2500 index=1676 bits=42a40000
+data 1.2500 index=1677 bits=43370000
+data 1.2500 index=1678 bits=c1b80000
+data 1.2500 index=1679 bits=40e00000
+data 1.2500 index=1695 bits=3f800000
+data 1.2500 index=1698 bits=42440000
+data 1.2500 index=1699 bits=43150000
+data 1.2500 index=1700 bits=428e0000
+data 1.2500 index=1701 bits=432d0000
+data 1.2500 index=1702 bits=c1b80000
+data 1.2500 index=1703 bits=40800000
+data 1.2500 index=1719 bits=3f800000
+data 1.2500 index=1722 bits=42440000
+data 1.2500 index=1723 bits=43020000
+data 1.2500 index=1724 bits=42920000
+data 1.2500 index=1725 bits=43190000
+data 1.2500 index=1726 bits=c1c00000
+data 1.2500 index=1727 bits=40a00000
+data 1.2500 index=1743 bits=3f800000
+data 1.2500 index=1746 bits=42680000
+data 1.2500 index=1747 bits=42d80000
+data 1.2500 index=1748 bits=42980000
+data 1.2500 index=1749 bits=43020000
+data 1.2500 index=1750 bits=c1a80000
+data 1.2500 index=1751 bits=41100000
+data 1.2500 index=1767 bits=3f800000
+data 1.2500 index=1770 bits=427c0000
+data 1.2500 index=1771 bits=42c20000
+data 1.2500 index=1772 bits=42aa0000
+data 1.2500 index=1773 bits=42e00000
+data 1.2500 index=1774 bits=c1800000
+data 1.2500 index=1775 bits=41000000
+data 1.2500 index=1791 bits=3f800000
+data 1.2500 index=1794 bits=43110000
+data 1.2500 index=1795 bits=42080000
+data 1.2500 index=1796 bits=43290000
+data 1.2500 index=1797 bits=42580000
+data 1.2500 index=1798 bits=c1b00000
+data 1.2500 index=1799 bits=41300000
+data 1.2500 index=1815 bits=3f800000
+data 1.2500 index=1818 bits=43230000
+data 1.2500 index=1819 bits=42080000
+data 1.2500 index=1820 bits=43380000
+data 1.2500 index=1821 bits=42680000
+data 1.2500 index=1822 bits=c1880000
+data 1.2500 index=1823 bits=41000000
+data 1.2500 index=1839 bits=3f800000
+data 1.2500 index=1842 bits=43300000
+data 1.2500 index=1843 bits=42280000
+data 1.2500 index=1844 bits=43440000
+data 1.2500 index=1845 bits=42900000
+data 1.2500 index=1846 bits=c1a00000
+data 1.2500 index=1847 bits=40c00000
+data 1.2500 index=1863 bits=3f800000
+data 1.2500 index=1866 bits=433d0000
+data 1.2500 index=1867 bits=427c0000
+data 1.2500 index=1868 bits=434a0000
+data 1.2500 index=1869 bits=42a60000
+data 1.2500 index=1870 bits=c1a80000
+data 1.2500 index=1871 bits=41500000
+data 1.2500 index=1887 bits=3f800000
+data 1.2500 index=1890 bits=43420000
+data 1.2500 index=1891 bits=42980000
+data 1.2500 index=1892 bits=43520000
+data 1.2500 index=1893 bits=42ca0000
+data 1.2500 index=1894 bits=c1300000
+data 1.2500 index=1895 bits=41700000
+data 1.2500 index=1911 bits=3f800000
+data 1.2500 index=1914 bits=43430000
+data 1.2500 index=1915 bits=42be0000
+data 1.2500 index=1916 bits=43570000
+data 1.2500 index=1917 bits=42e20000
+data 1.2500 index=1918 bits=c1700000
+data 1.2500 index=1919 bits=41300000
+data 1.2500 index=1935 bits=3f800000
+data 1.2500 index=1938 bits=43470000
+data 1.2500 index=1939 bits=42da0000
+data 1.2500 index=1940 bits=435f0000
+data 1.2500 index=1941 bits=42fa0000
+data 1.2500 index=1942 bits=c1600000
+data 1.2500 index=1943 bits=41300000
+data 1.2500 index=1959 bits=3f800000
+data 1.2500 index=1962 bits=43510000
+data 1.2500 index=1963 bits=42f80000
+data 1.2500 index=1964 bits=43640000
+data 1.2500 index=1965 bits=430d0000
+data 1.2500 index=1966 bits=c1700000
+data 1.2500 index=1967 bits=41500000
+data 1.2500 index=1983 bits=3f800000
+data 1.2500 index=1986 bits=43560000
+data 1.2500 index=1987 bits=430d0000
+data 1.2500 index=1988 bits=43630000
+data 1.2500 index=1989 bits=431e0000
+data 1.2500 index=1990 bits=c1600000
+data 1.2500 index=1991 bits=41600000
+data 1.2500 index=2007 bits=3f800000
+data 1.2500 index=2010 bits=43500000
+data 1.2500 index=2011 bits=431b0000
+data 1.2500 index=2012 bits=43630000
+data 1.2500 index=2013 bits=43330000
+data 1.2500 index=2014 bits=c1900000
+data 1.2500 index=2015 bits=41300000
+data 1.2500 index=2031 bits=3f800000
+data 1.2500 index=2034 bits=43480000
+data 1.2500 index=2035 bits=432b0000
+data 1.2500 index=2036 bits=43620000
+data 1.2500 index=2037 bits=43400000
+data 1.2500 index=2038 bits=c1a00000
+data 1.2500 index=2039 bits=41300000
+data 1.2500 index=2055 bits=3f800000
+data 1.2500 index=2058 bits=433b0000
+data 1.2500 index=2059 bits=43360000
+data 1.2500 index=2060 bits=43580000
+data 1.2500 index=2061 bits=434d0000
+data 1.2500 index=2062 bits=c1800000
+data 1.2500 index=2063 bits=41600000
+data 1.2500 index=2079 bits=3f800000
+data 1.2500 index=2082 bits=43330000
+data 1.2500 index=2083 bits=43430000
+data 1.2500 index=2084 bits=43430000
+data 1.2500 index=2085 bits=43570000
+data 1.2500 index=2086 bits=c1800000
+data 1.2500 index=2087 bits=41400000
+data 1.2500 index=2103 bits=3f800000
+data 1.2500 index=2106 bits=43240000
+data 1.2500 index=2107 bits=434e0000
+data 1.2500 index=2108 bits=43390000
+data 1.2500 index=2109 bits=43600000
+data 1.2500 index=2110 bits=c1980000
+data 1.2500 index=2111 bits=41100000
+data 1.2500 index=2127 bits=3f800000
+data 1.2500 index=2130 bits=43130000
+data 1.2500 index=2131 bits=43510000
+data 1.2500 index=2132 bits=43290000
+data 1.2500 index=2133 bits=43640000
+data 1.2500 index=2134 bits=c1700000
+data 1.2500 index=2135 bits=41300000
+data 1.2500 index=2151 bits=3f800000
+data 1.2500 index=2154 bits=43010000
+data 1.2500 index=2155 bits=43500000
+data 1.2500 index=2156 bits=43150000
+data 1.2500 index=2157 bits=43660000
+data 1.2500 index=2158 bits=c1a00000
+data 1.2500 index=2159 bits=41400000
+data 1.2500 index=2175 bits=3f800000
+data 1.2500 index=2178 bits=42e60000
+data 1.2500 index=2179 bits=434f0000
+data 1.2500 index=2180 bits=43010000
+data 1.2500 index=2181 bits=43650000
+data 1.2500 index=2182 bits=c1a80000
+data 1.2500 index=2183 bits=41200000
+data 1.2500 index=2199 bits=3f800000
+data 1.2500 index=2202 bits=42c60000
+data 1.2500 index=2203 bits=43450000
+data 1.2500 index=2204 bits=42ea0000
+data 1.2500 index=2205 bits=435a0000
+data 1.2500 index=2206 bits=c1900000
+data 1.2500 index=2207 bits=40e00000
+data 1.2500 index=2223 bits=3f800000
+data 1.2500 index=2226 bits=42a00000
+data 1.2500 index=2227 bits=43430000
+data 1.2500 index=2228 bits=42ce0000
+data 1.2500 index=2229 bits=43510000
+data 1.2500 index=2230 bits=c1700000
+data 1.2500 index=2231 bits=41400000
+data 1.2500 index=2247 bits=3f800000
+data 1.2500 index=2250 bits=42820000
+data 1.2500 index=2251 bits=433c0000
+data 1.2500 index=2252 bits=42b20000
+data 1.2500 index=2253 bits=43500000
+data 1.2500 index=2254 bits=c1700000
+data 1.2500 index=2255 bits=41200000
+data 1.2500 index=2271 bits=3f800000
+data 1.2500 index=2274 bits=42580000
+data 1.2500 index=2275 bits=43350000
+data 1.2500 index=2276 bits=429c0000
+data 1.2500 index=2277 bits=434a0000
+data 1.2500 index=2278 bits=c1a80000
+data 1.2500 index=2279 bits=41000000
+data 1.2500 index=2295 bits=3f800000
+data 1.2500 index=2298 bits=42180000
+data 1.2500 index=2299 bits=432b0000
+data 1.2500 index=2300 bits=42880000
+data 1.2500 index=2301 bits=433e0000
+data 1.2500 index=2302 bits=c1a80000
+data 1.2500 index=2303 bits=40c00000
+data 1.2500 index=2319 bits=3f800000
+data 1.2500 index=2322 bits=42080000
+data 1.2500 index=2323 bits=43180000
+data 1.2500 index=2324 bits=424c0000
+data 1.2500 index=2325 bits=43300000
+data 1.2500 index=2326 bits=c1980000
+data 1.2500 index=2327 bits=41000000
+data 1.2500 index=2343 bits=3f800000
+data 1.2500 index=2346 bits=42080000
+data 1.2500 index=2347 bits=43070000
+data 1.2500 index=2348 bits=42640000
+data 1.2500 index=2349 bits=431a0000
+data 1.2500 index=2350 bits=c1600000
+data 1.2500 index=2351 bits=41000000
+data 1.2500 index=2367 bits=3f800000
+data 1.2500 index=2370 bits=42180000
+data 1.2500 index=2371 bits=42ec0000
+data 1.2500 index=2372 bits=426c0000
+data 1.2500 index=2373 bits=43060000
+data 1.2500 index=2374 bits=c1880000
+data 1.2500 index=2375 bits=41000000
+data 1.2500 index=2391 bits=3f800000
+data 1.2500 index=2394 bits=42200000
+data 1.2500 index=2395 bits=42d00000
+data 1.2500 index=2396 bits=42780000
+data 1.2500 index=2397 bits=42f00000
+data 1.2500 index=2398 bits=c1c00000
+data 1.2500 index=2399 bits=41100000
+data 1.2500 index=2415 bits=3f800000
+data 1.2500 index=2418 bits=423c0000
+data 1.2500 index=2419 bits=42b80000
+data 1.2500 index=2420 bits=428c0000
+data 1.2500 index=2421 bits=42d80000
+data 1.2500 index=2422 bits=c1b00000
+data 1.2500 index=2423 bits=40e00000
+data 1.2500 index=2439 bits=3f800000
+data 1.2500 index=2442 bits=42740000
+data 1.2500 index=2443 bits=42920000
+data 1.2500 index=2444 bits=429a0000
+data 1.2500 index=2445 bits=42c00000
+data 1.2500 index=2446 bits=c1880000
+data 1.2500 index=2447 bits=41000000
+data 1.2500 index=2463 bits=3f800000
+data 1.2500 index=2466 bits=42860000
+data 1.2500 index=2467 bits=42680000
+data 1.2500 index=2468 bits=42b00000
+data 1.2500 index=2469 bits=42a20000
+data 1.2500 index=2470 bits=c1a80000
+data 1.2500 index=2471 bits=41200000
+data 1.2500 index=2487 bits=3f800000
+data 1.2500 index=2490 bits=429a0000
+data 1.2500 index=2491 bits=42480000
+data 1.2500 index=2492 bits=42d00000
+data 1.2500 index=2493 bits=42900000
+data 1.2500 index=2494 bits=c1a00000
+data 1.2500 index=2495 bits=41000000
+data 1.2500 index=2511 bits=3f800000
+data 1.2500 index=2514 bits=42c40000
+data 1.2500 index=2515 bits=42340000
+data 1.2500 index=2516 bits=42e60000
+data 1.2500 index=2517 bits=42820000
+data 1.2500 index=2518 bits=c1800000
+data 1.2500 index=2519 bits=41100000
+data 1.2500 index=2535 bits=3f800000
+data 1.2500 index=2538 bits=42e00000
+data 1.2500 index=2539 bits=42200000
+data 1.2500 index=2540 bits=42fc0000
+data 1.2500 index=2541 bits=42640000
+data 1.2500 index=2542 bits=c1800000
+data 1.2500 index=2543 bits=41500000
+data 1.2500 index=2559 bits=3f800000
+data 1.2500 index=2562 bits=42fc0000
+data 1.2500 index=2563 bits=42180000
+data 1.2500 index=2564 bits=43120000
+data 1.2500 index=2565 bits=42580000
+data 1.2500 index=2566 bits=c1400000
+data 1.2500 index=2567 bits=41400000
+data 1.2500 index=2583 bits=3f800000
+data 1.2500 index=2586 bits=431d0000
+data 1.2500 index=2587 bits=41880000
+data 1.2500 index=2588 bits=43380000
+data 1.2500 index=2589 bits=42040000
+data 1.2500 index=2590 bits=c1a80000
+data 1.2500 index=2591 bits=41100000
+data 1.2500 index=2607 bits=3f800000
+data 1.2500 index=2610 bits=43320000
+data 1.2500 index=2611 bits=41980000
+data 1.2500 index=2612 bits=43440000
+data 1.2500 index=2613 bits=42340000
+data 1.2500 index=2614 bits=c1d00000
+data 1.2500 index=2615 bits=40c00000
+data 1.2500 index=2631 bits=3f800000
+data 1.2500 index=2634 bits=433c0000
+data 1.2500 index=2635 bits=42000000
+data 1.2500 index=2636 bits=43530000
+data 1.2500 index=2637 bits=42800000
+data 1.2500 index=2638 bits=c1b80000
+data 1.2500 index=2639 bits=40e00000
+data 1.2500 index=2655 bits=3f800000
+data 1.2500 index=2658 bits=43470000
+data 1.2500 index=2659 bits=42540000
+data 1.2500 index=2660 bits=435d0000
+data 1.2500 index=2661 bits=42a00000
+data 1.2500 index=2662 bits=c1980000
+data 1.2500 index=2663 bits=41300000
+data 1.2500 index=2679 bits=3f800000
+data 1.2500 index=2682 bits=43500000
+data 1.2500 index=2683 bits=428e0000
+data 1.2500 index=2684 bits=43600000
+data 1.2500 index=2685 bits=42b60000
+data 1.2500 index=2686 bits=c1900000
+data 1.2500 index=2687 bits=41500000
+data 1.2500 index=2703 bits=3f800000
+data 1.2500 index=2706 bits=43530000
+data 1.2500 index=2707 bits=42ac0000
+data 1.2500 index=2708 bits=43650000
+data 1.2500 index=2709 bits=42dc0000
+data 1.2500 index=2710 bits=c1800000
+data 1.2500 index=2711 bits=41300000
+data 1.2500 index=2727 bits=3f800000
+data 1.2500 index=2730 bits=435a0000
+data 1.2500 index=2731 bits=42d60000
+data 1.2500 index=2732 bits=436d0000
+data 1.2500 index=2733 bits=42f40000
+data 1.2500 index=2734 bits=c1980000
+data 1.2500 index=2735 bits=41300000
+data 1.2500 index=2751 bits=3f800000
+data 1.2500 index=2754 bits=43600000
+data 1.2500 index=2755 bits=42f20000
+data 1.2500 index=2756 bits=43760000
+data 1.2500 index=2757 bits=430b0000
+data 1.2500 index=2758 bits=c1600000
+data 1.2500 index=2759 bits=41200000
+data 1.2500 index=2775 bits=3f800000
+data 1.2500 index=2778 bits=43630000
+data 1.2500 index=2779 bits=430b0000
+data 1.2500 index=2780 bits=43760000
+data 1.2500 index=2781 bits=43200000
+data 1.2500 index=2782 bits=c1b80000
+data 1.2500 index=2783 bits=41200000
+data 1.2500 index=2799 bits=3f800000
+data 1.2500 index=2802 bits=43620000
+data 1.2500 index=2803 bits=431d0000
+data 1.2500 index=2804 bits=43750000
+data 1.2500 index=2805 bits=43360000
+data 1.2500 index=2806 bits=c1880000
+data 1.2500 index=2807 bits=40e00000
+data 1.2500 index=2823 bits=3f800000
+data 1.2500 index=2826 bits=435e0000
+data 1.2500 index=2827 bits=43300000
+data 1.2500 index=2828 bits=43710000
+data 1.2500 index=2829 bits=43460000
+data 1.2500 index=2830 bits=c1980000
+data 1.2500 index=2831 bits=41100000
+data 1.2500 index=2847 bits=3f800000
+data 1.2500 index=2850 bits=434d0000
+data 1.2500 index=2851 bits=433f0000
+data 1.2500 index=2852 bits=436b0000
+data 1.2500 index=2853 bits=43550000
+data 1.2500 index=2854 bits=c1a80000
+data 1.2500 index=2855 bits=40e00000
+data 1.2500 index=2871 bits=3f800000
+data 1.2500 index=2874 bits=433e0000
+data 1.2500 index=2875 bits=434a0000
+data 1.2500 index=2876 bits=43570000
+data 1.2500 index=2877 bits=43600000
+data 1.2500 index=2878 bits=c1b00000
+data 1.2500 index=2879 bits=41000000
+data 1.2500 index=2895 bits=3f800000
+data 1.2500 index=2898 bits=43350000
+data 1.2500 index=2899 bits=43530000
+data 1.2500 index=2900 bits=43480000
+data 1.2500 index=2901 bits=436f0000
+data 1.2500 index=2902 bits=c1a80000
+data 1.2500 index=2903 bits=40400000
+data 1.2500 index=2919 bits=3f800000
+data 1.2500 index=2922 bits=43230000
+data 1.2500 index=2923 bits=435e0000
+data 1.2500 index=2924 bits=433d0000
+data 1.2500 index=2925 bits=43730000
+data 1.2500 index=2926 bits=c1d00000
+data 1.2500 index=2927 bits=40800000
+data 1.2500 index=2943 bits=3f800000
+data 1.2500 index=2946 bits=43140000
+data 1.2500 index=2947 bits=43640000
+data 1.2500 index=2948 bits=43260000
+data 1.2500 index=2949 bits=43740000
+data 1.2500 index=2950 bits=c1d00000
+data 1.2500 index=2951 bits=40a00000
+data 1.2500 index=2967 bits=3f800000
+data 1.2500 index=2970 bits=43000000
+data 1.2500 index=2971 bits=43640000
+data 1.2500 index=2972 bits=43150000
+data 1.2500 index=2973 bits=43760000
+data 1.2500 index=2974 bits=c1700000
+data 1.2500 index=2975 bits=41100000
+data 1.2500 index=2991 bits=3f800000
+data 1.2500 index=2994 bits=42e60000
+data 1.2500 index=2995 bits=435e0000
+data 1.2500 index=2996 bits=43000000
+data 1.2500 index=2997 bits=43750000
+data 1.2500 index=2998 bits=c1800000
+data 1.2500 index=2999 bits=41300000
+data 1.2500 index=3015 bits=3f800000
+data 1.2500 index=3018 bits=42c20000
+data 1.2500 index=3019 bits=43520000
+data 1.2500 index=3020 bits=42ea0000
+data 1.2500 index=3021 bits=436c0000
+data 1.2500 index=3022 bits=c1900000
+data 1.2500 index=3023 bits=41200000
+data 1.2500 index=3039 bits=3f800000
+data 1.2500 index=3042 bits=42a20000
+data 1.2500 index=3043 bits=43500000
+data 1.2500 index=3044 bits=42cc0000
+data 1.2500 index=3045 bits=43600000
+data 1.2500 index=3046 bits=c1600000
+data 1.2500 index=3047 bits=41300000
+data 1.2500 index=3063 bits=3f800000
+data 1.2500 index=3066 bits=426c0000
+data 1.2500 index=3067 bits=434d0000
+data 1.2500 index=3068 bits=42b00000
+data 1.2500 index=3069 bits=435e0000
+data 1.2500 index=3070 bits=c1500000
+data 1.2500 index=3071 bits=41880000
+data 1.2500 index=3087 bits=3f800000
+data 1.2500 index=3090 bits=42300000
+data 1.2500 index=3091 bits=43450000
+data 1.2500 index=3092 bits=42880000
+data 1.2500 index=3093 bits=43560000
+data 1.2500 index=3094 bits=c1b00000
+data 1.2500 index=3095 bits=41400000
+data 1.2500 index=3111 bits=3f800000
+data 1.2500 index=3114 bits=41d00000
+data 1.2500 index=3115 bits=43360000
+data 1.2500 index=3116 bits=42600000
+data 1.2500 index=3117 bits=434d0000
+data 1.2500 index=3118 bits=c1980000
+data 1.2500 index=3119 bits=41200000
+data 1.2500 index=3135 bits=3f800000
+data 1.2500 index=3138 bits=41800000
+data 1.2500 index=3139 bits=43270000
+data 1.2500 index=3140 bits=42240000
+data 1.2500 index=3141 bits=433e0000
+data 1.2500 index=3142 bits=c1700000
+data 1.2500 index=3143 bits=41600000
+data 1.2500 index=3159 bits=3f800000
+data 1.2500 index=3162 bits=41600000
+data 1.2500 index=3163 bits=43110000
+data 1.2500 index=3164 bits=420c0000
+data 1.2500 index=3165 bits=432c0000
+data 1.2500 index=3166 bits=c1900000
+data 1.2500 index=3167 bits=41700000
+data 1.2500 index=3183 bits=3f800000
+data 1.2500 index=3186 bits=41900000
+data 1.2500 index=3187 bits=43040000
+data 1.2500 index=3188 bits=42180000
+data 1.2500 index=3189 bits=43120000
+data 1.2500 index=3190 bits=c1a80000
+data 1.2500 index=3191 bits=41200000
+data 1.2500 index=3207 bits=3f800000
+data 1.2500 index=3210 bits=41b80000
+data 1.2500 index=3211 bits=42da0000
+data 1.2500 index=3212 bits=42280000
+data 1.2500 index=3213 bits=43030000
+data 1.2500 index=3214 bits=c1880000
+data 1.2500 index=3215 bits=41000000
+data 1.2500 index=3231 bits=3f800000
+data 1.2500 index=3234 bits=41e80000
+data 1.2500 index=3235 bits=42ba0000
+data 1.2500 index=3236 bits=42480000
+data 1.2500 index=3237 bits=42de0000
+data 1.2500 index=3238 bits=c1c80000
+data 1.2500 index=3239 bits=41100000
+data 1.2500 index=3255 bits=3f800000
+data 1.2500 index=3258 bits=42100000
+data 1.2500 index=3259 bits=42a40000
+data 1.2500 index=3260 bits=42740000
+data 1.2500 index=3261 bits=42c40000
+data 1.2500 index=3262 bits=c1980000
+data 1.2500 index=3263 bits=41100000
+data 1.2500 index=3279 bits=3f800000
+data 1.2500 index=3282 bits=423c0000
+data 1.2500 index=3283 bits=42780000
+data 1.2500 index=3284 bits=42800000
+data 1.2500 index=3285 bits=42b20000
+data 1.2500 index=3286 bits=c1800000
+data 1.2500 index=3287 bits=41400000
+data 1.2500 index=3303 bits=3f800000
+data 1.2500 index=3306 bits=42540000
+data 1.2500 index=3307 bits=42340000
+data 1.2500 index=3308 bits=42980000
+data 1.2500 index=3309 bits=42920000
+data 1.2500 index=3310 bits=c1800000
+data 1.2500 index=3311 bits=41500000
+data 1.2500 index=3327 bits=3f800000
+data 1.2500 index=3330 bits=42880000
+data 1.2500 index=3331 bits=42280000
+data 1.2500 index=3332 bits=42b60000
+data 1.2500 index=3333 bits=42600000
+data 1.2500 index=3334 bits=c1a80000
+data 1.2500 index=3335 bits=41400000
+data 1.2500 index=3351 bits=3f800000
+data 1.2500 index=3354 bits=42ac0000
+data 1.2500 index=3355 bits=41f00000
+data 1.2500 index=3356 bits=42d40000
+data 1.2500 index=3357 bits=42540000
+data 1.2500 index=3358 bits=c1500000
+data 1.2500 index=3359 bits=41700000
+data 1.2500 index=3375 bits=3f800000
+data 1.2500 index=3378 bits=42cc0000
+data 1.2500 index=3379 bits=41a80000
+data 1.2500 index=3380 bits=42f60000
+data 1.2500 index=3381 bits=42340000
+data 1.2500 index=3382 bits=c1700000
+data 1.2500 index=3383 bits=40e00000
+data 1.2500 index=3399 bits=3f800000
+data 1.2500 index=3402 bits=42f40000
+data 1.2500 index=3403 bits=41a00000
+data 1.2500 index=3404 bits=430c0000
+data 1.2500 index=3405 bits=42200000
+data 1.2500 index=3406 bits=c1900000
+data 1.2500 index=3407 bits=41200000
+data 1.2500 index=3423 bits=3f800000
+data 1.2500 index=3426 bits=430c0000
+data 1.2500 index=3427 bits=41880000
+data 1.2500 index=3428 bits=43200000
+data 1.2500 index=3429 bits=421c0000
+data 1.2500 index=3430 bits=c1b00000
+data 1.2500 index=3431 bits=40e00000
+job 1.3005
+cmd 1.4435 particle minecraft:block{block_state:"minecraft:dirt"} 12.1 68.2 -4.4 1.2 0.1 1.2 0.15 14 force
+cmd 1.4590 particle minecraft:block{block_state:"minecraft:dirt"} 9.9 68.2 0.7 1.2 0.1 1.2 0.15 14 force
+cmd 1.4643 particle minecraft:block{block_state:"minecraft:dirt"} 8.6 68.2 0.5 1.2 0.1 1.2 0.15 14 force
+cmd 1.4935 particle minecraft:campfire_cosy_smoke 12.1 68.1 -4.4 1.0 0.1 1.0 0.004 2 force
+cmd 1.4965 particle minecraft:block{block_state:"minecraft:dirt"} 22.2 71.2 -0.3 1.2 0.1 1.2 0.15 14 force
+cmd 1.5090 particle minecraft:campfire_cosy_smoke 9.9 68.1 0.7 1.0 0.1 1.0 0.004 2 force
+cmd 1.5143 particle minecraft:campfire_cosy_smoke 8.6 68.1 0.5 1.0 0.1 1.0 0.004 2 force
+cmd 1.5465 particle minecraft:campfire_cosy_smoke 22.2 71.1 -0.3 1.0 0.1 1.0 0.004 2 force
+cmd 1.5678 particle minecraft:block{block_state:"minecraft:dirt"} -2.8 62.2 -10.7 1.2 0.1 1.2 0.15 14 force
+cmd 1.5778 particle minecraft:block{block_state:"minecraft:dirt"} -6.8 62.2 -0.8 1.2 0.1 1.2 0.15 14 force
+cmd 1.5781 particle minecraft:block{block_state:"minecraft:dirt"} -6.5 63.2 1.7 1.2 0.1 1.2 0.15 14 force
+cmd 1.5991 particle minecraft:block{block_state:"minecraft:dirt"} 11.5 69.2 16.4 1.2 0.1 1.2 0.15 14 force
+cmd 1.6178 particle minecraft:campfire_cosy_smoke -2.8 62.1 -10.7 1.0 0.1 1.0 0.004 2 force
+cmd 1.6278 particle minecraft:campfire_cosy_smoke -6.8 62.1 -0.8 1.0 0.1 1.0 0.004 2 force
+cmd 1.6281 particle minecraft:campfire_cosy_smoke -6.5 63.1 1.7 1.0 0.1 1.0 0.004 2 force
+cmd 1.6491 particle minecraft:campfire_cosy_smoke 11.5 69.1 16.4 1.0 0.1 1.0 0.004 2 force
+job 1.6809
+cmd 1.7435 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 12.1 68.4 -4.4 1.0 0.1 1.0 0 6 force
+cmd 1.7590 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 9.9 68.4 0.7 1.0 0.1 1.0 0 6 force
+cmd 1.7643 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 8.6 68.4 0.5 1.0 0.1 1.0 0 6 force
+cmd 1.7965 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 22.2 71.4 -0.3 1.0 0.1 1.0 0 6 force
+cmd 1.8007 particle minecraft:block{block_state:"minecraft:dirt"} -11.5 60.2 -14.0 1.2 0.1 1.2 0.15 14 force
+cmd 1.8083 particle minecraft:block{block_state:"minecraft:dirt"} -7.9 63.2 4.5 1.2 0.1 1.2 0.15 14 force
+cmd 1.8507 particle minecraft:campfire_cosy_smoke -11.5 60.1 -14.0 1.0 0.1 1.0 0.004 2 force
+cmd 1.8583 particle minecraft:campfire_cosy_smoke -7.9 63.1 4.5 1.0 0.1 1.0 0.004 2 force
+shake 1.8656 0.01 1.06
+cmd 1.8671 particle minecraft:block{block_state:"minecraft:dirt"} 32.6 70.2 -21.8 1.2 0.1 1.2 0.15 14 force
+cmd 1.8678 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -2.8 62.4 -10.7 1.0 0.1 1.0 0 6 force
+cmd 1.8778 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -6.8 62.4 -0.8 1.0 0.1 1.0 0 6 force
+cmd 1.8781 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -6.5 63.4 1.7 1.0 0.1 1.0 0 6 force
+cmd 1.8808 particle minecraft:block{block_state:"minecraft:dirt"} -11.9 64.2 17.5 1.2 0.1 1.2 0.15 14 force
+cmd 1.8857 particle minecraft:block{block_state:"minecraft:dirt"} -13.3 61.2 -18.0 1.2 0.1 1.2 0.15 14 force
+cmd 1.8991 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 11.5 69.4 16.4 1.0 0.1 1.0 0 6 force
+cmd 1.9068 particle minecraft:block{block_state:"minecraft:dirt"} -21.9 59.2 2.5 1.2 0.1 1.2 0.15 14 force
+cmd 1.9171 particle minecraft:campfire_cosy_smoke 32.6 70.1 -21.8 1.0 0.1 1.0 0.004 2 force
+cmd 1.9201 particle minecraft:block{block_state:"minecraft:dirt"} -12.1 65.2 20.1 1.2 0.1 1.2 0.15 14 force
+cmd 1.9308 particle minecraft:campfire_cosy_smoke -11.9 64.1 17.5 1.0 0.1 1.0 0.004 2 force
+cmd 1.9357 particle minecraft:campfire_cosy_smoke -13.3 61.1 -18.0 1.0 0.1 1.0 0.004 2 force
+cmd 1.9568 particle minecraft:campfire_cosy_smoke -21.9 59.1 2.5 1.0 0.1 1.0 0.004 2 force
+cmd 1.9598 particle minecraft:block{block_state:"minecraft:dirt"} 25.2 66.2 27.8 1.2 0.1 1.2 0.15 14 force
+cmd 1.9701 particle minecraft:campfire_cosy_smoke -12.1 65.1 20.1 1.0 0.1 1.0 0.004 2 force
+cmd 2.0098 particle minecraft:campfire_cosy_smoke 25.2 66.1 27.8 1.0 0.1 1.0 0.004 2 force
+sound 2.0411 orbital:sinkhole.groan2 4.000 0.89 30.10,65.00,-22.20
+cmd 2.1007 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -11.5 60.4 -14.0 1.0 0.1 1.0 0 6 force
+cmd 2.1083 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -7.9 63.4 4.5 1.0 0.1 1.0 0 6 force
+cmd 2.1671 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 32.6 70.4 -21.8 1.0 0.1 1.0 0 6 force
+cmd 2.1808 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -11.9 64.4 17.5 1.0 0.1 1.0 0 6 force
+cmd 2.1857 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -13.3 61.4 -18.0 1.0 0.1 1.0 0 6 force
+cmd 2.2068 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -21.9 59.4 2.5 1.0 0.1 1.0 0 6 force
+cmd 2.2201 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -12.1 65.4 20.1 1.0 0.1 1.0 0 6 force
+sound 2.2493 orbital:sinkhole.crack1 4.000 1.15 -6.30,65.00,9.40
+cmd 2.2598 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 25.2 66.4 27.8 1.0 0.1 1.0 0 6 force
+sound 2.4245 orbital:sinkhole.groan1 4.000 0.94 51.20,65.00,109.20
+shake 2.6183 0.01 0.61
+job 2.6800
+sound 2.7393 orbital:sinkhole.crack2 4.000 1.04 -16.80,65.00,-27.60
+cmd 2.7840 particle minecraft:block{block_state:"minecraft:dirt"} -22.9 60.2 10.0 1.2 0.1 1.2 0.15 14 force
+cmd 2.8029 particle minecraft:block{block_state:"minecraft:dirt"} -21.0 63.2 -26.9 1.2 0.1 1.2 0.15 14 force
+cmd 2.8228 particle minecraft:block{block_state:"minecraft:dirt"} -6.3 67.2 33.9 1.2 0.1 1.2 0.15 14 force
+cmd 2.8340 particle minecraft:campfire_cosy_smoke -22.9 60.1 10.0 1.0 0.1 1.0 0.004 2 force
+cmd 2.8521 particle minecraft:block{block_state:"minecraft:dirt"} -23.5 63.2 27.5 1.2 0.1 1.2 0.15 14 force
+cmd 2.8529 particle minecraft:campfire_cosy_smoke -21.0 63.1 -26.9 1.0 0.1 1.0 0.004 2 force
+cmd 2.8728 particle minecraft:campfire_cosy_smoke -6.3 67.1 33.9 1.0 0.1 1.0 0.004 2 force
+cmd 2.8995 particle minecraft:block{block_state:"minecraft:dirt"} -6.9 66.2 -44.1 1.2 0.1 1.2 0.15 14 force
+cmd 2.9021 particle minecraft:campfire_cosy_smoke -23.5 63.1 27.5 1.0 0.1 1.0 0.004 2 force
+cmd 2.9062 particle minecraft:block{block_state:"minecraft:dirt"} 53.9 71.2 -11.8 1.2 0.1 1.2 0.15 14 force
+sound 2.9072 orbital:sinkhole.crack3 4.000 1.10 36.60,65.00,-16.60
+cmd 2.9088 particle minecraft:block{block_state:"minecraft:dirt"} 56.2 68.2 -2.2 1.2 0.1 1.2 0.15 14 force
+cmd 2.9495 particle minecraft:campfire_cosy_smoke -6.9 66.1 -44.1 1.0 0.1 1.0 0.004 2 force
+cmd 2.9562 particle minecraft:campfire_cosy_smoke 53.9 71.1 -11.8 1.0 0.1 1.0 0.004 2 force
+cmd 2.9569 particle minecraft:block{block_state:"minecraft:dirt"} 50.7 66.2 25.4 1.2 0.1 1.2 0.15 14 force
+cmd 2.9588 particle minecraft:campfire_cosy_smoke 56.2 68.1 -2.2 1.0 0.1 1.0 0.004 2 force
+cmd 3.0069 particle minecraft:campfire_cosy_smoke 50.7 66.1 25.4 1.0 0.1 1.0 0.004 2 force
+cmd 3.0840 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -22.9 60.4 10.0 1.0 0.1 1.0 0 6 force
+cmd 3.1029 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -21.0 63.4 -26.9 1.0 0.1 1.0 0 6 force
+cmd 3.1228 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -6.3 67.4 33.9 1.0 0.1 1.0 0 6 force
+cmd 3.1521 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -23.5 63.4 27.5 1.0 0.1 1.0 0 6 force
+shake 3.1550 0.01 1.04
+job 3.1796
+cmd 3.1995 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -6.9 66.4 -44.1 1.0 0.1 1.0 0 6 force
+cmd 3.2062 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 53.9 71.4 -11.8 1.0 0.1 1.0 0 6 force
+cmd 3.2088 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 56.2 68.4 -2.2 1.0 0.1 1.0 0 6 force
+cmd 3.2569 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 50.7 66.4 25.4 1.0 0.1 1.0 0 6 force
+cmd 3.3009 particle minecraft:block{block_state:"minecraft:dirt"} 47.9 66.2 30.3 1.2 0.1 1.2 0.15 14 force
+cmd 3.3012 particle minecraft:block{block_state:"minecraft:dirt"} -32.9 60.2 23.4 1.2 0.1 1.2 0.15 14 force
+cmd 3.3322 particle minecraft:block{block_state:"minecraft:dirt"} 59.9 71.2 -26.7 1.2 0.1 1.2 0.15 14 force
+cmd 3.3456 particle minecraft:block{block_state:"minecraft:dirt"} -3.9 64.2 51.6 1.2 0.1 1.2 0.15 14 force
+cmd 3.3509 particle minecraft:campfire_cosy_smoke 47.9 66.1 30.3 1.0 0.1 1.0 0.004 2 force
+cmd 3.3512 particle minecraft:campfire_cosy_smoke -32.9 60.1 23.4 1.0 0.1 1.0 0.004 2 force
+cmd 3.3516 particle minecraft:block{block_state:"minecraft:dirt"} 41.0 66.2 49.7 1.2 0.1 1.2 0.15 14 force
+cmd 3.3700 particle minecraft:block{block_state:"minecraft:dirt"} 27.3 63.2 -55.6 1.2 0.1 1.2 0.15 14 force
+cmd 3.3822 particle minecraft:campfire_cosy_smoke 59.9 71.1 -26.7 1.0 0.1 1.0 0.004 2 force
+cmd 3.3871 particle minecraft:block{block_state:"minecraft:dirt"} -23.6 67.2 45.7 1.2 0.1 1.2 0.15 14 force
+cmd 3.3956 particle minecraft:campfire_cosy_smoke -3.9 64.1 51.6 1.0 0.1 1.0 0.004 2 force
+cmd 3.4016 particle minecraft:campfire_cosy_smoke 41.0 66.1 49.7 1.0 0.1 1.0 0.004 2 force
+cmd 3.4200 particle minecraft:campfire_cosy_smoke 27.3 63.1 -55.6 1.0 0.1 1.0 0.004 2 force
+cmd 3.4371 particle minecraft:campfire_cosy_smoke -23.6 67.1 45.7 1.0 0.1 1.0 0.004 2 force
+cmd 3.4577 particle minecraft:block{block_state:"minecraft:dirt"} -26.5 66.2 46.7 1.2 0.1 1.2 0.15 14 force
+cmd 3.5077 particle minecraft:campfire_cosy_smoke -26.5 66.1 46.7 1.0 0.1 1.0 0.004 2 force
+cmd 3.6009 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 47.9 66.4 30.3 1.0 0.1 1.0 0 6 force
+cmd 3.6012 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -32.9 60.4 23.4 1.0 0.1 1.0 0 6 force
+cmd 3.6322 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 59.9 71.4 -26.7 1.0 0.1 1.0 0 6 force
+cmd 3.6456 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -3.9 64.4 51.6 1.0 0.1 1.0 0 6 force
+cmd 3.6516 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 41.0 66.4 49.7 1.0 0.1 1.0 0 6 force
+cmd 3.6700 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 27.3 63.4 -55.6 1.0 0.1 1.0 0 6 force
+cmd 3.6871 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -23.6 67.4 45.7 1.0 0.1 1.0 0 6 force
+job 3.7193
+sound 3.7347 orbital:sinkhole.crack3 4.000 0.92 -37.20,65.00,-23.90
+cmd 3.7577 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -26.5 66.4 46.7 1.0 0.1 1.0 0 6 force
+cmd 3.8330 particle minecraft:block{block_state:"minecraft:dirt"} -31.8 65.2 -50.1 1.2 0.1 1.2 0.15 14 force
+shake 3.8428 0.02 0.60
+cmd 3.8721 particle minecraft:block{block_state:"minecraft:dirt"} 71.2 70.2 -35.4 1.2 0.1 1.2 0.15 14 force
+cmd 3.8745 particle minecraft:block{block_state:"minecraft:dirt"} -62.9 63.2 -3.6 1.2 0.1 1.2 0.15 14 force
+cmd 3.8830 particle minecraft:campfire_cosy_smoke -31.8 65.1 -50.1 1.0 0.1 1.0 0.004 2 force
+cmd 3.9221 particle minecraft:campfire_cosy_smoke 71.2 70.1 -35.4 1.0 0.1 1.0 0.004 2 force
+cmd 3.9245 particle minecraft:campfire_cosy_smoke -62.9 63.1 -3.6 1.0 0.1 1.0 0.004 2 force
+cmd 3.9255 particle minecraft:block{block_state:"minecraft:dirt"} 64.4 69.2 52.4 1.2 0.1 1.2 0.15 14 force
+cmd 3.9267 particle minecraft:block{block_state:"minecraft:dirt"} -54.2 61.2 -38.1 1.2 0.1 1.2 0.15 14 force
+cmd 3.9389 particle minecraft:block{block_state:"minecraft:dirt"} -33.5 67.2 58.2 1.2 0.1 1.2 0.15 14 force
+sound 3.9432 orbital:sinkhole.groan2 4.000 0.95 17.70,65.00,-72.30
+cmd 3.9755 particle minecraft:campfire_cosy_smoke 64.4 69.1 52.4 1.0 0.1 1.0 0.004 2 force
+cmd 3.9767 particle minecraft:campfire_cosy_smoke -54.2 61.1 -38.1 1.0 0.1 1.0 0.004 2 force
+cmd 3.9889 particle minecraft:campfire_cosy_smoke -33.5 67.1 58.2 1.0 0.1 1.0 0.004 2 force
+cmd 4.0073 particle minecraft:block{block_state:"minecraft:dirt"} -36.8 67.2 58.7 1.2 0.1 1.2 0.15 14 force
+cmd 4.0147 particle minecraft:block{block_state:"minecraft:dirt"} -21.1 65.2 71.8 1.2 0.1 1.2 0.15 14 force
+cmd 4.0573 particle minecraft:campfire_cosy_smoke -36.8 67.1 58.7 1.0 0.1 1.0 0.004 2 force
+cmd 4.0647 particle minecraft:campfire_cosy_smoke -21.1 65.1 71.8 1.0 0.1 1.0 0.004 2 force
+cmd 4.1330 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -31.8 65.4 -50.1 1.0 0.1 1.0 0 6 force
+cmd 4.1721 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 71.2 70.4 -35.4 1.0 0.1 1.0 0 6 force
+cmd 4.1745 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -62.9 63.4 -3.6 1.0 0.1 1.0 0 6 force
+cmd 4.2255 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 64.4 69.4 52.4 1.0 0.1 1.0 0 6 force
+sound 4.2265 orbital:sinkhole.crack2 4.000 1.10 35.00,65.00,45.00
+cmd 4.2267 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -54.2 61.4 -38.1 1.0 0.1 1.0 0 6 force
+cmd 4.2389 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -33.5 67.4 58.2 1.0 0.1 1.0 0 6 force
+cmd 4.3073 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -36.8 67.4 58.7 1.0 0.1 1.0 0 6 force
+sound 4.3110 orbital:sinkhole.crack1 4.000 0.94 56.80,65.00,-50.70
+cmd 4.3147 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -21.1 65.4 71.8 1.0 0.1 1.0 0 6 force
+shake 4.4420 0.02 0.72
+sound 4.4846 orbital:sinkhole.crack2 4.000 1.12 38.00,65.00,73.50
+job 4.5840
+cmd 4.7115 particle minecraft:block{block_state:"minecraft:dirt"} 26.4 66.2 75.0 1.2 0.1 1.2 0.15 14 force
+shake 4.7193 0.02 1.03
+cmd 4.7615 particle minecraft:campfire_cosy_smoke 26.4 66.1 75.0 1.0 0.1 1.0 0.004 2 force
+cmd 4.7728 particle minecraft:block{block_state:"minecraft:dirt"} -61.6 60.2 -49.0 1.2 0.1 1.2 0.15 14 force
+cmd 4.7785 particle minecraft:block{block_state:"minecraft:dirt"} 8.2 66.2 89.0 1.2 0.1 1.2 0.15 14 force
+cmd 4.8068 particle minecraft:block{block_state:"minecraft:dirt"} -22.4 65.2 76.0 1.2 0.1 1.2 0.15 14 force
+cmd 4.8228 particle minecraft:campfire_cosy_smoke -61.6 60.1 -49.0 1.0 0.1 1.0 0.004 2 force
+cmd 4.8285 particle minecraft:campfire_cosy_smoke 8.2 66.1 89.0 1.0 0.1 1.0 0.004 2 force
+cmd 4.8318 particle minecraft:block{block_state:"minecraft:dirt"} -81.2 60.2 -20.7 1.2 0.1 1.2 0.15 14 force
+cmd 4.8439 particle minecraft:block{block_state:"minecraft:dirt"} 102.4 68.2 6.5 1.2 0.1 1.2 0.15 14 force
+cmd 4.8568 particle minecraft:campfire_cosy_smoke -22.4 65.1 76.0 1.0 0.1 1.0 0.004 2 force
+cmd 4.8706 particle minecraft:block{block_state:"minecraft:dirt"} -66.2 61.2 -48.2 1.2 0.1 1.2 0.15 14 force
+cmd 4.8748 particle minecraft:block{block_state:"minecraft:dirt"} 88.0 64.2 56.7 1.2 0.1 1.2 0.15 14 force
+cmd 4.8818 particle minecraft:campfire_cosy_smoke -81.2 60.1 -20.7 1.0 0.1 1.0 0.004 2 force
+cmd 4.8939 particle minecraft:campfire_cosy_smoke 102.4 68.1 6.5 1.0 0.1 1.0 0.004 2 force
+cmd 4.9206 particle minecraft:campfire_cosy_smoke -66.2 61.1 -48.2 1.0 0.1 1.0 0.004 2 force
+cmd 4.9248 particle minecraft:campfire_cosy_smoke 88.0 64.1 56.7 1.0 0.1 1.0 0.004 2 force
+cmd 5.0115 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 26.4 66.4 75.0 1.0 0.1 1.0 0 6 force
+cmd 5.0728 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -61.6 60.4 -49.0 1.0 0.1 1.0 0 6 force
+job 5.0746
+cmd 5.0785 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 8.2 66.4 89.0 1.0 0.1 1.0 0 6 force
+cmd 5.1068 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -22.4 65.4 76.0 1.0 0.1 1.0 0 6 force
+cmd 5.1318 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -81.2 60.4 -20.7 1.0 0.1 1.0 0 6 force
+cmd 5.1439 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 102.4 68.4 6.5 1.0 0.1 1.0 0 6 force
+sound 5.1668 orbital:sinkhole.groan1 4.000 0.88 -9.40,65.00,-51.90
+cmd 5.1706 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -66.2 61.4 -48.2 1.0 0.1 1.0 0 6 force
+cmd 5.1748 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 88.0 64.4 56.7 1.0 0.1 1.0 0 6 force
+cmd 5.1839 particle minecraft:block{block_state:"minecraft:dirt"} 4.9 66.2 92.8 1.2 0.1 1.2 0.15 14 force
+cmd 5.2005 particle minecraft:block{block_state:"minecraft:dirt"} 0.4 63.2 -97.6 1.2 0.1 1.2 0.15 14 force
+cmd 5.2171 particle minecraft:block{block_state:"minecraft:dirt"} 7.9 66.2 93.8 1.2 0.1 1.2 0.15 14 force
+cmd 5.2339 particle minecraft:campfire_cosy_smoke 4.9 66.1 92.8 1.0 0.1 1.0 0.004 2 force
+cmd 5.2467 particle minecraft:block{block_state:"minecraft:dirt"} 3.4 63.2 -99.4 1.2 0.1 1.2 0.15 14 force
+cmd 5.2505 particle minecraft:campfire_cosy_smoke 0.4 63.1 -97.6 1.0 0.1 1.0 0.004 2 force
+cmd 5.2609 particle minecraft:block{block_state:"minecraft:dirt"} 106.1 67.2 18.2 1.2 0.1 1.2 0.15 14 force
+cmd 5.2671 particle minecraft:campfire_cosy_smoke 7.9 66.1 93.8 1.0 0.1 1.0 0.004 2 force
+cmd 5.2967 particle minecraft:campfire_cosy_smoke 3.4 63.1 -99.4 1.0 0.1 1.0 0.004 2 force
+cmd 5.3109 particle minecraft:campfire_cosy_smoke 106.1 67.1 18.2 1.0 0.1 1.0 0.004 2 force
+cmd 5.3165 particle minecraft:block{block_state:"minecraft:dirt"} -71.9 67.2 -69.9 1.2 0.1 1.2 0.15 14 force
+cmd 5.3609 particle minecraft:block{block_state:"minecraft:dirt"} 105.2 63.2 39.7 1.2 0.1 1.2 0.15 14 force
+cmd 5.3665 particle minecraft:campfire_cosy_smoke -71.9 67.1 -69.9 1.0 0.1 1.0 0.004 2 force
+cmd 5.3675 particle minecraft:block{block_state:"minecraft:dirt"} -24.9 67.2 -104.7 1.2 0.1 1.2 0.15 14 force
+cmd 5.4109 particle minecraft:campfire_cosy_smoke 105.2 63.1 39.7 1.0 0.1 1.0 0.004 2 force
+cmd 5.4175 particle minecraft:campfire_cosy_smoke -24.9 67.1 -104.7 1.0 0.1 1.0 0.004 2 force
+shake 5.4334 0.02 0.66
+cmd 5.4839 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 4.9 66.4 92.8 1.0 0.1 1.0 0 6 force
+cmd 5.5005 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 0.4 63.4 -97.6 1.0 0.1 1.0 0 6 force
+cmd 5.5171 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 7.9 66.4 93.8 1.0 0.1 1.0 0 6 force
+cmd 5.5467 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 3.4 63.4 -99.4 1.0 0.1 1.0 0 6 force
+cmd 5.5609 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 106.1 67.4 18.2 1.0 0.1 1.0 0 6 force
+sound 5.5904 orbital:sinkhole.crack3 4.000 1.12 -83.60,65.00,3.70
+cmd 5.6165 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -71.9 67.4 -69.9 1.0 0.1 1.0 0 6 force
+cmd 5.6609 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 105.2 63.4 39.7 1.0 0.1 1.0 0 6 force
+cmd 5.6675 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -24.9 67.4 -104.7 1.0 0.1 1.0 0 6 force
+job 5.7233
+cmd 5.8368 particle minecraft:block{block_state:"minecraft:dirt"} 27.0 63.2 105.5 1.2 0.1 1.2 0.15 14 force
+cmd 5.8371 particle minecraft:block{block_state:"minecraft:dirt"} -53.4 70.2 -91.9 1.2 0.1 1.2 0.15 14 force
+cmd 5.8868 particle minecraft:campfire_cosy_smoke 27.0 63.1 105.5 1.0 0.1 1.0 0.004 2 force
+cmd 5.8871 particle minecraft:campfire_cosy_smoke -53.4 70.1 -91.9 1.0 0.1 1.0 0.004 2 force
+cmd 5.9055 particle minecraft:block{block_state:"minecraft:dirt"} 48.2 58.2 104.6 1.2 0.1 1.2 0.15 14 force
+cmd 5.9555 particle minecraft:campfire_cosy_smoke 48.2 58.1 104.6 1.0 0.1 1.0 0.004 2 force
+sound 5.9798 orbital:sinkhole.crack1 4.000 1.10 30.10,65.00,-75.40
+cmd 6.0500 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 62.0 -2.5 9 1 9 0.3 260 force
+job 6.0708
+cmd 6.1000 particle minecraft:campfire_cosy_smoke 10.5 63.0 -2.5 10 0.5 10 0.01 65 force
+job 6.1208
+cmd 6.1368 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 27.0 63.4 105.5 1.0 0.1 1.0 0 6 force
+cmd 6.1371 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} -53.4 70.4 -91.9 1.0 0.1 1.0 0 6 force
+job 6.1708
+cmd 6.2055 particle minecraft:falling_dust{block_state:"minecraft:coarse_dirt"} 48.2 58.4 104.6 1.0 0.1 1.0 0 6 force
+job 6.2144
+shake 6.2184 0.03 0.43
+job 6.2208
+job 6.2708
+sound 6.2831 orbital:sinkhole.crack1 4.000 0.94 93.30,65.00,-71.10
+job 6.3208
+job 6.3708
+job 6.4208
+job 6.4708
+sound 6.5032 orbital:sinkhole.groan3 4.000 0.86 37.00,65.00,27.60
+job 6.5208
+job 6.5708
+job 6.6208
+sound 6.6472 orbital:sinkhole.crack3 4.000 1.10 -16.30,65.00,87.70
+job 6.6708
+job 6.7208
+job 6.7708
+sound 6.7821 orbital:sinkhole.crack2 4.000 1.15 128.00,65.00,-7.20
+job 6.8208
+shake 6.8313 0.02 0.88
+sound 6.8619 orbital:sinkhole.give 6.000 1.00 10.50,65.00,-2.50
+job 6.8708
+shake 6.8819 0.15 1.20
+job 6.9122
+job 6.9208
+job 6.9708
+job 7.0208
+job 7.0708
+job 7.1208
+job 7.1708
+job 7.2208
+sound 7.2303 orbital:sinkhole.groan2 4.000 0.99 -2.70,65.00,31.70
+sound 7.2591 orbital:sinkhole.crack3 4.000 0.89 -107.10,65.00,-1.90
+job 7.2708
+job 7.3208
+cmd 7.3500 particle minecraft:block{block_state:"minecraft:dirt"} 10.5 62.0 -2.5 9 1 9 0.3 180 force
+job 7.3708
+cmd 7.4000 particle minecraft:campfire_cosy_smoke 10.5 63.0 -2.5 10 0.5 10 0.01 45 force
+job 7.4208
+shake 7.4344 0.02 0.47
+job 7.4708
+job 7.5208
+job 7.5708
+job 7.6208
+job 7.6708
+job 7.7208
+cmd 7.7500 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 5.9 68.3 11.6 2.5 0.2 2.5 0 10 force
+job 7.7708
+job 7.8208
+sound 7.8391 orbital:sinkhole.crack2 4.000 1.10 -18.60,65.00,87.00
+job 7.8708
+job 7.9208
+sound 7.9630 orbital:sinkhole.crack1 4.000 0.85 128.10,65.00,-4.20
+job 7.9708
+shake 7.9901 0.02 1.08
+job 8.0208
+job 8.0708
+sound 8.0735 orbital:sinkhole.groan1 4.000 0.91 47.50,65.00,57.30
+cmd 8.0900 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 20.2 69.3 -11.2 2.5 0.2 2.5 0 10 force
+job 8.1208
+job 8.1708
+sound 8.1819 orbital:sinkhole.crack2 6.000 0.80 10.50,65.00,-2.50
+shake 8.1819 0.11 1.00
+job 8.2208
+job 8.2708
+cmd 8.2863 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -16.9 62.3 13.4 2.5 0.2 2.5 0 10 force
+job 8.3208
+shake 8.3476 0.04 0.88
+job 8.3708
+job 8.4208
+cmd 8.4661 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 35.0 69.3 11.0 2.5 0.2 2.5 0 10 force
+job 8.4708
+job 8.5208
+job 8.5708
+shake 8.6158 0.05 0.56
+cmd 8.6200 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 9.0 63.3 -32.4 2.5 0.2 2.5 0 10 force
+job 8.6208
+job 8.6708
+job 8.7208
+job 8.7708
+job 8.8208
+shake 8.8654 0.03 0.75
+job 8.8708
+sound 8.8819 orbital:collapse 1.000 1.00 -
+cmd 8.9000 particle minecraft:block{block_state:"minecraft:dirt"} 8.1 67.0 4.8 5 1 5 0.25 40 force
+job 8.9208
+job 8.9708
+job 9.0208
+job 9.0708
+cmd 9.1000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..140]
+cmd 9.1100 particle minecraft:block{block_state:"minecraft:dirt"} 8.3 65.0 -8.7 5 1 5 0.25 40 force
+job 9.1208
+shake 9.1469 0.05 0.52
+job 9.1708
+job 9.2208
+job 9.2708
+job 9.3208
+cmd 9.3290 particle minecraft:block{block_state:"minecraft:dirt"} -3.8 60.0 -16.5 5 1 5 0.25 40 force
+cmd 9.3700 particle minecraft:block{block_state:"minecraft:dirt"} 15.3 69.0 2.3 5 1 5 0.25 40 force
+job 9.3708
+job 9.4208
+cmd 9.4363 particle minecraft:block{block_state:"minecraft:dirt"} -10.2 62.0 9.8 5 1 5 0.25 40 force
+job 9.4708
+shake 9.4819 0.31 2.50
+job 9.5208
+job 9.5708
+sound 9.6079 orbital:sinkhole.crack2 5.000 0.75 3.30,66.00,-1.00
+cmd 9.6161 particle minecraft:block{block_state:"minecraft:dirt"} 28.7 70.0 7.6 5 1 5 0.25 40 force
+job 9.6208
+job 9.6708
+job 9.7208
+job 9.7708
+job 9.8208
+job 9.8708
+cmd 9.8812 particle minecraft:block{block_state:"minecraft:dirt"} 23.5 67.0 -22.3 5 1 5 0.25 40 force
+job 9.9208
+job 9.9708
+job 10.0208
+job 10.0708
+shake 10.0819 0.09 0.93
+job 10.1208
+job 10.1708
+sound 10.2204 orbital:sinkhole.crack1 5.000 1.01 28.70,71.00,7.60
+job 10.2208
+cmd 10.2498 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 36.5 66.3 -42.3 2.5 0.2 2.5 0 10 force
+job 10.2708
+job 10.3208
+sound 10.3538 orbital:sinkhole.crack2 5.000 0.81 18.50,69.00,17.80
+job 10.3708
+job 10.4208
+job 10.4708
+job 10.5208
+job 10.5708
+cmd 10.6198 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -19.7 65.3 -33.1 2.5 0.2 2.5 0 10 force
+job 10.6208
+shake 10.6230 0.06 0.86
+cmd 10.6319 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 61.8 71.3 -25.4 2.5 0.2 2.5 0 10 force
+job 10.6708
+sound 10.6819 orbital:sinkhole.rockfall 1.000 1.00 -
+cmd 10.6941 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -30.8 60.3 22.1 2.5 0.2 2.5 0 10 force
+job 10.7208
+cmd 10.7331 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 51.7 67.3 17.3 2.5 0.2 2.5 0 10 force
+job 10.7708
+job 10.8208
+job 10.8708
+job 10.9208
+job 10.9708
+cmd 11.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..140]
+cmd 11.0092 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 23.1 64.3 41.5 2.5 0.2 2.5 0 10 force
+job 11.0208
+job 11.0708
+job 11.1208
+cmd 11.1436 particle minecraft:block{block_state:"minecraft:dirt"} 4.2 66.0 32.1 5 1 5 0.25 40 force
+job 11.1708
+job 11.2208
+shake 11.2375 0.06 0.83
+job 11.2708
+cmd 11.3194 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 5.5 63.3 53.8 2.5 0.2 2.5 0 10 force
+job 11.3208
+job 11.3708
+cmd 11.3922 particle minecraft:block{block_state:"minecraft:dirt"} 46.5 69.0 -3.8 5 1 5 0.25 40 force
+cmd 11.3998 particle minecraft:block{block_state:"minecraft:dirt"} 32.2 66.0 -35.6 5 1 5 0.25 40 force
+cmd 11.4138 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -34.5 65.3 -38.5 2.5 0.2 2.5 0 10 force
+job 11.4208
+job 11.4708
+cmd 11.4723 particle minecraft:block{block_state:"minecraft:dirt"} -0.2 63.0 -38.3 5 1 5 0.25 40 force
+job 11.5208
+job 11.5708
+job 11.6208
+cmd 11.6270 particle minecraft:block{block_state:"minecraft:dirt"} 35.7 65.0 27.3 5 1 5 0.25 40 force
+cmd 11.6571 particle minecraft:block{block_state:"minecraft:dirt"} -23.4 60.0 -14.9 5 1 5 0.25 40 force
+cmd 11.6598 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 75.8 67.3 -23.3 2.5 0.2 2.5 0 10 force
+job 11.6708
+job 11.7208
+shake 11.7535 0.09 0.91
+job 11.7708
+cmd 11.7819 particle minecraft:block{block_state:"minecraft:dirt"} 56.0 70.0 -22.9 5 1 5 0.25 40 force
+cmd 11.7830 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -48.8 58.3 22.8 2.5 0.2 2.5 0 10 force
+job 11.8208
+cmd 11.8441 particle minecraft:block{block_state:"minecraft:dirt"} -23.9 60.0 18.0 5 1 5 0.25 40 force
+job 11.8708
+cmd 11.8746 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 62.2 69.3 33.9 2.5 0.2 2.5 0 10 force
+job 11.9208
+job 11.9708
+job 12.0208
+cmd 12.0225 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -22.3 66.3 62.7 2.5 0.2 2.5 0 10 force
+shake 12.0676 0.05 0.54
+job 12.0708
+job 12.1208
+job 12.1708
+job 12.2208
+job 12.2708
+cmd 12.2740 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 89.9 65.3 -35.2 2.5 0.2 2.5 0 10 force
+cmd 12.3135 particle minecraft:block{block_state:"minecraft:dirt"} -29.3 62.0 34.5 5 1 5 0.25 40 force
+job 12.3208
+job 12.3708
+cmd 12.3832 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 18.7 65.3 -65.5 2.5 0.2 2.5 0 10 force
+cmd 12.4042 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 46.3 61.3 -76.6 2.5 0.2 2.5 0 10 force
+job 12.4208
+cmd 12.4375 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -12.6 66.3 -74.3 2.5 0.2 2.5 0 10 force
+cmd 12.4694 particle minecraft:block{block_state:"minecraft:dirt"} 6.3 63.0 46.9 5 1 5 0.25 40 force
+job 12.4708
+sound 12.4786 orbital:sinkhole.crack1 5.000 0.94 -14.60,63.00,-27.90
+cmd 12.4887 particle minecraft:block{block_state:"minecraft:dirt"} -3.0 66.0 -52.4 5 1 5 0.25 40 force
+job 12.5208
+cmd 12.5220 particle minecraft:block{block_state:"minecraft:dirt"} 63.1 66.0 11.7 5 1 5 0.25 40 force
+cmd 12.5638 particle minecraft:block{block_state:"minecraft:dirt"} -29.0 64.0 -34.3 5 1 5 0.25 40 force
+job 12.5708
+cmd 12.5859 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 103.4 62.3 -40.8 2.5 0.2 2.5 0 10 force
+cmd 12.6158 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 84.7 70.3 30.4 2.5 0.2 2.5 0 10 force
+job 12.6208
+shake 12.6407 0.06 0.60
+cmd 12.6519 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -71.9 62.3 26.9 2.5 0.2 2.5 0 10 force
+job 12.6708
+job 12.7208
+cmd 12.7212 particle minecraft:block{block_state:"minecraft:dirt"} -45.7 60.0 -0.1 5 1 5 0.25 40 force
+job 12.7708
+cmd 12.8022 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 38.8 67.3 73.3 2.5 0.2 2.5 0 10 force
+cmd 12.8098 particle minecraft:block{block_state:"minecraft:dirt"} 69.6 67.0 -21.3 5 1 5 0.25 40 force
+job 12.8208
+cmd 12.8286 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 67.4 60.3 -84.6 2.5 0.2 2.5 0 10 force
+cmd 12.8413 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -69.8 60.3 -39.3 2.5 0.2 2.5 0 10 force
+cmd 12.8494 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -56.7 61.3 -35.0 2.5 0.2 2.5 0 10 force
+cmd 12.8589 particle minecraft:block{block_state:"minecraft:dirt"} 35.7 62.0 -53.6 5 1 5 0.25 40 force
+cmd 12.8654 particle minecraft:block{block_state:"minecraft:dirt"} 42.2 65.0 42.6 5 1 5 0.25 40 force
+job 12.8708
+cmd 12.8764 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 110.5 64.3 -22.9 2.5 0.2 2.5 0 10 force
+cmd 12.8846 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -65.0 63.3 60.0 2.5 0.2 2.5 0 10 force
+cmd 12.8988 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -16.9 63.3 76.3 2.5 0.2 2.5 0 10 force
+cmd 12.9328 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 103.4 68.3 13.4 2.5 0.2 2.5 0 10 force
+job 12.9936
+job 13.0436
+shake 13.0650 0.06 0.66
+cmd 13.0786 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -87.5 65.3 8.5 2.5 0.2 2.5 0 10 force
+sound 13.1263 orbital:sinkhole.crack3 5.000 0.80 63.10,67.00,11.70
+cmd 13.1321 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -18.2 64.3 94.3 2.5 0.2 2.5 0 10 force
+cmd 13.1476 particle minecraft:block{block_state:"minecraft:dirt"} 80.4 67.0 9.5 5 1 5 0.25 40 force
+cmd 13.1608 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -35.2 66.3 87.1 2.5 0.2 2.5 0 10 force
+cmd 13.1649 particle minecraft:block{block_state:"minecraft:dirt"} -56.1 62.0 -16.5 5 1 5 0.25 40 force
+cmd 13.2030 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -103.3 63.3 2.5 2.5 0.2 2.5 0 10 force
+cmd 13.2031 particle minecraft:block{block_state:"minecraft:dirt"} 56.3 64.0 -57.3 5 1 5 0.25 40 force
+cmd 13.2099 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 12.5 64.3 -98.5 2.5 0.2 2.5 0 10 force
+cmd 13.2651 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 35.9 64.3 89.9 2.5 0.2 2.5 0 10 force
+cmd 13.2967 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 93.0 67.3 -75.7 2.5 0.2 2.5 0 10 force
+cmd 13.3010 particle minecraft:block{block_state:"minecraft:dirt"} -36.6 64.0 47.4 5 1 5 0.25 40 force
+cmd 13.3081 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 82.5 63.3 63.1 2.5 0.2 2.5 0 10 force
+sound 13.3616 orbital:sinkhole.crack2 5.000 0.72 -45.70,61.00,-0.10
+cmd 13.3634 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 122.6 63.3 13.1 2.5 0.2 2.5 0 10 force
+cmd 13.4232 particle minecraft:block{block_state:"minecraft:dirt"} 23.4 64.0 -73.3 5 1 5 0.25 40 force
+shake 13.4514 0.07 1.16
+cmd 13.4577 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 99.4 66.3 -59.3 2.5 0.2 2.5 0 10 force
+cmd 13.4666 particle minecraft:block{block_state:"minecraft:dirt"} 66.2 69.0 44.1 5 1 5 0.25 40 force
+cmd 13.4736 particle minecraft:block{block_state:"minecraft:dirt"} -1.3 61.0 63.2 5 1 5 0.25 40 force
+cmd 13.4958 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -72.7 66.3 73.9 2.5 0.2 2.5 0 10 force
+cmd 13.5000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..140]
+cmd 13.5875 particle minecraft:block{block_state:"minecraft:dirt"} -10.4 66.0 -67.0 5 1 5 0.25 40 force
+sound 13.6426 orbital:sinkhole.crack2 5.000 0.86 35.70,63.00,-53.60
+cmd 13.6430 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -54.3 70.3 82.3 2.5 0.2 2.5 0 10 force
+cmd 13.6700 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -107.2 66.3 23.5 2.5 0.2 2.5 0 10 force
+cmd 13.6719 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 118.9 66.3 -6.7 2.5 0.2 2.5 0 10 force
+cmd 13.6958 particle minecraft:block{block_state:"minecraft:dirt"} -40.2 63.0 -44.4 5 1 5 0.25 40 force
+cmd 13.7039 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 80.4 60.3 -95.0 2.5 0.2 2.5 0 10 force
+cmd 13.7359 particle minecraft:block{block_state:"minecraft:dirt"} 96.9 62.0 -38.1 5 1 5 0.25 40 force
+cmd 13.7385 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -82.9 64.3 -49.7 2.5 0.2 2.5 0 10 force
+cmd 13.7421 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -98.1 61.3 -16.7 2.5 0.2 2.5 0 10 force
+cmd 13.7535 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -36.7 65.3 -83.0 2.5 0.2 2.5 0 10 force
+cmd 13.7566 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 85.0 61.3 82.8 2.5 0.2 2.5 0 10 force
+cmd 13.7995 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 120.1 61.3 34.8 2.5 0.2 2.5 0 10 force
+cmd 13.8019 particle minecraft:block{block_state:"minecraft:dirt"} -62.4 59.0 23.6 5 1 5 0.25 40 force
+cmd 13.8267 particle minecraft:block{block_state:"minecraft:dirt"} 88.3 63.0 -18.4 5 1 5 0.25 40 force
+cmd 13.8431 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -89.4 62.3 61.7 2.5 0.2 2.5 0 10 force
+cmd 13.8474 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -47.1 70.3 -93.6 2.5 0.2 2.5 0 10 force
+cmd 13.8875 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -63.7 70.3 -83.4 2.5 0.2 2.5 0 10 force
+cmd 13.9176 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -74.5 67.3 -65.2 2.5 0.2 2.5 0 10 force
+cmd 13.9522 particle minecraft:block{block_state:"minecraft:dirt"} 35.5 66.0 64.7 5 1 5 0.25 40 force
+cmd 13.9786 particle minecraft:block{block_state:"minecraft:dirt"} 62.7 60.0 -77.7 5 1 5 0.25 40 force
+cmd 13.9913 particle minecraft:block{block_state:"minecraft:dirt"} -63.4 59.0 -36.5 5 1 5 0.25 40 force
+cmd 13.9945 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 34.9 60.3 106.8 2.5 0.2 2.5 0 10 force
+cmd 13.9951 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 14.9 66.3 107.7 2.5 0.2 2.5 0 10 force
+shake 13.9968 0.07 1.13
+cmd 13.9979 particle minecraft:block{block_state:"minecraft:dirt"} -74.8 61.0 -9.5 5 1 5 0.25 40 force
+cmd 14.0271 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 27.0 61.3 -117.1 2.5 0.2 2.5 0 10 force
+cmd 14.0346 particle minecraft:block{block_state:"minecraft:dirt"} -57.5 62.0 53.7 5 1 5 0.25 40 force
+cmd 14.0748 particle minecraft:block{block_state:"minecraft:dirt"} 77.1 68.0 -47.8 5 1 5 0.25 40 force
+cmd 14.0828 particle minecraft:block{block_state:"minecraft:dirt"} 96.7 68.0 12.2 5 1 5 0.25 40 force
+cmd 14.0893 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -2.8 68.3 104.8 2.5 0.2 2.5 0 10 force
+cmd 14.0894 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 66.9 61.3 -111.8 2.5 0.2 2.5 0 10 force
+cmd 14.1063 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -103.7 67.3 45.4 2.5 0.2 2.5 0 10 force
+cmd 14.1129 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 55.0 58.3 105.0 2.5 0.2 2.5 0 10 force
+cmd 14.1290 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 7.8 61.3 -115.6 2.5 0.2 2.5 0 10 force
+cmd 14.1389 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -11.8 65.3 -111.8 2.5 0.2 2.5 0 10 force
+cmd 14.2053 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 71.8 60.3 95.7 2.5 0.2 2.5 0 10 force
+cmd 14.2565 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 102.5 63.3 69.6 2.5 0.2 2.5 0 10 force
+cmd 14.2589 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 115.1 63.3 54.1 2.5 0.2 2.5 0 10 force
+cmd 14.2708 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -30.1 68.3 -101.1 2.5 0.2 2.5 0 10 force
+cmd 14.3108 particle minecraft:block{block_state:"minecraft:dirt"} -31.4 65.0 79.7 5 1 5 0.25 40 force
+cmd 14.3530 particle minecraft:block{block_state:"minecraft:dirt"} -94.9 62.0 2.1 5 1 5 0.25 40 force
+cmd 14.3599 particle minecraft:block{block_state:"minecraft:dirt"} 12.2 65.0 -91.0 5 1 5 0.25 40 force
+cmd 14.3988 particle minecraft:block{block_state:"minecraft:dirt"} -1.1 62.0 79.9 5 1 5 0.25 40 force
+cmd 14.3990 particle minecraft:block{block_state:"minecraft:dirt"} -80.8 63.0 27.0 5 1 5 0.25 40 force
+cmd 14.4151 particle minecraft:block{block_state:"minecraft:dirt"} 33.7 65.0 81.3 5 1 5 0.25 40 force
+cmd 14.4161 particle minecraft:block{block_state:"minecraft:dirt"} -30.5 66.0 65.2 5 1 5 0.25 40 force
+cmd 14.4253 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -92.1 63.3 -36.0 2.5 0.2 2.5 0 10 force
+cmd 14.4436 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 48.8 63.3 -119.0 2.5 0.2 2.5 0 10 force
+cmd 14.4467 particle minecraft:block{block_state:"minecraft:dirt"} 86.2 66.0 -69.6 5 1 5 0.25 40 force
+sound 14.4717 orbital:sinkhole.crack1 5.000 0.71 -14.90,63.00,70.60
+shake 14.4949 0.05 0.98
+cmd 14.5345 particle minecraft:block{block_state:"minecraft:dirt"} 62.9 64.0 68.8 5 1 5 0.25 40 force
+cmd 14.6069 particle minecraft:block{block_state:"minecraft:dirt"} 89.0 66.0 44.7 5 1 5 0.25 40 force
+cmd 14.6331 particle minecraft:block{block_state:"minecraft:dirt"} -16.3 63.0 -81.9 5 1 5 0.25 40 force
+cmd 14.6458 particle minecraft:block{block_state:"minecraft:dirt"} -67.0 65.0 68.7 5 1 5 0.25 40 force
+cmd 14.7967 particle minecraft:block{block_state:"minecraft:dirt"} 32.1 64.0 -91.8 5 1 5 0.25 40 force
+cmd 14.8219 particle minecraft:block{block_state:"minecraft:dirt"} 110.4 66.0 -6.4 5 1 5 0.25 40 force
+shake 14.8747 0.07 1.14
+cmd 14.9495 particle minecraft:block{block_state:"minecraft:dirt"} 111.6 62.0 32.0 5 1 5 0.25 40 force
+cmd 14.9974 particle minecraft:block{block_state:"minecraft:dirt"} -43.1 66.0 -87.4 5 1 5 0.25 40 force
+cmd 15.0004 particle minecraft:block{block_state:"minecraft:dirt"} -46.5 61.0 -65.5 5 1 5 0.25 40 force
+cmd 15.0676 particle minecraft:block{block_state:"minecraft:dirt"} -67.4 62.0 -60.0 5 1 5 0.25 40 force
+sound 15.1356 orbital:sinkhole.crack3 5.000 0.81 89.00,67.00,44.70
+cmd 15.1445 particle minecraft:block{block_state:"minecraft:dirt"} 33.1 62.0 99.0 5 1 5 0.25 40 force
+cmd 15.1771 particle minecraft:block{block_state:"minecraft:dirt"} 25.7 62.0 -108.4 5 1 5 0.25 40 force
+cmd 15.2393 particle minecraft:block{block_state:"minecraft:dirt"} -1.7 65.0 96.7 5 1 5 0.25 40 force
+cmd 15.2394 particle minecraft:block{block_state:"minecraft:dirt"} 62.9 59.0 -104.1 5 1 5 0.25 40 force
+cmd 15.2563 particle minecraft:block{block_state:"minecraft:dirt"} -94.3 65.0 41.5 5 1 5 0.25 40 force
+sound 15.2671 orbital:sinkhole.crack2 5.000 0.71 -54.80,61.00,-51.10
+cmd 15.2889 particle minecraft:block{block_state:"minecraft:dirt"} -10.0 62.0 -103.0 5 1 5 0.25 40 force
+cmd 15.3553 particle minecraft:block{block_state:"minecraft:dirt"} 66.7 59.0 87.5 5 1 5 0.25 40 force
+cmd 15.4065 particle minecraft:block{block_state:"minecraft:dirt"} 96.0 61.0 64.5 5 1 5 0.25 40 force
+shake 15.4730 0.05 1.08
+sound 15.5347 orbital:sinkhole.crack2 5.000 0.98 111.60,63.00,32.00
+cmd 15.5753 particle minecraft:block{block_state:"minecraft:dirt"} -84.5 59.0 -33.5 5 1 5 0.25 40 force
+sound 15.6087 orbital:sinkhole.crack1 5.000 0.85 -90.60,60.00,-15.70
+sound 15.7500 orbital:sinkhole.crack1 5.000 0.87 74.80,60.00,-87.80
+sound 15.8195 orbital:sinkhole.crack1 5.000 0.82 -94.30,66.00,41.50
+shake 15.8677 0.09 0.96
+sound 15.8875 orbital:sinkhole.crack3 5.000 0.77 -43.10,67.00,-87.40
+sound 15.8913 orbital:sinkhole.crack1 5.000 0.99 -67.40,63.00,-60.00
+sound 15.9407 orbital:sinkhole.crack3 5.000 0.89 107.80,62.00,50.10
+cmd 16.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..140]
+sound 16.1186 orbital:sinkhole.crack1 5.000 0.93 25.70,63.00,-108.40
+sound 16.2154 orbital:sinkhole.crack2 5.000 0.96 -10.00,63.00,-103.00
+shake 16.5192 0.10 1.19
+cmd 17.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -102.6 63.0 6.1 3 2 3 0 25 force
+shake 17.3819 0.02 0.80
+cmd 17.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -92.0 63.0 -35.6 3 2 3 0 25 force
+cmd 18.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -83.1 63.0 -47.2 3 2 3 0 25 force
+sound 18.3819 orbital:sinkhole.trickle 1.000 1.00 -
+shake 18.4813 0.03 0.80
+cmd 18.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -71.1 63.0 75.2 3 2 3 0 25 force
+cmd 19.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 95.3 63.0 -68.7 3 2 3 0 25 force
+cmd 19.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -87.0 63.0 -44.1 3 2 3 0 25 force
+shake 19.7079 0.03 0.80
+cmd 20.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -109.1 63.0 21.8 3 2 3 0 25 force
+cmd 20.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,distance=..140]
+cmd 20.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 73.4 63.0 -102.3 3 2 3 0 25 force
+shake 20.6545 0.02 0.80
+cmd 21.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 16.6 63.0 -113.4 3 2 3 0 25 force
+cmd 21.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 84.1 63.0 -88.8 3 2 3 0 25 force
+shake 21.6083 0.01 0.80
+cmd 22.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 118.0 63.0 36.6 3 2 3 0 25 force
+cmd 22.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 105.9 63.0 65.0 3 2 3 0 25 force
+cmd 23.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 80.2 63.0 84.1 3 2 3 0 25 force
+shake 23.0848 0.03 0.80
+cmd 23.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 12.5 63.0 107.6 3 2 3 0 25 force
+cmd 24.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 92.1 63.0 76.2 3 2 3 0 25 force
+shake 24.0055 0.03 0.80
+cmd 24.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -89.5 63.0 -41.2 3 2 3 0 25 force
+cmd 25.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -61.7 63.0 -86.0 3 2 3 0 25 force
+shake 25.4208 0.03 0.80
+cmd 25.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -92.5 63.0 -34.0 3 2 3 0 25 force
+cmd 26.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 16.2 63.0 106.3 3 2 3 0 25 force
+cmd 26.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -99.6 63.0 -5.6 3 2 3 0 25 force
+shake 26.6825 0.03 0.80
+cmd 27.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 120.8 63.0 26.9 3 2 3 0 25 force
+cmd 27.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -99.4 63.0 -18.1 3 2 3 0 25 force
+cmd 28.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -22.3 63.0 -105.8 3 2 3 0 25 force
+shake 28.1609 0.03 0.80
+cmd 28.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -27.4 63.0 -103.3 3 2 3 0 25 force
+cmd 29.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -75.2 63.0 -64.2 3 2 3 0 25 force
+cmd 29.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 67.2 63.0 101.1 3 2 3 0 25 force
+cmd 30.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 120.6 63.0 15.3 3 2 3 0 25 force
+cmd 30.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 32.9 63.0 -118.5 3 2 3 0 25 force
+cmd 31.0000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} 13.4 63.0 -113.4 3 2 3 0 25 force
+cmd 31.5000 particle minecraft:falling_dust{block_state:"minecraft:dirt"} -45.7 63.0 -92.5 3 2 3 0 25 force

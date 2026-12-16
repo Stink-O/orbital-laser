@@ -1,0 +1,308 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui",
+					"ground",
+					"fixed",
+					"on_shelf"
+				],
+				"model": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/orbital_override",
+					"tints": [
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						},
+						{
+							"type": "orbitallaser:laser_glow"
+						},
+						{
+							"type": "minecraft:constant",
+							"value": -1
+						}
+					]
+				}
+			}
+		],
+		"fallback": {
+			"type": "orbitallaser:override",
+			"parts": {
+				"body": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/body",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"bulb": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/bulb",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"pommel": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/pommel",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"collar": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/collar",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"trigger": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/trigger",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"core": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/core",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"shutter_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/shutter_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"shutter_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/shutter_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"light0": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/light0",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"light1": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/light1",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"light2": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/light2",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"light3": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/light3",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"rail_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/rail_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"cap_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/cap_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"clamp_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/clamp_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lit_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lit_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lining_l": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lining_l",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"rail_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/rail_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"cap_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/cap_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"clamp_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/clamp_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lit_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lit_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lining_r": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lining_r",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lens": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lens",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"lens_hot": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/lens_hot",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"arc0": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/arc0",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"arc1": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/arc1",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"arc2": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/arc2",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"arc3": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/arc3",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"beam": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/beam",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				},
+				"beam_glow": {
+					"type": "minecraft:model",
+					"model": "orbitallaser:item/override/beam_glow",
+					"tints": [
+						{
+							"type": "orbitallaser:laser_glow"
+						}
+					]
+				}
+			}
+		}
+	}
+}

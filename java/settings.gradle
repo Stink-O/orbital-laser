@@ -1,0 +1,25 @@
+// Where Gradle finds the loaders' build plugins: Fabric Loom on Fabric's maven, ModDevGradle on NeoForged's, and what they
+// need from Maven Central and the Gradle plugin portal.
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		maven {
+			name = 'NeoForged'
+			url = 'https://maven.neoforged.net/releases'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+// Orbital Laser for Minecraft Java, MultiLoader style (AGENTS.md, "Loaders"):
+//   common/   everything that is not the loader's: the lasers, strikes, shaders, the wheel, the client's drawing; built here
+//             against the plain game only (no loader), which also runs the unit tests and the parity dumps
+//   fabric/   the Fabric layer (entrypoints, Fabric API events and networking, the game tests); it compiles common's sources
+//             into its own jar. Its build folder is this folder's build/ and its game folder run/, as before the split.
+//   neoforge/ the NeoForge layer, the same for NeoForge (ModDevGradle); its build folder neoforge/build, its game neoforge/run
+rootProject.name = 'orbital-laser'
+include 'common', 'fabric', 'neoforge'

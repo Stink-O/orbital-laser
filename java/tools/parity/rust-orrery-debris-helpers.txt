@@ -1,0 +1,789 @@
+# Horizon's or_debris.rs helpers (kind_of, block_of, wood_block, skin_block, mat_block, Dice), built standalone from branch orrery 86835718 (tools/parity/rust/debris_helpers.rs): one line each; the floats are f32 bits in hex
+kind air 0 0
+block air 1
+kind cave_air 0 0
+block cave_air 1
+kind void_air 0 0
+block void_air 1
+kind minecraft:air 0 0
+block minecraft:air 1
+kind oak_leaves 2 0
+block oak_leaves 8
+kind spruce_leaves 2 1
+block spruce_leaves 18
+kind birch_leaves 2 2
+block birch_leaves 20
+kind minecraft:jungle_leaves 2 0
+block minecraft:jungle_leaves 8
+kind azalea_leaves 2 0
+block azalea_leaves 8
+kind cherry_leaves 2 0
+block cherry_leaves 8
+kind mangrove_leaves 2 0
+block mangrove_leaves 8
+kind oak_log 3 0
+block oak_log 9
+kind spruce_log 3 1
+block spruce_log 17
+kind birch_log 3 2
+block birch_log 19
+kind stripped_oak_log 3 0
+block stripped_oak_log 9
+kind stripped_spruce_wood 3 0
+block stripped_spruce_wood 9
+kind birch_wood 3 2
+block birch_wood 19
+kind acacia_wood 3 0
+block acacia_wood 9
+kind crimson_stem 3 0
+block crimson_stem 9
+kind warped_hyphae 3 0
+block warped_hyphae 9
+kind dark_oak_log[axis=y] 3 0
+block dark_oak_log[axis=y] 9
+kind spruce_planks 1 2
+block spruce_planks 1
+kind oak_planks 1 2
+block oak_planks 1
+kind mushroom_stem 3 0
+block mushroom_stem 9
+kind water 4 0
+block water 10
+kind seagrass 4 0
+block seagrass 10
+kind tall_seagrass 4 0
+block tall_seagrass 10
+kind kelp 4 0
+block kelp 10
+kind kelp_plant 4 0
+block kelp_plant 10
+kind bubble_column 4 0
+block bubble_column 10
+kind minecraft:water[level=0] 4 0
+block minecraft:water[level=0] 10
+kind lava 1 2
+block lava 1
+kind ice 1 3
+block ice 13
+kind packed_ice 1 3
+block packed_ice 13
+kind blue_ice 1 3
+block blue_ice 13
+kind snow 5 0
+block snow 8
+kind snow_block 1 3
+block snow_block 13
+kind powder_snow 1 3
+block powder_snow 13
+kind short_grass 5 0
+block short_grass 8
+kind tall_grass 5 0
+block tall_grass 8
+kind short_dry_grass 5 0
+block short_dry_grass 8
+kind tall_dry_grass 5 0
+block tall_dry_grass 8
+kind fern 5 0
+block fern 8
+kind large_fern 5 0
+block large_fern 8
+kind bush 5 0
+block bush 8
+kind firefly_bush 5 0
+block firefly_bush 8
+kind dead_bush 5 0
+block dead_bush 8
+kind vine 5 0
+block vine 8
+kind bamboo 5 0
+block bamboo 8
+kind sugar_cane 5 0
+block sugar_cane 8
+kind cactus 5 0
+block cactus 8
+kind lily_pad 5 0
+block lily_pad 8
+kind leaf_litter 5 0
+block leaf_litter 8
+kind pink_petals 5 0
+block pink_petals 8
+kind wildflowers 5 0
+block wildflowers 8
+kind sweet_berry_bush 5 0
+block sweet_berry_bush 8
+kind dandelion 5 0
+block dandelion 8
+kind poppy 5 0
+block poppy 8
+kind blue_orchid 5 0
+block blue_orchid 8
+kind allium 5 0
+block allium 8
+kind azure_bluet 5 0
+block azure_bluet 8
+kind oxeye_daisy 5 0
+block oxeye_daisy 8
+kind cornflower 5 0
+block cornflower 8
+kind lily_of_the_valley 5 0
+block lily_of_the_valley 8
+kind sunflower 5 0
+block sunflower 8
+kind lilac 5 0
+block lilac 8
+kind rose_bush 5 0
+block rose_bush 8
+kind peony 5 0
+block peony 8
+kind red_mushroom 5 0
+block red_mushroom 8
+kind brown_mushroom 5 0
+block brown_mushroom 8
+kind red_tulip 5 0
+block red_tulip 8
+kind white_tulip 5 0
+block white_tulip 8
+kind oak_sapling 5 0
+block oak_sapling 8
+kind birch_sapling 5 0
+block birch_sapling 8
+kind spruce_sapling 5 0
+block spruce_sapling 8
+kind cherry_sapling 5 0
+block cherry_sapling 8
+kind terracotta 1 5
+block terracotta 16
+kind red_terracotta 1 5
+block red_terracotta 16
+kind orange_terracotta 1 5
+block orange_terracotta 16
+kind white_terracotta 1 5
+block white_terracotta 16
+kind glazed_terracotta 1 5
+block glazed_terracotta 16
+kind red_sand 1 5
+block red_sand 16
+kind red_sandstone 1 5
+block red_sandstone 16
+kind sand 1 1
+block sand 11
+kind sandstone 1 1
+block sandstone 12
+kind smooth_sandstone 1 1
+block smooth_sandstone 11
+kind cut_sandstone 1 1
+block cut_sandstone 11
+kind chiseled_sandstone 1 1
+block chiseled_sandstone 11
+kind suspicious_sand 1 1
+block suspicious_sand 11
+kind soul_sand 1 1
+block soul_sand 11
+kind sandstone_stairs 1 1
+block sandstone_stairs 12
+kind red_sandstone_wall 1 5
+block red_sandstone_wall 16
+kind snow_layer 1 3
+block snow_layer 13
+kind snowy_x 1 3
+block snowy_x 13
+kind glacier_ice 1 3
+block glacier_ice 13
+kind iced 1 3
+block iced 13
+kind spice 1 3
+block spice 13
+kind grass_block 1 0
+block grass_block 2
+kind grass_block[snowy=true] 1 0
+block grass_block[snowy=true] 2
+kind dirt 1 0
+block dirt 0
+kind coarse_dirt 1 0
+block coarse_dirt 4
+kind rooted_dirt 1 0
+block rooted_dirt 0
+kind podzol 1 0
+block podzol 0
+kind mud 1 0
+block mud 0
+kind farmland 1 0
+block farmland 0
+kind dirt_path 1 0
+block dirt_path 0
+kind moss_block 1 0
+block moss_block 0
+kind pale_moss_block 1 0
+block pale_moss_block 0
+kind mycelium 1 0
+block mycelium 0
+kind clay 1 0
+block clay 0
+kind mud_bricks 1 2
+block mud_bricks 1
+kind moss_carpet 1 2
+block moss_carpet 1
+kind muddy_mangrove_roots 1 2
+block muddy_mangrove_roots 1
+kind stone 1 2
+block stone 1
+kind cobblestone 1 2
+block cobblestone 3
+kind mossy_cobblestone 1 2
+block mossy_cobblestone 1
+kind cobblestone_slab 1 2
+block cobblestone_slab 3
+kind andesite 1 2
+block andesite 15
+kind polished_andesite 1 2
+block polished_andesite 1
+kind diorite 1 2
+block diorite 1
+kind granite 1 2
+block granite 1
+kind gravel 1 2
+block gravel 14
+kind deepslate 1 2
+block deepslate 5
+kind cobbled_deepslate 1 2
+block cobbled_deepslate 5
+kind deepslate_bricks 1 2
+block deepslate_bricks 5
+kind tuff 1 2
+block tuff 5
+kind tuff_bricks 1 2
+block tuff_bricks 5
+kind blackstone 1 2
+block blackstone 1
+kind basalt 1 2
+block basalt 1
+kind magma_block 1 2
+block magma_block 1
+kind bedrock 1 2
+block bedrock 1
+kind obsidian 1 2
+block obsidian 1
+kind netherrack 1 2
+block netherrack 1
+kind end_stone 1 2
+block end_stone 1
+kind stone_bricks 1 2
+block stone_bricks 1
+kind calcite 1 2
+block calcite 1
+kind dripstone_block 1 2
+block dripstone_block 1
+kind amethyst_block 1 2
+block amethyst_block 1
+kind iron_ore 1 2
+block iron_ore 1
+kind coal_ore 1 2
+block coal_ore 1
+kind copper_ore 1 2
+block copper_ore 1
+kind lapis_ore 1 2
+block lapis_ore 1
+kind gold_block 1 2
+block gold_block 1
+kind prismarine 1 2
+block prismarine 1
+kind sea_lantern 1 2
+block sea_lantern 1
+kind glass 1 2
+block glass 1
+kind cobweb 1 2
+block cobweb 1
+kind spawner 1 2
+block spawner 1
+kind bookshelf 1 2
+block bookshelf 1
+kind chest 1 2
+block chest 1
+kind oak_fence 1 2
+block oak_fence 1
+kind torch 1 2
+block torch 1
+kind rail 1 2
+block rail 1
+kind stone_button 1 2
+block stone_button 1
+kind oak_slab 1 2
+block oak_slab 1
+wood 0 0 9
+wood 0 1 8
+wood 1 0 17
+wood 1 1 18
+wood 2 0 19
+wood 2 1 20
+skin 0 -1 bf000000 minecraft:coarse_dirt
+skin 0 -1 00000000 minecraft:coarse_dirt
+skin 0 -1 3dcccccd minecraft:coarse_dirt
+skin 0 -1 3dffcb92 minecraft:coarse_dirt
+skin 0 -1 3e000000 minecraft:coarse_dirt
+skin 0 -1 3e99999a minecraft:dirt
+skin 0 -1 3f000000 minecraft:rooted_dirt
+skin 0 -1 3f400000 minecraft:coarse_dirt
+skin 0 -1 3f600000 minecraft:dirt
+skin 0 -1 3f7ff972 minecraft:dirt
+skin 0 -1 3f800000 minecraft:dirt
+skin 0 -1 3f99999a minecraft:dirt
+skin 0 0 bf000000 minecraft:coarse_dirt
+skin 0 0 00000000 minecraft:coarse_dirt
+skin 0 0 3dcccccd minecraft:coarse_dirt
+skin 0 0 3dffcb92 minecraft:coarse_dirt
+skin 0 0 3e000000 minecraft:coarse_dirt
+skin 0 0 3e99999a minecraft:dirt
+skin 0 0 3f000000 minecraft:rooted_dirt
+skin 0 0 3f400000 minecraft:coarse_dirt
+skin 0 0 3f600000 minecraft:dirt
+skin 0 0 3f7ff972 minecraft:dirt
+skin 0 0 3f800000 minecraft:dirt
+skin 0 0 3f99999a minecraft:dirt
+skin 0 2 bf000000 minecraft:coarse_dirt
+skin 0 2 00000000 minecraft:coarse_dirt
+skin 0 2 3dcccccd minecraft:coarse_dirt
+skin 0 2 3dffcb92 minecraft:coarse_dirt
+skin 0 2 3e000000 minecraft:coarse_dirt
+skin 0 2 3e99999a minecraft:dirt
+skin 0 2 3f000000 minecraft:rooted_dirt
+skin 0 2 3f400000 minecraft:coarse_dirt
+skin 0 2 3f600000 minecraft:dirt
+skin 0 2 3f7ff972 minecraft:dirt
+skin 0 2 3f800000 minecraft:dirt
+skin 0 2 3f99999a minecraft:dirt
+skin 0 3 bf000000 minecraft:coarse_dirt
+skin 0 3 00000000 minecraft:coarse_dirt
+skin 0 3 3dcccccd minecraft:coarse_dirt
+skin 0 3 3dffcb92 minecraft:coarse_dirt
+skin 0 3 3e000000 minecraft:coarse_dirt
+skin 0 3 3e99999a minecraft:dirt
+skin 0 3 3f000000 minecraft:rooted_dirt
+skin 0 3 3f400000 minecraft:coarse_dirt
+skin 0 3 3f600000 minecraft:dirt
+skin 0 3 3f7ff972 minecraft:dirt
+skin 0 3 3f800000 minecraft:dirt
+skin 0 3 3f99999a minecraft:dirt
+skin 0 4 bf000000 minecraft:stone
+skin 0 4 00000000 minecraft:stone
+skin 0 4 3dcccccd minecraft:stone
+skin 0 4 3dffcb92 minecraft:stone
+skin 0 4 3e000000 minecraft:coarse_dirt
+skin 0 4 3e99999a minecraft:gravel
+skin 0 4 3f000000 minecraft:stone
+skin 0 4 3f400000 minecraft:dirt
+skin 0 4 3f600000 minecraft:tuff
+skin 0 4 3f7ff972 minecraft:tuff
+skin 0 4 3f800000 minecraft:tuff
+skin 0 4 3f99999a minecraft:tuff
+skin 0 9 bf000000 minecraft:stone
+skin 0 9 00000000 minecraft:stone
+skin 0 9 3dcccccd minecraft:stone
+skin 0 9 3dffcb92 minecraft:stone
+skin 0 9 3e000000 minecraft:coarse_dirt
+skin 0 9 3e99999a minecraft:gravel
+skin 0 9 3f000000 minecraft:stone
+skin 0 9 3f400000 minecraft:dirt
+skin 0 9 3f600000 minecraft:tuff
+skin 0 9 3f7ff972 minecraft:tuff
+skin 0 9 3f800000 minecraft:tuff
+skin 0 9 3f99999a minecraft:tuff
+skin 1 -1 bf000000 minecraft:sand
+skin 1 -1 00000000 minecraft:sand
+skin 1 -1 3dcccccd minecraft:sand
+skin 1 -1 3dffcb92 minecraft:sand
+skin 1 -1 3e000000 minecraft:sand
+skin 1 -1 3e99999a minecraft:sand
+skin 1 -1 3f000000 minecraft:sandstone
+skin 1 -1 3f400000 minecraft:sand
+skin 1 -1 3f600000 minecraft:sandstone
+skin 1 -1 3f7ff972 minecraft:sandstone
+skin 1 -1 3f800000 minecraft:sandstone
+skin 1 -1 3f99999a minecraft:sandstone
+skin 1 0 bf000000 minecraft:sand
+skin 1 0 00000000 minecraft:sand
+skin 1 0 3dcccccd minecraft:sand
+skin 1 0 3dffcb92 minecraft:sand
+skin 1 0 3e000000 minecraft:sand
+skin 1 0 3e99999a minecraft:sand
+skin 1 0 3f000000 minecraft:sandstone
+skin 1 0 3f400000 minecraft:sand
+skin 1 0 3f600000 minecraft:sandstone
+skin 1 0 3f7ff972 minecraft:sandstone
+skin 1 0 3f800000 minecraft:sandstone
+skin 1 0 3f99999a minecraft:sandstone
+skin 1 2 bf000000 minecraft:sand
+skin 1 2 00000000 minecraft:sand
+skin 1 2 3dcccccd minecraft:sand
+skin 1 2 3dffcb92 minecraft:sand
+skin 1 2 3e000000 minecraft:sand
+skin 1 2 3e99999a minecraft:sand
+skin 1 2 3f000000 minecraft:sandstone
+skin 1 2 3f400000 minecraft:sand
+skin 1 2 3f600000 minecraft:sandstone
+skin 1 2 3f7ff972 minecraft:sandstone
+skin 1 2 3f800000 minecraft:sandstone
+skin 1 2 3f99999a minecraft:sandstone
+skin 1 3 bf000000 minecraft:sand
+skin 1 3 00000000 minecraft:sand
+skin 1 3 3dcccccd minecraft:sand
+skin 1 3 3dffcb92 minecraft:sand
+skin 1 3 3e000000 minecraft:sand
+skin 1 3 3e99999a minecraft:sand
+skin 1 3 3f000000 minecraft:sandstone
+skin 1 3 3f400000 minecraft:sand
+skin 1 3 3f600000 minecraft:sandstone
+skin 1 3 3f7ff972 minecraft:sandstone
+skin 1 3 3f800000 minecraft:sandstone
+skin 1 3 3f99999a minecraft:sandstone
+skin 1 4 bf000000 minecraft:sand
+skin 1 4 00000000 minecraft:sand
+skin 1 4 3dcccccd minecraft:sand
+skin 1 4 3dffcb92 minecraft:sand
+skin 1 4 3e000000 minecraft:sand
+skin 1 4 3e99999a minecraft:sand
+skin 1 4 3f000000 minecraft:sandstone
+skin 1 4 3f400000 minecraft:sand
+skin 1 4 3f600000 minecraft:sandstone
+skin 1 4 3f7ff972 minecraft:sandstone
+skin 1 4 3f800000 minecraft:sandstone
+skin 1 4 3f99999a minecraft:sandstone
+skin 1 9 bf000000 minecraft:sand
+skin 1 9 00000000 minecraft:sand
+skin 1 9 3dcccccd minecraft:sand
+skin 1 9 3dffcb92 minecraft:sand
+skin 1 9 3e000000 minecraft:sand
+skin 1 9 3e99999a minecraft:sand
+skin 1 9 3f000000 minecraft:sandstone
+skin 1 9 3f400000 minecraft:sand
+skin 1 9 3f600000 minecraft:sandstone
+skin 1 9 3f7ff972 minecraft:sandstone
+skin 1 9 3f800000 minecraft:sandstone
+skin 1 9 3f99999a minecraft:sandstone
+skin 2 -1 bf000000 minecraft:cobblestone
+skin 2 -1 00000000 minecraft:cobblestone
+skin 2 -1 3dcccccd minecraft:cobblestone
+skin 2 -1 3dffcb92 minecraft:cobblestone
+skin 2 -1 3e000000 minecraft:stone
+skin 2 -1 3e99999a minecraft:stone
+skin 2 -1 3f000000 minecraft:andesite
+skin 2 -1 3f400000 minecraft:tuff
+skin 2 -1 3f600000 minecraft:andesite
+skin 2 -1 3f7ff972 minecraft:andesite
+skin 2 -1 3f800000 minecraft:andesite
+skin 2 -1 3f99999a minecraft:andesite
+skin 2 0 bf000000 minecraft:cobblestone
+skin 2 0 00000000 minecraft:cobblestone
+skin 2 0 3dcccccd minecraft:cobblestone
+skin 2 0 3dffcb92 minecraft:cobblestone
+skin 2 0 3e000000 minecraft:stone
+skin 2 0 3e99999a minecraft:stone
+skin 2 0 3f000000 minecraft:andesite
+skin 2 0 3f400000 minecraft:tuff
+skin 2 0 3f600000 minecraft:andesite
+skin 2 0 3f7ff972 minecraft:andesite
+skin 2 0 3f800000 minecraft:andesite
+skin 2 0 3f99999a minecraft:andesite
+skin 2 2 bf000000 minecraft:cobblestone
+skin 2 2 00000000 minecraft:cobblestone
+skin 2 2 3dcccccd minecraft:cobblestone
+skin 2 2 3dffcb92 minecraft:cobblestone
+skin 2 2 3e000000 minecraft:stone
+skin 2 2 3e99999a minecraft:stone
+skin 2 2 3f000000 minecraft:andesite
+skin 2 2 3f400000 minecraft:tuff
+skin 2 2 3f600000 minecraft:andesite
+skin 2 2 3f7ff972 minecraft:andesite
+skin 2 2 3f800000 minecraft:andesite
+skin 2 2 3f99999a minecraft:andesite
+skin 2 3 bf000000 minecraft:cobblestone
+skin 2 3 00000000 minecraft:cobblestone
+skin 2 3 3dcccccd minecraft:cobblestone
+skin 2 3 3dffcb92 minecraft:cobblestone
+skin 2 3 3e000000 minecraft:stone
+skin 2 3 3e99999a minecraft:stone
+skin 2 3 3f000000 minecraft:andesite
+skin 2 3 3f400000 minecraft:tuff
+skin 2 3 3f600000 minecraft:andesite
+skin 2 3 3f7ff972 minecraft:andesite
+skin 2 3 3f800000 minecraft:andesite
+skin 2 3 3f99999a minecraft:andesite
+skin 2 4 bf000000 minecraft:cobblestone
+skin 2 4 00000000 minecraft:cobblestone
+skin 2 4 3dcccccd minecraft:cobblestone
+skin 2 4 3dffcb92 minecraft:cobblestone
+skin 2 4 3e000000 minecraft:stone
+skin 2 4 3e99999a minecraft:stone
+skin 2 4 3f000000 minecraft:andesite
+skin 2 4 3f400000 minecraft:tuff
+skin 2 4 3f600000 minecraft:andesite
+skin 2 4 3f7ff972 minecraft:andesite
+skin 2 4 3f800000 minecraft:andesite
+skin 2 4 3f99999a minecraft:andesite
+skin 2 9 bf000000 minecraft:cobblestone
+skin 2 9 00000000 minecraft:cobblestone
+skin 2 9 3dcccccd minecraft:cobblestone
+skin 2 9 3dffcb92 minecraft:cobblestone
+skin 2 9 3e000000 minecraft:stone
+skin 2 9 3e99999a minecraft:stone
+skin 2 9 3f000000 minecraft:andesite
+skin 2 9 3f400000 minecraft:tuff
+skin 2 9 3f600000 minecraft:andesite
+skin 2 9 3f7ff972 minecraft:andesite
+skin 2 9 3f800000 minecraft:andesite
+skin 2 9 3f99999a minecraft:andesite
+skin 3 -1 bf000000 minecraft:snow_block
+skin 3 -1 00000000 minecraft:snow_block
+skin 3 -1 3dcccccd minecraft:snow_block
+skin 3 -1 3dffcb92 minecraft:snow_block
+skin 3 -1 3e000000 minecraft:snow_block
+skin 3 -1 3e99999a minecraft:snow_block
+skin 3 -1 3f000000 minecraft:snow_block
+skin 3 -1 3f400000 minecraft:gravel
+skin 3 -1 3f600000 minecraft:snow_block
+skin 3 -1 3f7ff972 minecraft:snow_block
+skin 3 -1 3f800000 minecraft:snow_block
+skin 3 -1 3f99999a minecraft:snow_block
+skin 3 0 bf000000 minecraft:snow_block
+skin 3 0 00000000 minecraft:snow_block
+skin 3 0 3dcccccd minecraft:snow_block
+skin 3 0 3dffcb92 minecraft:snow_block
+skin 3 0 3e000000 minecraft:snow_block
+skin 3 0 3e99999a minecraft:snow_block
+skin 3 0 3f000000 minecraft:snow_block
+skin 3 0 3f400000 minecraft:gravel
+skin 3 0 3f600000 minecraft:snow_block
+skin 3 0 3f7ff972 minecraft:snow_block
+skin 3 0 3f800000 minecraft:snow_block
+skin 3 0 3f99999a minecraft:snow_block
+skin 3 2 bf000000 minecraft:snow_block
+skin 3 2 00000000 minecraft:snow_block
+skin 3 2 3dcccccd minecraft:snow_block
+skin 3 2 3dffcb92 minecraft:snow_block
+skin 3 2 3e000000 minecraft:snow_block
+skin 3 2 3e99999a minecraft:snow_block
+skin 3 2 3f000000 minecraft:snow_block
+skin 3 2 3f400000 minecraft:gravel
+skin 3 2 3f600000 minecraft:snow_block
+skin 3 2 3f7ff972 minecraft:snow_block
+skin 3 2 3f800000 minecraft:snow_block
+skin 3 2 3f99999a minecraft:snow_block
+skin 3 3 bf000000 minecraft:coarse_dirt
+skin 3 3 00000000 minecraft:coarse_dirt
+skin 3 3 3dcccccd minecraft:coarse_dirt
+skin 3 3 3dffcb92 minecraft:coarse_dirt
+skin 3 3 3e000000 minecraft:coarse_dirt
+skin 3 3 3e99999a minecraft:dirt
+skin 3 3 3f000000 minecraft:rooted_dirt
+skin 3 3 3f400000 minecraft:coarse_dirt
+skin 3 3 3f600000 minecraft:dirt
+skin 3 3 3f7ff972 minecraft:dirt
+skin 3 3 3f800000 minecraft:dirt
+skin 3 3 3f99999a minecraft:dirt
+skin 3 4 bf000000 minecraft:stone
+skin 3 4 00000000 minecraft:stone
+skin 3 4 3dcccccd minecraft:stone
+skin 3 4 3dffcb92 minecraft:stone
+skin 3 4 3e000000 minecraft:coarse_dirt
+skin 3 4 3e99999a minecraft:gravel
+skin 3 4 3f000000 minecraft:stone
+skin 3 4 3f400000 minecraft:dirt
+skin 3 4 3f600000 minecraft:tuff
+skin 3 4 3f7ff972 minecraft:tuff
+skin 3 4 3f800000 minecraft:tuff
+skin 3 4 3f99999a minecraft:tuff
+skin 3 9 bf000000 minecraft:stone
+skin 3 9 00000000 minecraft:stone
+skin 3 9 3dcccccd minecraft:stone
+skin 3 9 3dffcb92 minecraft:stone
+skin 3 9 3e000000 minecraft:coarse_dirt
+skin 3 9 3e99999a minecraft:gravel
+skin 3 9 3f000000 minecraft:stone
+skin 3 9 3f400000 minecraft:dirt
+skin 3 9 3f600000 minecraft:tuff
+skin 3 9 3f7ff972 minecraft:tuff
+skin 3 9 3f800000 minecraft:tuff
+skin 3 9 3f99999a minecraft:tuff
+skin 4 -1 bf000000 minecraft:cobbled_deepslate
+skin 4 -1 00000000 minecraft:cobbled_deepslate
+skin 4 -1 3dcccccd minecraft:cobbled_deepslate
+skin 4 -1 3dffcb92 minecraft:cobbled_deepslate
+skin 4 -1 3e000000 minecraft:tuff
+skin 4 -1 3e99999a minecraft:gravel
+skin 4 -1 3f000000 minecraft:stone
+skin 4 -1 3f400000 minecraft:tuff
+skin 4 -1 3f600000 minecraft:cobblestone
+skin 4 -1 3f7ff972 minecraft:cobblestone
+skin 4 -1 3f800000 minecraft:cobblestone
+skin 4 -1 3f99999a minecraft:cobblestone
+skin 4 0 bf000000 minecraft:cobbled_deepslate
+skin 4 0 00000000 minecraft:cobbled_deepslate
+skin 4 0 3dcccccd minecraft:cobbled_deepslate
+skin 4 0 3dffcb92 minecraft:cobbled_deepslate
+skin 4 0 3e000000 minecraft:tuff
+skin 4 0 3e99999a minecraft:gravel
+skin 4 0 3f000000 minecraft:stone
+skin 4 0 3f400000 minecraft:tuff
+skin 4 0 3f600000 minecraft:cobblestone
+skin 4 0 3f7ff972 minecraft:cobblestone
+skin 4 0 3f800000 minecraft:cobblestone
+skin 4 0 3f99999a minecraft:cobblestone
+skin 4 2 bf000000 minecraft:cobbled_deepslate
+skin 4 2 00000000 minecraft:cobbled_deepslate
+skin 4 2 3dcccccd minecraft:cobbled_deepslate
+skin 4 2 3dffcb92 minecraft:cobbled_deepslate
+skin 4 2 3e000000 minecraft:tuff
+skin 4 2 3e99999a minecraft:gravel
+skin 4 2 3f000000 minecraft:stone
+skin 4 2 3f400000 minecraft:tuff
+skin 4 2 3f600000 minecraft:cobblestone
+skin 4 2 3f7ff972 minecraft:cobblestone
+skin 4 2 3f800000 minecraft:cobblestone
+skin 4 2 3f99999a minecraft:cobblestone
+skin 4 3 bf000000 minecraft:cobbled_deepslate
+skin 4 3 00000000 minecraft:cobbled_deepslate
+skin 4 3 3dcccccd minecraft:cobbled_deepslate
+skin 4 3 3dffcb92 minecraft:cobbled_deepslate
+skin 4 3 3e000000 minecraft:tuff
+skin 4 3 3e99999a minecraft:gravel
+skin 4 3 3f000000 minecraft:stone
+skin 4 3 3f400000 minecraft:tuff
+skin 4 3 3f600000 minecraft:cobblestone
+skin 4 3 3f7ff972 minecraft:cobblestone
+skin 4 3 3f800000 minecraft:cobblestone
+skin 4 3 3f99999a minecraft:cobblestone
+skin 4 4 bf000000 minecraft:cobbled_deepslate
+skin 4 4 00000000 minecraft:cobbled_deepslate
+skin 4 4 3dcccccd minecraft:cobbled_deepslate
+skin 4 4 3dffcb92 minecraft:cobbled_deepslate
+skin 4 4 3e000000 minecraft:tuff
+skin 4 4 3e99999a minecraft:gravel
+skin 4 4 3f000000 minecraft:stone
+skin 4 4 3f400000 minecraft:tuff
+skin 4 4 3f600000 minecraft:cobblestone
+skin 4 4 3f7ff972 minecraft:cobblestone
+skin 4 4 3f800000 minecraft:cobblestone
+skin 4 4 3f99999a minecraft:cobblestone
+skin 4 9 bf000000 minecraft:cobbled_deepslate
+skin 4 9 00000000 minecraft:cobbled_deepslate
+skin 4 9 3dcccccd minecraft:cobbled_deepslate
+skin 4 9 3dffcb92 minecraft:cobbled_deepslate
+skin 4 9 3e000000 minecraft:tuff
+skin 4 9 3e99999a minecraft:gravel
+skin 4 9 3f000000 minecraft:stone
+skin 4 9 3f400000 minecraft:tuff
+skin 4 9 3f600000 minecraft:cobblestone
+skin 4 9 3f7ff972 minecraft:cobblestone
+skin 4 9 3f800000 minecraft:cobblestone
+skin 4 9 3f99999a minecraft:cobblestone
+skin 5 -1 bf000000 minecraft:terracotta
+skin 5 -1 00000000 minecraft:terracotta
+skin 5 -1 3dcccccd minecraft:terracotta
+skin 5 -1 3dffcb92 minecraft:terracotta
+skin 5 -1 3e000000 minecraft:terracotta
+skin 5 -1 3e99999a minecraft:orange_terracotta
+skin 5 -1 3f000000 minecraft:terracotta
+skin 5 -1 3f400000 minecraft:red_sand
+skin 5 -1 3f600000 minecraft:terracotta
+skin 5 -1 3f7ff972 minecraft:terracotta
+skin 5 -1 3f800000 minecraft:terracotta
+skin 5 -1 3f99999a minecraft:terracotta
+skin 5 0 bf000000 minecraft:terracotta
+skin 5 0 00000000 minecraft:terracotta
+skin 5 0 3dcccccd minecraft:terracotta
+skin 5 0 3dffcb92 minecraft:terracotta
+skin 5 0 3e000000 minecraft:terracotta
+skin 5 0 3e99999a minecraft:orange_terracotta
+skin 5 0 3f000000 minecraft:terracotta
+skin 5 0 3f400000 minecraft:red_sand
+skin 5 0 3f600000 minecraft:terracotta
+skin 5 0 3f7ff972 minecraft:terracotta
+skin 5 0 3f800000 minecraft:terracotta
+skin 5 0 3f99999a minecraft:terracotta
+skin 5 2 bf000000 minecraft:terracotta
+skin 5 2 00000000 minecraft:terracotta
+skin 5 2 3dcccccd minecraft:terracotta
+skin 5 2 3dffcb92 minecraft:terracotta
+skin 5 2 3e000000 minecraft:terracotta
+skin 5 2 3e99999a minecraft:orange_terracotta
+skin 5 2 3f000000 minecraft:terracotta
+skin 5 2 3f400000 minecraft:red_sand
+skin 5 2 3f600000 minecraft:terracotta
+skin 5 2 3f7ff972 minecraft:terracotta
+skin 5 2 3f800000 minecraft:terracotta
+skin 5 2 3f99999a minecraft:terracotta
+skin 5 3 bf000000 minecraft:terracotta
+skin 5 3 00000000 minecraft:terracotta
+skin 5 3 3dcccccd minecraft:terracotta
+skin 5 3 3dffcb92 minecraft:terracotta
+skin 5 3 3e000000 minecraft:terracotta
+skin 5 3 3e99999a minecraft:orange_terracotta
+skin 5 3 3f000000 minecraft:terracotta
+skin 5 3 3f400000 minecraft:red_sand
+skin 5 3 3f600000 minecraft:terracotta
+skin 5 3 3f7ff972 minecraft:terracotta
+skin 5 3 3f800000 minecraft:terracotta
+skin 5 3 3f99999a minecraft:terracotta
+skin 5 4 bf000000 minecraft:terracotta
+skin 5 4 00000000 minecraft:terracotta
+skin 5 4 3dcccccd minecraft:terracotta
+skin 5 4 3dffcb92 minecraft:terracotta
+skin 5 4 3e000000 minecraft:terracotta
+skin 5 4 3e99999a minecraft:orange_terracotta
+skin 5 4 3f000000 minecraft:terracotta
+skin 5 4 3f400000 minecraft:red_sand
+skin 5 4 3f600000 minecraft:terracotta
+skin 5 4 3f7ff972 minecraft:terracotta
+skin 5 4 3f800000 minecraft:terracotta
+skin 5 4 3f99999a minecraft:terracotta
+skin 5 9 bf000000 minecraft:terracotta
+skin 5 9 00000000 minecraft:terracotta
+skin 5 9 3dcccccd minecraft:terracotta
+skin 5 9 3dffcb92 minecraft:terracotta
+skin 5 9 3e000000 minecraft:terracotta
+skin 5 9 3e99999a minecraft:orange_terracotta
+skin 5 9 3f000000 minecraft:terracotta
+skin 5 9 3f400000 minecraft:red_sand
+skin 5 9 3f600000 minecraft:terracotta
+skin 5 9 3f7ff972 minecraft:terracotta
+skin 5 9 3f800000 minecraft:terracotta
+skin 5 9 3f99999a minecraft:terracotta
+dice 0 3f7147d0 3ea15d86 3e22e2d8 3f6e152f 3eb99076 3e9d17dc 3e88d6b2 3dc9c0c8 3f78b1ab 3d05faf0 3f2b13d2 3ed9c8d4
+range 0 40dcae40 3e9e5600 bfaa3644 40d87bce 3f4e366c 3e62f510
+mat 0 0 3 0 0 3 0 0 0 0 3 0 2 2 4 2 0 2 2 0 0 2 2 4 2 0 0 4 0 0 0 2 3 3 0 3 0 2 3 0 3 0 0 0 3 0 2 0 4 0 1 1 2 2 2 0 0 2 3 0 4 0
+mat 0 1 12 11 11 12 11 11 11 11 12 11 11 11 12 11 11 11 11 11 11 11 11 12 11 11 11 12 11 11 11 11 12 12 11 12 11 11 12 11 12 11 11 11 12 11 11 11 12 11 12 12 11 11 11 11 11 11 12 11 12 11
+mat 0 2 14 1 1 14 1 1 1 1 14 1 15 3 15 15 1 15 3 1 1 3 15 15 15 1 1 15 1 1 1 3 14 14 1 14 1 15 14 1 14 1 1 1 14 1 3 1 15 1 14 14 15 3 15 1 1 3 14 1 15 1
+mat 0 3 0 13 13 0 13 13 13 13 0 13 1 13 1 1 13 1 13 13 13 13 1 1 1 13 13 1 13 13 13 13 0 0 13 0 13 1 0 13 0 13 13 13 0 13 13 13 1 13 0 0 1 13 1 13 13 13 0 13 1 13
+mat 0 4 0 1 5 0 1 1 5 5 0 5 14 1 14 14 1 14 3 5 5 3 14 14 14 5 5 14 5 1 5 1 0 0 5 0 5 14 0 5 0 5 5 5 0 5 3 5 14 5 7 7 14 3 14 1 5 3 0 1 14 5
+mat 0 5 11 16 16 11 16 16 16 16 11 16 16 16 11 16 16 16 16 16 16 16 16 11 16 16 16 11 16 16 16 16 11 11 16 11 16 16 11 16 11 16 16 16 11 16 16 16 11 16 11 11 16 16 16 16 16 16 11 16 11 16
+dice 1 3f1c1d24 3f33970e 3ca41380 3f69b464 3f0d30da 3e308b6c 3edb3490 3f53b2bd 3f1338b2 3e51ded8 3de0eca0 3ed3bc2a
+range 1 4059cc7e 408bb642 c0328a66 40d2bcc4 4032a03c bf984902
+mat 1 0 2 4 0 3 2 0 2 1 2 0 0 2 3 0 0 0 3 0 2 2 0 2 3 1 2 0 3 0 2 3 4 2 2 3 2 2 0 2 3 4 0 0 2 0 4 2 2 0 0 4 2 1 4 0 0 0 2 3 2 0
+mat 1 1 11 12 11 12 11 11 11 12 11 11 11 11 12 11 11 11 12 11 11 11 11 11 12 12 11 11 12 11 11 12 12 11 11 12 11 11 11 11 12 12 11 11 11 11 12 11 11 11 11 12 11 12 12 11 11 11 11 12 11 11
+mat 1 2 15 15 1 14 3 1 3 14 3 1 1 3 14 1 1 1 14 1 3 15 1 3 14 14 15 1 14 1 15 14 15 3 3 14 3 3 1 15 14 15 1 1 3 1 15 3 15 1 1 15 3 14 15 1 1 1 3 14 15 1
+mat 1 3 1 1 13 0 13 13 13 0 13 13 13 13 0 13 13 13 0 13 13 1 13 13 0 0 1 13 0 13 1 0 1 13 13 0 13 13 13 1 0 1 13 13 13 13 1 13 1 13 13 1 13 0 1 13 13 13 13 0 1 13
+mat 1 4 14 14 5 0 3 5 1 7 3 5 5 1 0 5 1 5 0 5 3 14 1 3 0 7 14 1 0 5 14 0 14 1 1 0 3 1 1 14 0 14 5 5 3 5 14 1 14 5 5 14 1 7 14 5 1 1 3 0 14 5
+mat 1 5 16 11 16 11 16 16 16 11 16 16 16 16 11 16 16 16 11 16 16 16 16 16 11 11 16 16 11 16 16 11 11 16 16 11 16 16 16 16 11 11 16 16 16 16 11 16 16 16 16 11 16 11 11 16 16 16 16 11 16 16
+dice 37 3f033c22 3f48fd06 3e3f02e8 3f2e11f7 3f12c3ac 3f1e98cf 3f12b680 3f0ebae5 3f2d2c2a 3f66f09a 3e377098 3ee0a7fe
+range 37 40187dda 40a7cc18 bf854c30 40847794 404141a4 40605120
+mat 37 0 2 4 0 2 2 2 2 2 2 3 0 2 0 2 0 3 2 0 2 0 0 0 2 0 2 1 2 0 1 2 2 1 0 2 0 0 2 0 0 0 4 3 0 0 3 2 2 0 4 2 2 3 0 2 0 2 1 2 0 4
+mat 37 1 11 12 11 11 11 11 11 11 11 12 11 11 11 11 11 12 11 11 11 11 11 11 11 11 11 12 11 11 12 11 11 12 11 11 11 11 11 11 11 11 12 12 11 11 12 11 11 11 12 11 11 12 11 11 11 11 12 11 11 12
+mat 37 2 3 15 1 15 3 15 3 3 15 14 1 3 1 3 1 14 3 1 15 1 1 1 3 1 15 14 3 1 14 3 3 14 1 3 1 1 3 1 1 1 15 14 1 1 14 3 15 1 15 3 3 14 1 15 1 15 14 15 1 15
+mat 37 3 13 1 13 1 13 1 13 13 1 0 13 13 13 13 13 0 13 13 1 13 13 13 13 13 1 0 13 13 0 13 13 0 13 13 13 13 13 13 13 13 1 0 13 13 0 13 1 13 1 13 13 0 13 1 13 1 0 1 13 1
+mat 37 4 3 14 5 14 3 14 3 3 14 0 5 1 1 1 5 0 1 5 14 5 5 1 1 5 14 7 1 5 7 3 1 7 1 1 5 1 3 5 1 5 14 0 5 1 0 1 14 5 14 1 1 0 5 14 1 14 7 14 5 14
+mat 37 5 16 11 16 16 16 16 16 16 16 11 16 16 16 16 16 11 16 16 16 16 16 16 16 16 16 11 16 16 11 16 16 11 16 16 16 16 16 16 16 16 11 11 16 16 11 16 16 16 11 16 16 11 16 16 16 16 11 16 16 11
+dice 911 3f6901b6 3eebbc3c 3d9c66f8 3ee9fb7c 3e4d3b08 3f37192a 3efabda8 3ea8c03a 3e1492a8 3ea66190 3d392f80 3eb3c8d6
+range 911 40d1d23e 3feace1c c00cae36 3fe63424 bf65450c 40905107
+mat 911 0 3 2 0 2 0 4 2 0 0 0 0 0 2 0 4 0 0 0 0 2 2 3 2 0 4 3 2 0 1 0 4 0 2 0 0 1 2 0 0 0 0 2 0 0 4 0 2 0 2 0 3 2 4 2 3 0 3 2 2 0
+mat 911 1 12 11 11 11 11 12 11 11 11 11 11 11 11 11 12 11 11 11 11 11 11 12 11 11 12 12 11 11 12 11 12 11 11 11 11 12 11 11 11 11 11 11 11 11 12 11 11 11 11 11 12 11 12 11 12 11 12 11 11 11
+mat 911 2 14 3 1 3 1 15 3 1 1 1 1 1 3 1 15 1 1 1 1 3 3 14 15 1 15 14 3 1 14 1 15 1 3 1 1 14 3 1 1 1 1 15 1 1 15 1 3 1 15 1 14 15 15 3 14 1 14 15 15 1
+mat 911 3 0 13 13 13 13 1 13 13 13 13 13 13 13 13 1 13 13 13 13 13 13 0 1 13 1 0 13 13 0 13 1 13 13 13 13 0 13 13 13 13 13 1 13 13 1 13 13 13 1 13 0 1 1 13 0 13 0 1 1 13
+mat 911 4 0 1 5 1 5 14 1 1 5 1 5 1 1 5 14 5 1 5 1 3 1 0 14 5 14 0 3 5 7 5 14 5 1 5 1 7 3 5 5 5 5 14 5 5 14 5 3 5 14 5 0 14 14 1 0 5 0 14 14 5
+mat 911 5 11 16 16 16 16 11 16 16 16 16 16 16 16 16 11 16 16 16 16 16 16 11 16 16 11 11 16 16 11 16 11 16 16 16 16 11 16 16 16 16 16 16 16 16 11 16 16 16 16 16 11 16 11 16 11 16 11 16 16 16
+dice 3735928559 3f6d4de4 3f372992 3e69c9fc 3f6239bc 3ec4d72e 3ec6bcda 3ed8ba48 3ceaa140 3f3540fc 3f3fdb5d 3e3c5550 3f4e27d4
+range 3735928559 40d7763c 40906690 bf1a4dcc 40c8ebc6 3f84b4d8 3f89afbc
+mat 3735928559 0 3 4 0 1 0 0 2 0 4 4 0 1 2 0 1 0 4 0 0 0 0 2 4 1 0 0 0 4 1 0 2 3 0 0 2 0 0 2 4 0 3 0 3 0 2 1 2 3 0 0 1 3 2 3 0 0 2 2 0 2
+mat 3735928559 1 12 12 11 12 11 11 11 11 12 12 11 12 11 11 12 11 12 11 11 11 11 11 12 12 11 11 11 12 12 11 11 12 11 11 11 11 11 11 12 11 12 11 12 11 11 12 11 12 11 11 12 12 11 12 11 11 11 11 11 11
+mat 3735928559 2 14 15 1 14 1 1 3 1 15 15 1 14 15 1 14 1 15 1 1 1 1 3 15 14 1 1 1 15 14 1 15 14 1 1 15 1 1 3 15 1 14 1 14 1 3 14 3 14 1 1 14 14 3 14 1 1 3 3 1 3
+mat 3735928559 3 0 1 13 0 13 13 13 13 1 1 13 0 1 13 0 13 1 13 13 13 13 13 1 0 13 13 13 1 0 13 1 0 13 13 1 13 13 13 1 13 0 13 0 13 13 0 13 0 13 13 0 0 13 0 13 13 13 13 13 13
+mat 3735928559 4 0 14 5 7 1 1 1 5 14 14 5 7 14 1 7 5 14 5 5 5 5 3 14 7 5 5 1 14 7 5 14 0 5 5 14 5 5 3 14 1 0 5 0 5 1 7 1 0 5 5 7 0 3 0 1 5 3 3 5 1
+mat 3735928559 5 11 11 16 11 16 16 16 16 11 11 16 11 16 16 11 16 11 16 16 16 16 16 11 11 16 16 16 11 11 16 16 11 16 16 16 16 16 16 11 16 11 16 11 16 16 11 16 11 16 16 11 11 16 11 16 16 16 16 16 16

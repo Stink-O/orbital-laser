@@ -1,6 +1,6 @@
 # Changes
 
-What each release of Orbital Laser added, newest first. The current release is in the [README](../README.md#new-in-0520); each release's notes are in [docs/releases](releases).
+What each release of Orbital Laser added, newest first. The current release is in the [Horizon README](../HORIZON.md#new-in-0520); each release's notes are in [docs/releases](releases).
 
 ## 0.5.20
 

@@ -1,0 +1,82 @@
+// The release safety net's checks (java/docs/round-2026-12-04-audit/compat.md), applied from common/build.gradle. Both run in
+// `./gradlew check` (and so in `./gradlew build`):
+//   - clientTest: the unit tests that need the client's classes as well as main's (src/clientTest/java): the strike passes' lists
+//     against tools/build_shader.py, ShaderWarmup's INLINE_ALL names against the pipelines the passes really build, the mixin audit
+//     (MixinAudit) on real mixins. `./gradlew test` stays main's unit tests.
+//   - mesaCheck: every program the port builds, translated as the game translates it and compiled and linked on Mesa set up as a
+//     Mac's OpenGL 4.1 core (tools/maccheck/run.sh: llvmpipe, the CPU, no graphics card; ~20 s, skipped while its inputs are
+//     unchanged). Linux only, with cc and Mesa's EGL; elsewhere, or with -Pmesacheck=off, it is skipped and says so.
+
+dependencies {
+	// (MixinAudit reads mixin classes with ASM; each loader brings its own ASM, so for building only)
+	compileOnly "org.ow2.asm:asm-tree:9.10.1"
+}
+
+sourceSets {
+	clientTest {
+		java.srcDir "src/clientTest/java"
+		compileClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.runtimeClasspath
+	}
+}
+
+configurations {
+	clientTestImplementation.extendsFrom testImplementation
+	clientTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+dependencies {
+	// (at run time too: MixinAudit implements Mixin's plugin interface, and the tests read classes with ASM)
+	clientTestImplementation("net.fabricmc:sponge-mixin:${project.mixin_version}") { transitive = false }
+	clientTestImplementation "org.ow2.asm:asm-tree:9.10.1"
+	clientTestImplementation "maven.modrinth:sodium:${project.sodium_version}"
+	// (and Distant Horizons: the mixins on its Blaze renderer, DhBlaze*Mixin, checked against the build it is compiled with)
+	clientTestImplementation "maven.modrinth:distanthorizons:${project.dh_version}"
+}
+
+def clientTestTask = tasks.register("clientTest", Test) {
+	group = "verification"
+	description = "Unit tests that need the client's classes: the passes' lists, INLINE_ALL, the mixin audit."
+	testClassesDirs = sourceSets.clientTest.output.classesDirs
+	classpath = sourceSets.clientTest.runtimeClasspath
+	workingDir = rootProject.projectDir
+	maxHeapSize = "1g"
+	jvmArgs "-XX:+ExitOnOutOfMemoryError", "-XX:MaxDirectMemorySize=256m", "-XX:MaxMetaspaceSize=384m"
+	useJUnitPlatform()
+	testLogging {
+		exceptionFormat = "full"
+	}
+}
+
+// (decided here, as the build is configured: the configuration cache keeps no project in the task)
+def linux = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")
+def haveCc = ["/usr/bin/cc", "/usr/local/bin/cc"].any { new File(it).exists() }
+def haveMesa = new File("/usr/share/glvnd/egl_vendor.d/50_mesa.json").exists()
+def mesaOff = project.findProperty("mesacheck") == "off"
+def javaRoot = rootProject.projectDir
+def mesaOut = new File(javaRoot, "build/maccheck")
+
+def mesaCheckTask = tasks.register("mesaCheck", Exec) {
+	group = "verification"
+	description = "Every program the port builds compiled and linked on Mesa as a Mac's OpenGL 4.1 core (tools/maccheck/run.sh)."
+	def why = mesaOff ? "-Pmesacheck=off" : !linux ? "not Linux" : !haveCc ? "no C compiler (cc)" : !haveMesa ? "no Mesa EGL (glvnd's 50_mesa.json)" : null
+	onlyIf("Linux with cc and Mesa's EGL, and not -Pmesacheck=off") {
+		if (why != null) {
+			println "mesaCheck skipped: " + why
+		}
+		why == null
+	}
+	inputs.dir(file("src/client/resources/assets/orbitallaser/shaders")).withPropertyName("shaders")
+	inputs.dir(new File(javaRoot, "tools/maccheck")).withPropertyName("maccheck")
+	inputs.file(new File(javaRoot, "tools/WarpDump.java")).withPropertyName("warpDump")
+	inputs.file(file("src/client/java/dev/orbital/client/warp/WarpShaders.java")).withPropertyName("warpShaders")
+	outputs.file(new File(mesaOut, "link.txt"))
+	outputs.file(new File(mesaOut, "translate.txt"))
+	workingDir = javaRoot
+	commandLine "bash", new File(javaRoot, "tools/maccheck/run.sh").absolutePath, mesaOut.absolutePath
+}
+
+tasks.named("check") {
+	dependsOn clientTestTask
+	dependsOn mesaCheckTask
+}

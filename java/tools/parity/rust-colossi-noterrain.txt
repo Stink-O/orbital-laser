@@ -1,0 +1,123 @@
+job 0.0400
+table 0.0500 n=256808 hash=08f3c6a5ec6423e1
+job 0.1000
+survey 0.1000 n=10 depth=- hash=0f8db3f0b2e90743
+sound 0.2578 orbital:colossi.quake 1.000 1.00 -
+shake 0.3000 0.02 1.20
+job 0.5000
+words 0.5000 index=645 n=1 hash=4c747c7f9d377f7b
+words 0.5000 index=685 n=1 hash=4bfaa47f9cd06737
+words 0.5000 index=709 n=1 hash=4bd15c7f9cace7cb
+words 0.5000 index=749 n=1 hash=4b72b47f9c5ce8cf
+words 0.5000 index=773 n=1 hash=4c30847f9cfdc047
+words 0.5000 index=813 n=1 hash=4b79847f9c62b5ed
+words 0.5000 index=837 n=1 hash=4bc3c47f9ca15b27
+words 0.5000 index=877 n=1 hash=4b50bc7f9c401001
+words 0.5000 index=901 n=1 hash=4bd15c7f9cace7cb
+words 0.5000 index=941 n=1 hash=4b57847f9c45cf87
+sound 1.1417 orbital:colossi.rise2 0.750 0.97 186.50,65.00,240.50
+shake 1.1500 0.02 1.20
+sound 1.3389 orbital:colossi.rise3 0.750 1.01 -164.50,65.00,240.50
+sound 1.8189 orbital:colossi.rise1 0.750 1.00 295.50,65.00,-94.50
+sound 1.9536 orbital:colossi.rise3 0.750 1.01 11.50,65.00,-301.50
+shake 2.0000 0.02 1.20
+sound 2.4189 orbital:colossi.rise1 0.750 0.97 -274.50,65.00,-94.50
+shake 2.8500 0.02 1.20
+shake 3.7000 0.02 1.20
+shake 4.5500 0.02 1.20
+shake 5.4000 0.02 1.20
+shake 6.2500 0.02 1.20
+shake 7.1000 0.02 1.20
+sound 8.0363 orbital:colossi.heave1 0.750 0.98 295.50,215.00,-94.50
+sound 8.1699 orbital:colossi.stamp1 0.750 1.00 295.50,65.00,-94.50
+shake 8.2199 0.08 0.70
+sound 8.2767 orbital:colossi.heave3 0.750 1.14 11.50,215.00,-301.50
+sound 8.4280 orbital:colossi.heave2 0.750 0.92 186.50,215.00,240.50
+sound 8.4843 orbital:colossi.stamp3 0.750 1.01 11.50,65.00,-301.50
+shake 8.5337 0.08 0.70
+sound 8.5659 orbital:colossi.stamp2 0.750 0.97 186.50,65.00,240.50
+shake 8.6173 0.08 0.70
+sound 9.2429 orbital:colossi.heave1 0.750 0.87 -274.50,215.00,-94.50
+sound 9.3345 orbital:colossi.stamp1 0.750 0.97 -274.50,65.00,-94.50
+shake 9.3859 0.08 0.70
+sound 9.7184 orbital:colossi.heave3 0.750 1.07 -164.50,215.00,240.50
+sound 9.7866 orbital:colossi.slam2 0.471 1.01 12.48,65.00,-139.72
+sound 9.7866 orbital:colossi.slam_far2 0.179 1.01 12.48,65.00,-139.72
+sound 9.8896 orbital:colossi.stamp3 0.750 1.01 -164.50,65.00,240.50
+shake 9.9390 0.08 0.70
+sound 10.2907 orbital:colossi.slam3 0.561 0.97 142.79,65.00,-53.60
+sound 10.2907 orbital:colossi.slam_far3 0.089 0.97 142.79,65.00,-53.60
+sound 10.8387 orbital:colossi.slam4 0.650 0.92 91.17,65.00,95.80
+shake 11.0297 0.19 1.10
+shake 11.5799 0.19 1.10
+sound 11.5886 orbital:colossi.slam5 0.650 1.02 -78.66,65.00,104.26
+sound 12.1666 orbital:colossi.slam1 0.572 1.03 -110.25,65.00,-48.31
+sound 12.1666 orbital:colossi.slam_far1 0.078 1.03 -110.25,65.00,-48.31
+shake 12.2013 0.19 1.10
+shake 12.8190 0.19 1.10
+shake 13.3859 0.19 1.10
+sound 13.5197 orbital:colossi.heave2 0.638 0.95 295.50,215.00,-94.50
+sound 13.6819 orbital:colossi.stamp2 0.638 0.97 295.50,65.00,-94.50
+sound 13.9623 orbital:colossi.heave3 0.638 0.96 186.50,215.00,240.50
+sound 14.0569 orbital:colossi.stamp3 0.638 1.01 186.50,65.00,240.50
+sound 14.2181 orbital:colossi.heave2 0.638 1.21 -274.50,215.00,-94.50
+sound 14.2389 orbital:colossi.heave1 0.638 1.02 -164.50,215.00,240.50
+sound 14.4325 orbital:colossi.stamp2 0.638 1.02 -274.50,65.00,-94.50
+sound 14.4502 orbital:colossi.stamp1 0.638 0.97 -164.50,65.00,240.50
+sound 15.2357 orbital:colossi.heave1 0.638 1.13 11.50,215.00,-301.50
+sound 15.4540 orbital:colossi.stamp1 0.638 1.00 11.50,65.00,-301.50
+sound 15.5629 orbital:colossi.slam1 0.486 1.03 -110.25,65.00,-48.31
+sound 15.5629 orbital:colossi.slam_far1 0.066 1.03 -110.25,65.00,-48.31
+sound 15.8040 orbital:colossi.slam3 0.477 0.97 142.79,65.00,-53.60
+sound 15.8040 orbital:colossi.slam_far3 0.075 0.97 142.79,65.00,-53.60
+sound 16.1513 orbital:colossi.slam5 0.553 1.02 -78.66,65.00,104.26
+sound 16.3278 orbital:colossi.slam4 0.553 0.92 91.17,65.00,95.80
+sound 16.7569 orbital:colossi.slam2 0.401 1.01 12.48,65.00,-139.72
+sound 16.7569 orbital:colossi.slam_far2 0.152 1.01 12.48,65.00,-139.72
+shake 16.7823 0.10 0.60
+shake 17.0933 0.10 0.60
+shake 17.3817 0.10 0.60
+shake 17.6903 0.10 0.60
+sound 17.9500 orbital:colossi.slam_all 1.000 1.00 -
+shake 18.0000 0.10 0.60
+shake 18.0000 0.24 1.60
+sound 18.0000 orbital:colossi.beam 1.000 1.00 10.50,67.00,-2.50
+shake 18.0000 0.06 0.40
+shake 18.4598 0.08 0.40
+shake 18.9195 0.10 0.40
+shake 19.3793 0.13 0.40
+shake 19.8391 0.15 0.40
+sound 19.9800 orbital:colossi.ground 0.546 1.00 -
+sound 19.9800 orbital:colossi.blast 0.987 1.00 -
+sound 19.9800 orbital:colossi.blast_far 0.160 1.00 -
+shake 20.0000 0.33 3.50
+sound 21.0000 orbital:colossi.rumble 1.000 1.00 -
+shake 21.5000 0.10 1.20
+sound 21.8176 orbital:colossi.charge2 0.420 0.97 186.50,195.00,240.50
+sound 22.0246 orbital:colossi.charge3 0.420 1.01 -164.50,195.00,240.50
+shake 22.4000 0.09 1.20
+sound 22.5165 orbital:colossi.charge1 0.420 1.00 295.50,195.00,-94.50
+sound 22.7100 orbital:colossi.charge3 0.420 1.01 11.50,195.00,-301.50
+sound 22.9237 orbital:colossi.charge1 0.420 0.97 -274.50,195.00,-94.50
+shake 23.3000 0.08 1.20
+sound 23.3286 orbital:colossi.burst2 0.300 0.97 186.50,195.00,240.50
+sound 23.4775 orbital:colossi.burst3 0.300 1.01 -164.50,195.00,240.50
+sound 23.5554 orbital:colossi.kneel2 0.300 0.97 186.50,85.00,240.50
+sound 23.6272 orbital:colossi.kneel3 0.300 1.01 -164.50,85.00,240.50
+sound 23.9879 orbital:colossi.burst1 0.168 1.00 295.50,195.00,-94.50
+sound 23.9879 orbital:colossi.burst_far1 0.132 1.00 295.50,195.00,-94.50
+sound 24.1639 orbital:colossi.burst3 0.079 1.01 11.50,195.00,-301.50
+sound 24.1639 orbital:colossi.burst_far3 0.221 1.01 11.50,195.00,-301.50
+shake 24.2000 0.06 1.20
+sound 24.4162 orbital:colossi.kneel1 0.300 1.00 295.50,85.00,-94.50
+sound 24.4370 orbital:colossi.burst1 0.168 0.97 -274.50,195.00,-94.50
+sound 24.4370 orbital:colossi.burst_far1 0.132 0.97 -274.50,195.00,-94.50
+sound 24.5075 orbital:colossi.kneel1 0.300 0.97 -274.50,85.00,-94.50
+sound 24.7224 orbital:colossi.kneel3 0.300 1.01 11.50,85.00,-301.50
+shake 25.1000 0.05 1.20
+shake 26.0000 0.03 1.20
+sound 26.2138 orbital:colossi.settle2 1.000 0.97 186.50,165.00,240.50
+sound 26.5113 orbital:colossi.settle3 1.000 1.01 -164.50,165.00,240.50
+sound 26.7479 orbital:colossi.settle1 1.000 1.00 295.50,165.00,-94.50
+sound 26.7772 orbital:colossi.settle3 1.000 1.01 11.50,165.00,-301.50
+sound 27.6479 orbital:colossi.settle1 1.000 0.97 -274.50,165.00,-94.50

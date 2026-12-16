@@ -1,0 +1,53 @@
+# Gradle's caches and every project's build output (common/build, neoforge/build, and the Fabric build in build/)
+.gradle/
+build/
+out/
+*.class
+
+# The games the build starts: Fabric's (run/), NeoForge's (neoforge/run/) and its dedicated server's (neoforge/run-server/)
+run/
+run-server/
+
+# The NeoForge builds of Sodium, Iris and Distant Horizons the NeoForge tests run with (fetched, never committed)
+neoforge/testmods/
+
+# Logs, JVM crash dumps and profiles
+logs/
+*.log
+hs_err_pid*
+replay_pid*
+*.hprof
+*.jfr
+
+# The shader converter's Rust build, the shader tools' scratch folder, and the big parity lands (made by tools/parity/make_land.py)
+tools/wgsl2glsl/target/
+tools/work/
+tools/parity/land-big.txt.gz
+tools/parity/land-village.txt.gz
+
+# Editors and IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+*.launch
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Anything private: local settings, keys
+local.properties
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+# written by the tests that read the server settings
+/config/

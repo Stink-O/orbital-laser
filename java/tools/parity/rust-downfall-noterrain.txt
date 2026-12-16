@@ -1,0 +1,231 @@
+sound 2.9800 orbital:mothership.arrival 1.000 1.00 -
+shake 3.2000 0.35 1.00
+sound 3.4000 orbital:downfall.approach 1.000 1.00 -
+sound 4.0000 orbital:downfall.divert 1.000 1.00 -
+cmd 4.3000 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+sound 4.6345 orbital:mothership.boom 1.000 1.00 -
+shake 4.6345 0.85 3.50
+cmd 4.7500 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+sound 4.9345 orbital:downfall.hum 0.800 1.00 -
+cmd 5.2000 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+cmd 5.6500 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+shake 6.0000 0.15 1.50
+cmd 6.1000 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+cmd 6.5500 particle minecraft:white_ash 10.5 66.0 -2.5 9 1 9 0 70 force
+shake 6.8500 0.30 1.40
+shake 10.0345 0.08 0.60
+sound 10.4949 orbital:downfall.battery2 8.000 1.00 -235.70,645.00,-47.10
+shake 10.7845 0.08 0.60
+sound 10.8084 orbital:downfall.battery1 8.000 1.00 232.30,645.00,-245.90
+sound 11.1607 orbital:downfall.battery1 8.000 1.00 -223.70,645.00,7.50
+shake 11.5345 0.08 0.60
+sound 11.6173 orbital:downfall.battery2 8.000 1.00 187.60,645.00,-291.30
+sound 11.8118 orbital:downfall.battery2 8.000 1.00 -192.70,645.00,68.70
+shake 12.2845 0.08 0.60
+sound 12.4184 orbital:downfall.battery1 8.000 1.00 120.80,645.00,-331.50
+sound 12.4726 orbital:downfall.battery1 8.000 1.00 -143.30,645.00,121.40
+sound 13.1944 orbital:downfall.battery2 8.000 1.00 41.30,645.00,-352.30
+sound 14.7540 orbital:downfall.split 1.000 1.00 -
+shake 14.7540 0.22 3.00
+cmd 14.9094 particle minecraft:explosion_emitter -189.5 639.0 47.5 6 4 6 0 3 force
+cmd 15.0726 particle minecraft:explosion_emitter -289.5 639.0 -182.5 6 4 6 0 3 force
+cmd 15.5472 particle minecraft:explosion_emitter -349.5 639.0 117.5 6 4 6 0 3 force
+cmd 15.6699 particle minecraft:explosion_emitter -429.5 639.0 -32.5 6 4 6 0 3 force
+cmd 15.8675 particle minecraft:explosion_emitter -509.5 639.0 -222.5 6 4 6 0 3 force
+cmd 16.0657 particle minecraft:explosion_emitter -534.5 639.0 -12.5 6 4 6 0 3 force
+sound 16.8157 orbital:downfall.hit1 10.000 1.00 -189.50,635.00,47.50
+shake 16.8157 0.30 2.20
+sound 17.4169 orbital:downfall.hit2 10.000 1.00 -289.50,635.00,-182.50
+shake 17.4169 0.30 2.20
+shake 17.5325 0.55 1.40
+sound 17.5811 orbital:downfall.hit3 10.000 1.00 -349.50,635.00,117.50
+shake 17.5811 0.30 2.20
+shake 17.6000 0.10 1.60
+sound 17.9801 orbital:downfall.hit1 10.000 1.00 -429.50,635.00,-32.50
+shake 17.9801 0.30 2.20
+sound 18.0650 orbital:downfall.fall 1.000 1.00 -
+sound 18.5368 orbital:downfall.hit2 10.000 1.00 -534.50,635.00,-12.50
+shake 18.5368 0.30 2.20
+sound 18.5824 orbital:downfall.hit3 10.000 1.00 -509.50,635.00,-222.50
+shake 18.5824 0.30 2.20
+shake 18.6000 0.10 1.60
+shake 19.6000 0.11 1.60
+shake 20.6000 0.12 1.60
+shake 20.7325 0.50 1.40
+shake 21.6000 0.14 1.60
+shake 22.6000 0.16 1.60
+shake 23.6000 0.18 1.60
+shake 24.6000 0.21 1.60
+cmd 25.4094 execute positioned -409 0 -533 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+cmd 25.4094 execute positioned -409 0 -533 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 3 1 3 0.03 30 force
+cmd 25.4594 execute positioned -409 0 -533 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,distance=..12]
+cmd 25.4883 execute positioned -329 0 -571 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+cmd 25.4883 execute positioned -329 0 -571 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 3 1 3 0.03 30 force
+cmd 25.5383 execute positioned -329 0 -571 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,distance=..12]
+shake 25.6000 0.24 1.60
+cmd 25.8114 execute positioned -249 0 -575 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+cmd 25.8114 execute positioned -249 0 -575 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 3 1 3 0.03 30 force
+cmd 25.8614 execute positioned -249 0 -575 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,distance=..12]
+cmd 26.2550 execute positioned -171 0 -681 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+cmd 26.2550 execute positioned -171 0 -681 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 3 1 3 0.03 30 force
+cmd 26.3050 execute positioned -171 0 -681 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,distance=..12]
+cmd 26.5304 execute positioned -489 0 -555 positioned over motion_blocking_no_leaves run particle minecraft:explosion_emitter ~ ~1 ~ 0 0 0 0 1 force
+cmd 26.5304 execute positioned -489 0 -555 positioned over motion_blocking_no_leaves run particle minecraft:campfire_signal_smoke ~ ~1 ~ 3 1 3 0.03 30 force
+cmd 26.5804 execute positioned -489 0 -555 positioned over motion_blocking_no_leaves run kill @e[type=!minecraft:player,distance=..12]
+shake 26.6000 0.28 1.60
+shake 27.6000 0.32 1.60
+cmd 28.1286 execute positioned -409 0 -533 positioned over motion_blocking_no_leaves run playsound orbital:meteor.hit_far2 block @a ~ ~ ~ 4 1 0.24
+cmd 28.2137 execute positioned -329 0 -571 positioned over motion_blocking_no_leaves run playsound orbital:meteor.hit_far2 block @a ~ ~ ~ 4 1 0.24
+cmd 28.4722 execute positioned -249 0 -575 positioned over motion_blocking_no_leaves run playsound orbital:meteor.hit_far2 block @a ~ ~ ~ 4 1 0.24
+shake 28.6000 0.37 1.60
+cmd 29.1636 execute positioned -171 0 -681 positioned over motion_blocking_no_leaves run playsound orbital:meteor.hit_far2 block @a ~ ~ ~ 4 1 0.24
+cmd 29.4173 execute positioned -489 0 -555 positioned over motion_blocking_no_leaves run playsound orbital:meteor.hit_far2 block @a ~ ~ ~ 4 1 0.24
+shake 29.6000 0.42 1.60
+cmd 30.1000 execute positioned -42.8 64 -61.4 run kill @e[type=!minecraft:player,distance=..130]
+cmd 30.7800 particle minecraft:explosion_emitter 7.5 68.0 -62.1 30 6 30 0 6 force
+cmd 30.8914 particle minecraft:explosion_emitter 147.3 68.0 -62.1 30 6 30 0 6 force
+cmd 31.0029 particle minecraft:explosion_emitter 287.1 68.0 -62.1 30 6 30 0 6 force
+sound 31.0650 orbital:downfall.crash 1.000 1.00 -
+shake 31.0650 1.00 7.00
+cmd 31.1143 particle minecraft:explosion_emitter 427.0 68.0 -62.1 30 6 30 0 6 force
+shake 31.1150 0.95 1.20
+cmd 31.2257 particle minecraft:explosion_emitter 566.8 68.0 -62.1 30 6 30 0 6 force
+cmd 31.3000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 31.3371 particle minecraft:explosion_emitter 706.6 68.0 -62.1 30 6 30 0 6 force
+cmd 31.4486 particle minecraft:explosion_emitter 846.4 68.0 -62.1 30 6 30 0 6 force
+cmd 31.4820 execute positioned 150.3 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 31.5600 particle minecraft:explosion_emitter 986.3 68.0 -62.1 30 6 30 0 6 force
+cmd 31.6640 execute positioned 290.1 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 31.7800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+cmd 31.8460 execute positioned 430.0 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 31.8914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.0029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.0280 execute positioned 569.8 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 32.1143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.2100 execute positioned 709.6 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 32.2257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.3371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.3920 execute positioned 849.4 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 32.4486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.5600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 32.5740 execute positioned 989.3 64 -60.0 run kill @e[type=!minecraft:player,distance=..270]
+cmd 32.9800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.0914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.2029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.3143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.4257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.5371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.6486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+cmd 33.7600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+shake 33.7756 0.90 4.50
+cmd 34.1800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+shake 34.2650 0.32 1.40
+cmd 34.2914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.4029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.5143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.6257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.7371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.8486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+cmd 34.9600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+shake 35.0650 0.45 4.00
+shake 35.1650 0.28 1.40
+sound 35.2554 orbital:downfall.groan1 8.000 1.00 10.50,104.00,-60.00
+cmd 35.3800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+cmd 35.4914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 35.6029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+shake 35.6554 0.06 2.50
+cmd 35.7143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+cmd 35.8257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 35.9371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+cmd 36.0486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+shake 36.0650 0.24 1.40
+cmd 36.1600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 36.5800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+cmd 36.6914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 36.8029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+cmd 36.9143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+shake 36.9650 0.20 1.40
+cmd 37.0257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 37.1371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+cmd 37.2486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+cmd 37.3600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 37.7800 particle minecraft:campfire_signal_smoke 7.5 70.0 -62.1 40 4 40 0.04 40 force
+shake 37.8650 0.16 1.40
+cmd 37.8914 particle minecraft:campfire_signal_smoke 147.3 70.0 -62.1 40 4 40 0.04 40 force
+cmd 38.0029 particle minecraft:campfire_signal_smoke 287.1 70.0 -62.1 40 4 40 0.04 40 force
+cmd 38.1143 particle minecraft:campfire_signal_smoke 427.0 70.0 -62.1 40 4 40 0.04 40 force
+cmd 38.2257 particle minecraft:campfire_signal_smoke 566.8 70.0 -62.1 40 4 40 0.04 40 force
+cmd 38.3371 particle minecraft:campfire_signal_smoke 706.6 70.0 -62.1 40 4 40 0.04 40 force
+sound 38.3554 orbital:downfall.groan2 8.000 1.00 10.50,104.00,-60.00
+cmd 38.4486 particle minecraft:campfire_signal_smoke 846.4 70.0 -62.1 40 4 40 0.04 40 force
+cmd 38.5600 particle minecraft:campfire_signal_smoke 986.3 70.0 -62.1 40 4 40 0.04 40 force
+shake 38.8554 0.09 2.50
+shake 39.0650 0.25 4.00
+cmd 40.2000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..140]
+cmd 40.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 40.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 40.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 40.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+sound 41.0554 orbital:downfall.rupture 1.000 1.00 -
+shake 41.0554 0.30 4.00
+cmd 41.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 41.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+sound 41.4554 orbital:downfall.vortex 0.900 1.00 -
+cmd 41.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 41.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 42.0000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..140]
+shake 42.0554 0.07 1.30
+cmd 42.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 42.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 42.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 42.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+shake 43.0554 0.07 1.30
+cmd 43.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 43.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 43.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 43.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+shake 44.0554 0.07 1.30
+cmd 44.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 44.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 44.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 44.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 45.0000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..140]
+shake 45.0554 0.07 1.30
+cmd 45.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 45.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 45.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 45.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+shake 46.0554 0.07 1.30
+cmd 46.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 46.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 46.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 46.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+sound 47.0554 orbital:downfall.vortex 0.800 0.90 -
+shake 47.0554 0.07 1.30
+cmd 47.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 47.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 47.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 47.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 48.0000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..140]
+shake 48.0554 0.07 1.30
+cmd 48.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 48.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 48.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 48.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+shake 49.0554 0.07 1.30
+cmd 49.3000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 49.3000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+cmd 49.8000 particle minecraft:portal 10.5 104.0 -60.0 0 0 0 18 220 force
+cmd 49.8000 particle minecraft:squid_ink 10.5 65.5 -60.0 30 1 30 0.06 60 force
+shake 50.0554 0.07 1.30
+shake 51.0554 0.07 1.30
+cmd 51.2000 execute positioned 10.5 64 -60.0 run kill @e[type=!minecraft:player,distance=..140]
+shake 52.0554 0.07 1.30
+shake 53.0554 0.07 1.30
+shake 54.0554 0.07 1.30
+cmd 55.0000 particle minecraft:flash 10.5 104.0 -60.0 0 0 0 0 1 force
+cmd 55.0000 particle minecraft:explosion_emitter 10.5 104.0 -60.0 4 4 4 0 4 force
+cmd 55.0500 particle minecraft:reverse_portal 10.5 104.0 -60.0 2 2 2 3 800 force
+sound 56.0554 orbital:downfall.evaporate 1.000 1.00 -
+shake 56.0554 0.26 4.00
+sound 59.5554 orbital:downfall.after 0.800 1.00 -

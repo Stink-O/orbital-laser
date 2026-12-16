@@ -1,0 +1,38 @@
+// (tools/mp/mptest.sh prepare [loader=fabric]) An init script: writes the class path of ModDevGradle's two runs, runNeoClient and
+// runNeoServer, to neoforge/build/mp/<run>.props, and Loom's two, runClient and runServer (the Fabric layer), to build/mp/<run>.props
+// with their JVM and program arguments one a line in <run>.jvm and <run>.args, so the multiplayer test can start the games itself
+// without Gradle. No build file is changed.
+allprojects {
+  if (name == 'neoforge') {
+    afterEvaluate {
+      tasks.register('printNeoRuns') {
+        doLast {
+          ['runNeoClient', 'runNeoServer'].each { n ->
+            def t = tasks.getByName(n)
+            def out = new File(project.layout.buildDirectory.get().asFile, "mp/${n}.props")
+            out.parentFile.mkdirs()
+            out.text = "mainClass=" + t.mainClass.get() + "\nclasspathProvider=" + t.classpathProvider.asPath + "\n"
+            println "wrote " + out
+          }
+        }
+      }
+    }
+  }
+  if (name == 'fabric') {
+    afterEvaluate {
+      tasks.register('printFabricRuns') {
+        doLast {
+          ['runClient', 'runServer'].each { n ->
+            def t = tasks.getByName(n)
+            def dir = new File(project.layout.buildDirectory.get().asFile, "mp")
+            dir.mkdirs()
+            new File(dir, "${n}.props").text = "mainClass=" + t.mainClass.get() + "\nclasspath=" + t.classpath.asPath + "\n"
+            new File(dir, "${n}.jvm").text = t.allJvmArgs.join("\n") + "\n"
+            new File(dir, "${n}.args").text = t.args.join("\n") + "\n"
+            println "wrote " + new File(dir, "${n}.props")
+          }
+        }
+      }
+    }
+  }
+}

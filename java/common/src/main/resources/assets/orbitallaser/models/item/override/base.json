@@ -1,0 +1,78 @@
+{
+	"textures": {
+		"b": "orbitallaser:item/orbital_override_fork",
+		"s": "orbitallaser:item/orbital_override_fork_sheath",
+		"particle": "orbitallaser:item/orbital_override_fork"
+	},
+	"gui_light": "front",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				24,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				4.5,
+				0.25
+			],
+			"scale": [
+				0.72,
+				0.72,
+				0.72
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				24,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				4.5,
+				0.25
+			],
+			"scale": [
+				0.72,
+				0.72,
+				0.72
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				-62,
+				14
+			],
+			"translation": [
+				1.13,
+				3.4,
+				1.13
+			],
+			"scale": [
+				0.44,
+				0.44,
+				0.44
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-62,
+				14
+			],
+			"translation": [
+				1.13,
+				3.4,
+				1.13
+			],
+			"scale": [
+				0.44,
+				0.44,
+				0.44
+			]
+		}
+	}
+}

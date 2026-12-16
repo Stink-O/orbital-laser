@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "orbital-test",
+	"version": "1.0",
+	"name": "Orbital Laser tests",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.orbital.test.TestTickets"
+		],
+		"fabric-gametest": [
+			"dev.orbital.test.OrbitalGameTests",
+			"dev.orbital.test.ForceloadTests",
+			"dev.orbital.test.FarTargetTests",
+			"dev.orbital.test.MultiStrikeTests",
+			"dev.orbital.test.LightStressTests",
+			"dev.orbital.test.LandFirstTests"
+		],
+		"fabric-client-gametest": [
+			"dev.orbital.test.ClientStrikeTest",
+			"dev.orbital.test.OrRenderClientTest",
+			"dev.orbital.test.OrDriverClientTest",
+			"dev.orbital.test.OrMachineClientTest",
+			"dev.orbital.test.OrRubbleClientTest",
+			"dev.orbital.test.OrLoadClientTest",
+			"dev.orbital.test.OrRideClientTest"
+		]
+	},
+	"mixins": [
+		"orbital-test.mixins.json"
+	],
+	"depends": {
+		"orbitallaser": "*",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,16 @@
+// The loaders' Gradle plugins, loaded once for every project (each project applies its own: common/, fabric/, neoforge/).
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+subprojects {
+	group = rootProject.group
+	version = rootProject.version
+	// Java 25 bytecode and library, as Minecraft 26.3 runs on, whatever JDK runs Gradle; the sources read as UTF-8 everywhere
+	// (Windows' default charset is not)
+	tasks.withType(JavaCompile).configureEach {
+		options.release = 25
+		options.encoding = 'UTF-8'
+	}
+}

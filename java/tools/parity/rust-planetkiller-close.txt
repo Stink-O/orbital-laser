@@ -1,0 +1,255 @@
+sound 0.0000 orbital:planetkiller.charge 1.000 1.00 -
+shake 0.1000 0.04 0.70
+shake 0.3500 0.06 0.70
+sound 0.4479 orbital:planetkiller.rise1 4.000 0.99 74.80,65.00,-954.50
+shake 0.4479 0.05 1.00
+shake 0.6000 0.08 0.70
+sound 0.8210 orbital:planetkiller.rise2 4.000 1.00 803.50,65.00,-981.90
+shake 0.8210 0.04 1.00
+shake 1.1479 0.17 0.45
+sound 1.2218 orbital:planetkiller.rise3 4.000 0.99 -1008.50,65.00,-634.40
+shake 1.2218 0.04 1.00
+shake 1.5210 0.16 0.45
+shake 1.5979 0.12 0.35
+sound 1.6909 orbital:planetkiller.rise1 4.000 1.01 1083.20,65.00,26.50
+shake 1.6909 0.05 1.00
+shake 1.9218 0.16 0.45
+shake 1.9679 0.12 0.35
+shake 1.9710 0.11 0.35
+shake 2.0479 0.07 0.30
+sound 2.0637 orbital:planetkiller.rise2 4.000 0.95 -968.60,65.00,466.40
+shake 2.0637 0.05 1.00
+shake 2.2479 0.36 1.60
+shake 2.3410 0.11 0.35
+shake 2.3718 0.11 0.35
+shake 2.3909 0.17 0.45
+shake 2.4210 0.06 0.30
+sound 2.4677 orbital:planetkiller.rise3 4.000 1.02 273.80,65.00,937.70
+shake 2.4677 0.05 1.00
+shake 2.6210 0.33 1.60
+shake 2.7418 0.11 0.35
+shake 2.7637 0.17 0.45
+shake 2.8218 0.06 0.30
+shake 2.8409 0.12 0.35
+sound 2.8520 orbital:planetkiller.rise1 4.000 0.98 -288.80,65.00,849.30
+shake 2.8520 0.05 1.00
+shake 3.0218 0.33 1.60
+shake 3.0479 0.13 0.50
+shake 3.1677 0.18 0.45
+shake 3.2109 0.12 0.35
+shake 3.2137 0.12 0.35
+shake 3.2909 0.07 0.30
+sound 3.3479 orbital:planetkiller.bolt1 4.000 0.95 29.80,401.00,-288.10
+shake 3.4210 0.12 0.50
+shake 3.4909 0.35 1.60
+shake 3.5520 0.18 0.45
+shake 3.5837 0.12 0.35
+shake 3.6177 0.13 0.35
+shake 3.6637 0.07 0.30
+sound 3.7210 orbital:planetkiller.bolt2 4.000 1.07 248.40,401.00,-296.30
+shake 3.8218 0.12 0.50
+shake 3.8637 0.35 1.60
+shake 3.9877 0.13 0.35
+shake 4.0020 0.13 0.35
+shake 4.0677 0.07 0.30
+sound 4.1218 orbital:planetkiller.bolt3 4.000 1.10 -295.20,401.00,-192.10
+sound 4.1900 orbital:planetkiller.arcs 1.000 1.00 -
+shake 4.2677 0.37 1.60
+shake 4.2909 0.13 0.50
+shake 4.3720 0.13 0.35
+shake 4.4520 0.07 0.30
+shake 4.4879 0.20 0.40
+sound 4.5909 orbital:planetkiller.bolt1 4.000 1.00 332.30,401.00,6.20
+shake 4.6520 0.39 1.60
+shake 4.6637 0.13 0.50
+shake 4.8610 0.20 0.40
+sound 4.9637 orbital:planetkiller.bolt2 4.000 1.09 -283.20,401.00,138.20
+cmd 5.0000 particle minecraft:white_ash 10.5 66 -2.5 24.0 1 24.0 0 160 force
+cmd 5.0000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 24.0 0.3 24.0 0.02 40 force
+shake 5.0677 0.14 0.50
+shake 5.2618 0.20 0.40
+cmd 5.3000 particle minecraft:white_ash 10.5 66 -2.5 22.5 1 22.5 0 160 force
+cmd 5.3000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 22.5 0.3 22.5 0.02 40 force
+sound 5.3677 orbital:planetkiller.bolt3 4.000 1.07 89.50,401.00,279.60
+shake 5.4520 0.14 0.50
+cmd 5.6000 particle minecraft:white_ash 10.5 66 -2.5 21.0 1 21.0 0 160 force
+cmd 5.6000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 21.0 0.3 21.0 0.02 40 force
+shake 5.7309 0.20 0.40
+sound 5.7520 orbital:planetkiller.bolt1 4.000 0.98 -79.30,401.00,253.00
+cmd 5.9000 particle minecraft:white_ash 10.5 66 -2.5 19.5 1 19.5 0 160 force
+cmd 5.9000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 19.5 0.3 19.5 0.02 40 force
+shake 6.1037 0.20 0.40
+cmd 6.2000 particle minecraft:white_ash 10.5 66 -2.5 18.0 1 18.0 0 160 force
+cmd 6.2000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 18.0 0.3 18.0 0.02 40 force
+shake 6.4000 0.12 1.00
+cmd 6.5000 particle minecraft:white_ash 10.5 66 -2.5 16.5 1 16.5 0 160 force
+cmd 6.5000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 16.5 0.3 16.5 0.02 40 force
+shake 6.5077 0.20 0.40
+shake 6.8000 0.18 1.00
+cmd 6.8000 particle minecraft:white_ash 10.5 66 -2.5 15.0 1 15.0 0 160 force
+cmd 6.8000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 15.0 0.3 15.0 0.02 40 force
+shake 6.8920 0.20 0.40
+cmd 7.1000 particle minecraft:white_ash 10.5 66 -2.5 13.5 1 13.5 0 160 force
+cmd 7.1000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 13.5 0.3 13.5 0.02 40 force
+shake 7.2000 0.30 1.00
+cmd 7.4000 particle minecraft:white_ash 10.5 66 -2.5 12.0 1 12.0 0 160 force
+cmd 7.4000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 12.0 0.3 12.0 0.02 40 force
+sound 7.6000 orbital:planetkiller.merge 1.000 1.00 -
+cmd 7.7000 particle minecraft:white_ash 10.5 66 -2.5 10.5 1 10.5 0 160 force
+cmd 7.7000 particle minecraft:soul_fire_flame 10.5 65.5 -2.5 10.5 0.3 10.5 0.02 40 force
+shake 8.4805 0.55 2.00
+sound 8.5239 orbital:planetkiller.fire 1.000 1.00 -
+shake 8.5239 0.39 0.50
+shake 8.6239 0.20 0.50
+cmd 9.0000 particle minecraft:explosion_emitter 10.5 67 -2.5 30 6 30 0 30 force
+cmd 9.0500 particle minecraft:flash 10.5 71 -2.5 0 0 0 0 1 force
+cmd 9.0500 particle minecraft:block{block_state:"minecraft:obsidian"} 10.5 66 -2.5 30 4 30 3.0 300 force
+cmd 9.1000 particle minecraft:block{block_state:"minecraft:stone"} 10.5 66 -2.5 60 4 60 2.4 300 force
+cmd 9.1000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+shake 9.1239 0.98 5.00
+cmd 9.2000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 9.2000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 9.2000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 9.2000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 9.5500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 9.5500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 9.8000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+sound 9.8239 orbital:planetkiller.beam1 1.000 1.00 -
+cmd 9.9000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 9.9000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 9.9000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 9.9000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 10.2500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 10.2500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+shake 10.3239 0.24 1.30
+cmd 10.6000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 10.6000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 10.6000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 10.6000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+sound 10.6239 orbital:planetkiller.rumble 0.900 1.00 -
+cmd 10.9500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 10.9500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 11.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+cmd 11.3000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 11.3000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 11.3000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 11.3000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+shake 11.3239 0.24 1.30
+cmd 11.6500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 11.6500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 12.0000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 12.0000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 12.0000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 12.0000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+shake 12.3239 0.24 1.30
+cmd 12.3500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 12.3500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 12.7000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 12.7000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 12.7000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 12.7000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 13.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+cmd 13.0500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 13.0500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+shake 13.3239 0.24 1.30
+cmd 13.4000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 13.4000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 13.4000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 13.4000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 13.7500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 13.7500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 14.1000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 14.1000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 14.1000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 14.1000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+shake 14.3239 0.24 1.30
+cmd 14.4500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 14.4500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+sound 14.5239 orbital:planetkiller.beam2 1.000 1.00 -
+cmd 14.8000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 14.8000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 14.8000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 14.8000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+sound 15.1239 orbital:planetkiller.rumble 0.800 0.90 -
+cmd 15.1500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 15.1500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+shake 15.3239 0.24 1.30
+cmd 15.5000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 15.5000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 15.5000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 15.5000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 15.8500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 15.8500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 16.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+cmd 16.2000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 16.2000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 16.2000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 16.2000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+shake 16.3239 0.24 1.30
+cmd 16.5500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 16.5500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 16.9000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 16.9000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 16.9000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 16.9000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+cmd 17.2500 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 17.2500 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+shake 17.3239 0.24 1.30
+cmd 17.6000 particle minecraft:soul_fire_flame 10.5 66 -2.5 10 3 10 0.25 80 force
+cmd 17.6000 particle minecraft:lava 10.5 55 -2.5 20 3 20 0 30 force
+cmd 17.6000 particle minecraft:explosion 10.5 60 -2.5 20 4 20 0 6 force
+cmd 17.6000 particle minecraft:large_smoke 10.5 69 -2.5 30 6 30 0.1 60 force
+sound 17.7739 orbital:planetkiller.cutoff 1.000 1.00 -
+cmd 18.5500 particle minecraft:explosion_emitter 10.5 45 -2.5 20 10 20 0 20 force
+cmd 18.5500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 18.5500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 18.6000 particle minecraft:flash 10.5 65 -2.5 0 0 0 0 1 force
+shake 18.6739 0.69 3.00
+cmd 18.7500 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..280]
+cmd 19.0000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 19.0000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 19.4500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 19.4500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+sound 19.5500 orbital:planetkiller.after 0.900 1.00 -
+cmd 19.9000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 19.9000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 20.3500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 20.3500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 20.8000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 20.8000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 21.2500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 21.2500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 21.7000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 21.7000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 22.1500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 22.1500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 22.6000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 22.6000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 23.0500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 23.0500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 23.5000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 23.5000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 23.9500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 23.9500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 24.4000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 24.4000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 24.8500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 24.8500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 25.3000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 25.3000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 25.7500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 25.7500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 26.2000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 26.2000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 26.6500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 26.6500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 27.1000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 27.1000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 27.5500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 27.5500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 28.0000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 28.0000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 28.4500 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 28.4500 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force
+cmd 28.9000 particle minecraft:ash 10.5 105 -2.5 220 30 220 0 180 force
+cmd 28.9000 particle minecraft:campfire_signal_smoke 10.5 5 -2.5 30 4 30 0.05 14 force

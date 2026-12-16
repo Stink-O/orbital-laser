@@ -1,0 +1,102 @@
+sound 0.0000 orbital:tsunami.rupture 1.000 1.00 -
+job 0.0400
+table 0.0500 n=3200 hash=3022382252025210
+sound 0.9000 orbital:tsunami.roar_far 1.000 1.00 -
+shake 1.1000 0.01 0.50
+shake 1.4500 0.01 0.50
+sound 1.5000 orbital:tsunami.rumble 1.000 1.00 -
+shake 1.8000 0.01 0.50
+shake 2.1500 0.01 0.50
+shake 2.5000 0.01 0.50
+shake 2.8500 0.01 0.50
+shake 3.2000 0.02 0.50
+shake 3.5500 0.02 0.50
+shake 3.9000 0.02 0.50
+shake 4.2500 0.02 0.50
+shake 4.6000 0.02 0.50
+shake 4.9500 0.02 0.50
+sound 5.0169 orbital:tsunami.roar_mid 1.000 1.00 -
+shake 5.3000 0.02 0.50
+shake 5.6500 0.03 0.50
+shake 6.0000 0.03 0.50
+shake 6.3500 0.03 0.50
+shake 6.7000 0.03 0.50
+shake 7.0500 0.03 0.50
+shake 7.4000 0.04 0.50
+shake 7.7500 0.04 0.50
+shake 8.1000 0.04 0.50
+shake 8.4500 0.04 0.50
+shake 8.8000 0.04 0.50
+shake 9.1500 0.05 0.50
+shake 9.5000 0.05 0.50
+shake 9.8500 0.05 0.50
+sound 9.9085 orbital:tsunami.crash 0.392 1.00 -
+sound 9.9085 orbital:tsunami.crash_far 0.010 1.00 -
+shake 9.9685 0.25 3.00
+sound 10.0169 orbital:tsunami.roar_near 0.754 1.00 -
+shake 10.2000 0.05 0.50
+shake 10.5500 0.05 0.50
+shake 10.9000 0.06 0.50
+shake 11.2500 0.06 0.50
+sound 11.2954 orbital:tsunami.slap3 0.956 0.92 -28.24,66.00,204.11
+shake 11.6000 0.06 0.50
+sound 11.6589 orbital:tsunami.crack2 0.820 1.01 80.98,66.00,212.43
+sound 11.8099 orbital:tsunami.crack1 0.944 0.98 -5.08,66.00,233.92
+shake 11.9500 0.06 0.50
+sound 12.0209 orbital:tsunami.crack3 0.926 1.04 56.28,66.00,237.29
+sound 12.1173 orbital:tsunami.crack1 0.922 1.00 53.35,66.00,244.00
+shake 12.3000 0.06 0.50
+shake 12.6500 0.06 0.50
+shake 13.0000 0.06 0.50
+shake 13.3500 0.06 0.50
+shake 13.7000 0.06 0.50
+sound 14.0169 orbital:tsunami.engulf 1.000 1.00 -
+shake 14.0169 0.95 2.40
+sound 14.2169 orbital:tsunami.under 1.000 1.00 -
+shake 14.8169 0.50 0.60
+shake 15.2669 0.50 0.60
+shake 15.7169 0.50 0.60
+shake 16.1669 0.50 0.60
+shake 16.6169 0.50 0.60
+shake 17.0669 0.49 0.60
+shake 17.5169 0.49 0.60
+shake 17.9669 0.48 0.60
+shake 18.4169 0.47 0.60
+shake 18.8669 0.46 0.60
+shake 19.3169 0.45 0.60
+shake 19.7669 0.44 0.60
+shake 20.2169 0.42 0.60
+sound 20.5169 orbital:tsunami.surface 1.000 1.00 -
+sound 20.5169 orbital:tsunami.torrent 1.000 1.00 -
+shake 20.6669 0.41 0.60
+shake 21.1169 0.39 0.60
+shake 21.5669 0.38 0.60
+shake 22.0169 0.36 0.60
+shake 22.4669 0.34 0.60
+sound 22.8169 orbital:tsunami.slap3 0.550 1.03 31.11,66.00,290.97
+shake 22.9169 0.32 0.60
+sound 23.0169 orbital:tsunami.drain 1.000 1.00 -
+sound 23.0169 orbital:tsunami.rumble_after 1.000 1.00 -
+shake 23.3669 0.31 0.60
+sound 23.5169 orbital:tsunami.roar_back 1.000 1.00 -
+shake 23.8169 0.29 0.60
+shake 24.2669 0.27 0.60
+sound 24.4169 orbital:tsunami.slap2 0.550 1.00 48.41,66.00,311.75
+shake 24.7169 0.25 0.60
+shake 25.1669 0.24 0.60
+shake 25.6169 0.22 0.60
+sound 26.0169 orbital:tsunami.slap1 0.550 0.97 22.61,66.00,292.42
+shake 26.0669 0.20 0.60
+shake 26.5169 0.19 0.60
+shake 26.9669 0.17 0.60
+shake 27.4169 0.16 0.60
+sound 27.6169 orbital:tsunami.slap2 0.550 0.99 6.20,66.00,273.42
+shake 27.8669 0.15 0.60
+shake 28.3169 0.13 0.60
+shake 28.7669 0.12 0.60
+shake 29.2169 0.12 0.60
+shake 29.6669 0.11 0.60
+shake 30.1169 0.10 0.60
+shake 30.5669 0.10 0.60
+sound 31.0000 orbital:tsunami.trickle 1.000 1.00 -
+shake 31.0169 0.10 0.60

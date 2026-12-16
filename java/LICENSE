@@ -1,0 +1,88 @@
+Orbital Laser for Minecraft: Java Edition
+Copyright (c) 2026 Stink-O
+
+Orbital Laser is under two licences: its art is All Rights Reserved (part 1), and its code is under the MIT License
+(part 2). Material by others keeps its own licence: see NOTICE.
+
+
+PART 1: THE ART (ALL RIGHTS RESERVED)
+====================================
+
+"The Art" is everything that makes Orbital Laser look and sound the way it does:
+
+  - common/src/main/resources/assets/   (sounds, sounds.json, textures, models, item definitions, icons, the wheel's
+                                          pictures and data, language files, meshes and the other data files there)
+  - common/src/client/resources/assets/ (all shaders: the strike passes, the world warps, the debris and the rest)
+  - tools/sounds/                       (the scripts that make the sounds)
+  - tools/build_shader.py, tools/build_warp.py, tools/glsl_loops.py, tools/glsl_regs.py, tools/glsl_tables.py
+                                        (the tools that build and patch the shaders)
+  - tools/item/                         (the scripts that make the item art)
+  - any picture, film, sound or shader source anywhere else in this repository, and the same files inside the mod's
+    compiled jars
+
+The Art is Copyright (c) 2026 Stink-O. All rights reserved. No licence to copy, change, distribute or reuse it is
+granted, except that you may, without asking:
+
+  1. Download the mod from its official pages (Modrinth, CurseForge, and the releases of github.com/Stink-O/orbital-laser)
+     and play it.
+  2. Include the mod, unchanged, in modpacks, as long as the pack credits Orbital Laser and links to one of its official
+     pages. Packs that download it from Modrinth or CurseForge meet this already.
+  3. Use the mod on servers you run, public or private.
+  4. Make videos, streams, screenshots and other content that shows the mod, and earn money from that content.
+  5. Make add-ons: separate mods that work with Orbital Laser, as long as they contain none of the Art and players get
+     Orbital Laser itself from one of its official pages.
+  6. Adjust the mod inside a modpack or on a server without changing its jar: its settings and config files, datapacks,
+     scripts (KubeJS, CraftTweaker and the like), resource packs that replace its art with art of your own, and
+     compatibility mods or mixins that patch it while the game runs (these count as add-ons under 5). A pack may ship
+     these with the mod.
+  7. If a compatibility problem in a modpack can only be fixed by changing the mod itself, ship a copy of the mod in
+     that pack changed only as far as the fix needs, as long as the Art is unchanged, the pack credits Orbital Laser and
+     links to one of its official pages, the copy is not offered on its own anywhere, and the fix is sent to Stink-O
+     (an issue or a pull request at github.com/Stink-O/orbital-laser) so it can go into the mod itself.
+
+Everything else needs Stink-O's permission in writing, including re-uploading the mod or any of the Art, using any of
+the Art in another project, and making or publishing changed copies of it beyond 7. To ask, open an issue at
+github.com/Stink-O/orbital-laser or use the contact on the mod's pages.
+
+
+PART 2: THE CODE (MIT LICENSE)
+==============================
+
+Everything in this repository that is not the Art (part 1) and not third-party material (NOTICE) is under the MIT
+License:
+
+  MIT License
+
+  Copyright (c) 2026 Stink-O
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The MIT License covers the code only. Because the mod's compiled jars contain the Art, the jars themselves may only be
+shared as part 1 allows.
+
+
+BOTH PARTS
+==========
+
+Contributions: if you send a change (for example a pull request), you agree that Stink-O may use, change and publish
+it as part of Orbital Laser under these terms or any later terms.
+
+Orbital Laser is an independent fan project, not affiliated with or endorsed by Mojang Studios or Microsoft. Nothing
+from Minecraft is included. The Art is provided "as is", without warranty of any kind, as the code is under part 2.
+Strikes change worlds permanently: keep backups.

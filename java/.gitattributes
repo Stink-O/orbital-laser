@@ -1,0 +1,16 @@
+# Every text file is checked out with LF line ends, on every system (Git tells text from binary itself): the shell scripts
+# and gradlew must have them to run, and the generated shaders and the parity dumps are compared byte for byte.
+* text=auto eol=lf
+
+# Windows' own scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Never treated as text, whatever their bytes look like.
+*.jar binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.gz binary
+*.xz binary
+*.bin binary

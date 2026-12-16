@@ -1,0 +1,357 @@
+sound 0.0000 orbital:supercell.buildup 1.000 1.00 -
+job 0.0500
+table 0.0500 n=1256 hash=2eddf641a2ac1aa5
+job 0.1000
+survey 0.1000 n=762 depth=- hash=cbfec15b093995ac
+job 1.0000
+words 1.0000 index=0 n=1256 hash=b8214b8309757c93
+sound 4.0000 orbital:supercell.rain 0.450 1.00 -
+sound 4.5000 orbital:supercell.gusts 0.500 1.00 -
+cmd 4.7892 execute positioned -93 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+job 5.0000
+survey 5.0000 n=762 depth=- hash=cbfec15b093995ac
+sound 5.2200 orbital:supercell.crack_far1 0.324 0.93 -
+sound 5.6730 orbital:supercell.rumble1 0.712 1.04 -
+job 6.5000
+words 6.5000 index=0 n=1256 hash=b8214b8309757c93
+job 6.7128
+cmd 6.8284 execute positioned 13 0 -89 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 7.2128 orbital:supercell.roar 0.450 1.00 36.93,77.60,-11.19
+sound 7.3597 orbital:supercell.crack_far5 0.306 1.05 -
+cmd 8.1880 execute positioned -18 0 57 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 8.2128 orbital:supercell.roar 0.450 1.00 37.10,77.24,-6.81
+sound 8.2983 orbital:supercell.crack_mid1 0.288 0.92 -
+sound 9.2128 orbital:supercell.roar 0.450 1.00 35.78,76.60,-1.57
+cmd 9.2621 execute positioned -25 0 23 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 9.4749 orbital:supercell.crack_far4 0.411 0.93 -
+sound 10.2128 orbital:supercell.roar 1.000 1.00 32.96,75.72,4.16
+sound 10.3156 orbital:supercell.crack_mid3 0.383 0.91 -
+cmd 10.3505 execute positioned 24 0 106 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+job 10.7783
+sound 11.2128 orbital:supercell.roar 1.000 1.00 29.43,74.76,10.06
+sound 11.2783 orbital:supercell.roar 0.450 1.00 -39.68,69.65,-22.77
+cmd 11.3304 execute positioned -82 0 18 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 11.5931 orbital:supercell.crack_far3 0.447 1.03 -
+job 12.0000
+survey 12.0000 n=762 depth=- hash=cbfec15b093995ac
+sound 12.2128 orbital:supercell.roar 1.000 1.00 26.43,73.72,15.96
+cmd 12.2246 execute positioned -9 0 -116 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 12.2783 orbital:supercell.roar 0.450 1.00 -40.74,69.76,-26.30
+sound 12.8368 orbital:supercell.crack_mid4 0.529 0.92 -
+cmd 12.8674 execute positioned -16 0 81 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 13.0000 orbital:supercell.rain 0.600 1.00 -
+sound 13.2128 orbital:supercell.roar 1.000 1.00 24.97,72.64,21.51
+sound 13.2783 orbital:supercell.roar 0.450 1.00 -42.78,69.44,-29.39
+job 13.5000
+words 13.5000 index=0 n=1256 hash=b8214b8309757c93
+cmd 13.7031 execute positioned -72 0 42 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 13.8917 orbital:supercell.crack_far1 0.516 1.04 -
+job 14.1439
+sound 14.2128 orbital:supercell.roar 1.000 1.00 25.21,71.64,26.18
+sound 14.2783 orbital:supercell.roar 1.000 1.00 -45.97,68.56,-32.40
+cmd 14.4701 execute positioned -57 0 12 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 14.6439 orbital:supercell.roar 0.450 1.00 -11.92,71.80,38.43
+sound 14.7297 orbital:supercell.crack_far5 0.483 1.05 -
+sound 15.0000 orbital:supercell.gusts 0.550 1.00 -
+cmd 15.0114 execute positioned -38 0 77 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 15.0745 orbital:supercell.crack_mid1 0.359 0.95 -
+sound 15.2128 orbital:supercell.roar 1.000 1.00 26.74,70.92,29.78
+sound 15.2783 orbital:supercell.roar 1.000 1.00 -50.43,67.44,-35.45
+sound 15.5903 orbital:supercell.rumble5 0.563 1.08 -
+sound 15.6439 orbital:supercell.roar 0.450 1.00 -14.91,70.64,34.59
+cmd 15.7588 execute positioned -34 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 16.2128 orbital:supercell.roar 1.000 1.00 29.27,70.52,32.63
+sound 16.2146 orbital:supercell.crack_far4 0.408 1.06 -
+sound 16.2783 orbital:supercell.roar 1.000 1.00 -55.85,66.56,-38.61
+cmd 16.4513 execute positioned 18 0 -57 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 16.6439 orbital:supercell.roar 0.450 1.00 -18.99,68.76,30.24
+sound 16.8919 orbital:supercell.crack_far3 0.407 0.93 -
+cmd 16.9086 execute positioned -25 0 -38 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 17.2128 orbital:supercell.roar 0.450 1.00 32.94,70.47,35.07
+sound 17.2783 orbital:supercell.roar 1.000 1.00 -61.52,66.12,-41.99
+sound 17.2977 orbital:supercell.crack_far5 0.390 0.98 -
+cmd 17.5650 execute positioned 55 0 6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 17.6439 orbital:supercell.roar 1.000 1.00 -24.45,66.36,26.09
+cmd 17.6826 execute positioned -54 0 28 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 17.8303 orbital:supercell.crack_far4 0.710 0.97 -
+cmd 18.0062 execute positioned -62 0 57 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 18.0691 execute positioned 23 0 -23 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 18.1430 orbital:supercell.crack_mid5 0.308 1.05 -
+sound 18.2128 orbital:supercell.roar 0.450 1.00 37.96,70.52,37.18
+sound 18.2783 orbital:supercell.roar 1.000 1.00 -66.55,66.12,-45.65
+sound 18.4104 orbital:supercell.crack_far1 0.391 0.98 -
+cmd 18.5547 execute positioned 12 0 24 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 18.6297 execute positioned -12 0 -18 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 18.6439 orbital:supercell.roar 1.000 1.00 -31.08,63.96,23.52
+sound 18.7583 orbital:supercell.crack_far5 0.435 1.04 -
+sound 18.9582 orbital:supercell.crack_far2 0.395 1.01 -
+cmd 19.1462 execute positioned 1 0 -120 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 19.2414 execute positioned 54 0 92 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 19.2608 orbital:supercell.crack_mid4 0.345 1.01 -
+sound 19.2783 orbital:supercell.roar 1.000 1.00 -70.28,66.52,-49.43
+sound 19.6439 orbital:supercell.roar 1.000 1.00 -37.70,62.20,23.61
+sound 19.7685 orbital:supercell.crack_far4 0.329 0.96 -
+cmd 19.8113 execute positioned 114 0 -24 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 19.8945 execute positioned -22 0 9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 19.9037 execute positioned 7 0 53 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 20.0228 orbital:supercell.crack_mid3 0.420 1.00 -
+sound 20.2009 orbital:supercell.crack_far1 0.379 0.98 -
+cmd 20.2754 execute positioned 50 0 -15 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 20.2783 orbital:supercell.roar 0.450 1.00 -72.52,67.11,-53.11
+cmd 20.3165 execute positioned -19 0 14 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 20.3805 execute positioned 15 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 20.5525 orbital:supercell.crack_far3 0.580 0.93 -
+sound 20.6439 orbital:supercell.roar 1.000 1.00 -42.82,61.32,25.94
+cmd 20.7522 execute positioned 59 0 54 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 20.7748 orbital:supercell.crack_mid1 0.400 1.05 -
+cmd 20.7814 execute positioned 61 0 -72 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 20.8552 execute positioned -24 0 9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 21.1085 orbital:supercell.crack_far4 0.418 0.95 -
+sound 21.2741 orbital:supercell.crack_far1 0.354 1.06 -
+cmd 21.2751 execute positioned -7 0 -86 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 21.2783 orbital:supercell.roar 0.450 1.00 -73.47,67.46,-56.66
+cmd 21.3379 execute positioned 2 0 49 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 21.3868 execute positioned -47 0 11 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 21.4124 execute positioned 67 0 -29 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 21.4694 orbital:supercell.crack_mid4 0.309 1.02 -
+sound 21.6439 orbital:supercell.roar 1.000 1.00 -46.09,61.56,29.17
+sound 21.6446 orbital:supercell.crack_far3 0.566 1.01 -
+sound 21.8013 orbital:supercell.crack_far5 0.347 0.93 -
+cmd 21.8046 execute positioned 99 0 -72 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 21.8581 execute positioned -4 0 -42 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 21.8666 execute positioned 6 0 42 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 22.0000 orbital:supercell.rain 0.600 1.00 -
+sound 22.0183 orbital:supercell.crack_mid3 0.304 0.92 -
+sound 22.2557 orbital:supercell.crack_mid2 0.472 1.04 -
+cmd 22.3185 execute positioned 18 0 65 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 22.3445 execute positioned 48 0 -23 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 22.4115 execute positioned -22 0 -25 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 22.4338 execute positioned -20 0 27 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 22.6333 orbital:supercell.crack_far4 0.600 0.94 -
+sound 22.6439 orbital:supercell.roar 0.959 1.00 -48.31,62.60,32.48
+cmd 22.7324 execute positioned 84 0 63 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 22.8442 execute positioned 10 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 22.8560 orbital:supercell.crack_mid1 0.312 0.94 -
+cmd 22.8583 execute positioned -101 0 15 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 22.8679 execute positioned 91 0 -16 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 23.1485 orbital:supercell.crack_mid4 0.600 1.05 -
+cmd 23.1636 execute positioned -56 0 96 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.1950 execute positioned 83 0 1 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.2032 execute positioned -62 0 -69 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.2219 execute positioned 56 0 -107 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.2377 execute positioned 25 0 101 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 23.4907 orbital:supercell.crack_far3 0.404 0.99 -
+sound 23.6439 orbital:supercell.roar 0.450 1.00 -50.52,63.67,35.93
+sound 23.6821 orbital:supercell.crack_mid5 0.493 0.98 -
+cmd 23.7009 execute positioned 44 0 35 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.7252 execute positioned 31 0 110 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.7385 execute positioned -59 0 40 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.7488 execute positioned -43 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 23.7569 execute positioned 36 0 -45 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 23.8793 orbital:supercell.crack_far2 0.600 1.04 -
+cmd 24.1481 execute positioned -88 0 0 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 24.1635 orbital:supercell.crack_far1 0.521 1.03 -
+cmd 24.1736 execute positioned -5 0 16 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.2001 execute positioned 10 0 -88 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.2156 execute positioned 98 0 -34 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.2302 execute positioned 45 0 35 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 24.4007 orbital:supercell.crack_far3 0.600 0.95 -
+sound 24.6204 orbital:supercell.crack_mid2 0.479 0.93 -
+cmd 24.6476 execute positioned 53 0 -39 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.6699 execute positioned -1 0 -94 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.7042 execute positioned 58 0 83 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.7346 execute positioned -30 0 64 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 24.7560 execute positioned -93 0 -28 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 24.8308 orbital:supercell.crack_mid3 0.320 1.03 -
+shake 24.8819 0.05 0.30
+sound 25.0000 orbital:supercell.gusts 0.500 1.00 -
+sound 25.0417 orbital:supercell.crack_far4 0.533 0.94 -
+cmd 25.1244 execute positioned 3 0 -26 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 25.1319 0.05 0.30
+cmd 25.1576 execute positioned 47 0 8 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.1626 execute positioned -16 0 73 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.1891 execute positioned 39 0 -62 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.2040 execute positioned -98 0 -8 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 25.2184 orbital:supercell.crack_mid5 0.401 1.01 -
+shake 25.3819 0.05 0.30
+sound 25.4141 orbital:supercell.crack_far1 0.600 1.02 -
+cmd 25.5002 execute positioned 69 0 66 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.5349 execute positioned -31 0 63 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.5571 execute positioned -40 0 -74 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.5856 execute positioned -31 0 2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 25.6013 orbital:supercell.crack_mid1 0.511 0.98 -
+cmd 25.6102 execute positioned 50 0 -60 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 25.6319 0.06 0.30
+sound 25.8621 orbital:supercell.crack_far5 0.410 0.99 -
+shake 25.8819 0.06 0.30
+cmd 25.9054 execute positioned 18 0 -59 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.9371 execute positioned -33 0 28 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.9732 execute positioned 63 0 -19 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 25.9797 execute positioned 38 0 53 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.0166 execute positioned -40 0 -20 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 26.0549 orbital:supercell.crack_mid3 0.545 0.90 -
+shake 26.1319 0.07 0.30
+sound 26.3138 orbital:supercell.crack_far4 0.600 1.04 -
+cmd 26.3539 execute positioned 3 0 48 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.3753 execute positioned 35 0 15 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 26.3819 0.07 0.30
+cmd 26.4047 execute positioned 29 0 -19 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.4351 execute positioned -12 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.4535 execute positioned -19 0 -34 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 26.4874 orbital:supercell.crack_mid2 0.419 0.90 -
+shake 26.6319 0.08 0.30
+sound 26.7297 orbital:supercell.crack_far3 0.600 0.95 -
+cmd 26.7941 execute positioned 32 0 2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.8174 execute positioned 16 0 -35 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.8214 execute positioned 15 0 37 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.8598 execute positioned -25 0 6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 26.8819 execute positioned -12 0 -14 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 26.8819 0.09 0.30
+sound 26.9877 orbital:supercell.crack_far1 0.600 0.96 -
+shake 27.1319 0.10 0.30
+cmd 27.1376 execute positioned 0 0 -12 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.1602 execute positioned 6 0 -29 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.1907 execute positioned 28 0 15 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.1910 execute positioned -2 0 6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 27.1916 orbital:supercell.crack_far4 0.552 0.99 -
+cmd 27.2058 execute positioned 32 0 -13 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 27.3819 0.11 0.30
+sound 27.4209 orbital:supercell.crack_far3 0.600 1.03 -
+cmd 27.4378 execute positioned 23 0 -12 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.4842 execute positioned -2 0 -2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.4883 execute positioned 19 0 11 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.4910 execute positioned 12 0 -19 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.5071 execute positioned 11 0 11 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 27.6319 0.12 0.30
+cmd 27.7288 execute positioned 3 0 5 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+sound 27.7307 orbital:supercell.crack_far5 0.600 1.01 -
+cmd 27.7630 execute positioned -2 0 -9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.7729 execute positioned 18 0 9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.7775 execute positioned 11 0 -11 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 27.7925 execute positioned 22 0 -8 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 27.8819 0.14 0.30
+sound 27.9874 orbital:supercell.crack_far1 0.600 1.00 -
+cmd 28.0774 execute positioned -1 0 -2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 28.1087 execute positioned 4 0 3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 28.1119 execute positioned 19 0 -1 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 28.1291 execute positioned 18 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 28.1292 execute positioned 6 0 -9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 28.1319 0.15 0.30
+sound 28.3578 orbital:supercell.crack_far4 0.600 0.90 -
+shake 28.3819 0.17 0.30
+cmd 28.5280 execute positioned -10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 28.6319 0.19 0.30
+sound 28.7319 orbital:supercell.finale 0.987 1.00 -
+sound 28.7319 orbital:supercell.finale_far 0.160 1.00 -
+cmd 28.7460 execute positioned 9 0 17 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 28.8819 0.21 0.30
+cmd 28.9020 execute positioned -2 0 8 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 28.9080 execute positioned 20 0 -5 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.0390 execute positioned 23 0 3 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.1000 particle minecraft:explosion_emitter 10.5 66.0 -2.5 12 3 12 0 14 force
+shake 29.1319 0.23 0.30
+cmd 29.1370 execute positioned 17 0 -12 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.1430 execute positioned 13 0 8 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.1500 particle minecraft:large_smoke 10.5 67.0 -2.5 20 4 20 0.08 500 force
+cmd 29.1500 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..80]
+cmd 29.2000 particle minecraft:block{block_state:"minecraft:blackstone"} 10.5 67.0 -2.5 18 3 18 1.4 900 force
+cmd 29.2200 execute positioned 19 0 -2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.2260 execute positioned 5 0 -10 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.2840 execute positioned 16 0 -2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.2900 execute positioned 6 0 -9 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.3000 particle minecraft:electric_spark 10.5 67.0 -2.5 25 4 25 0.6 600 force
+cmd 29.3450 execute positioned 15 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.3510 execute positioned 10 0 1 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.3570 execute positioned 6 0 -7 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 29.3819 0.25 0.30
+cmd 29.3850 execute positioned 13 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.3910 execute positioned 10 0 1 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.3970 execute positioned 8 0 -6 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.4100 execute positioned 9 0 -2 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.4160 execute positioned 10 0 -4 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+cmd 29.4220 execute positioned 11 0 -1 positioned over motion_blocking_no_leaves run particle minecraft:large_smoke ~0.5 ~0.5 ~0.5 1 0.6 1 0.02 14 force
+shake 29.6319 0.27 0.19
+cmd 29.6719 stopsound @s * orbital:supercell.buildup
+cmd 29.6719 stopsound @s * orbital:supercell.gusts
+cmd 29.6719 stopsound @s * orbital:supercell.rain
+cmd 29.6719 stopsound @s * orbital:supercell.roar
+cmd 29.6719 stopsound @s * orbital:supercell.crack1
+cmd 29.6719 stopsound @s * orbital:supercell.crack2
+cmd 29.6719 stopsound @s * orbital:supercell.crack3
+cmd 29.6719 stopsound @s * orbital:supercell.crack4
+cmd 29.6719 stopsound @s * orbital:supercell.crack5
+cmd 29.6719 stopsound @s * orbital:supercell.crack6
+cmd 29.6719 stopsound @s * orbital:supercell.crack_mid1
+cmd 29.6719 stopsound @s * orbital:supercell.crack_mid2
+cmd 29.6719 stopsound @s * orbital:supercell.crack_mid3
+cmd 29.6719 stopsound @s * orbital:supercell.crack_mid4
+cmd 29.6719 stopsound @s * orbital:supercell.crack_mid5
+cmd 29.6719 stopsound @s * orbital:supercell.crack_far1
+cmd 29.6719 stopsound @s * orbital:supercell.crack_far2
+cmd 29.6719 stopsound @s * orbital:supercell.crack_far3
+cmd 29.6719 stopsound @s * orbital:supercell.crack_far4
+cmd 29.6719 stopsound @s * orbital:supercell.crack_far5
+cmd 29.6719 stopsound @s * orbital:supercell.rumble1
+cmd 29.6719 stopsound @s * orbital:supercell.rumble2
+cmd 29.6719 stopsound @s * orbital:supercell.rumble3
+cmd 29.6719 stopsound @s * orbital:supercell.rumble4
+cmd 29.6719 stopsound @s * orbital:supercell.rumble5
+shake 29.9319 1.00 2.20
+shove 29.9319 10.5000 65.0000 -2.5000 0.7000 0.5000 450.0000
+shake 29.9819 1.00 0.22
+shake 30.0669 0.98 0.22
+shake 30.1519 0.96 0.22
+shake 30.2369 0.93 0.22
+shake 30.2819 0.75 7.50
+shake 30.3219 0.91 0.22
+shake 30.4069 0.89 0.22
+shake 30.4919 0.87 0.22
+cmd 30.5000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..80]
+shake 30.5769 0.85 0.22
+shake 30.6619 0.82 0.22
+shake 30.7469 0.80 0.22
+sound 30.8319 orbital:supercell.after 0.550 1.00 -
+shake 30.8319 0.78 0.22
+shake 30.9169 0.76 0.22
+shake 31.0019 0.74 0.22
+shake 31.0869 0.72 0.22
+shake 31.1719 0.69 0.22
+shake 31.2569 0.67 0.22
+shake 31.4319 0.80 0.30
+shake 31.5519 0.78 0.30
+shake 31.6739 0.76 0.30
+shake 31.7980 0.75 0.30
+shake 31.9241 0.73 0.30
+shake 32.0523 0.71 0.30
+shake 32.1826 0.69 0.30
+shake 32.3151 0.67 0.30
+shake 32.4498 0.65 0.30
+shake 32.5868 0.63 0.30
+shake 32.7261 0.61 0.30
+shake 32.8676 0.59 0.30
+cmd 33.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..80]
+shake 33.0115 0.57 0.30
+shake 33.1579 0.55 0.30
+shake 33.3066 0.53 0.30
+shake 33.4579 0.51 0.30
+shake 33.6117 0.49 0.30
+shake 33.7680 0.47 0.30
+shake 33.9269 0.45 0.30
+shake 34.0885 0.43 0.30
+shake 34.2528 0.41 0.30
+shake 34.4198 0.39 0.30
+shake 34.5896 0.37 0.30
+shake 34.7622 0.34 0.30
+shake 34.9377 0.32 0.30
+shake 35.1161 0.30 0.30
+shake 35.2976 0.28 0.30
+shake 35.4820 0.26 0.30
+shake 35.6695 0.24 0.30
+shake 35.8601 0.22 0.30
+shake 36.0539 0.20 0.30
+shake 36.2509 0.18 0.30
+shake 36.4513 0.17 0.30
+shake 36.6549 0.15 0.30
+shake 36.8620 0.13 0.30
+shake 37.0725 0.12 0.30
+shake 37.2865 0.11 0.30

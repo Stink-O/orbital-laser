@@ -1,0 +1,44 @@
+# The strike passes: one row a pass, in the order tools/build_shader.py builds them for `all`. The one list of them: read by
+# tools/build_shader.py (its PASSES, TABLE and HALF), by client/fx/Looks (which pass each laser draws, what it binds, whether
+# QUALITY FAST draws its half-size stage, which world warp it drives) and by the wheel (uplink/PassList: uplink/LaserUi's halfStage
+# and bendsLand, the plate's notes and this PC's fit). It is in the main resources so the wheel's plain-Java tests read it too.
+# LooksTest (src/clientTest) fails when a laser has no row, a row names no laser, or a file is missing; PassListTest (src/test)
+# when the wheel's facts and these disagree. Each laser's other drawing facts (its params, the words the client writes, its block
+# sprites) are in client/fx/Looks.java.
+#
+#   pass    the program: shaders/post/PASS.fsh (with `half`, also PASS_half.fsh and PASS_join.fsh). No underscore in a name:
+#           safe/Marker and ShaderWarmup cut a program's name at the first one to find its pass.
+#   lasers  the lasers (Laser.key) that draw with it, by a comma; `-` for none (strike.fsh: drawn only under the measuring
+#           switches -Dorbital.stown=off and -Dorbital.sttables=off, Looks.oldSwitch)
+#   table   `table`: it reads its strike's table (mod_data, binding 5: StrikeShader's R32_UINT texture); `-`: it binds none
+#   half    `half`: it has a QUALITY FAST half-size stage (Horizon's `[half stage]`); `-`: QUALITY changes nothing for it
+#   warp    the world warp its lasers drive (the land itself bent: client/FoldWarp, client/EqClient, client/OrClient, warp/WorldWarp's
+#           worldeater; Look.Warp), which stays still under an Iris shader pack; `-`: none
+#
+# pass        lasers          table  half  warp
+strike        -               -      -     -
+beams         plasma,godly    -      -     -
+mothership    mothership      -      -     -
+payload       payload         table  half  -
+nuke          nuke            table  half  -
+rod           rod             table  half  -
+planetkiller  planetkiller    -      -     -
+downfall      downfall        -      -     -
+crystalbloom  crystalbloom    table  -     -
+sinkhole      sinkhole        table  -     -
+supercell     supercell       table  half  -
+hurricane     hurricane       table  half  -
+carpetbomb    carpetbomb      table  half  -
+tsunami       tsunami         table  -     -
+skybreak      skybreak        table  half  -
+convergence   convergence     table  half  -
+fold          fold            -      -     fold
+volcano       supervolcano    table  half  -
+worldeater    worldeater      table  half  worldeater
+earthquake    earthquake      table  half  earthquake
+sixstars      sixstars        table  half  -
+colossi       colossi         table  half  -
+unloading     unloading       table  -     -
+orrery        orrery          table  half  orrery
+blackhole     blackhole       table  -     -
+meteor        meteor          table  -     -

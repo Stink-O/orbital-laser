@@ -1,0 +1,11 @@
+# tools/wgsl2glsl: the WGSL to GLSL converter tools/build_shader.py and tools/build_warp.py run (see src/main.rs).
+# naga is held at the version every committed pass was converted with: a newer one writes different GLSL.
+[package]
+name = "wgsl2glsl"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "One entry point of a WGSL file as GLSL, with naga, for the Java port's shader build"
+
+[dependencies]
+naga = { version = "=30.0.1", default-features = false, features = ["wgsl-in", "glsl-out"] }

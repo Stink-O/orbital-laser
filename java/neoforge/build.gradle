@@ -1,0 +1,132 @@
+// The NeoForge layer: the same mod for NeoForge, built from common's sources and its own (entrypoints, NeoForge's events,
+// registration and payloads, the Mods list's Config button). NeoForge has no client/server split of the sources: common's main
+// and client go into the one source set, and the client's classes are only loaded on the client (NeoClient, dist = CLIENT).
+// Its jar is neoforge/build/libs/orbital-laser-neoforge-VERSION.jar; its game folder neoforge/run (./gradlew runNeoClient).
+plugins {
+	id 'net.neoforged.moddev'
+}
+
+base {
+	archivesName = "orbital-laser-neoforge"
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
+def common = project(":common")
+sourceSets {
+	main {
+		java.srcDir common.file("src/main/java")
+		java.srcDir common.file("src/client/java")
+		resources.srcDir common.file("src/main/resources")
+		resources.srcDir common.file("src/client/resources")
+	}
+}
+
+neoForge {
+	enable {
+		version = project.neoforge_version
+		// (the game's classes patched as binaries, never decompiled and built again: the decompiler took over 6 GB, and nothing
+		// here needs the game's sources)
+		disableRecompilation = true
+	}
+	// (src/main/resources/META-INF/accesstransformer.cfg, as the game's own classes are built for compiling and in the dev runs)
+	validateAccessTransformers = true
+
+	runs {
+		// (named so that `./gradlew runClient` in java/ stays the Fabric game alone: tools/playtest.sh and the docs run it)
+		neoClient {
+			client()
+			gameDirectory = project.file("run")
+			// the same bounds as the Fabric game's (fabric/build.gradle): an 8 GB heap with ZGC, the JVM giving up before the machine
+			// (and ZGC kept near 4 GB, handing back what it doesn't use after 30 s, as there)
+			jvmArguments.addAll("-Xmx8G", "-XX:+UseZGC", "-XX:SoftMaxHeapSize=4g", "-XX:ZUncommitDelay=30", "-XX:MaxDirectMemorySize=1G", "-XX:+ExitOnOutOfMemoryError",
+					"-XX:ReservedCodeCacheSize=256m", "-XX:MaxMetaspaceSize=512m")
+			// -Pclientjvm="...": more JVM flags after these; -Porbital.x=y: the mod's own switches, as -Dorbital.x=y
+			if (project.hasProperty("clientjvm")) {
+				jvmArguments.addAll(project.property("clientjvm").toString().trim().split(/\s+/) as List)
+			}
+			project.properties.each { k, v ->
+				if (k.startsWith("orbital.")) {
+					systemProperty(k, v.toString())
+				}
+			}
+			// (the game's own arguments: -Pwindow=1280x720 -Pquickplay="New World" (tools/playtest.sh loader=neoforge); Gradle's --args
+			// would replace the whole argument list ModDevGradle starts the game with)
+			if (project.hasProperty("window")) {
+				def wh = project.property("window").toString().split("x")
+				programArguments.addAll("--width", wh[0], "--height", wh[1])
+			}
+			if (project.hasProperty("quickplay")) {
+				programArguments.addAll("--quickPlaySingleplayer", project.property("quickplay").toString())
+			}
+		}
+		neoServer {
+			server()
+			gameDirectory = project.file("run-server")
+			programArgument "--nogui"
+			jvmArguments.addAll("-Xmx4G", "-XX:+ExitOnOutOfMemoryError", "-XX:MaxMetaspaceSize=512m")
+		}
+	}
+
+	mods {
+		"orbitallaser" {
+			sourceSet(sourceSets.main)
+		}
+	}
+}
+
+dependencies {
+	// Distant Horizons' API (one jar for both loaders) and Sodium: compile only, as on Fabric. Sodium's Fabric jar: its NeoForge
+	// jar holds its classes in a nested jar (jar-in-jar) that javac can't read, and the classes the mixins name are the same
+	compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
+	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+}
+
+// -Pextramods=DIR: the game folder's mods folder emptied of jars and given DIR's (Sodium, Iris, Distant Horizons... their NeoForge
+// builds) before the game starts, as the Fabric client test's -Pextramods does. Without it the mods folder is left as it is
+// (tools/playtest.sh loader=neoforge from=DIR copies a whole game folder, its mods with it).
+def neoRunDir = project.file("run")
+def neoExtraMods = project.hasProperty("extramods") ? file(project.property("extramods")) : null
+tasks.matching { it.name == "runNeoClient" }.configureEach {
+	doFirst {
+		if (neoExtraMods != null) {
+			def mods = new File(neoRunDir, "mods")
+			mods.mkdirs()
+			mods.listFiles().findAll { it.name.endsWith(".jar") }.each { it.delete() }
+			neoExtraMods.listFiles().findAll { it.name.endsWith(".jar") }.each { jar ->
+				java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+			}
+		}
+	}
+}
+
+// NeoForm Runtime (the asset download before a run) on Java 25, the game's: it asks for a Java 21 otherwise, which the machine
+// need not have
+def java25 = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+tasks.withType(net.neoforged.nfrtgradle.NeoFormRuntimeTask).configureEach {
+	javaExecutable = java25.map { it.executablePath.asFile.absolutePath }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand "version": version
+	}
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from(["LICENSE", "NOTICE"].collect { rootProject.file(it) }) {
+		rename { "${it}_orbital-laser" }
+	}
+}

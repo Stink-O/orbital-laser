@@ -1,10 +1,13 @@
 # Notes for AI agents
 
+**Working on the Java version (Fabric and NeoForge)?** It is all in `java/`: read [java/AGENTS.md](java/AGENTS.md)
+instead. This file is for the Horizon version, which is everything outside `java/`.
+
 You've been asked to set up or work on **Orbital Laser**, a mod for Horizon (the
 Rust rewrite of Minecraft Java). It runs on a Horizon fork that adds the mod capabilities it needs:
 [Stink-O/horizon, branch `mod-api-input-ui-render-world`](https://github.com/Stink-O/horizon/tree/mod-api-input-ui-render-world).
-The README is the user-facing guide and the full copy-paste setup prompt is in
-[README.md](README.md#set-it-up-with-an-ai-agent); [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) has the detail (every
+HORIZON.md is the user-facing guide and the full copy-paste setup prompt is in
+[HORIZON.md](HORIZON.md#set-it-up-with-an-ai-agent); [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) has the detail (every
 laser, command, capability and timing). This file is the short, factual version for you.
 
 ## Ground rules

@@ -1,294 +1,301 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/orbital-laser-logo-dark.svg">
-    <img alt="Orbital Laser" width="640" src="docs/branding/orbital-laser-logo-light.svg">
-  </picture>
+  <img alt="Orbital Laser" width="640" src="java/docs/media/orbital-laser-logo.webp">
 </p>
 
-# Orbital Laser
-
-**An orbital laser strike, as a mod for Horizon, the Rust rewrite of Minecraft Java.** Pick a laser from a wheel, hold the Orbital Laser Designator on a target, and a strike comes down from
-orbit. It digs a crater and a shaft to bedrock, flattens what stands round it and leaves the land changed for good.
+# Orbital Laser for Minecraft Java (Fabric and NeoForge)
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/latest"><b>Download</b></a>
-  &nbsp;·&nbsp;
-  <a href="#getting-started"><b>Get started</b></a>
-  &nbsp;·&nbsp;
-  <a href="docs/HOW-IT-WORKS.md"><b>How it works</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://ko-fi.com/stinkoh"><b>Support it</b></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/orbitallaser"><img src="java/docs/media/available-on-curseforge.svg" alt="Available on CurseForge" height="56"></a>
+  &nbsp;
+  <a href="https://ko-fi.com/stinkoh"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Buy Me a Coffee at ko-fi.com" height="56"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Stink-O/orbital-laser"></a>
-  <a href="https://github.com/Stink-O/horizon/tree/mod-api-input-ui-render-world"><img alt="Horizon mod API 0.1 + input, ui, render, world" src="https://img.shields.io/badge/Horizon%20mod-input%20%C2%B7%20ui%20%C2%B7%20render%20%C2%B7%20world-62b47a"></a>
-  <img alt="Tested on Linux" src="https://img.shields.io/badge/tested%20on-Linux-informational">
-  <img alt="Rust" src="https://img.shields.io/badge/Rust-WebAssembly-b7410e?logo=rust&logoColor=white">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://ko-fi.com/stinkoh"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white"></a>
+  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.1-java"><b>Download from GitHub</b></a>
 </p>
 
-**A Java Edition port is on the way.** After leadership issues around Horizon, and seeing the project as a sinking ship,
-I've decided to port Orbital Laser directly to Minecraft Java Edition. I have a working build and I'm ironing out its
-issues now. Until it's out, this Horizon version keeps working: `./play.sh` sets up everything it needs from this repo
-and my fork.
+Orbital Laser started out as one orbital laser. It's grown to over 20 unique strikes since then, and I'm still adding to
+it.
 
-> [!TIP]
-> **Make your own giants.** Each of the Colossi started as four pictures of it: front, back and both sides.
-> [Tripo](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1) turned them into a textured 3D model and [model2mc](https://github.com/Stink-O/model2mc) turned that
-> into blocks. If you'd like to support me **and** get a discount on a 3D model generator for your own projects,
-> **[use my link](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1)** or the code `8615S1`: you start with 500 free credits, and the code takes 60% off your first
-> month of Pro. *(Affiliate link.)*
+Orbital Laser was a [Horizon](https://github.com/horizon-rust/horizon) mod first. Horizon is a rewrite of Minecraft Java
+in Rust, and the mod has been out there since October 2026. I still make every strike on Horizon before anywhere else,
+because there's very little limiting what I can do there. When I'm happy with one, I port it to Java.
+
+This is the Java version, for Fabric and NeoForge on 26.3. It's still in beta, so you might run into a few bugs. The
+Horizon version [has its own page](HORIZON.md).
+
+> **Strikes destroy the land for good.** They dig craters hundreds of blocks across and can't be undone. Use a new
+> throwaway world. Terrain damage is **on** from the start; switch it off on the wheel or with `/orbital terrain off`.
+>
+> **This is a very demanding mod.** Your frame rate can drop a lot while a strike is going off, so I don't recommend it
+> for lower-end PCs.
+
+## Requirements
+
+Minecraft: Java Edition **26.3** with Fabric Loader **0.20.1** or newer and Fabric API **0.165.0+26.3**, or NeoForge
+**26.3.0.119**. Sodium and Distant Horizons are optional; shader packs (Iris) aren't recommended. [INSTALL.md](java/INSTALL.md) has the versions, what each
+optional mod adds and how to install it with each launcher.
+
+## Your first strike
 
 <p align="center">
-  <img alt="The Colossi: a stone giant swings its glowing hammer over the land, more giants rising in their dust beyond" width="720" src="docs/85-colossi-slam.jpg">
+  <img alt="The Orbital Override firing the Black Hole" width="850" src="java/docs/media/override-blackhole.webp">
 </p>
 
-> [!WARNING]
-> **Strikes wreck the land for good.** Use a throwaway world or back yours up. The Planet Killer leaves a crater
-> 480 blocks across, the Fold one about 530 and the Supervolcano a caldera about 560, so stand well back. The wheel's TERRAIN DAMAGE switch (or `/orbital terrain off`) makes strikes
-> light and sound only. [What each laser destroys](docs/HOW-IT-WORKS.md#what-each-strike-destroys).
+1. Make a new **Creative** world.
+2. Take the **Orbital Override** from the **Tools & Utilities** tab of the creative inventory (at its end), or
+   type `/orbital give`. On a server, see [INSTALL.md](java/INSTALL.md#server-and-modpack-settings) for who may fire and use which command, and the settings for servers and modpacks.
+3. Hold it and press **R** to open the laser wheel, and click a laser.
+4. Hold the Orbital Override, aim at the ground and **hold right-click for about half a second**: a ring round the crosshair
+   fills in the laser's colour, and when it is full the strike comes down.
+   The first time you pick a laser, the plate over the hotbar may say **LOADING** for a few seconds (half a minute for
+   the largest, on the first start only): its effects are being built. Until it goes the Orbital Override fires nothing: a
+   press only clicks, so press again once it has gone.
+5. Terrain damage is on from the start, so strikes dig and flatten the land for good. `/orbital terrain off` makes them
+   light and sound only.
+6. `/orbital stop` ends the strike under way, with its picture, sounds and smoke.
+7. Turn clouds off for the best look: clouds can cover the lasers' effects (*Options > Video Settings > Clouds*, and Distant
+   Horizons' own cloud setting if you have it). The wheel reminds you once while they are on (**DON'T SHOW AGAIN** puts it away).
 
-**How to play.** Orbital Laser runs on the Orbital Laser build of Horizon ([Getting started](#getting-started)), which
-has every laser. The native version for regular Horizon is off for now: Horizon's launcher moved to a new mod format
-on 18 November and no longer installs it ([Native version](#native-version-regular-horizon)). You need your own copy
-of Minecraft Java Edition 26.3: nothing from Minecraft is in this repository or the downloads. [Setup](docs/SETUP.md)
-has every step and option.
+You can aim at land far past what is loaded (land drawn by Distant Horizons or Voxy): the strike loads what it needs, and
+its sound arrives late from its direction. Several strikes can run at once.
 
-**Early and experimental.** Developed and tested on one Linux PC (Fedora, NVIDIA). Reported working on Windows 11 by
-a user (the fork built from source); on macOS the Downfall's effects may not draw. The ready-built Horizon is for
-Linux x86-64, with a Windows test build that has only been run under Wine so far.
+## The wheel
 
-**Contents:** [New in 0.5.20](#new-in-0520) · [Getting started](#getting-started) · [Native version](#native-version-regular-horizon) ·
-[How to play](#how-to-play) · [The lasers](#the-lasers) · [If something goes wrong](#if-something-goes-wrong) ·
-[Credits and licence](#credits-and-licence)
+R opens it (rebind it under *Options > Controls > Key Binds*, *Orbital Laser*). It shows one class of lasers at a time,
+as blades round a hub: **BEAMS**, **ORBIT**, **BOMBS**, **STORMS** and **EARTH**. It opens on the loaded laser's class.
 
-**More:** [Setup](docs/SETUP.md) · [Playing](docs/PLAYING.md) · [The lasers](docs/LASERS.md) ·
-[Troubleshooting](docs/TROUBLESHOOTING.md) · [How it works](docs/HOW-IT-WORKS.md) · [Changes](docs/CHANGES.md)
+- **Turning the class.** The arrows left and right of the wheel name the class each way: click one, turn the scroll
+  wheel, press the left or right arrow key, or right-click for the next.
+- **Loading a laser.** Point at a blade and click, or press Enter: the laser is loaded and the wheel closes. The loaded
+  laser's blade is marked `LOADED`. A blade says `UNFIRED` until you have fired that laser once, and each arrow says how
+  many of its class are still unfired. The newest laser says `NEW` instead, and so does the arrow to its class.
+- **The hub** shows the laser you point at (or, with none pointed at, the loaded one): a view from above of what it does
+  to the land, to scale. The dark shape is its crater, with a dot in the middle if it goes to bedrock; the ring in the
+  laser's colour is how far everything standing is flattened, and a fainter dashed ring how far it marks the land at
+  all; trenches, wrecks, swaths and the like are drawn where they lie. The numbered rings are distances in blocks, and
+  `YOU` is where you would typically stand.
+- **The laser's own settings** are in rows under that view, and the pointer can go down to them without the laser
+  changing. A click on one sets it and, if that laser wasn't the loaded one, loads it too, leaving the wheel open.
+  - **BLAST SOUND** (the Payload, the Nuke): **MAIN** or **ALT**.
+  - **KNOCKBACK** (the Nuke, the Rod, the Supercell, the Hurricane, the Tsunami, the Fold, the Supervolcano, the Carpet
+    Bomb, the World Eater, the Convergence, the Earthquake, the Six Stars): whether the blast pushes you, the wind or the
+    water carries you or the worm can swallow you. One setting for all of them.
+  - **FOLLOW CAMERA** (the Nuke, the Payload): the camera that follows the bomb down and puts you back where you stood.
+  - **IMPACT FRAMES** (the Rod from God, the Convergence): **OFF**, **KANADA**, **BLACK FLASH** or **CINEMATIC**.
+  - **FLASHES** (the Six Stars, the Colossi): **FULL** or **SOFT** (the same setting as IMPACT FRAMES: SOFT is its OFF).
+  - **PATTERN** (the Fold): its crease pattern, **UMBRELLA**, **WATERBOMB** or **DIAGONAL**.
+  - **TAKE** (the World Eater): **HUNT** (it comes after you) or **SCRIPTED** (the one-arch show, the same every time).
+  - **APPROACH**, **ARRIVAL** and **COLOUR** (the Mothership, the Downfall): where the ship comes in from, how it
+    arrives, and the colour it is lit in.
+- **The plate** under the wheel has the laser's picture and name, what it does to you as your settings stand
+  (`PUSHES YOU`, `CARRIES YOU`, `SWALLOWS YOU`, `MOVES YOU`, `FLASHING LIGHT`), and its facts: `CRATER`, `FLATTENS` (how
+  far out everything standing goes), `RUNS` (the strike's length), `RANGE` (how far the Orbital Override reaches with it) and
+  `FIRED` (how many times you have fired it).
+- **TERRAIN DAMAGE**, at the top left, switches terrain damage on or off (off: light and sound only).
+- **STOP STRIKE**, a red button beside it while a strike is under way: the same as `/orbital stop` (on a server it stops your
+  own strikes, and works without the command; an op's stops everyone's).
+- **FLY SPEED**, under SETTINGS at the top right: click along the bar, or hold the button and drag, for 1x to 40x creative
+  flight, or type any speed up to 1000x in the box beside it and press Enter. On a server it is for ops (as
+  `/orbital flyspeed`), and greyed out for everyone else.
+- **CLOUDS ARE ON**, a note under TERRAIN DAMAGE the first time you open the wheel in a session while clouds are on: they can
+  cover the lasers' effects. **OK** hides it until next time, **DON'T SHOW AGAIN** for good. It never changes your settings.
+- **SETTINGS**, at the top right, opens a page out of the hub; **BACK**, or a click outside the page, goes back.
+  - **TERRAIN DAMAGE**: the same switch.
+  - **QUALITY**: **FAST** (the default) draws the big lasers' smoke, dust and weather at half the width and height;
+    **FULL** draws every pixel, which costs more; **PERFORMANCE** is FAST with the World Eater at its lightest (its land's
+    dressing left out, at most 3 falling blocks a tick and 60 alive).
+  - **HUD PANEL** (under YOU): whether the panel over the hotbar (the loaded laser's name, TERRAIN DAMAGE and the wheel's key)
+    shows while you hold the Orbital Override; the same as `/orbital hud on|off`.
+  - **SEED**: the box shows the last strike's seed, or takes one you type (0 to 999, Enter to set), which is then held.
+    **LOCKED** holds the seed, so a strike plays out the same way take after take; **RANDOM** gives every strike a
+    fresh one.
 
-## New in 0.5.20
+If your render distance won't show a strike, the plate says so in amber: `NEEDS DISTANT HORIZONS` for the Fold, whose
+bending land is mostly far land, and `DISTANT HORIZONS OR A HIGHER RENDER DISTANCE RECOMMENDED` for a laser whose strike
+lies or is seen further off than your render distance draws. It never stops you firing.
 
-A new laser, **the Unloading**. The world is scanned from the block you aim at, then lets go and falls into a void
-from the horizon inward, chunk by chunk, each one losing its textures, turning to the pink and black missing texture
-and dropping away from grass to bedrock, the sky coming down with it in plates. Behind it is the void: the chunk grid
-carried on for ever, other worlds hanging in it and signs reading "Unloading terrain". When one chunk is left, the one
-you aimed at, the world loads back as a wave from the middle outward, the fall played backwards, and is switched back
-on from that chunk in a front of green light with a pillar on every chunk. Near the target about 380 chunks really go:
-it leaves a hole about 350 blocks across down to the bottom of the world, the last chunk standing in its middle. If the
-ground goes out from under you, the void catches you and carries you to the last chunk (`/orbital knockback off` leaves
-you alone; holding sneak breaks free). It's in the wheel's EARTH class and `/orbital unloading`. It isn't in the
-native version. [More on the Unloading](docs/LASERS.md#the-unloading).
+## Over the game
 
-<p align="center">
-  <img alt="The land breaking up into chunks and falling into a dark void, plates of sky falling with it" width="720" src="docs/91-unloading-fall.jpg">
-</p>
-<p align="center">
-  <img alt="One chunk of land standing alone in the void, a few plates of sky falling past it" width="356" src="docs/92-unloading-last-chunk.jpg">
-  <img alt="A wall of green light running out over the land from the last chunk, pillars of light standing on every chunk" width="356" src="docs/94-unloading-switch-on.jpg">
-</p>
+- **The loaded laser's mark**, over the hotbar while you hold the Orbital Override: its icon and name, and under the name
+  `TERRAIN DAMAGE ON` or `OFF`. At its right end, the key that opens the laser wheel on a keycap (R, or whatever you
+  rebound it to; none if unbound) with `LASERS` under it; it steps aside while you charge. HUD PANEL on the
+  wheel's settings page (or `/orbital hud off`) hides it.
+- **The charge**, while you hold right-click: a ring round the crosshair filling in the laser's colour, and over the
+  mark the countdown's words with `TERRAIN DAMAGE ON` or `OFF` under them. When the ring is full the strike fires.
+- **`NO TARGET IN RANGE`**: you aimed at the sky or too far.
+- **`LOADING`**, with a ring turning round the laser's icon: the game is still building that laser's effects. Until it
+  goes the Orbital Override fires nothing: a press only clicks. The wheel's loaded blade and plate say `LOADING` too.
+- **The line about your render distance** (as on the plate): on the mark for a few seconds after you load such a laser,
+  and under the countdown while you hold right-click.
 
-> [!CAUTION]
-> **Photosensitivity and motion:** every chunk and every tile of the sky flickers to a pink and black checker for
-> under half a second before it goes, hundreds of them, and again for an instant as each one comes back (about 33 to 37
-> seconds). Near the end a wave dims the world and closes in a flash on the aimed block at about 39.7 seconds, and the
-> world is switched back on in about two seconds of bright green and white light, pillars of light and every chunk
-> flashing as its textures come back. The camera shakes as the last chunks go and at the end, and the void carries you
-> through the air. No setting softens it.
+## Far land
 
-It deletes everything in those chunks, chests included: fire it in a world you don't mind losing a piece of, or with
-`/orbital terrain off`, which plays the same picture and deletes nothing. The fork version needs `orbital-mod-api-14`,
-as 0.5.19 did. [All the changes](docs/CHANGES.md#0520).
+Strikes can be bigger than your render distance, so the mod draws its own rough version of your world out to 2 km while
+one is going off. You can turn it off, or keep it on all the time, with **FAR LAND** in the wheel's settings.
 
-## New in 0.5.19
-
-**A new laser wheel.** Press **R** with the Designator in hand, as before. The wheel now shows one class of lasers at
-a time, as blades round a hub: BEAMS, ORBIT, BOMBS, STORMS and EARTH, every laser's name by its icon. The arrows either
-side, the scroll wheel or the left and right arrow keys turn to the next class. Point at a laser and the hub shows what
-it does to the land, from above and to scale: its crater, how far it flattens everything standing, how far it marks the
-land, and where you would stand. That laser's own settings are right under it, and a plate under the wheel has its
-picture, what it does to you, its crater, how long it runs, its range and how often you have fired it. TERRAIN DAMAGE
-is at the top left, and SETTINGS at the top right has the rest. Your settings carry over and every `/orbital` command
-works as it did. [More on the wheel](docs/PLAYING.md#the-wheel).
-
-<p align="center">
-  <img alt="The new laser wheel: one class of lasers as blades round a hub, the hub showing the pointed laser's crater from above, a plate with its picture and numbers under it" width="720" src="docs/88-wheel.jpg">
-</p>
-
-**Over the game.** The status panel and the action bar's countdown are gone. While you hold the Designator, the loaded
-laser's icon and name show over the hotbar, and holding right-click fills a ring round the crosshair.
-
-**No more freeze when a laser loads.** A laser's effects are built the first time it is loaded, which for the biggest
-takes most of a minute the first time. The game used to freeze for that. Now it carries on, with `LOADING` over the
-hotbar until the laser is ready.
-
-**The Earthquake erupts.** With terrain damage on, the lava in its trench now bursts into a curtain of fountains along
-the fault, throwing lava bombs that leave magma and blackstone where they land. Once the land is still, up to four big
-blocks of the low side's edge break loose one after another, lean out over the trench and sink into the lava, and an
-aftershock jolts the land once more before it settles. A fracture line now races ahead of each crack, throwing the land
-beside it up in slabs. And what you built on land it moves keeps its shape now: stairs, slabs, fences, doors and the
-like are set down as they stood. [More on the Earthquake](docs/LASERS.md#the-earthquake).
-
-<p align="center">
-  <img alt="The Earthquake erupting: lava fountains along the trench under the new cliff, lava bombs in the air and a slab of the low side tilted into the lava" width="720" src="docs/90-earthquake-eruption.jpg">
-</p>
-
-**Setup in one command.** Unzip the download and run `./play.sh`: the first time it downloads the Orbital Laser build
-of Horizon after asking, has Horizon's resources made from your own Minecraft, installs the mod and starts the game.
-[Getting started](#getting-started).
-
-The fork version needs the new release `orbital-mod-api-14`: an older build won't start it. The native version is still
-off: see [Native version](#native-version-regular-horizon). [All the changes](docs/CHANGES.md#0519).
-
-Earlier versions: [docs/CHANGES.md](docs/CHANGES.md).
-
-## Getting started
-
-The fork version, on the Orbital Laser build of Horizon. You need Linux (x86-64), Python 3 and your own Minecraft
-Java Edition 26.3, played once from your launcher. On Windows or macOS, see [Setup](docs/SETUP.md#fork-version).
-
-1. **Download** `orbital-laser-v0.5.20.zip` from the
-   [latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and unzip it.
-2. **Run `./play.sh`** in a terminal, from that folder. The first time it sets everything up, a line for each step:
-   - **The game.** It downloads the Orbital Laser build of Horizon (release `orbital-mod-api-14`, about 25 MB, from
-     [Stink-O/horizon releases](https://github.com/Stink-O/horizon/releases)) to `~/horizon-orbital`. It says what
-     and from where and asks first.
-   - **Resources.** Horizon holds nothing of Minecraft's: it makes what it needs once from your own copy, in a
-     minute or two. Nothing is downloaded for that.
-   - **The mod.** It installs it into Horizon's game folder.
-   - **Play.** It starts a creative test world called OrbitalTest.
-
-   If it needs something from you it stops and says what. Most likely that's the Minecraft 26.3 server jar: it prints
-   the address, you download it into your Downloads folder and run `./play.sh` again. Minecraft is never downloaded
-   for you.
-3. **In the game,** type `/orbital give` for the Designator.
-
-From then on `./play.sh` just starts the game (`./play.sh MyWorld` for a world of yours: back it up first). Always
-start the game this way: Horizon's own launcher, or a stock `horizon-client`, can't run the mod. For a new version of
-the mod, unzip it and run its `./play.sh`: it updates what is installed. Every step by hand, and the options:
-[Setup](docs/SETUP.md#fork-version).
-
-## Native version (regular Horizon)
-
-Horizon's launcher moved to a new mod format on 18 November 2026 and no longer installs `.hnmod` mods, so Orbital
-Laser isn't on its Mods page any more. The last native file, `orbital-laser-native-v0.5.17.hnmod` (every laser but the
-Fold and the Earthquake), stays on the [0.5.17 release](https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.17)
-for Horizon builds from before the change. For now, play the [fork version](#getting-started).
-[More in Setup](docs/SETUP.md#native-version-regular-horizon).
-
-## Set it up with an AI agent
-
-If you use a coding agent (Claude Code, Codex, Cursor and the like), paste it this and it can do the whole setup on
-your computer. [AGENTS.md](AGENTS.md) has the same guidance for agents that read the repository themselves.
-
-````text
-Set up Orbital Laser on this computer and get one test strike working: https://github.com/Stink-O/orbital-laser
-
-It is a mod for Horizon, the Rust rewrite of Minecraft Java, and it runs on a Horizon fork. Read README.md,
-docs/SETUP.md and AGENTS.md in the repository first, and follow them over anything you remember: they name
-the fork release, the Minecraft version and the commands for the current release.
-
-Rules:
-- Minecraft is not included. Use my own copy of the version the docs name; if I don't have it, stop and tell me.
-- Use the fork's build: its download if there is one for my system, and ask before building from source.
-- The release zip's orbital-setup.py does the setup, and `python3 orbital-setup.py --check` says what is missing
-  without changing anything. It asks before it downloads: ask me, then run it with --yes.
-- Ask before installing any tool or package. Install the mod with the game closed.
-- Strikes wreck the land for good. Use only the throwaway world play.sh makes, test with terrain damage off
-  first, and ask me before the first strike with it on.
-- Keep any workaround small and tell me what you changed.
-
-Then: install the fork's build and the mod, start the game, give me the Designator, fire one strike with
-terrain damage off, check there are no errors in chat, and tell me how to open the wheel, fire and rebind
-the keys. If a step fails, show me the command and its message before you try a fix.
-````
-
-## How to play
-
-1. Type **`/orbital give`** for the **Orbital Laser Designator**.
-2. **Pick a laser.** Press **R** with the designator in hand (or type `/orbital wheel`) and the laser wheel opens on
-   one class of lasers: BEAMS, ORBIT, BOMBS, STORMS or EARTH. The arrows either side of the wheel, the scroll wheel or
-   the left and right arrow keys turn to the next class. Point at a laser: the middle of the wheel shows what it does
-   to the land, to scale, with that laser's own settings under it, and the plate under the wheel says what it leaves.
-   Click the laser to load it. TERRAIN DAMAGE is at the top left, SETTINGS at the top right, and Escape or the wheel's
-   key closes the wheel.
-3. **Fire.** Hold the designator, aim at a target and **hold right-click** for under a second. A ring fills round the
-   crosshair and a countdown shows over the hotbar, then the strike lands where your crosshair is. While it says
-   `LOADING` the laser's effects are still being built and the designator only clicks: press again once it has gone.
-4. **Stop.** Only one strike runs at a time. The wheel's STOP STRIKE button or `/orbital stop` ends it there and then
-   (what it has already done to the world stays).
-
-`/orbital terrain off` makes strikes light and sound only. Several lasers have bright flashes or hard cuts over the
-whole picture; each laser's photosensitivity note is in [The lasers](docs/LASERS.md), and `/orbital impactframes off`
-leaves out the Rod's and the Convergence's impact frames. The rest of the wheel, being caught in the Hurricane,
-the Tsunami or the World Eater, and every command: [Playing](docs/PLAYING.md).
+If you have Distant Horizons 3.3.4, it uses that instead, which looks a lot better.
 
 ## The lasers
 
-Twenty-five lasers, in five classes on the wheel: BEAMS, ORBIT, BOMBS, STORMS and EARTH. Each name links to its full
-description, which says its class.
+<p align="center">
+  <img alt="The Unloading" width="850" src="java/docs/media/unloading.webp">
+</p>
 
-| | |
+26 strikes in five classes, the same five as the wheel.
+
+| Beams | Orbit | Bombs | Storms | Earth |
+|---|---|---|---|---|
+| Plasma | Meteor Storm | Payload | Supercell | Earthquake |
+| Godly | Mothership | Nuke | Hurricane | Sinkhole |
+| Black Hole | Downfall | Carpet Bomb | Tsunami | World Eater |
+| Convergence | Rod from God |  |  | Supervolcano |
+| Crystal Bloom | The Sky Breaks |  |  | Colossi |
+| Planet Killer | Six Stars |  |  | The Fold |
+|  | ORRERY |  |  | The Unloading |
+
+Hover a strike on the wheel to see its footprint to scale.
+
+### Payload
+
+<p align="center">
+  <img alt="The Payload" width="850" src="java/docs/media/payload.webp">
+</p>
+
+### The Sky Breaks
+
+<p align="center">
+  <img alt="The Sky Breaks" width="850" src="java/docs/media/skybreaks.webp">
+</p>
+
+## Commands
+
+| Command | What it does |
 |---|---|
-| <img alt="A plasma beam with forked lightning, a shockwave ring and a molten crater" width="240" src="docs/02-impact.jpg"> | **[Plasma](docs/LASERS.md#plasma)**: a raging beam with forked lightning that fuses the crater into glass, obsidian and magma. |
-| <img alt="A Godly strike: a pillar of light, six pillars of light round a golden sigil, halo rings and wings in the sky" width="240" src="docs/06-godly.jpg"> | **[Godly](docs/LASERS.md#godly)**: the clouds part, a pillar of light comes down and the crater turns to quartz and gold. |
-| | **[Black Hole](docs/LASERS.md#black-hole)**: a singularity opens over the target, tears the ground up into orbit and drags the land into spiral arms. |
-| <img alt="The big impact: a fireball tearing open with burning ejecta thrown out every way" width="240" src="docs/09-meteor-impact.jpg"> | **[Meteor Storm](docs/LASERS.md#meteor-storm)**: 72 meteors pound the land round the target, then one the size of a hill hits it. |
-| <img alt="A vast dark metal ship lit with green seams hanging over the land, its green beam striking the ground" width="240" src="docs/11-mothership.jpg"> | **[Mothership](docs/LASERS.md#mothership)**: a kilometre-long ship drills a shaft to bedrock and cuts a molten trench with its beam. |
-| <img alt="The burning ship ploughing into a mountain, earth flung up along its sides, smoke trailing behind" width="240" src="docs/15-downfall-crash.jpg"> | **[Downfall](docs/LASERS.md#downfall)**: a meteor brings the Mothership down; it buries itself and its black hole engine swallows the wreck. |
-| <img alt="The Planet Killer's towers on the horizon striking the ring of light in the sky with bolts of lightning" width="240" src="docs/17-planet-killer-lightning.jpg"> | **[Planet Killer](docs/LASERS.md#planet-killer)**: seven towers strike a ring in the sky, and its beam leaves a crater 480 blocks across. |
-| <img alt="Prism beams and an aurora over the crystal spires as they resonate" width="240" src="docs/22-crystal-bloom-prism.jpg"> | **[Crystal Bloom](docs/LASERS.md#crystal-bloom)**: crystal spires burst out of the land and shatter, leaving a geode crater. |
-| <img alt="The finished pit, waterfalls pouring over its rim into the dark" width="240" src="docs/28-sinkhole-aftermath.jpg"> | **[Sinkhole](docs/LASERS.md#sinkhole)**: the land caves in, slab by slab, into a pit about 225 blocks across and down to bedrock. |
-| <img alt="The column of smoke rising out of the crater, the bomb's trail still hanging in the sky" width="240" src="docs/32-payload-column.jpg"> | **[Payload](docs/LASERS.md#payload)**: a fireball comes down from orbit on one long arc and leaves a bomb crater. |
-| <img alt="The mushroom cloud towering over its crater" width="240" src="docs/35-nuke-cloud.jpg"> | **[Nuke](docs/LASERS.md#nuke)**: a bomb from orbit bursts into a mushroom cloud and flattens the land out to about 230 blocks. |
-| <img alt="The radiant burst as it strikes, rays fanning out over the land" width="240" src="docs/39-rod-burst.jpg"> | **[Rod from God](docs/LASERS.md#rod-from-god)**: a colossal rod dropped from orbit, left standing in a crater lined in white and gold. |
-| <img alt="The final strike hitting the target, the land round it lit up" width="240" src="docs/43-supercell-strike.jpg"> | **[Supercell](docs/LASERS.md#supercell)**: a storm called down, lightning all over the land, then one colossal strike. |
-| <img alt="The hurricane's eyewall towering over the land, lightning in it and debris whirling round" width="240" src="docs/branding/hurricane-card.jpg"> | **[Hurricane](docs/LASERS.md#hurricane)**: a hurricane some 3,500 blocks across tears up the land round its eye and carries you round with it. |
-| <img alt="The wall close to, nearly black, long streaks of foam drawn up its face and a boiling brown foot on the land" width="240" src="docs/46-tsunami-wall.jpg"> | **[Tsunami](docs/LASERS.md#tsunami)**: a wall of water 320 blocks high comes in over the land and rolls over you. |
-| <img alt="The whole world on the walls of a tube, a hole of stars in its roof" width="240" src="docs/50-fold-tube.jpg"> | **[The Fold](docs/LASERS.md#the-fold)** (fork only): a drop of liquid metal goes into the land and folds the world up round you. |
-| <img alt="The column at sunset, lightning down through it and plates of crust hanging in the air" width="240" src="docs/55-supervolcano-column.jpg"> | **[Supervolcano](docs/LASERS.md#supervolcano)**: the land erupts and falls into a caldera about 560 across. |
-| <img alt="A huge eye looking through the black hole in the cracked sky, broken panes round it, one falling" width="240" src="docs/59-skybreak-eye.jpg"> | **[The Sky Breaks](docs/LASERS.md#the-sky-breaks)**: a fist punches through the sky, an eye looks through, and panes of sky fall into the land. |
-| <img alt="The blasts walking in across the land" width="240" src="docs/64-carpetbomb-run.jpg"> | **[The Carpet Bomb](docs/LASERS.md#the-carpet-bomb)**: a bomber walks a line of thirteen blasts across the land towards you. |
-| <img alt="The worm's body arched over the jungle, diving back into the land" width="240" src="docs/68-worldeater-arch.jpg"> | **[The World Eater](docs/LASERS.md#the-world-eater)**: a worm the size of a mountain bursts out of the land and comes after you. |
-| <img alt="The column of fire and the column of light meeting in the air over the target" width="240" src="docs/73-convergence-clash.jpg"> | **[The Convergence](docs/LASERS.md#the-convergence)**: the Nether and the Aether fight over the target and tear the land in two. |
-| <img alt="The land torn open along the fault, one side thrust up into a cliff over a trench of lava" width="240" src="docs/78-earthquake-cliff.jpg"> | **[The Earthquake](docs/LASERS.md#the-earthquake)** (fork only): the land splits along a fault and your side is thrust up into a cliff over a canyon of lava. |
-| <img alt="A five-pointed star burnt into the land, lava in its cracks, the forest flattened round it" width="240" src="docs/80-sixstars-crater.jpg"> | **[The Six Stars](docs/LASERS.md#the-six-stars)**: a wanted level climbs to six stars, the last one tears out of the screen as a burning star the size of a hill and lands, leaving a star burnt into the land. |
-| <img alt="A kneeling stone statue of a giant over a terraced crater, more statues behind it" width="240" src="docs/87-colossi-statues.jpg"> | **[The Colossi](docs/LASERS.md#the-colossi)**: five stone giants rise in a ring, hammer the land until it blows, and are left kneeling as stone statues round the crater. |
-| <img alt="The land breaking up into chunks and falling into a dark void, plates of sky falling with it" width="240" src="docs/91-unloading-fall.jpg"> | **[The Unloading](docs/LASERS.md#the-unloading)**: the world is scanned, lets go and falls into a void chunk by chunk, the sky with it, until one chunk is left; then it loads back and is switched on again. |
+| `/orbital give` | the Orbital Override |
+| `/orbital wheel` | opens the wheel |
+| `/orbital LASER` | loads a laser: `plasma`, `godly`, `blackhole`, `meteor`, `mothership`, `payload`, `nuke`, `rod`, `supercell`, `hurricane`, `tsunami`, `fold`, `skybreak`, `carpetbomb`, `convergence`, `supervolcano`, `worldeater`, `earthquake`, `sixstars`, `colossi`, `unloading`, `downfall`, `planetkiller`, `crystalbloom`, `sinkhole` |
+| `/orbital fire` | fires the loaded laser where you look |
+| `/orbital stop` | ends the strike under way |
+| `/orbital terrain on\|off` | terrain damage (on to start with) |
+| `/orbital quality full\|fast\|performance` | the smoke at full or half size; PERFORMANCE: as fast, and the World Eater at its lightest |
+| `/orbital impactframes on\|off` | the stark flash frames of the Rod from God, Convergence, Six Stars and Colossi |
+| `/orbital payloadsound main\|alt`, `/orbital nukesound main\|alt` | the alternative blast sounds |
+| `/orbital approach`, `arrival`, `colour` | the Mothership's way in and its colour |
+| `/orbital messages on\|off`, `/orbital hud on\|off` | the strike's action-bar messages; the loaded laser's mark over the hotbar |
+| `/orbital shadow on\|off` | the Payload's and the Nuke's cloud shadows |
+| `/orbital flyspeed N\|reset` | creative flying speed |
+| `/orbital skip SECONDS` | the next strike starts that far in (terrain off only) |
+| `/orbital dhdepth on\|off` | effects drawn against Distant Horizons' far land (on to start with) |
+| `/orbital farfog on\|off\|auto` | strikes past your render distance drawn clear of the game's fog, fogged only by their own distance (on by default; `off` turns it off) |
+| `/orbital dhwarp on\|off\|all` | Distant Horizons' far land moving with a strike that bends the land (on to start with; `off` if the Fold runs too slowly for you; `all` also under the Earthquake, which leaves far land still) |
+| `/orbital seed N\|lock\|random` | the strike's seed (`/orbital seed` says it) |
+| `/orbital knockback on\|off`, `/orbital follow on\|off`, `follow distance N` | the blast's shove; the follow camera |
+| `/orbital foldpattern a\|b\|c`, `/orbital worldeater hunt\|scripted`, `/orbital carryview turn\|still` | the Fold's pattern, the World Eater's take, the view while carried |
+| `/orbital skysound on\|off` | the Orrery's own sound of the sky under its strike, from far off (on by default) |
 
-## If something goes wrong
+Your settings are kept by your game (`config/orbital.txt`) between sessions and worlds.
 
-- **No wheel, no `/orbital` command, or Options → Mods says *capability world is for server mods*.** That's stock
-  Horizon or an older fork build: start the game with `./play.sh` on the fork's release `orbital-mod-api-14` or newer. On
-  **Options → Mods**, Orbital Laser's row says why if it stopped.
-- **`./play.sh` stops part way through setting up.** It says what it needs. `python3 orbital-setup.py --check` lists
-  what is there and what is missing, and changes nothing.
-- **`NO TARGET IN RANGE`.** You're aiming at the sky, too far, or at unloaded chunks.
-- **The designator only clicks.** A strike is already under way (wait for it, or end it with `/orbital stop`), or the
-  loaded laser's effects are still being built: it says `LOADING` over the hotbar until they are.
+## Photosensitivity
 
-The rest, and the known gaps (performance, macOS, single player): [Troubleshooting](docs/TROUBLESHOOTING.md). To build
-the mod from source or change it, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Some strikes flash hard over the whole picture: the **Rod from God** (a fifth of a second of black, white and gold
+frames as it strikes), the **Supercell** (a whiteout and lightning) and the **Hurricane** (bright lightning in the
+eyewall); also the Six Stars, the Colossi, the Convergence and the Sky Breaks. `/orbital impactframes off` leaves the
+stark impact frames out.
 
-## Support it
+## Other mods
 
-Orbital Laser is free and always will be. If you've enjoyed it and want more strikes, you can buy me a coffee on
-[Ko-fi](https://ko-fi.com/stinkoh). It goes straight into the hours behind the next one.
-Making your own models in [Tripo](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1) through my link helps too, and costs you nothing extra (affiliate link).
+Checked in the automated client test on Linux with an NVIDIA card (OpenGL):
 
-## Credits and licence
+- **Sodium** 0.9.2: works.
+- **Distant Horizons** 3.3.4: works; the effects are drawn against its far land, and the land bending under the Fold
+  bends its far land too, so the strike is whole when fired from hundreds of blocks away. This costs a lot of frame rate
+  while the Fold is shut, more the further Distant Horizons draws and the bigger the window: `/orbital dhwarp off` leaves
+  its land still. The Earthquake leaves far land where it is. Distant Horizons 3.4 isn't supported yet (its far land
+  doesn't take the strikes' moving land), and once 3.4 has opened a world, 3.3.4 can't read that world's far-land data
+  until it is rebuilt.
+- **Shaders (Iris): not recommended.** With a shader pack on, some lasers draw fine and others break, and which ones
+  depends on the pack. Use one at your own discretion; I'm actively working on making them work.
 
-Orbital Laser is under the MIT License (`LICENSE`). Third-party notes are in `NOTICE`. It is built on
-Horizon by Ludovic and contributors (MIT), and the Orbital Laser build of Horizon
-([Stink-O/horizon](https://github.com/Stink-O/horizon/tree/mod-api-input-ui-render-world)) is a fork of it.
+On NeoForge, Sodium 0.9.4-beta.2 and Distant Horizons 3.3.4 work. Don't add Iris there: no Sodium and Iris pair works
+together on NeoForge 26.3.0.119 yet, and in our tests adding it broke the strikes' picture.
 
-**The Colossi's giants and hammer** were made in [Tripo](https://tripo.pxf.io/xJdOKy?p.invite_code=8615S1) and turned into blocks with
-[model2mc](https://github.com/Stink-O/model2mc); that laser was sponsored by Tripo.
+Not checked: Voxy (only a first look on Windows, in an early version of this port), other graphics cards than NVIDIA
+(AMD, Intel), Windows beyond a first look, macOS.
 
-**Java Edition port:** [@Ramingen](https://github.com/Ramingen) is porting Orbital Laser to Minecraft Java Edition,
-starting with Fabric ([#6](https://github.com/Stink-O/orbital-laser/pull/6)), with NeoForge and Forge to follow. The work
-lives on the [`java` branch](https://github.com/Stink-O/orbital-laser/tree/java) until it's done.
+## For other mods
 
-Minecraft is a trademark and work of Mojang Studios and Microsoft. Orbital Laser is an independent fan project, not made
-by or affiliated with Mojang, Microsoft or Horizon's author, and it contains none of their code, textures or sounds. You
-need your own copy of Minecraft.
+A tiny API in `dev.orbital.api` (the jar's common code: the same classes on Fabric and NeoForge, no loader events). Register
+from your mod's initialiser; the listeners are called on the server thread.
+
+```java
+import dev.orbital.api.AllowFire;
+import dev.orbital.api.OrbitalLaserApi;
+
+// a claim mod: no strike on someone else's claim, and no terrain damage within 400 blocks of one
+OrbitalLaserApi.allowFire((player, laser, target, terrain) -> {
+    if (Claims.isOthers(player, target)) return AllowFire.Result.DENY;
+    if (Claims.anyWithin(player.level(), target, 400)) return AllowFire.Result.NO_TERRAIN;
+    return AllowFire.Result.ALLOW;
+});
+OrbitalLaserApi.onFired(e -> LOG.info("{} fired the {} at {}", e.player().getName().getString(), e.laser(), e.target()));
+OrbitalLaserApi.onFinished(e -> LOG.info("strike {} over ({})", e.strike(), e.stopped() ? "stopped" : "done"));
+```
+
+- `allowFire(AllowFire)`: asked before every strike (the Orbital Override and `/orbital fire`), after the mod's own rules
+  (`config/orbital-server.properties`), with the firer, the laser's key (`plasma`, `nuke`, ...), the target block and
+  whether the strike would change the land. `DENY` refuses it (the player sees "Strike refused here" over the hotbar);
+  `NO_TERRAIN` lets it fire with light and sound only; any `DENY` wins, then any `NO_TERRAIN`.
+- `onFired(Consumer<Fired>)`: a strike has started (player, level, laser, target, terrain, strike id).
+- `onFinished(Consumer<Finished>)`: a strike is over, run its course (its land all in) or stopped (player's UUID, level,
+  laser, target, strike id, stopped).
+
+A strike changes the land far round its target (hundreds of blocks for the big ones: the Planet Killer flattens 340
+round it, the Downfall's wreck lies a kilometre long), so check the area, not the one block. To spare a mod's own
+entities from the strikes' kills, add their types to the entity type tag `orbitallaser:spared`
+(`data/orbitallaser/tags/entity_type/spared.json`). Optional dependency: check the mod is loaded
+(`orbitallaser`) before touching the classes.
+
+## Differences from the Horizon version
+
+- Missing: `/orbital tune` and `/orbital perf` (Horizon's developer tools). Seeds run 0 to 999 (Horizon's 1 to 997).
+  Your settings are kept by your own game (`config/orbital.txt`), so they follow you into every world.
+- The follow camera moves you with the game's own movement: on a dedicated server, the server's "moved too quickly" check
+  may pull you back (untried); single player is fine.
+- The Earthquake's falling trees and slabs tip over in single player only (a dedicated server's players see them stand
+  until the land drops). It has only its synthesized sounds.
+- Each laser's effects are built the first time it is picked (Horizon has them all ready), which takes the graphics
+  driver a few seconds, up to about half a minute for the largest on the game's first start. Until then the plate over
+  the hotbar says LOADING and the Orbital Override only clicks, and the picture may stop for a second or more while one is
+  finished (a strike asked for with `/orbital fire` waits for them and then comes down). On a
+  server, a strike someone else fires can still start before your game has built its effects: you then see it from when
+  they are ready.
+
+## Report a bug
+
+Open an issue at <https://github.com/Stink-O/orbital-laser/issues>. Say which laser, whether terrain damage was on and
+what you saw, and attach `logs/latest.log` from your game folder (and the newest file in `crash-reports/` if the game
+crashed). For a strike that went wrong, start the game with `-Dorbital.debuglog=true` in its Java arguments first: the log then
+says what each strike's engines did. Name your other mods, shader pack, graphics card and operating system.
+
+## Building from source
+
+You need a JDK 25. From the repository's `java/` folder:
+
+```sh
+./gradlew build          # Windows: gradlew.bat build
+```
+
+The Fabric jar is `java/build/libs/orbital-laser-fabric-0.6.1+mc26.3.jar` and the NeoForge one
+`java/neoforge/build/libs/orbital-laser-neoforge-0.6.1+mc26.3.jar`. Gradle downloads Minecraft's build files, Fabric Loader,
+Fabric API and NeoForge itself; none of them is in this repository. Contributors: read [AGENTS.md](java/AGENTS.md) and [docs/](java/docs/README.md)
+first, and run every build and test through `tools/capped.sh` ([docs/TESTING.md](java/docs/TESTING.md), "Running anything
+heavy"). Java work stays inside `java/`.
+
+## Licence
+
+Copyright (c) 2026 Stink-O. The code is MIT; the art (sounds, shaders, textures, models, pictures and the scripts that
+make them) is All Rights Reserved. You may play it, put it unchanged in modpacks (credit and link), use it on servers,
+make videos of it and make add-ons; re-uploading it or reusing its art needs permission. [LICENSE](java/LICENSE) has the terms,
+[NOTICE](java/NOTICE) the third-party material. An independent fan project, not affiliated with Mojang or Microsoft. Nothing
+from Minecraft is included.

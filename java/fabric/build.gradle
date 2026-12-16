@@ -1,0 +1,347 @@
+// The Fabric layer: today's Fabric mod, built from common's sources and its own (entrypoints, Fabric API events and networking,
+// the game tests). Its build folder is java/build and its game folder java/run, where they were before the split, so the tools
+// (ctest.sh, playtest.sh, the parity and land scripts) and the jar's place (build/libs/orbital-laser-0.1.0.jar) are unchanged.
+plugins {
+	id 'net.fabricmc.fabric-loom'
+	id 'maven-publish'
+}
+
+layout.buildDirectory = rootProject.layout.projectDirectory.dir("build")
+
+base {
+	archivesName = "orbital-laser"
+}
+
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+	// Distant Horizons' API (compile only: the port works with or without it; client/DhDepth reads its far terrain's depth), and Sodium's
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	runs {
+		// (the game folders where they were before the split: java/run, and the tests' java/build/run/...)
+		client {
+			runDir = "../run"
+		}
+		server {
+			runDir = "../run"
+		}
+	}
+
+	mods {
+		"orbitallaser" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// common's sources and assets, compiled into this jar (MultiLoader style: common is built again by each loader)
+def common = project(":common")
+sourceSets {
+	main {
+		java.srcDir common.file("src/main/java")
+		resources.srcDir common.file("src/main/resources")
+	}
+	client {
+		java.srcDir common.file("src/client/java")
+		resources.srcDir common.file("src/client/resources")
+	}
+}
+
+fabricApi {
+	// Headless server game tests (./gradlew runGameTest, see docs/TESTING.md). Loom makes the `gametest` source set and the run.
+	// The Minecraft EULA is NOT accepted by this build (eula stays false).
+	configureTests {
+		createSourceSet = true
+		modId = "orbital-test"
+		enableGameTests = true
+		// the real client on a generated world, offscreen (tools/ctest.sh, docs/TESTING.md "Client strike tests")
+		enableClientGameTests = true
+		eula = false
+		clearRunDirectory = true
+	}
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	testImplementation platform("org.junit:junit-bom:5.11.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
+	// (the client test keeps Distant Horizons small when it is in the run: test/client/DhTest)
+	gametestCompileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
+	// Sodium (compile only: the world warp (client/warp) draws through Sodium's terrain too when it is there, and works without it)
+	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+}
+
+loom {
+	runs {
+		gameTest {
+			runDir = "../build/run/gameTest"
+			// the strike tests build big lands: room for them (and the report's folder, and a filter such as -Plaser=payload)
+			vmArg "-Xmx8G"
+			vmArg "-XX:MaxDirectMemorySize=1G"
+			// (the JVM gives up before the kernel does: an OutOfMemoryError ends it, with a heap dump in build/, and its
+			// code cache and metaspace are bounded; tools/capped.sh stops the whole tree at 85% of its cap besides)
+			vmArg "-XX:+ExitOnOutOfMemoryError"
+			vmArg "-XX:+HeapDumpOnOutOfMemoryError"
+			vmArg "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile.absolutePath}"
+			vmArg "-XX:ReservedCodeCacheSize=256m"
+			vmArg "-XX:MaxMetaspaceSize=512m"
+			vmArg "-Dorbital.report.dir=${layout.buildDirectory.dir('tests').get().asFile.absolutePath}"
+			if (project.hasProperty("realtime")) {
+				// real 50 ms ticks instead of sprinting: the light thread gets its true wall time per tick
+				vmArg "-Dorbital.test.realtime=1"
+			}
+			// any -Porbital.x=y goes to the game as -Dorbital.x=y (the edit engine's switches, see world/edit/Tuning)
+			for (String k : ["orbital.edit.cmdlight", "orbital.heap.pace", "orbital.heap.watch", "orbital.heap.on", "orbital.heap.off", "orbital.edit.inflight", "orbital.edit.sends", "orbital.edit.sendsSlow", "orbital.edit.light", "orbital.edit.oracle", "orbital.edit.cluster", "orbital.edit.openEdges", "orbital.edit.columns", "orbital.edit.columnsCheck", "orbital.finish.batch", "orbital.finish.check", "orbital.leftovers", "orbital.throws.end", "orbital.release.lightwait", "orbital.tickets", "orbital.landsim", "orbital.debris", "orbital.farland", "orbital.farland.server", "orbital.spare.soft", "orbital.collide", "orbital.test.footprint.margin", "orbital.test.footprint.maxchunks", "orbital.test.footprint.seed",
+					// [forceload] ForceloadTests' mode and slowness, and the switches it compares
+					"orbital.test.forceload", "orbital.test.slowms", "orbital.test.tickprint", "orbital.test.stoptick", "orbital.tickload", "orbital.stop.early", "orbital.legacyForceloads",
+					// [server at scale] MultiStrikeTests' mode and lasers, and the switches it compares
+					"orbital.test.multi", "orbital.test.multi.lasers", "orbital.workers.cap", "orbital.workers.capSeconds", "orbital.workers.adaptive", "orbital.release.early", "orbital.load.paced", "orbital.load.inflight", "orbital.edge.wait",
+					// [fd2-carve] the land read's deep water and lava (land/Land.FLUID_COLS), Distant Horizons told of changed chunks (world/DhLod)
+					"orbital.land.fluidcols", "orbital.dh.push",
+					// [rcfix] each laser fired down a Plasma's shaft, the world's floor checked (StrikeRun.PIT)
+					"orbital.test.pit", "orbital.edit.floor",
+					// [lightcrash] LightStressTests' mode, rounds and seed, and the two switches it compares
+					"orbital.test.lightstress", "orbital.test.lightstress.rounds", "orbital.test.lightstress.seed", "orbital.test.lightstress.pause", "orbital.test.lightstress.poke", "orbital.test.lightstress.lag", "orbital.test.lightstress.churn", "orbital.lightguard", "orbital.edit.propagate",
+					// [land first] LandFirstTests' scenario, how it fires and how slowly its land is generated, and the switches it compares
+					"orbital.test.landfirst", "orbital.test.landfirst.how", "orbital.test.landfirst.expect", "orbital.test.landfirst.at", "orbital.test.genms", "orbital.fire.land", "orbital.fire.wait", "orbital.edit.late"]) {
+				if (project.hasProperty(k)) {
+					vmArg "-D${k}=${project.property(k)}"
+				}
+			}
+			if (project.hasProperty("gclog")) {
+				// -Pgclog: the collector's pauses logged (build/gc.log), to tell a long collection from a stalled tick
+				vmArg "-Xlog:gc*:file=${layout.buildDirectory.get().asFile.absolutePath}/gc.log:uptime,level,tags"
+			}
+			if (project.hasProperty("debugcmd")) {
+				vmArg "-Dorbital.debugcmd=1"
+			}
+			if (project.hasProperty("footprint")) {
+				// -Pfootprint=1: measure each laser's finished land for the wheel's target view (tools/uplink/footprint/README.md)
+				vmArg "-Dorbital.test.footprint=1"
+			}
+			if (project.hasProperty("jfr")) {
+				// -Pjfr=NAME: a Java Flight Recorder profile of the run, build/NAME.jfr
+				vmArg "-XX:StartFlightRecording=filename=${layout.buildDirectory.get().asFile.absolutePath}/${project.property('jfr')}.jfr,settings=profile,dumponexit=true"
+			}
+			if (project.hasProperty("laser")) {
+				vmArg "-Dfabric-api.gametest.filter=orbital-test:orbital_game_tests_${project.property("laser")}"
+			}
+			// [forceload] -Pgametest=ID: one test by its full id (ForceloadTests: orbital-test:forceload_tests_run)
+			if (project.hasProperty("gametest")) {
+				vmArg "-Dfabric-api.gametest.filter=${project.property("gametest")}"
+			}
+			// -Pgamejvm="-Xmx2G -XX:+UseG1GC ...": more JVM flags after these (a later -Xmx wins), for measuring a strike's heap
+			// with a small one (docs/round-2026-12-03-lowspec/lowspec.md; tools/sweep/heap-gametest.sh records where it allocates)
+			if (project.hasProperty("gamejvm")) {
+				project.property("gamejvm").toString().trim().split(/\s+/).each { vmArg it }
+			}
+		}
+	}
+}
+
+// The game to play (`./gradlew runClient`, under tools/capped.sh: README.md, "Running anything heavy"): an 8 GB heap with ZGC
+// (generational: Java 25's only kind) and the same bounds as the tests', so the game gives up with an OutOfMemoryError before the
+// machine does. Its game folder is run/. Until 2026-12-01 it was G1 at 4 GB: the heavy strikes allocate ~1.2 GB/s (vanilla
+// generating force-loaded land, the light engine's section-map copies, Distant Horizons) and G1 fell back to full collections of
+// 220-240 ms there (the Earthquake). ZGC at 8 GB has no pause over a few ms and the same frame times; the game then holds ~11 GB
+// resident at the heaviest strikes (G1 at 4 GB ~6.5): docs/round-2026-12-01-port/stalls.md. For G1 again:
+// -Pclientjvm="-XX:-UseZGC -XX:+UseG1GC -Xmx4G".
+// (2026-12-03) ZGC grows its heap to the 8 GB maximum and keeps it for 5 minutes before handing any back, though a long session's
+// live heap stays at 1.5-2.3 GB: in a 22-minute session of the heavy lasers that was 3.3 of the 6 GB the game grew by
+// (docs/round-2026-12-03-bare/memory.md). SoftMaxHeapSize=4g has it collect to stay near 4 GB (it may still use the 8 when it
+// must), and ZUncommitDelay=30 hands back what it doesn't use after 30 s.
+loom {
+	runs {
+		client {
+			vmArg "-Xmx8G"
+			vmArg "-XX:+UseZGC"
+			vmArg "-XX:SoftMaxHeapSize=4g"
+			vmArg "-XX:ZUncommitDelay=30"
+			vmArg "-XX:MaxDirectMemorySize=1G"
+			vmArg "-XX:+ExitOnOutOfMemoryError"
+			vmArg "-XX:ReservedCodeCacheSize=256m"
+			vmArg "-XX:MaxMetaspaceSize=512m"
+			// -Pclientjvm="-Xmx8G -XX:+UseZGC ...": more JVM flags after these (a later -Xmx wins), for measuring heap and
+			// collector settings (tools/playtest.sh jvm=...)
+			if (project.hasProperty("clientjvm")) {
+				project.property("clientjvm").toString().trim().split(/\s+/).each { vmArg it }
+			}
+		}
+	}
+}
+
+// a fresh world every run (Loom's clearRunDirectory does not remove what the world saved: forced chunks of the last run came back)
+def gameTestRunDir = layout.buildDirectory.dir("run/gameTest").get().asFile
+def gameTestReportDir = layout.buildDirectory.dir("tests").get().asFile
+def extraModsDir = project.hasProperty("extramods") ? file(project.property("extramods")) : null
+// The client strike test (tools/ctest.sh runs it under tools/capped.sh and the card's gate): -Pctest.laser=payload
+// -Pctest.times=2,8,14 -Pctest.scene=occluders -Pctest.dist=150 -Pctest.terrain=0 -Pctest.out=DIR -Pctest.sync=1 ...
+// every -Pctest.x=y goes to the game as -Dorbital.ctest.x=y (src/gametest/java/dev/orbital/test/client/ClientStrikeTest.java).
+loom {
+	runs {
+		clientGameTest {
+			runDir = "../build/run/clientGameTest"
+			vmArg "-Xmx4G"
+			vmArg "-XX:MaxDirectMemorySize=1G"
+			// (the JVM gives up before the kernel does: an OutOfMemoryError ends it, with a heap dump in build/, and its
+			// code cache and metaspace are bounded; tools/capped.sh stops the whole tree at 85% of its cap besides)
+			vmArg "-XX:+ExitOnOutOfMemoryError"
+			vmArg "-XX:+HeapDumpOnOutOfMemoryError"
+			vmArg "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile.absolutePath}"
+			vmArg "-XX:ReservedCodeCacheSize=256m"
+			vmArg "-XX:MaxMetaspaceSize=512m"
+			// (what the JVM holds outside its heap, for `jcmd PID VM.native_memory summary`: tools/ctest.sh samples it)
+			vmArg "-XX:NativeMemoryTracking=summary"
+			vmArg "-Dfabric.client.gametest.modid=orbital-test"
+			// (a failure ends the run: Fabric Loader's error window would wait, unseen offscreen, for someone to close it)
+			vmArg "-Dfabric.noGui=true"
+			if (project.hasProperty("ctest.jfr") && project.hasProperty("ctest.out")) {
+				// (-Pctest.jfr=1: a Java Flight Recorder profile of the whole run, recording.jfr beside the report; `jfr print` reads it)
+				vmArg "-XX:StartFlightRecording=filename=${project.property('ctest.out')}/recording.jfr,settings=profile,dumponexit=true"
+			}
+			vmArg "-Djava.awt.headless=true"
+			project.properties.each { k, v ->
+				if (k.startsWith("ctest.")) {
+					vmArg "-Dorbital.${k}=${v}"
+				}
+				// (and the mod's own switches as they are: -Porbital.warmup.atOnce=2 is -Dorbital.warmup.atOnce=2)
+				if (k.startsWith("orbital.")) {
+					vmArg "-D${k}=${v}"
+				}
+			}
+		}
+	}
+}
+
+def clientTestRunDir = layout.buildDirectory.dir("run/clientGameTest").get().asFile
+def shaderPackFile = project.hasProperty("shaderpack") ? file(project.property("shaderpack")) : null
+tasks.matching { it.name == "runClientGameTest" }.configureEach {
+	doFirst {
+		// a fresh game folder every run (its world, options and logs), and the mods asked for: -Pextramods=DIR (Sodium, Iris,
+		// Distant Horizons, spark...) copied into its mods folder; -Pshaderpack=ZIP into its shaderpacks folder
+		clientTestRunDir.deleteDir()
+		def mods = new File(clientTestRunDir, "mods")
+		mods.mkdirs()
+		if (extraModsDir != null) {
+			extraModsDir.listFiles().findAll { it.name.endsWith(".jar") }.each { jar ->
+				java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+			}
+		}
+		if (mods.listFiles().any { it.name.startsWith("DistantHorizons") }) {
+			// (Distant Horizons offers its newer version on the title screen, where a test cannot click it away: its updater off)
+			def dhConfig = new File(clientTestRunDir, "config")
+			dhConfig.mkdirs()
+			new File(dhConfig, "DistantHorizons.toml").text = "_version = 5\n\n[client]\n\t[client.advanced]\n\t\t[client.advanced.autoUpdater]\n\t\t\tenableAutoUpdater = false\n"
+		}
+		if (shaderPackFile != null) {
+			// (and switched on: Iris reads config/iris.properties as it starts)
+			def packs = new File(clientTestRunDir, "shaderpacks")
+			packs.mkdirs()
+			java.nio.file.Files.copy(shaderPackFile.toPath(), new File(packs, shaderPackFile.name).toPath())
+			def config = new File(clientTestRunDir, "config")
+			config.mkdirs()
+			new File(config, "iris.properties").text = "enableShaders=true\nshaderPack=" + shaderPackFile.name + "\n"
+		}
+	}
+}
+
+// [forceload] -Pkeepworld=1: the last run's world opened again (ForceloadTests' `load`, after its `save`)
+def keepGameTestWorld = project.hasProperty("keepworld")
+tasks.matching { it.name == "runGameTest" }.configureEach {
+	doFirst {
+		if (!keepGameTestWorld) {
+			gameTestRunDir.deleteDir()
+		}
+		gameTestReportDir.deleteDir()
+		// -Pextramods=DIR: test alongside other mods (Lithium, FerriteCore...): their jars go in the run's mods folder
+		if (extraModsDir != null) {
+			def mods = new File(gameTestRunDir, "mods")
+			mods.mkdirs()
+			extraModsDir.listFiles().findAll { it.name.endsWith(".jar") }.each { jar ->
+				java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+			}
+		}
+	}
+}
+
+// `./gradlew build` stays quick: the strike game tests (six minutes, every laser) run only when asked, `./gradlew runGameTest`.
+afterEvaluate {
+	["test", "check"].each { n ->
+		tasks.named(n) { t ->
+			t.setDependsOn(t.dependsOn.findAll { d ->
+				def name = d instanceof Task ? d.name : (d instanceof TaskProvider ? d.name : d.toString())
+				!name.contains("runGameTest")
+			})
+		}
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = base.archivesName.get()
+	inputs.property "projectName", projectName
+
+	from(["LICENSE", "NOTICE"].collect { rootProject.file(it) }) {
+		rename { "${it}_$projectName"}
+	}
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
+}

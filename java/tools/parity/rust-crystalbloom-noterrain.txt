@@ -1,0 +1,176 @@
+table 0.0000 n=12096 hash=bb3ae0a310660fec
+cmd 0.5000 particle minecraft:end_rod 10.5 65.5 -2.5 20.0 0.5 20.0 0.01 30 force
+cmd 0.8000 particle minecraft:end_rod 10.5 65.5 -2.5 29.0 0.5 29.0 0.01 30 force
+sound 0.8819 orbital:crystalbloom.wake 1.000 1.00 -
+cmd 1.1000 particle minecraft:end_rod 10.5 65.5 -2.5 38.0 0.5 38.0 0.01 30 force
+shake 1.2819 0.02 0.80
+cmd 1.4000 particle minecraft:end_rod 10.5 65.5 -2.5 47.0 0.5 47.0 0.01 30 force
+cmd 1.7000 particle minecraft:end_rod 10.5 65.5 -2.5 56.0 0.5 56.0 0.01 30 force
+shake 1.7819 0.02 0.80
+cmd 2.0000 particle minecraft:end_rod 10.5 65.5 -2.5 65.0 0.5 65.0 0.01 30 force
+shake 2.2819 0.03 0.80
+cmd 2.3000 particle minecraft:end_rod 10.5 65.5 -2.5 74.0 0.5 74.0 0.01 30 force
+cmd 2.6000 particle minecraft:end_rod 10.5 65.5 -2.5 83.0 0.5 83.0 0.01 30 force
+shake 2.7819 0.04 0.80
+cmd 2.9000 particle minecraft:end_rod 10.5 65.5 -2.5 92.0 0.5 92.0 0.01 30 force
+cmd 3.2000 particle minecraft:end_rod 10.5 65.5 -2.5 101.0 0.5 101.0 0.01 30 force
+shake 3.2819 0.05 0.80
+cmd 3.4968 particle minecraft:block{block_state:"minecraft:dirt"} -26.9 66 -59.0 6 1 6 1.2 300 force
+cmd 3.5000 particle minecraft:end_rod 10.5 65.5 -2.5 110.0 0.5 110.0 0.01 30 force
+shake 3.7819 0.06 0.80
+cmd 3.8000 particle minecraft:end_rod 10.5 65.5 -2.5 119.0 0.5 119.0 0.01 30 force
+sound 3.8491 orbital:crystalbloom.punch1 4.000 0.96 -26.90,65.00,-59.00
+shake 3.8491 0.02 0.90
+cmd 4.0786 particle minecraft:block{block_state:"minecraft:dirt"} 67.5 66 14.4 6 1 6 1.2 300 force
+sound 4.2276 orbital:crystalbloom.punch2 4.000 1.00 67.50,65.00,14.40
+shake 4.2276 0.02 0.90
+cmd 4.3968 particle minecraft:block{block_state:"minecraft:stone"} -26.9 66 -59.0 8 2 8 1.6 300 force
+cmd 4.3968 particle minecraft:end_rod -26.9 71 -59.0 6 10 6 0.08 40 force
+shake 4.5491 0.11 0.50
+cmd 4.7170 particle minecraft:block{block_state:"minecraft:dirt"} -47.2 66 19.3 6 1 6 1.2 300 force
+sound 4.8525 orbital:crystalbloom.punch3 4.000 0.97 -47.20,65.00,19.30
+shake 4.8525 0.02 0.90
+shake 4.8891 0.05 0.35
+shake 4.9276 0.13 0.50
+cmd 4.9786 particle minecraft:block{block_state:"minecraft:stone"} 67.5 66 14.4 8 2 8 1.6 300 force
+cmd 4.9786 particle minecraft:end_rod 67.5 71 14.4 6 10 6 0.08 40 force
+shake 5.2091 0.06 0.35
+shake 5.2676 0.06 0.35
+cmd 5.3566 particle minecraft:block{block_state:"minecraft:dirt"} 34.3 66 -62.7 6 1 6 1.2 300 force
+shake 5.4491 0.17 1.60
+shake 5.5525 0.13 0.50
+shake 5.5876 0.07 0.35
+cmd 5.6170 particle minecraft:block{block_state:"minecraft:stone"} -47.2 66 19.3 8 2 8 1.6 300 force
+cmd 5.6170 particle minecraft:end_rod -47.2 71 19.3 6 10 6 0.08 40 force
+sound 5.7162 orbital:crystalbloom.punch1 4.000 1.02 34.30,65.00,-62.70
+shake 5.7162 0.02 0.90
+shake 5.8276 0.20 1.60
+shake 5.8925 0.07 0.35
+cmd 5.9284 particle minecraft:block{block_state:"minecraft:dirt"} 27.2 66 52.9 6 1 6 1.2 300 force
+sound 5.9504 orbital:crystalbloom.punch2 4.000 1.06 27.20,65.00,52.90
+shake 5.9504 0.02 0.90
+shake 6.2125 0.07 0.35
+cmd 6.2566 particle minecraft:block{block_state:"minecraft:stone"} 34.3 66 -62.7 8 2 8 1.6 300 force
+cmd 6.2566 particle minecraft:end_rod 34.3 71 -62.7 6 10 6 0.08 40 force
+shake 6.4162 0.11 0.50
+shake 6.4525 0.20 1.60
+shake 6.6504 0.14 0.50
+cmd 6.7000 particle minecraft:block{block_state:"minecraft:dirt"} 12.4 66 -4.1 6 1 6 1.2 300 force
+shake 6.7562 0.05 0.35
+cmd 6.8284 particle minecraft:block{block_state:"minecraft:stone"} 27.2 66 52.9 8 2 8 1.6 300 force
+cmd 6.8284 particle minecraft:end_rod 27.2 71 52.9 6 10 6 0.08 40 force
+sound 6.8867 orbital:crystalbloom.punch3 4.000 0.82 12.40,65.00,-4.10
+shake 6.8867 0.02 0.90
+shake 6.9904 0.07 0.35
+shake 7.0762 0.06 0.35
+shake 7.3104 0.08 0.35
+shake 7.3162 0.17 1.60
+shake 7.5504 0.22 1.60
+shake 7.5867 0.12 0.50
+cmd 7.6000 particle minecraft:block{block_state:"minecraft:stone"} 12.4 66 -4.1 8 2 8 1.6 300 force
+cmd 7.6000 particle minecraft:end_rod 12.4 71 -4.1 6 10 6 0.08 40 force
+shake 7.9267 0.06 0.35
+sound 8.1819 orbital:crystalbloom.bloom 1.000 1.00 -
+shake 8.2467 0.07 0.35
+shake 8.4819 0.05 0.60
+shake 8.4867 0.28 1.60
+shake 9.0319 0.05 0.60
+shake 9.5819 0.05 0.60
+shake 10.1319 0.05 0.60
+shake 10.6819 0.05 0.60
+shake 11.2319 0.05 0.60
+shake 11.7819 0.05 0.60
+shake 12.3319 0.05 0.60
+shake 12.8819 0.05 0.60
+shake 13.4319 0.05 0.60
+cmd 14.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+cmd 14.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+sound 14.8819 orbital:crystalbloom.resonance 1.000 1.00 -
+cmd 15.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 15.3819 0.02 0.60
+cmd 15.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 15.9601 0.02 0.60
+cmd 16.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+cmd 16.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 16.5129 0.02 0.60
+cmd 17.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 17.0415 0.03 0.60
+cmd 17.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 17.5471 0.03 0.60
+cmd 18.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 18.0305 0.03 0.60
+shake 18.4927 0.04 0.60
+cmd 18.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 18.9347 0.04 0.60
+cmd 19.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 19.3574 0.05 0.60
+cmd 19.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 19.7616 0.05 0.60
+cmd 20.0000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 20.1481 0.05 0.60
+cmd 20.5000 particle minecraft:glow 10.5 125 -2.5 60 60 60 0.05 60 force
+shake 20.5177 0.06 0.60
+shake 20.8712 0.06 0.60
+shake 21.2091 0.07 0.60
+shake 21.5323 0.08 0.60
+shake 21.8414 0.08 0.60
+sound 21.8819 orbital:crystalbloom.shatter 1.000 1.00 -
+cmd 22.0000 particle minecraft:flash 10.5 215 -2.5 0 0 0 0 1 force
+cmd 22.0000 particle minecraft:end_rod 10.5 215 -2.5 20 40 20 1.5 900 force
+cmd 22.0500 particle minecraft:block{block_state:"minecraft:amethyst_block"} 10.5 105 -2.5 60 30 60 2.0 600 force
+cmd 22.0500 particle minecraft:block{block_state:"minecraft:purple_stained_glass"} 10.5 105 -2.5 60 30 60 2.0 400 force
+cmd 22.1000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..160]
+shake 22.1369 0.09 0.60
+shake 22.4195 0.09 0.60
+cmd 22.6000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 22.6000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 22.8000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..160]
+shake 22.8819 0.40 4.00
+cmd 23.0000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 23.0000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 23.4000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 23.4000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 23.8000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 23.8000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 24.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..160]
+cmd 24.2000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 24.2000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+sound 24.2819 orbital:crystalbloom.tinkle 1.000 1.00 -
+shake 24.3819 0.05 1.00
+cmd 24.6000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 24.6000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 25.0000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 25.0000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+shake 25.2819 0.05 1.00
+cmd 25.4000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 25.4000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 25.8000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 25.8000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 26.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..160]
+shake 26.1819 0.05 1.00
+cmd 26.2000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 26.2000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 26.6000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 26.6000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 27.0000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 27.0000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+shake 27.0819 0.05 1.00
+cmd 27.4000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 27.4000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 27.8000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 27.8000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+sound 27.8819 orbital:crystalbloom.after 0.900 1.00 -
+shake 27.9819 0.05 1.00
+cmd 28.2000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 28.2000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 28.6000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 28.6000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 29.0000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 29.0000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 29.0000 execute positioned 10.5 65 -2.5 run kill @e[type=!minecraft:player,type=!minecraft:falling_block,distance=..160]
+cmd 29.4000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 29.4000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 29.8000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 29.8000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
+cmd 30.2000 particle minecraft:end_rod 10.5 115 -2.5 140 40 140 0.02 80 force
+cmd 30.2000 particle minecraft:wax_off 10.5 95 -2.5 120 30 120 0 60 force
