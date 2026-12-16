@@ -218,7 +218,7 @@ def get_build():
         if not (sys.platform.startswith("linux") and platform.machine().lower() in ("x86_64", "amd64")):
             stop("The ready-made build is for Linux x86-64 only.",
                  "On Windows there is a test build: orbital-laser-windows-test.zip, with its README-WINDOWS.txt, on",
-                 "https://github.com/Stink-O/orbital-laser/releases/latest",
+                 "https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20",
                  "Elsewhere build Horizon from the branch mod-api-input-ui-render-world of",
                  f"https://github.com/{FORK_REPO}:  cargo build --release -p horizon-client --features mods",
                  "then run this again with --build pointing at the folder that holds horizon-client and horizon-ctl.")
@@ -548,7 +548,7 @@ def get_mod(home):
         return True
     if src is None and not (HERE / "tools/build_mod.py").is_file():
         stop("There is no built mod beside this script (the folder orbital/ of the release zip).",
-             "Download orbital-laser-vX.Y.Z.zip from https://github.com/Stink-O/orbital-laser/releases/latest",
+             "Download orbital-laser-vX.Y.Z.zip from https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20",
              "and run the orbital-setup.py in it.")
     if not have:
         what = "isn't installed yet"

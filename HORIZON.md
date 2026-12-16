@@ -11,7 +11,7 @@
 orbit. It digs a crater and a shaft to bedrock, flattens what stands round it and leaves the land changed for good.
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="#getting-started"><b>Get started</b></a>
   &nbsp;·&nbsp;
@@ -21,7 +21,7 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Stink-O/orbital-laser"></a>
+  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20"><img alt="Horizon release 0.5.20" src="https://img.shields.io/badge/release-v0.5.20-orange"></a>
   <a href="https://github.com/Stink-O/horizon/tree/mod-api-input-ui-render-world"><img alt="Horizon mod API 0.1 + input, ui, render, world" src="https://img.shields.io/badge/Horizon%20mod-input%20%C2%B7%20ui%20%C2%B7%20render%20%C2%B7%20world-62b47a"></a>
   <img alt="Tested on Linux" src="https://img.shields.io/badge/tested%20on-Linux-informational">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-WebAssembly-b7410e?logo=rust&logoColor=white">
@@ -149,7 +149,7 @@ The fork version, on the Orbital Laser build of Horizon. You need Linux (x86-64)
 Java Edition 26.3, played once from your launcher. On Windows or macOS, see [Setup](docs/SETUP.md#fork-version).
 
 1. **Download** `orbital-laser-v0.5.20.zip` from the
-   [latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and unzip it.
+   [latest release](https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20) and unzip it.
 2. **Run `./play.sh`** in a terminal, from that folder. The first time it sets everything up, a line for each step:
    - **The game.** It downloads the Orbital Laser build of Horizon (release `orbital-mod-api-14`, about 25 MB, from
      [Stink-O/horizon releases](https://github.com/Stink-O/horizon/releases)) to `~/horizon-orbital`. It says what

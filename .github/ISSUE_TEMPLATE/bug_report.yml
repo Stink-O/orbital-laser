@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Check [If something goes wrong](https://github.com/Stink-O/orbital-laser/blob/main/HORIZON.md#if-something-goes-wrong) and the [known issues](https://github.com/Stink-O/orbital-laser/releases/latest/download/INSTALL.md) first, since a few common problems have a quick fix there.
+        Thanks for reporting. Check [If something goes wrong](https://github.com/Stink-O/orbital-laser/blob/main/HORIZON.md#if-something-goes-wrong) and the [known issues](https://github.com/Stink-O/orbital-laser/releases/download/v0.5.17/INSTALL.md) first, since a few common problems have a quick fix there.
 
         **Lasers fire but show no effects on the native build?** Remove the mod, put `orbital.hnmod` back in `horizon-native-mods` and build again from scratch in the launcher. A clean rebuild has fixed this before.
   - type: dropdown

@@ -71,7 +71,7 @@ now.
 > [!CAUTION]
 > A native mod isn't sandboxed: its code is built into the game and runs with full access to your computer, so only
 > build it if you trust it. It's played and tested on Linux; on Windows and Apple Silicon it builds but hasn't been
-> played yet. The [install guide](https://github.com/Stink-O/orbital-laser/releases/latest/download/INSTALL.md) has the
+> played yet. The [install guide](https://github.com/Stink-O/orbital-laser/releases/download/v0.5.17/INSTALL.md) has the
 > known issues and how to remove it.
 
 ## Fork version
@@ -82,7 +82,7 @@ the game is for Linux x86-64.
 ### The quick way: `./play.sh`
 
 1. Download `orbital-laser-v0.5.20.zip` from the
-   [latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and unzip it.
+   [latest release](https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20) and unzip it.
 2. In a terminal, from that folder, run:
 
    ```sh
@@ -144,7 +144,7 @@ python3 orbital-setup.py --archive horizon-orbital-linux-x86_64.tar.gz    # unpa
 `play.sh` can't ask anything, so it only says what is missing, in a dialog and in `play-error.txt` beside it.
 
 **On Windows**, try the test build: download `orbital-laser-windows-test.zip` from the
-[latest release](https://github.com/Stink-O/orbital-laser/releases/latest) and follow its `README-WINDOWS.txt`. The
+[latest release](https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20) and follow its `README-WINDOWS.txt`. The
 game and the mod are both in it. It has only been run under Wine, never on real Windows, so please report how it goes.
 
 **On macOS**, or to build Windows yourself, build the game from source (step 1 below), then
@@ -208,7 +208,7 @@ The same four steps, if you'd rather do them yourself or the setup can't.
    `.local/horizon-client/26.3`).
 
 3. **Install the mod.** Download `orbital-laser-v0.5.20.zip` from the
-   [latest release](https://github.com/Stink-O/orbital-laser/releases/latest), unzip it, and with the game closed run:
+   [latest release](https://github.com/Stink-O/orbital-laser/releases/tag/v0.5.20), unzip it, and with the game closed run:
 
    ```sh
    python3 install.py
