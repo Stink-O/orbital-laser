@@ -26,6 +26,8 @@ because there's very little limiting what I can do there. When I'm happy with on
 This is the Java version, for Fabric and NeoForge on 26.3. It's still in beta, so you might run into a few bugs. The
 Horizon version [has its own page](../HORIZON.md).
 
+Want it ready to go? [Get the Orbital Laser modpack](https://www.curseforge.com/minecraft/modpacks/orbital-laser-ready).
+
 > **Strikes destroy the land for good.** They dig craters hundreds of blocks across and can't be undone. Use a new
 > throwaway world. Terrain damage is **on** from the start; switch it off on the wheel or with `/orbital terrain off`.
 >
