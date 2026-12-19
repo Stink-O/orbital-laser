@@ -303,3 +303,8 @@ make them) is All Rights Reserved. You may play it, put it unchanged in modpacks
 make videos of it and make add-ons; re-uploading it or reusing its art needs permission. [LICENSE](java/LICENSE) has the terms,
 [NOTICE](java/NOTICE) the third-party material. An independent fan project, not affiliated with Mojang or Microsoft. Nothing
 from Minecraft is included.
+
+## AI
+
+This mod was heavily assisted by AI code. I extensively test every new feature by hand, and always respond to issues and
+feedback myself. All of the assets, currently just a few textures, were and will in the future always be human-made.
