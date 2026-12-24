@@ -120,7 +120,7 @@ class ShakeTableTest {
 		}
 		// every laser but the Orrery (tools/parity/compare.py orrery: Horizon's own dumps, its branch) is in the table, and every one of them jolts
 		for (Laser l : Laser.ALL) {
-			if (!l.key().equals("orrery")) {
+			if (!l.key().equals("orrery") && l != Laser.PLASMA) { // (the Plasma: remade for Java alone)
 				Assertions.assertTrue(lasers.contains(l.key()), l.key() + " is in the table");
 			}
 		}

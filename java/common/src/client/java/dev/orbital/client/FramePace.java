@@ -33,6 +33,7 @@ public final class FramePace {
 			BlockEdits.frame((now - last) / 1e9f);
 			dev.orbital.worldeater.WeQuality.frame((now - last) / 1e9f); // (the World Eater's falling-block cap halves while the frames run long)
 			dev.orbital.world.WorkerCap.frame((now - last) / 1e9f); // [server at scale] (the worker pool held only while the frames run long)
+			LoadProbe.frame(now, now - last); // (for measuring only: -Dorbital.loadprobe)
 			Prof.frame(now - last); // (for measuring: a flight recording's frames, tools/sweep/spikes-table.py)
 			synchronized (LENGTH) {
 				LENGTH[at] = now - last;

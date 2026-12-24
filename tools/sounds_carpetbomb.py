@@ -426,7 +426,7 @@ def falls(take):
 FALL_TAKE = "C"
 
 
-# ---- round 4: the bombing run as Kyle's reference has it (measured only: none of its audio is used) -----------------
+# ---- round 4: the bombing run as the owner's reference has it (measured only: none of its audio is used) -----------------
 # Its bombing section's third-octave levels (dB under its loudest band, 25 Hz-8 kHz) and its pre-roll's (the aircraft
 # and the wind before the bombs, dB under the same): what the blasts and the drone are shaped to.
 RUN_FC = [25, 31, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150,

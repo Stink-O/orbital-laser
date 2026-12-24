@@ -17,7 +17,8 @@
 #
 # pass        lasers          table  half  warp
 strike        -               -      -     -
-beams         plasma,godly    -      -     -
+beams         godly           -      -     -
+plasma        plasma          table  half  -
 mothership    mothership      -      -     -
 payload       payload         table  half  -
 nuke          nuke            table  half  -

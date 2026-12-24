@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The Uplink's own interface sounds, synthesised from scratch: candidate sets for Kyle to pick from (2026-12-06).
+"""The Uplink's own interface sounds, synthesised from scratch: candidate sets for the owner to pick from (2026-12-06).
 
-Kyle: "i dont want any minecraft soudns in the ui. i want it to be sublte, but fitting". Today the wheel plays the game's
+None of Minecraft's own sounds in the wheel, and subtle. Until now the wheel plays the game's
 button click (SoundEvents.UI_BUTTON_CLICK) at different pitches, the beacon's activate for a load and the dispenser's
 fail for LOADING; TODAY below is the whole inventory, sound by sound. This builds three different sets of the same twelve
 sounds, nothing sampled, nothing from the game, every number below:

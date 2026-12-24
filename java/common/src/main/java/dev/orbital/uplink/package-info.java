@@ -2,7 +2,7 @@
  * The laser wheel (the Uplink) and what shows over the game while playing: Horizon 0.5.19's `mod/src/uplink/` with `catalog.rs`,
  * `diagram.rs` and `wheel.rs`, ported whole as plain Java (no game classes: the unit tests run every frame of it). The wheel
  * makes a list of {@link dev.orbital.uplink.Shape}s each frame, in GUI pixels from the screen's middle; the client draws them
- * (client/wheel/UplinkPaint) and feeds it input (client/wheel/WheelScreen). Kyle signed the wheel off: change its look only in the
+ * (client/wheel/UplinkPaint) and feeds it input (client/wheel/WheelScreen). The owner signed the wheel off: change its look only in the
  * Rust's terms, and run the tests.
  *
  * <h2>Where things are</h2>

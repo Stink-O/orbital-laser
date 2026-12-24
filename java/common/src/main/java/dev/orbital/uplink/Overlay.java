@@ -69,7 +69,7 @@ public final class Overlay {
 	private static final int AMBER = 0xE8B04A;
 	/**
 	 * The port's own (not in Horizon's overlay): what the key hint at the plate's right end says under the key that opens the
-	 * wheel (Kyle, 2026-12-04: "a prompt in the little card ... showing the button for the menu, like an R").
+	 * wheel (2026-12-04).
 	 */
 	public static final String HINT = "LASERS";
 

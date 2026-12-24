@@ -37,7 +37,7 @@ public record Laser(String key, int index, String title, String color, int rgb, 
 		if (role.equals("collapse")) {
 			return "orbitallaser:collapse";
 		}
-		if (key.equals("plasma")) {
+		if (index == 0 || index == LEGACY) {
 			return role.equals("accent") ? "orbitallaser:crackle" : "orbitallaser:" + role;
 		}
 		return "orbitallaser:" + key + "." + role;
@@ -49,6 +49,16 @@ public record Laser(String key, int index, String title, String color, int rgb, 
 	}
 
 	public static final Laser PLASMA = new Laser("plasma", 0, "PLASMA", "aqua", 0x55D8FF,
+			"A beam you steer with your crosshair. It melts a trench through the land, which splashes up and freezes into black glass.", 32f, 200f,
+			new Scorch[] {new Scorch(46, M + "blackstone", 0.15, M + "grass_block"), new Scorch(42, M + "smooth_basalt", 0.15, M + "sand"), new Scorch(39, M + "coarse_dirt", 0.15, M + "dirt")}, 32, 16, 0.14, 9, 3, 0.06,
+			new Lining[] {l("obsidian", 0.35f), l("black_stained_glass", 0.25f), l("tinted_glass", 0.15f), l("magma_block", 0.15f), l("smooth_basalt", 0.1f)}, new Floor(M + "magma_block", 0.2, M + "obsidian"), new Bottom[] {new Bottom(3, 0, 0, M + "magma_block"), new Bottom(2, 1, 3, M + "lava")},
+			"particle minecraft:flame {x} {y} {z} {r} 3 {r} 0.25 60 force",
+			"particle minecraft:lava {x} {y} {z} {r} 1 {r} 0 25 force");
+
+	/** The original Plasma's index over the wire (its pass is told the Plasma's own, 0). */
+	public static final int LEGACY = 100;
+	/** The original Plasma (test builds: the wheel's VERSION row, `now`): not in ALL, so on no list of lasers. */
+	public static final Laser PLASMA_LEGACY = new Laser("plasmalegacy", LEGACY, "PLASMA", "aqua", 0x55D8FF,
 			"A raging plasma beam and forked lightning. Leaves a crater of glass and obsidian ringed in fire.", 26f, 200f,
 			new Scorch[] {new Scorch(46, M + "blackstone", 0.15, M + "grass_block"), new Scorch(42, M + "smooth_basalt", 0.15, M + "sand"), new Scorch(39, M + "coarse_dirt", 0.15, M + "dirt")}, 32, 16, 0.14, 9, 3, 0.06,
 			new Lining[] {l("obsidian", 0.35f), l("black_stained_glass", 0.25f), l("tinted_glass", 0.15f), l("magma_block", 0.15f), l("smooth_basalt", 0.1f)}, new Floor(M + "magma_block", 0.2, M + "obsidian"), new Bottom[] {new Bottom(3, 0, 0, M + "magma_block"), new Bottom(2, 1, 3, M + "lava")},
@@ -236,6 +246,16 @@ public record Laser(String key, int index, String title, String color, int rgb, 
 
 	private static final java.util.Map<String, Laser> BY_KEY = java.util.Map.copyOf(
 			ALL.stream().collect(java.util.stream.Collectors.toMap(Laser::key, l -> l)));
+
+	/** The laser a strike of `key` is for a player whose Plasma is this version: its original for 2, else the key's own (null for none). */
+	public static Laser now(String key, int plasmaVersion) {
+		return "plasma".equals(key) && plasmaVersion == 2 ? PLASMA_LEGACY : byKey(key);
+	}
+
+	/** The same for this client's own choice. */
+	public static Laser now(String key) {
+		return now(key, dev.orbital.plasma.PsTable.version);
+	}
 
 	/** The laser with this key, or null. */
 	public static Laser byKey(String key) {

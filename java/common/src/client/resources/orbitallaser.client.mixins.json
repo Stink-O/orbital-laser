@@ -8,6 +8,7 @@
 	},
 	"client": [
 		"GameRendererMixin",
+		"LevelLoadTrackerMixin",
 		"warp.ShaderConfigsMixin",
 		"warp.ChunkSectionsToRenderMixin",
 		"warp.ChunkSectionsDrawMixin",
@@ -26,6 +27,9 @@
 		"warp.DhBlazeUniformMixin",
 		"warp.DhBlazeShaderMixin",
 		"warp.DhFadeMixin",
+		"warp.IrisTransformPatcherMixin",
+		"warp.IrisShaderMapMixin",
+		"warp.IrisWorldTargetsMixin",
 		"warp.OrEntityDispatcherMixin",
 		"warp.OrBlockEntityDispatcherMixin",
 		"warp.OrEntityStateMixin",
@@ -34,6 +38,7 @@
 		"warp.OrNameTagMixin",
 		"GlPipelineRecompilerMixin",
 		"GlProgramInvoker",
+		"GlReadBufferMixin",
 		"GlTextureInvoker",
 		"GlTextureViewInvoker",
 		"RenderSystemAccessor",
@@ -51,6 +56,9 @@
 		"OverrideBeamMixin",
 		"OverrideCullMixin",
 		"OverrideUseDipMixin",
-		"PlayerTravelMixin"
+		"PlayerTravelMixin",
+		"SoundManagerAccessor",
+		"SoundEngineAccessor",
+		"ChannelAccessor"
 	]
 }

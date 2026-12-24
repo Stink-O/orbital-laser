@@ -125,6 +125,9 @@ public final class WarpRender {
 	 * on and its pipeline works; else `p`. Render thread.
 	 */
 	public static RenderPipeline swap(RenderPipeline p) {
+		if (WorldWarp.inShaderPack()) {
+			return p; // (Iris finds the pack's program by the game's pipeline, and the warp's in it: IrisWarp.program)
+		}
 		if (priming != null) {
 			// (drawing a warp's pipeline once ahead: primeAfter)
 			for (int v = 0; v <= FoldPhase.AFTER_SOLID; v++) {
@@ -432,9 +435,10 @@ public final class WarpRender {
 
 	// ---- the numbers ---------------------------------------------------------------------------------------------------------------
 
-	private static final int RING_COUNT = 8;
+	/** As many as a frame binds at most: under a shader pack its shadow map draws every layer once more. */
+	private static final int RING_COUNT = 8, PACK_RINGS = 24;
 	private static final int SIZE = 128 + 64 + 64 * 16 + 16 + 48;
-	private static final MappableRingBuffer[] RINGS = new MappableRingBuffer[RING_COUNT];
+	private static final MappableRingBuffer[] RINGS = new MappableRingBuffer[PACK_RINGS];
 	private static int next;
 	/** The rings bound since the last {@link #done} (the land's, and the copy's when one is drawn). */
 	private static final java.util.List<MappableRingBuffer> IN_USE = new java.util.ArrayList<>();
@@ -449,7 +453,8 @@ public final class WarpRender {
 	public static void bind(RenderPass pass) {
 		bound = false;
 		SINCE_BIND.clear();
-		if ((!WorldWarp.active() && priming == null) || WarpSprites.view() == null) {
+		boolean pack = WorldWarp.inShaderPack();
+		if ((!WorldWarp.active() && priming == null) || (WarpSprites.view() == null && !pack)) {
 			return; // (off, or its sprite table not built yet: frameEnd builds it, and the land is drawn unwarped till then)
 		}
 		try {
@@ -463,14 +468,18 @@ public final class WarpRender {
 				write(Std140Builder.intoBuffer(view.data()), copyNow);
 			}
 			pass.setUniform("OrbitalWarp", buffer);
-			pass.setUniform("OrbitalSprites", WarpSprites.view(), dev.orbital.client.ExactSampler.get());
-			pass.setUniform("OrbitalSeamColor", FoldBlend.view(), dev.orbital.client.ExactSampler.get());
-			pass.setUniform("OrbitalFieldHas", FoldNative.fieldHasView(), dev.orbital.client.ExactSampler.get());
+			if (pack) {
+				IrisWarp.numbers(b -> write(b, copyNow), SIZE);
+			} else {
+				pass.setUniform("OrbitalSprites", WarpSprites.view(), dev.orbital.client.ExactSampler.get());
+				pass.setUniform("OrbitalSeamColor", FoldBlend.view(), dev.orbital.client.ExactSampler.get());
+				pass.setUniform("OrbitalFieldHas", FoldNative.fieldHasView(), dev.orbital.client.ExactSampler.get());
+			}
 			if (!IN_USE.contains(ring)) {
 				IN_USE.add(ring);
 			}
 			bound = true;
-			next = (next + 1) % RING_COUNT;
+			next = (next + 1) % (pack ? PACK_RINGS : RING_COUNT);
 		} catch (Throwable t) {
 			WorldWarp.failed("bind", "the world warp's numbers could not be handed to the terrain shader: the warp is left off", t);
 			WorldWarp.refuse();
@@ -611,6 +620,9 @@ public final class WarpRender {
 			spritesForPrime = true;
 			return;
 		}
+		if (!dev.orbital.client.LoadBudget.takeForDraw("first draw warp_" + warp)) {
+			return; // (one hand-over a frame: the next)
+		}
 		priming = w;
 		primingWarp = warp;
 		Object sp = dev.orbital.client.Prof.begin("prime:warp_" + warp);
@@ -696,6 +708,10 @@ public final class WarpRender {
 	/** Whether this frame's terrain has the warp's numbers bound: its warp pipelines are used only then (swap). */
 	private static boolean bound;
 
+	static boolean isBound() {
+		return bound;
+	}
+
 	/**
 	 * After the level is drawn, outside any render pass (StrikeShader.render): the rings used this frame move on, and the sprite
 	 * table is built while a warp is set, so the next frame's terrain finds it ready.
@@ -747,7 +763,9 @@ public final class WarpRender {
 		}
 		// (the copy's number: 0 the land, 1 render.warp-on's copy; then how far the land reaches while far land past the render
 		// distance takes the warp too (Distant Horizons': DhWarp), 0 when none does: WarpShaders.fogOf)
-		b.putVec4((float) copy, WorldWarp.farReach(), 0f, 0f);
+		// (under a shader pack the game's fog, where the warp reads the land's end otherwise, is not to be had: the render distance)
+		float reach = WorldWarp.inShaderPack() ? mc.options.getEffectiveRenderDistance() * 16f : WorldWarp.farReach();
+		b.putVec4((float) copy, reach, 0f, 0f);
 		// (Fold round 2, `after`: FoldNative's band and the zone Sodium keeps round the target; zeros: none)
 		float[] sm = FoldNative.seamNow();
 		b.putVec4(sm[0], sm[1], sm[2], sm[3]);

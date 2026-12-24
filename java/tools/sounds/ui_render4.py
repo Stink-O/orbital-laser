@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 4 (2026-12-06): three sets, each made a different way.
 
-Kyle on round 3 (ui_render3.py): "those sound more sloppy"; round 2 (ui_render.py) was the closest ("not very slopp,
-steps in the right direction") but "too rough" and "not very subtle". "just do another pass, try different sound
-approaches". So each set here comes from its own method:
+After round 3 (ui_render3.py); round 2 (ui_render.py) was the closest, but too rough. Each set here comes from its own method:
 
   A  objects   physical modelling: small real objects as banks of Faust's pm.modeFilter resonators (DawDreamer's Faust),
                struck by a pm.strikeModel-style excitation. Mode ratios from plate, bar and spring physics; damping that
                grows with frequency as in plastic, steel and ceramic: a composite button, a steel latch, a ceramic tap,
                a spring detent, a plastic housing.
-  B  reworked  round 2's own sounds (what Kyle heard; the Servo and Bulkhead sets, not the glitch set) taken apart and
+  B  reworked  round 2's own sounds (what the owner heard; the Servo and Bulkhead sets, not the glitch set) taken apart and
                put back smoother: harmonic/percussive separation (librosa) with the percussive grit turned down after
                the first milliseconds, a soothe-style spectral resonance suppressor over 1.2-7 kHz, the fronts eased,
                the tails shortened, the motors and air swells cut out (grains spliced from the sounds' own hits).

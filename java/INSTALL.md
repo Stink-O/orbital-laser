@@ -23,11 +23,12 @@ the `-sources` jar.
 
 None of these is needed. The mod has been tested with the versions named.
 
-- **Sodium** (0.9.2 on Fabric; 0.9.4-beta.2 on NeoForge): a faster renderer. The strikes that bend the land (the
+- **Sodium** 0.9.2 to 0.9.4 on Fabric, 0.9.4 on NeoForge. A faster renderer. The strikes that bend the land (the
   Earthquake, the Fold, the World Eater) bend it through Sodium too.
-- **Shaders (Iris): not recommended.** With a shader pack on, some lasers draw fine and others break, and which ones
-  depends on the pack. Use one at your own discretion; I'm actively working on making them work.
-- **Distant Horizons** (3.3.4): land drawn far past your render distance. Strikes are drawn against its far land, and you
+- **Shader packs (Iris):** tested with Complementary Reimagined r5.10 on Fabric and NeoForge (Iris 1.12.3). Other packs may
+  still break some lasers. The Fold runs slowly with a shader pack on.
+- **Voxy** runs beside the mod without errors, but I haven't fully checked how strikes look in its far land.
+- **Distant Horizons** 3.3.4, 3.4.1 and 3.5.0: all work. Land drawn far past your render distance. Strikes are drawn against its far land, and you
   can aim at it: the strike loads what it needs. The Fold mostly happens in far land, so the wheel says
   `NEEDS DISTANT HORIZONS` for it without. The far land folds with the Fold too. That costs a lot of
   frame rate while the Fold is shut; `/orbital dhwarp off` leaves the far land still. Without Distant Horizons (or Voxy),
@@ -36,11 +37,7 @@ None of these is needed. The mod has been tested with the versions named.
   (or `/orbital farland off`) turns it off, and its ALWAYS choice (`/orbital farland always`) keeps it there all the time
   you play, not only under strikes: the server makes a new one as you walk on (a field every 100 to 250 blocks, seconds
   of its world generator's time each; beside Distant Horizons or Voxy ALWAYS does as STRIKES, which draws none). Its effects are not lost in the game's fog either: they are fogged only by how
-  far off the strike itself is (`/orbital farfog`, on by default). Use 3.3.4: Distant Horizons 3.4 isn't supported yet,
-  and once 3.4 has opened a world, 3.3.4 can't read that world's far-land data until it is rebuilt.
-
-On NeoForge, use Sodium 0.9.4-beta.2 with Distant Horizons 3.3.4. Don't add Iris there: no Sodium and Iris pair works
-together on NeoForge 26.3.0.119 yet, and in our tests adding it broke the strikes' picture.
+  far off the strike itself is (`/orbital farfog`, on by default).
 
 ## Install
 
@@ -250,6 +247,5 @@ FRAMES or FLASHES row) leaves the stark impact frames out.
 ## Where it's been tested
 
 Linux with an NVIDIA card, single player, on both loaders (and a NeoForge dedicated server with two players), with and without the optional mods above. Not tried yet:
-Windows since the port's first versions, macOS, AMD and Intel graphics, Voxy, a shader pack together with Distant
-Horizons. If something goes wrong, open an issue at <https://github.com/Stink-O/orbital-laser/issues> with the laser,
+Windows since the port's first versions, macOS, AMD and Intel graphics. If something goes wrong, open an issue at <https://github.com/Stink-O/orbital-laser/issues> with the laser,
 whether terrain damage was on, your loader and other mods, and `logs/latest.log` from your game folder.

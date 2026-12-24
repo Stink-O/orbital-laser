@@ -1,6 +1,7 @@
 package dev.orbital.client;
 
 import dev.orbital.OrbitalMod;
+import dev.orbital.early.DriverCache;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.DataOutputStream;
@@ -63,34 +64,29 @@ final class GlBuilder {
 	 */
 	private static volatile boolean checked;
 
-	/**
-	 * The prime: after a program is built, its binary is loaded by the primer (a builder process that compiles nothing, `Primer`), as
-	 * the game will load it, and drawn once into 1x1 pictures with the formats and draw state its pipeline draws with in the game
-	 * (`Prime.spec`), as StrikeShader's prime does there. NVIDIA's driver finishes a program taken from a binary at its first draw
-	 * (seconds for a big pass: the 11 s frame of the World Eater's first pick, baked, docs/round-2026-12-04-audit/firstuse.md) and
-	 * keeps the finished program in its disk cache, which every process of the user's shares: done there, the game's first draw of
-	 * the same bytes finds it. A primer that dies or hangs turns it off for the session (the binary is used all the same).
-	 *
-	 * <p>OFF by default (`-Dorbital.builder.prime=on` turns it on): measured 2026-12-04 on an RTX 4070 SUPER, driver 620.70, the
-	 * primer does the work (the World Eater's half stage 9 s, its other side 5-7 s, the Sky Breaks' join 5-6 s) and the driver writes
-	 * it to its disk cache, but the game's own first draw does it all again (its frame 10.7-11.5 s and 4.3-5.0 s, as without): some
-	 * part of the driver's key still differs from the game's, after matching the targets, formats, cull, masks, blend, the bindings'
-	 * numbering, the draw call, clip control, seamless cube maps, point size and GL debug output. On, it only adds the primer's time
-	 * to a cold pick's LOADING (crash.md, "The prime").
-	 *
-	 * <p>Why (found 2026-12-08, java/docs/rc-fix-2026-12-08/client/REPORT.md): NVIDIA's driver reads its disk cache once, as a process
-	 * opens it. What another process writes there afterwards is found by every process started later, never by one already running:
-	 * the game's own first draw could not find the primer's work (the draw state is not in the key: a harness process finds another's
-	 * whatever was varied). So a prime in another process could only help the game's NEXT start. BakeAhead can do that
-	 * ({@link #primeAhead}, `-Dorbital.bake.prime=on`), but measured it did not: the next start found its own earlier draws (Sky Breaks
-	 * 129 ms, Downfall 285 ms) and none of the primer's (World Eater, Supervolcano, Unloading, Six Stars as cold), so some part of the
-	 * key still differs between the game's process and the primer's. OFF by default until that is found (rc-fix 2026-12-08, client).
-	 */
-	static final boolean PRIME = "on".equals(System.getProperty("orbital.builder.prime"));
-	/** Whether BakeAhead has each program it bakes primed in the primer for the next start (`-Dorbital.bake.prime=on`; off by default: above). */
-	static final boolean BAKE_PRIME = "on".equals(System.getProperty("orbital.bake.prime"));
-	private static volatile boolean primeOff;
-	/** The primer's own thread for BakeAhead's primes (one at a time: Primer.prime is one program at a time anyway). */
+	/** Whether BakeAhead primes at all, where the driver's cache can be handed on (DriverCache.active): `-Dorbital.bake.prime=off` turns it off. */
+	private static final boolean PRIME = !"off".equals(System.getProperty("orbital.bake.prime"));
+
+	/** Whether programs are primed for the next start. */
+	static boolean primes() {
+		return PRIME && !disabled && DriverCache.active();
+	}
+
+	/** What became of a prime, or of the primer's end (primerSave). */
+	enum Primed {
+		/** Drawn (prime), or written by the driver as the primer ended normally (primerSave). */
+		OK,
+		/** The driver did not take or draw the program; the primer goes on. */
+		SKIPPED,
+		/** The game ended the primer (primerEnd): everything it had drawn since it started is lost. */
+		ENDED,
+		/** The primer died or hung: lost as well. */
+		DIED,
+		/** The primer does not start here. */
+		OFF
+	}
+
+	/** The thread that talks to the primer. */
 	private static final java.util.concurrent.ExecutorService PRIMING = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "Orbital shader primer");
 		t.setDaemon(true);
@@ -98,22 +94,29 @@ final class GlBuilder {
 	});
 
 	/**
-	 * BakeAhead: the program file `file` (pipeline `name`'s, on disk) loaded and drawn once in the primer, a process of its own that then
-	 * ends, so that the driver's disk cache holds it finished for the game's next start (see above). True once that is done. Never fails
-	 * exceptionally; false where the primer is off or failed.
+	 * Has the primer (started if none is up) load the program file `file`, pipeline `name`'s, and draw it once. It counts only once
+	 * {@link #primerSave} has ended the primer. One at a time (BakeAhead). Never completed exceptionally.
 	 */
-	static CompletableFuture<Boolean> primeAhead(String name, Path file) {
-		if (!BAKE_PRIME || PRIME || primeOff || disabled || driver == null || work == null) {
-			return CompletableFuture.completedFuture(false);
-		}
+	static CompletableFuture<Primed> prime(String name, Path file) {
 		// (its pipeline's draw state where it was registered; else one RGBA8 target, which does as well: the driver's key has no draw state)
 		String spec = PRIMES.getOrDefault(name, "targets=32856/15/0;cull=0;depth=0;samplers=");
-		return CompletableFuture.supplyAsync(() -> Primer.prime(name, file, spec), PRIMING).exceptionally(t -> false);
+		return CompletableFuture.supplyAsync(() -> Primer.prime(name, file, spec), PRIMING).exceptionally(t -> Primed.DIED);
 	}
+
+	/** Ends the primer normally, so that the driver writes what it finished: OK once it has. Never completed exceptionally. */
+	static CompletableFuture<Primed> primerSave() {
+		return CompletableFuture.supplyAsync(Primer::save, PRIMING).exceptionally(t -> Primed.DIED);
+	}
+
+	/** Ends the primer at once, unless it is ending normally already: the machine's memory is wanted for the game, or the game is closing. */
+	static void primerEnd() {
+		Primer.end();
+	}
+
 	/** Each pipeline's prime spec by its name (the name GlPrograms and BakeAhead build it under): registered as it is made. */
 	private static final java.util.Map<String, String> PRIMES = new java.util.concurrent.ConcurrentHashMap<>();
 
-	/** Pipeline `name` is to be drawn once in the builder after its link, with draw state `spec` (Prime.spec); null: not. */
+	/** Pipeline `name` is drawn in the primer, when it is primed, with draw state `spec` (Prime.spec); null: not. */
 	static void primeWith(String name, String spec) {
 		if (name == null) {
 			return;
@@ -186,7 +189,7 @@ final class GlBuilder {
 		work = workDir;
 		compilerThreads = threads;
 		try {
-			// (the game's GL debug output, which GlDebug turns on by this option: the builder's context the same, for the prime)
+			// (the game's GL debug output, which GlDebug turns on by this option: the builder's the same, for its log)
 			glDebug = net.minecraft.client.Minecraft.getInstance().options.glDebugVerbosity;
 		} catch (Throwable t) {
 			glDebug = 0;
@@ -212,10 +215,7 @@ final class GlBuilder {
 		}
 		Job job = new Job(name, vertex, fragment, attribs == null ? new String[0] : attribs, out, done);
 		synchronized (ALL) {
-			if (!hooked) {
-				hooked = true;
-				Runtime.getRuntime().addShutdownHook(new Thread(GlBuilder::stopAll, "Orbital shader builder shutdown"));
-			}
+			hook();
 			Slot pick = null;
 			for (int i = 0; i < SLOTS; i++) {
 				if (ALL[i] == null) {
@@ -233,6 +233,17 @@ final class GlBuilder {
 			pick.jobs.add(job);
 		}
 		return done;
+	}
+
+	/** Once: the processes are ended with the game. */
+	private static void hook() {
+		synchronized (ALL) {
+			if (!hooked) {
+				hooked = true;
+				Primer.load();
+				Runtime.getRuntime().addShutdownHook(new Thread(GlBuilder::stopAll, "Orbital shader builder shutdown"));
+			}
+		}
 	}
 
 	/** A program has been with the builder too long (GlPrograms' limit): its process is ended, and the program comes back Kind.NONE. */
@@ -266,7 +277,7 @@ final class GlBuilder {
 	}
 
 	private static void stopAll() {
-		Primer.stop();
+		Primer.end();
 		for (Slot s : ALL) {
 			Process p = s == null ? null : s.process;
 			if (p != null) {
@@ -279,38 +290,50 @@ final class GlBuilder {
 	private record Job(String name, String vertex, String fragment, String[] attribs, Path out, CompletableFuture<Result> done) {}
 
 	/**
-	 * The primer: one more builder process (ShaderProc, its log `builder-prime.log`) that never compiles anything, only takes a
-	 * program file just built, loads it as the game will (glProgramBinary) and draws it once with the game's draw state (PRIME). The
-	 * NVIDIA driver finishes a program taken from a binary at its first draw in a process, seconds for a big pass, and keeps the
-	 * finished program in its disk cache: done here, off the game's render thread, the first draw of the same bytes is quick in every
-	 * game started after it (not in the game running now: the driver reads its disk cache once, as a process opens it). It must be a process that did not compile the program (one that did has it finished already and does nothing), and
-	 * one that ends normally (the driver writes its disk cache then): a primer is started for each program and ends after it
-	 * (about a second). One program at a time; one that takes over {@link #LIMIT_MS} is ended; one that dies turns priming off for
-	 * the session. The program's binary stands whatever becomes of its prime.
+	 * The primer: one more process of ShaderProc's (its log `builder-prime.log`), at the lowest priority, that compiles nothing: it loads a
+	 * program's file as the game will (glProgramBinary) and draws it once.
+	 *
+	 * Why: NVIDIA's driver finishes a program taken from a binary at its first draw in a process, seconds for a big pass with every GL
+	 * thread of the process stopped, and keeps the finished one in its disk cache. It gives every process running at once a cache file of
+	 * its own, read as the process starts and written as it ends: a primer beside the game wrote to a second file that no later game read
+	 * (why priming did nothing until 2026-12-24). DriverCache gives the primer a cache folder of its own (primerEnv), which the next
+	 * start takes over.
+	 *
+	 * So the primer must be a process that did not compile the program (one that did has it finished, and writes nothing), must end
+	 * normally ({@link #save}), and there is only ever one with that folder (ShaderProc holds a lock on it). It takes one program after
+	 * another; ended at once ({@link #end}, or the game gone) while it draws, it has written nothing.
 	 */
 	private static final class Primer {
 		private Primer() {}
 
-		static final long LIMIT_MS = 120_000L;
-		private static Process process;
+		/** Loads this class: NeoForge has closed the mod's jar by the time the shutdown hook runs, and what it needs must be there already. */
+		static void load() {}
+
+		/** Seconds one program's draw may take (the slowest measured: 13), and its start and its end. */
+		private static final long DRAW_S = 120L, START_S = 30L, END_S = 15L;
+		private static volatile Process process;
+		/** The game ended it. */
+		private static volatile boolean ended;
+		/** It was told to end normally, and writes the driver's cache: not ended by force any more, unless it hangs. */
+		private static volatile boolean saving;
 		private static BufferedReader from;
 		private static BufferedWriter to;
-		private static int starts;
 
-		static synchronized boolean prime(String name, Path file, String spec) {
-			if (primeOff || disabled) {
-				return false;
-			}
-			long t0 = System.nanoTime();
+		static Primed prime(String name, Path file, String spec) {
 			Path request = null;
-			java.util.concurrent.atomic.AtomicBoolean answered = new java.util.concurrent.atomic.AtomicBoolean();
 			try {
-				if (process == null || !process.isAlive()) {
+				if (process != null && !process.isAlive()) {
+					return gone("before " + name); // (what it drew is lost)
+				}
+				if (process == null) {
 					String why = start();
 					if (why != null) {
-						primeOff = true;
-						OrbitalMod.LOGGER.info("orbital: the shader primer did not start ({}): programs are finished at their first draw in the game", why);
-						return false;
+						kill();
+						if (ended) {
+							return Primed.ENDED;
+						}
+						OrbitalMod.LOGGER.info("orbital: the shader primer did not start ({}): no programs are finished for the next start", why);
+						return Primed.OFF;
 					}
 				}
 				int id = IDS.incrementAndGet();
@@ -320,100 +343,130 @@ final class GlBuilder {
 					out.writeUTF(name);
 					out.writeUTF(spec);
 				}
-				Process p = process;
-				// (one that hangs is ended, which ends the read below)
-				CompletableFuture.runAsync(() -> {
-				}, CompletableFuture.delayedExecutor(LIMIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)).thenRun(() -> {
-					if (p.isAlive() && !answered.get()) {
-						p.destroyForcibly();
-					}
-				});
 				to.write("PRIME " + id + " " + request.toAbsolutePath() + "\n");
 				to.flush();
-				String want = "ORB1 done " + id + " ", line;
-				while ((line = from.readLine()) != null) {
-					if (line.startsWith(want)) {
-						// ORB1 done ID TOTALMS (ok PRIMEMS WORDS | skipped WORDS)
-						String[] w = line.substring(want.length()).split(" ", 3);
-						// (it ends now, and the driver writes what it finished to its disk cache as it does: waited for, so the game's first
-						// draw comes after it)
-						boolean ended = p.waitFor(15, java.util.concurrent.TimeUnit.SECONDS);
-						process = null;
-						dev.orbital.Log.detail(OrbitalMod.LOGGER, "orbital: shader {}: drawn once in the shader primer ({} ms{}): {}", name,
-								(System.nanoTime() - t0) / 1_000_000L, ended ? "" : "; it had not ended 15 s after", w.length > 2 ? w[1] + " " + w[2] : line);
-						return ended && w.length > 1 && w[1].equals("ok");
-					}
+				String line = answer("ORB1 done " + id + " ", DRAW_S);
+				if (line == null) {
+					return gone("while drawing " + name);
 				}
-				primeOff = true;
-				process = null;
-				OrbitalMod.LOGGER.warn("orbital: the shader primer ended while drawing {} (see {}): programs are finished at their first draw in the game from now on",
-						name, work.resolve("builder-prime.log"));
-				SafeMode.event("the shader primer died priming " + name + ": priming off");
-				return false;
-			} catch (Throwable t) {
-				primeOff = true;
-				OrbitalMod.LOGGER.info("orbital: the shader primer failed ({}): programs are finished at their first draw in the game", t.toString());
-				return false;
+				// TOTALMS (ok PRIMEMS WORDS | skipped WORDS)
+				String[] w = line.split(" ", 3);
+				dev.orbital.Log.detail(OrbitalMod.LOGGER, "orbital: shader {}: drawn once in the shader primer, for the next start: {}", name, line);
+				return w.length > 1 && w[1].equals("ok") ? Primed.OK : Primed.SKIPPED;
+			} catch (Exception e) {
+				return gone(name + ": " + e);
 			} finally {
-				answered.set(true);
 				if (request != null) {
 					try {
 						Files.deleteIfExists(request);
-					} catch (Exception ignored) {
+					} catch (java.io.IOException ignored) {
 						// (tidied with the requests)
 					}
 				}
 			}
 		}
 
-		/** Starts the primer and waits for it to say it is ready (its driver the game's). Null, or why not. */
+		/** Has it end normally and waits until it has. */
+		static Primed save() {
+			Process p = process;
+			if (p == null) {
+				return Primed.DIED; // (what it drew is lost already)
+			}
+			try {
+				synchronized (Primer.class) {
+					saving = true;
+				}
+				to.write("QUIT\n");
+				to.flush();
+				if (p.waitFor(END_S, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0) {
+					process = null;
+					return Primed.OK;
+				}
+			} catch (Exception ignored) {
+				// (below)
+			}
+			return gone("as it was to end");
+		}
+
+		/** Ends it at once, unless it is writing the driver's cache (saving), which takes it a moment. Any thread. */
+		static synchronized void end() {
+			Process p = process;
+			if (p != null && !saving) {
+				ended = true;
+				p.destroyForcibly();
+			}
+		}
+
+		/** It ended without being told to, or by `end`, or hangs. */
+		private static Primed gone(String when) {
+			kill();
+			if (ended) {
+				return Primed.ENDED;
+			}
+			OrbitalMod.LOGGER.warn("orbital: the shader primer ended ({}); see {}", when, work.resolve("builder-prime.log"));
+			SafeMode.event("the shader primer died " + when);
+			return Primed.DIED;
+		}
+
+		private static void kill() {
+			Process p = process;
+			if (p != null) {
+				p.destroyForcibly();
+			}
+			process = null;
+		}
+
+		/** Its next line starting `want`, less that; null if it ended first, or was ended here for giving none in `seconds`. */
+		private static String answer(String want, long seconds) throws java.io.IOException {
+			Process p = process;
+			java.util.concurrent.atomic.AtomicBoolean answered = new java.util.concurrent.atomic.AtomicBoolean();
+			CompletableFuture.delayedExecutor(seconds, java.util.concurrent.TimeUnit.SECONDS).execute(() -> {
+				if (!answered.get()) {
+					p.destroyForcibly(); // (which ends the read below)
+				}
+			});
+			try {
+				String line;
+				while ((line = from.readLine()) != null) {
+					if (line.startsWith(want)) {
+						return line.substring(want.length());
+					}
+				}
+				return null;
+			} finally {
+				answered.set(true);
+			}
+		}
+
+		/** Starts it and waits for it to say it is ready, its driver the game's. Null, or why not. */
 		private static String start() throws Exception {
+			hook();
 			Files.createDirectories(work);
 			List<String> cmd = command();
-			cmd.add("prime"); // (one program, then it ends normally: ShaderProc.run's `primer`)
+			cmd.add("prime");
 			ProcessBuilder pb = new ProcessBuilder(cmd);
+			pb.environment().putAll(DriverCache.primerEnv());
 			Path log = work.resolve("builder-prime.log");
 			if (Files.isRegularFile(log) && Files.size(log) > (1L << 20)) {
 				Files.move(log, work.resolve("builder-prime.old.log"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 			}
 			pb.redirectError(ProcessBuilder.Redirect.appendTo(log.toFile()));
+			ended = false;
+			saving = false;
 			Process p = pb.start();
-			starts++;
+			process = p;
 			from = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8));
 			to = new BufferedWriter(new OutputStreamWriter(p.getOutputStream(), StandardCharsets.UTF_8));
-			process = p;
-			CompletableFuture.runAsync(() -> {
-			}, CompletableFuture.delayedExecutor(30, java.util.concurrent.TimeUnit.SECONDS)).thenRun(() -> {
-				if (p.isAlive() && !primerReady) {
-					p.destroyForcibly();
-				}
-			});
-			primerReady = false;
-			String line;
-			while ((line = from.readLine()) != null) {
-				if (line.startsWith("ORB1 dead")) {
-					return line.substring(9).trim();
-				}
-				if (line.startsWith("ORB1 ready ")) {
-					primerReady = true;
-					String[] w = line.substring(11).split(" ", 2);
-					if (!(w.length > 1 ? w[1] : "").equals(driver)) {
-						p.destroyForcibly();
-						return "another graphics driver";
-					}
-					return null;
-				}
+			// (`ready binaries DRIVER`, or `dead WORDS`)
+			String said = answer("ORB1 ", START_S);
+			if (said == null) {
+				return "it ended as it started: see " + log;
 			}
-			return "it ended as it started: see " + log;
-		}
-
-		private static volatile boolean primerReady;
-
-		static void stop() {
-			Process p = process;
-			if (p != null) {
-				p.destroyForcibly();
+			String[] w = said.split(" ", 3);
+			if (!w[0].equals("ready")) {
+				return said;
 			}
+			return w.length > 2 && w[2].equals(driver) ? null : "another graphics driver";
 		}
 	}
 
@@ -488,8 +541,6 @@ final class GlBuilder {
 			}
 			int id = IDS.incrementAndGet();
 			boolean v2 = checked;
-			String prime = PRIME && !primeOff ? PRIMES.get(job.name) : null;
-			long t0 = System.currentTimeMillis();
 			Path request = work.resolve("request-" + ProcessHandle.current().pid() + "-" + id + ".bin");
 			try (DataOutputStream out = new DataOutputStream(Files.newOutputStream(request))) {
 				out.writeUTF(job.out.toAbsolutePath().toString());
@@ -502,10 +553,9 @@ final class GlBuilder {
 				for (String a : job.attribs) {
 					out.writeUTF(a);
 				}
-				// (BUILD3: its name, for the builder's log; whether the binary goes in a checked file, ProgramFile; its prime, "" none)
+				// (BUILD3: its name, for the builder's log; whether the binary goes in a checked file, ProgramFile)
 				out.writeUTF(job.name);
 				out.writeBoolean(v2);
-				out.writeUTF(""); // (no prime in the process that compiled it: the primer does it, below)
 			}
 			try {
 				to.write("BUILD3 " + id + " " + request.toAbsolutePath() + "\n");
@@ -519,17 +569,12 @@ final class GlBuilder {
 					if (!line.startsWith(want)) {
 						continue;
 					}
-					// ORB1 done ID TOTALMS (ok LINKMS [PRIMEMS] | fail | nobinary | error WORDS)
+					// ORB1 done ID TOTALMS (ok LINKMS | fail | nobinary | error WORDS)
 					String[] w = line.substring(want.length()).split(" ", 3);
 					FAILURES.set(0);
 					switch (w.length > 1 ? w[1] : "") {
 						case "ok": {
-							String[] ms = w.length > 2 ? w[2].trim().split(" ") : new String[0];
-							if (prime != null) {
-								// (its binary loaded and drawn once in the primer, a process that did not compile it, as the game will: Primer)
-								Primer.prime(job.name, job.out, prime);
-							}
-							return new Result(Kind.OK, ms.length > 0 ? Long.parseLong(ms[0]) : 0L, null);
+							return new Result(Kind.OK, w.length > 2 ? Long.parseLong(w[2].trim()) : 0L, null);
 						}
 						case "fail": {
 							Path err = Path.of(job.out.toAbsolutePath() + ".err");
@@ -551,15 +596,7 @@ final class GlBuilder {
 					OrbitalMod.LOGGER.info("orbital: the shader builder left {} for a program the game needs now (baked again later)", job.name);
 					return new Result(Kind.NONE, 0L, null);
 				}
-				Result r = lost("the shader builder ended while building " + job.name);
-				if (prime != null && Files.isRegularFile(job.out) && Files.getLastModifiedTime(job.out).toMillis() >= t0 - 2000L) {
-					// (it died after writing the binary, in the prime's draw: the binary stands, and no builder primes again this session)
-					primeOff = true;
-					OrbitalMod.LOGGER.warn("orbital: the shader builder died drawing {} once after building it: its program is used, and the builder draws nothing from now on", job.name);
-					SafeMode.event("the builder died priming " + job.name + ": priming off");
-					return new Result(Kind.OK, 0L, null);
-				}
-				return r;
+				return lost("the shader builder ended while building " + job.name);
 			} finally {
 				Files.deleteIfExists(request);
 			}
@@ -596,6 +633,9 @@ final class GlBuilder {
 			Files.createDirectories(work);
 			List<String> cmd = command();
 			ProcessBuilder pb = new ProcessBuilder(cmd);
+			// (asked for, so that it gets Java's copy of the environment, the player's own: left alone it would inherit the driver cache
+			// folder DriverCache set for the game and write into it)
+			pb.environment();
 			pb.redirectErrorStream(false);
 			// (appended from start to start, so the log of a builder that died is still there after the next starts; rotated past 1 MB)
 			Path log = work.resolve("builder-" + (index + 1) + ".log");

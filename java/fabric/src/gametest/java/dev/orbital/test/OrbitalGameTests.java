@@ -11,7 +11,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
  */
 public class OrbitalGameTests {
 	static final List<Spec> SPECS = List.of(
-			new Spec(0, "plasma", -170, 100, -100, 100, -150, 30, 16, 44, 40, "a crater about 60 across and 16 deep, everything above ground flattened within about 44, a shaft to bedrock, mobs within 40 killed"),
+			new Spec(0, "plasma", -170, 150, -150, 150, -150, 44, 0, 0, 13, "(unsteered, its crater is ~55 to the target's side, so neither its depth nor the flattening is measured at the target) a molten trench, then a crater about 88 across and 19 deep ringed by a crown of black glass up to 50 high, a shaft to bedrock"),
 			new Spec(1, "godly", -170, 100, -100, 100, -150, 30, 14, 44, 40, "a crater about 60 across and 14 deep, everything above ground flattened within about 44, a shaft to bedrock"),
 			new Spec(2, "blackhole", -170, 110, -110, 110, -150, 30, 0, 52, 40, "a crater about 60 across, everything above ground flattened within about 52, a shaft to bedrock"),
 			new Spec(3, "meteor", -170, 170, -170, 170, -150, 62, 0, 100, 130, "craters across 120 round the target, everything above ground flattened to 100, a crater about 125 across, land charred to 135, rubble to 250"),

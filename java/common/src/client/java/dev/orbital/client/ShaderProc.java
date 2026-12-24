@@ -49,43 +49,124 @@ import org.lwjgl.system.SharedLibrary;
  * It reads one request a line from its input (`BUILD ID FILE`: FILE holds where the binary goes, the two shaders' GLSL and the
  * vertex attributes' names), and answers a line each on its output (`ORB1 ...`). It ends when its input does (the game has
  * gone), or after {@link #IDLE} seconds with nothing to do (the game starts another when it next needs one, in under a second).
+ *
+ * Started with `prime` it is the primer (GlBuilder.Primer says what for): it compiles nothing, loads and draws the programs it is
+ * told to (`PRIME ID FILE`), and ends at `QUIT`. The driver writes its disk cache as a process ends normally, so what the next start
+ * may count on is this: it ends normally only at QUIT, with no draw under way, and with exit code 0; if the game goes at any other
+ * time it ends at once with nothing written; and from before its driver is loaded until it has gone it holds a lock on
+ * `FOLDER.lock`, FOLDER the cache folder it writes (`__GL_SHADER_DISK_CACHE_PATH`), so there is one primer to a folder at a time,
+ * and whoever can take that lock knows that none is writing there.
  */
 public final class ShaderProc {
 	private ShaderProc() {}
 
 	static final int MAGIC = 0x4F524250; // "ORBP": a program binary's file (then the binary's format, then its bytes)
 	private static final int IDLE = 120;
+	/** The primer's normal end takes no longer than this once the game has gone. */
+	private static final long END_MS = 10_000L;
 
 	public static void main(String[] args) {
 		// (the answers go out on the real output; anything else that prints, here or in a library, goes to the error stream)
 		PrintStream answers = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
 		System.setOut(System.err);
 		int code = 0;
+		boolean primer = args.length > 1 && args[1].equals("prime");
 		try {
-			run(answers, args.length > 0 ? Integer.parseInt(args[0]) : 1, args.length > 1 && args[1].equals("prime"));
+			if (primer) {
+				lowest();
+				lock(System.getenv("__GL_SHADER_DISK_CACHE_PATH"));
+			}
+			run(answers, args.length > 0 ? Integer.parseInt(args[0]) : 1, primer);
 		} catch (Throwable t) {
 			t.printStackTrace();
 			answers.println("ORB1 dead " + String.valueOf(t).replace('\n', ' '));
 			code = 1;
 		}
-		Runtime.getRuntime().halt(code);
+		if (primer) {
+			Runtime.getRuntime().halt(code);
+		}
+		vanish(code); // (the builder's work is in its files; with the driver's messages on, a normal end can hang: see run)
+	}
+
+	/** The primer was told to end (QUIT): the driver is about to write its cache, or does. */
+	private static volatile boolean ending;
+	/** Held until this process ends. */
+	private static java.nio.channels.FileLock lock;
+
+	/** The primer: one at a time to the cache folder `folder` (null: the driver's own), as the class comment says. */
+	private static void lock(String folder) throws Exception {
+		if (folder == null) {
+			return;
+		}
+		Path file = Path.of(folder + ".lock").toAbsolutePath();
+		Files.createDirectories(file.getParent());
+		lock = java.nio.channels.FileChannel.open(file, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE).tryLock();
+		if (lock == null) {
+			throw new IllegalStateException("another primer has " + folder);
+		}
 	}
 
 	/**
-	 * `primer`: one PRIME request, then this process ends, its GL context and window destroyed first. NVIDIA's driver writes what it
-	 * finished to its disk cache as a process ends normally: a primer left running, then killed with the game, wrote nothing (the
-	 * game's first draws stayed as slow as without a prime).
+	 * The primer: this thread at the lowest priority (nice 19), before anything of SDL's or the driver's is loaded: on Linux a thread's
+	 * priority is its own, and the threads it starts take it on.
 	 */
+	private static void lowest() {
+		try {
+			long fn = libc("setpriority");
+			if (fn != 0L) {
+				org.lwjgl.system.JNI.invokeI(0, 0, 19, fn);
+			}
+		} catch (Throwable ignored) {
+			// (at the game's own priority)
+		}
+	}
+
+	/** Ends this process now, with nothing run that runs as a process ends normally: the driver's own ending neither. */
+	private static void vanish(int code) {
+		try {
+			long fn = libc("_exit");
+			if (fn != 0L) {
+				org.lwjgl.system.JNI.invokeV(code, fn);
+			}
+		} catch (Throwable ignored) {
+			// (below)
+		}
+		Runtime.getRuntime().halt(code);
+	}
+
+	/** The address of the C library's function `name`; 0 if it has none, or not on Linux. */
+	private static long libc(String name) {
+		if (org.lwjgl.system.Platform.get() != org.lwjgl.system.Platform.LINUX) {
+			return 0L;
+		}
+		long self = org.lwjgl.system.linux.DynamicLinkLoader.ndlopen(0L, org.lwjgl.system.linux.DynamicLinkLoader.RTLD_LAZY);
+		return self == 0L ? 0L : org.lwjgl.system.linux.DynamicLinkLoader.dlsym(self, name);
+	}
+
 	private static void run(PrintStream answers, int compilerThreads, boolean primer) throws Exception {
 		LinkedBlockingQueue<String> lines = new LinkedBlockingQueue<>();
 		Thread reader = new Thread(() -> {
 			try (BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
 				String line;
 				while ((line = in.readLine()) != null) {
+					if (line.equals("QUIT")) {
+						ending = true;
+					}
 					lines.add(line);
 				}
 			} catch (Throwable ignored) {
 				// (the same as its end)
+			}
+			if (primer) {
+				// (the game has gone: at once, unless this is ending as it was told to, which it finishes)
+				if (ending) {
+					try {
+						Thread.sleep(END_MS);
+					} catch (InterruptedException ignored) {
+						// (now, then)
+					}
+				}
+				vanish(3);
 			}
 			Runtime.getRuntime().halt(0); // (the game has gone: at once, whatever the driver is in the middle of)
 		}, "input");
@@ -123,7 +204,7 @@ public final class ShaderProc {
 			ARBParallelShaderCompile.glMaxShaderCompilerThreadsARB(compilerThreads);
 		}
 		// (the game's global state, as GlDevice sets it once: seamless cube maps, the program's point size, and clip control's 0..1
-		// depth with the origin low left. The driver builds a program's draw-time variant for these too: the prime must match them)
+		// depth with the origin low left. The primer draws as the game does)
 		GL11C.glEnable(GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS);
 		GL11C.glEnable(GL32C.GL_PROGRAM_POINT_SIZE);
 		if (caps.GL_ARB_clip_control) {
@@ -131,14 +212,16 @@ public final class ShaderProc {
 		}
 		// (and its debug output, as GlDebug.enableDebugCallback sets it for the game's glDebugVerbosity: the driver may build its
 		// programs otherwise with it on; what it says goes to this log)
-		int verbosity = Integer.getInteger("orbital.builder.gldebug", 0);
+		// (not in the primer, which must end normally: a driver thread that has called into Java for a message is waited for by the
+		// driver as the process ends, and itself waits for Java, which has stopped: it never ended, found 2026-12-24)
+		int verbosity = primer ? 0 : Integer.getInteger("orbital.builder.gldebug", 0);
 		if (verbosity > 0 && caps.GL_KHR_debug) {
 			GL11C.glEnable(org.lwjgl.opengl.KHRDebug.GL_DEBUG_OUTPUT);
 			int[] levels = {org.lwjgl.opengl.KHRDebug.GL_DEBUG_SEVERITY_HIGH, org.lwjgl.opengl.KHRDebug.GL_DEBUG_SEVERITY_MEDIUM,
 					org.lwjgl.opengl.KHRDebug.GL_DEBUG_SEVERITY_LOW, org.lwjgl.opengl.KHRDebug.GL_DEBUG_SEVERITY_NOTIFICATION};
 			for (int i = 0; i < levels.length; i++) {
 				// (every level let through to this log, whatever the game shows: the filter is only what is said, and the driver's notes on
-				// recompiling a program for its state are what tells whether a prime matched)
+				// recompiling a program for its state are worth having in it)
 				org.lwjgl.opengl.KHRDebug.glDebugMessageControl(GL11C.GL_DONT_CARE, GL11C.GL_DONT_CARE, levels[i], (int[]) null, true);
 			}
 			org.lwjgl.opengl.KHRDebug.glDebugMessageCallback(org.lwjgl.opengl.GLDebugMessageCallback.create((source, type, id, severity, length, message, user) ->
@@ -154,7 +237,7 @@ public final class ShaderProc {
 		try {
 			serve(answers, lines, binaries, driver, primer);
 		} finally {
-			// (a normal end: the context and window gone, then SDL, so the driver writes its disk cache; GlBuilder waits for it)
+			// (a normal end: the context and window gone, then SDL, so the driver writes its disk cache; the game waits for a primer's)
 			GL11C.glFinish();
 			SDLVideo.SDL_GL_MakeCurrent(window, 0L);
 			SDLVideo.SDL_GL_DestroyContext(context);
@@ -167,6 +250,9 @@ public final class ShaderProc {
 	private static void serve(PrintStream answers, LinkedBlockingQueue<String> lines, boolean binaries, String driver, boolean primer) throws Exception {
 		while (true) {
 			String line = lines.poll(IDLE, TimeUnit.SECONDS);
+			if (line == null && primer) {
+				continue; // (it ends only when told to)
+			}
 			if (line == null || line.equals("QUIT")) {
 				return;
 			}
@@ -192,9 +278,6 @@ public final class ShaderProc {
 			long ms = (System.nanoTime() - t0) / 1_000_000L;
 			System.err.println(java.time.Instant.now() + " done in " + ms + " ms: " + answer + "; " + memory());
 			answers.println("ORB1 done " + w[1] + " " + ms + " " + answer);
-			if (primer && version == 9) {
-				return;
-			}
 			trim();
 		}
 	}
@@ -208,13 +291,7 @@ public final class ShaderProc {
 	private static void trim() {
 		try {
 			if (trimFn == -1L) {
-				trimFn = 0L;
-				if (org.lwjgl.system.Platform.get() == org.lwjgl.system.Platform.LINUX) {
-					long self = org.lwjgl.system.linux.DynamicLinkLoader.ndlopen(0L, org.lwjgl.system.linux.DynamicLinkLoader.RTLD_LAZY);
-					if (self != 0L) {
-						trimFn = org.lwjgl.system.linux.DynamicLinkLoader.dlsym(self, "malloc_trim");
-					}
-				}
+				trimFn = libc("malloc_trim");
 			}
 			if (trimFn != 0L) {
 				org.lwjgl.system.JNI.invokePI(0L, trimFn);
@@ -254,13 +331,13 @@ public final class ShaderProc {
 	}
 
 	/**
-	 * Builds the program a request file describes and writes its binary where the request says. Answers `ok LINKMS [PRIMEMS]`,
+	 * Builds the program a request file describes and writes its binary where the request says. Answers `ok LINKMS`,
 	 * `nobinary` (it links, but the driver hands no binary out), or `fail` with the driver's words in the binary's file name + ".err".
-	 * Requests: BUILD (version 1 file), BUILD2 (its name, a version 2 file: dev.orbital.safe.ProgramFile), BUILD3 (its name, whether
-	 * the file is version 2, and its prime: GlBuilder.Prime's spec, "" none).
+	 * Requests: BUILD (version 1 file), BUILD2 (its name, a version 2 file: dev.orbital.safe.ProgramFile), BUILD3 (its name, and
+	 * whether the file is version 2).
 	 */
 	private static String build(Path request, boolean binaries, int version, String driver) throws Exception {
-		String out, vertex, fragment, name = "?", spec = "";
+		String out, vertex, fragment, name = "?";
 		boolean checked = version == 2;
 		String[] attribs;
 		try (DataInputStream in = new DataInputStream(Files.newInputStream(request))) {
@@ -276,7 +353,6 @@ public final class ShaderProc {
 			}
 			if (version >= 3) {
 				checked = in.readBoolean();
-				spec = in.readUTF();
 			}
 		}
 		Files.deleteIfExists(request);
@@ -318,13 +394,12 @@ public final class ShaderProc {
 			if (!binaries) {
 				return "nobinary";
 			}
-			// (the binary first, as it links: a prime that ends this process still leaves it for the game, GlBuilder)
 			int written = save(program, file, checked ? driver : null);
 			if (written <= 0) {
 				return "nobinary";
 			}
-			// (a BUILD3's prime is not drawn here: this process has the program finished from its link, so a draw here does none of the
-			// work the game's first draw of the binary does. GlBuilder's primer, a process that compiled nothing, draws it: PRIME)
+			// (never drawn here: this process has the program finished from its link, so a draw does none of the work the game's first draw
+			// of the binary does. The primer, a process that compiled nothing, does that)
 			return "ok " + linkMs;
 		} finally {
 			GL33C.glUseProgram(0);
@@ -337,12 +412,9 @@ public final class ShaderProc {
 	}
 
 	/**
-	 * A PRIME request (GlBuilder's primer, a builder process of its own that never compiled the program): the program file the
-	 * request names loaded as the game loads it (glProgramBinary of its bytes) and drawn once with the game's draw state
-	 * (Prime.draw). NVIDIA's driver finishes a program taken from a binary at its first draw in a process (seconds for a big pass)
-	 * and keeps the finished one in its disk cache, which the game's own first draw of the same bytes then finds. Done in a process
-	 * that did not compile it, since one that did has it finished already and does no such work. Answers `ok MS WORDS` or `skipped
-	 * WORDS`.
+	 * A PRIME request (the primer, which never compiled the program): the program file the request names loaded as the game loads it
+	 * (glProgramBinary of its bytes) and drawn once with the game's draw state (Prime.draw), so that the driver finishes it. Answers
+	 * `ok MS WORDS` or `skipped WORDS`.
 	 */
 	private static String prime(Path request, String driver) throws Exception {
 		String file, name, spec;
@@ -481,8 +553,7 @@ public final class ShaderProc {
 				}
 				GL33C.glUseProgram(program);
 				// the uniform blocks and samplers numbered as the game numbers them (GlProgram.setupBindGroupLayouts in 26.3): the push
-				// constants' block first, then `_uniform_00_NN` in order, each block the next binding and each sampler the next unit (the
-				// driver's finished program depends on them). Blocks get zeroed buffers as big as each; samplers a 1x1 texture of the
+				// constants' block first, then `_uniform_00_NN` in order, each block the next binding and each sampler the next unit. Blocks get zeroed buffers as big as each; samplers a 1x1 texture of the
 				// format the game binds there (by type when the spec does not say) and a sampler object of its filter
 				int blocks = 0, unit = 0;
 				int pc = GL33C.glGetUniformBlockIndex(program, "_push_constants");

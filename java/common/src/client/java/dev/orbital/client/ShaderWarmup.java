@@ -162,6 +162,7 @@ public final class ShaderWarmup {
 	/** The laser and QUALITY the chosen passes were last asked for with (the wheel changes them: their passes are asked for then). */
 	private static String chosenLaser;
 	private static boolean chosenFull;
+	private static int chosenVersion; // (the Plasma's, test builds)
 	/** The world warps whose terrain pipelines may be built (the chosen lasers' own: a warp's name is its laser's pass's). */
 	private static final java.util.Set<String> WARPS = new java.util.HashSet<>();
 
@@ -437,9 +438,10 @@ public final class ShaderWarmup {
 					return;
 				}
 			}
-			if (!ClientState.laser.equals(chosenLaser) || ClientState.qualityFull != chosenFull) {
+			if (!ClientState.laser.equals(chosenLaser) || chosenVersion != dev.orbital.plasma.PsTable.version || ClientState.qualityFull != chosenFull) {
 				// (the wheel picked another laser, or QUALITY changed: its passes, ahead of what else is waiting)
 				chosenLaser = ClientState.laser;
+		chosenVersion = dev.orbital.plasma.PsTable.version;
 				chosenFull = ClientState.qualityFull;
 				StrikePasses.wantChosen(true);
 			}
@@ -452,6 +454,30 @@ public final class ShaderWarmup {
 		if (!broken) {
 			BakeAhead.tick();
 		}
+	}
+
+	/**
+	 * A frame of a world's loading screen with no world yet (LoadScreen): the same step, as the game runs no client ticks while it waits for
+	 * the integrated server. Only where programs are built in a process of their own: a driver that compiles here would hold the loading
+	 * screen up for as long as that takes.
+	 */
+	static void loadingFrame() {
+		if (broken) {
+			return;
+		}
+		try {
+			if ((initialised || init()) && GlPrograms.apart()) {
+				step();
+			}
+		} catch (Throwable t) {
+			broken = true;
+			OrbitalMod.LOGGER.error("orbital: building the shaders in the background failed; they are compiled when first used instead (a pause)", t);
+		}
+	}
+
+	/** Whether what is asked for comes off the disk alone, as far as is known yet: nothing with the compiler, there or here (LoadScreen.hold). */
+	static boolean offDisk() {
+		return initialised && !broken && GlPrograms.apart() && !GlPrograms.gameBuilding();
 	}
 
 	/** What the server was last told (the laser and whether its effects are built), and in which world. */
@@ -566,6 +592,7 @@ public final class ShaderWarmup {
 						: "this driver compiles on the render thread: expect short pauses now, none at a strike",
 				atOnce(), THREADS, ALL ? "every laser's passes" : "the chosen laser's passes, then each laser's as the wheel picks it");
 		chosenLaser = ClientState.laser;
+		chosenVersion = dev.orbital.plasma.PsTable.version;
 		chosenFull = ClientState.qualityFull;
 		if (ALL) {
 			StrikePasses.wantAll();

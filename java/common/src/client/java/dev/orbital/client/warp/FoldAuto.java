@@ -15,8 +15,7 @@ import net.minecraft.client.Minecraft;
 /**
  * FOLD SMOOTHING (Fold round 2, `auto`, 2026-12-06): whether the Fold's early grid (FoldNative's `early`: the grid in place of Distant
  * Horizons' land, or of the far land's past the render distance, and Sodium's sections past 128 cut, from the warp's first frame at 5.5 s
- * instead of from the swell at 18.45 s) is used, decided by the mod for each strike. Kyle: "the mod should know when to use it and when
- * not to use it". AUTO by default; ON and OFF force it (the settings page's row, `/orbital foldearly`, kept as `foldearly=`; the
+ * instead of from the swell at 18.45 s) is used, decided by the mod for each strike. AUTO by default; ON and OFF force it (the settings page's row, `/orbital foldearly`, kept as `foldearly=`; the
  * property `-Dorbital.fold.native.early=auto|on|off` wins over what is kept, for testing).
  *
  * <p>AUTO, for each Fold, between the warp's start (5.5 s) and the swell (18.45 s, where Option B's grid takes over in every mode):
@@ -81,7 +80,7 @@ public final class FoldAuto {
 	 * 3-4x slow while a frame cap lets the card idle at low clocks; a PC that heavy is over it anyway, and one under it is measured).
 	 */
 	static final float OVER = 1.0f, UNDER = 0.6f, CLEAR = 3.0f, PC_CLEAR = 1.3f;
-	/** The real land's ripple peak on the PC test's reference in Kyle's set-up, card ms (early.md `wB0`, 12-16 s). */
+	/** The real land's ripple peak on the PC test's reference in the owner's set-up, card ms (early.md `wB0`, 12-16 s). */
 	static final float REF_REAL = 36.5f;
 	/** The ripples' warp's cost over the frame before it, the real land (with Distant Horizons; without). */
 	static final float M_DH = 9f, M_FAR = 3.5f;
@@ -311,7 +310,7 @@ public final class FoldAuto {
 			first = String.format(Locale.ROOT, "kept: the grid's peak %.1f ms, the real land's ~%.1f %s %.1f", k.grid, est, grid ? ">=" : "<", UNDER * budget);
 		} else {
 			// (the PC test first: it times its draws with the card's clocks raised, by design. The real land's ripple peak on the reference
-			// (Kyle's set-up: 4070 SUPER, 2560x1366, Distant Horizons 256 chunks, RD 16) is ~36.5 ms (early.md `wB0`, 12-16 s); the PC test's
+			// (the owner's set-up: 4070 SUPER, 2560x1366, Distant Horizons 256 chunks, RD 16) is ~36.5 ms (early.md `wB0`, 12-16 s); the PC test's
 			// factor scales it (at 1280x720 RD 8 the factor 0.435 gives 15.9, measured 16.0); 0.6 of it without Distant Horizons (14.5 x 1.5
 			// against 36.5). The grid if that is over 1.3 budgets; when unsure, the real land is measured first.)
 			dev.orbital.uplink.PcFit.Pc pc = dev.orbital.client.PcCheck.pc();
@@ -339,7 +338,7 @@ public final class FoldAuto {
 		cut = grid;
 		initGrid = grid;
 		cn = 0;
-		// (Fold round 2, `after`, Kyle: "it sort of snaps into a less detailed version of the world": the first guess's grid comes in over
+		// (Fold round 2, `after`: without a sudden drop in detail, the first guess's grid comes in over
 		// FADE too, Distant Horizons' land dithered out and Sodium's band swept in from its reach to `near`, as a later handover does)
 		fadeAt = grid ? t : -100f;
 		fadeFrom = 1f;
@@ -348,7 +347,7 @@ public final class FoldAuto {
 
 	/** What the decision goes by: Distant Horizons or not, a grid source, the frame budget, the player's distance from the target at the fire. */
 	private static void context() {
-		dh = dev.orbital.platform.Services.PLATFORM.isModLoaded("distanthorizons");
+		dh = dev.orbital.platform.Services.PLATFORM.isModLoaded("distanthorizons") && !FoldFar.overDh();
 		source = FoldNative.on && FoldNative.standsIn() && (dh || FoldFar.usable());
 		fps = target();
 		budget = 1000f / fps;

@@ -129,4 +129,26 @@ class MixinAuditTest {
 		assertEquals(List.of(), r.lost(), "lost with nothing applied: " + r.lost());
 		assertTrue(r.notYet().size() >= 30, r.notYet().toString());
 	}
+
+	/** MixinExtras puts its calls in after the plugins are told the target is finished: judged when asked, not then. */
+	@Test
+	void mixinExtrasHooksAreJudgedLater() throws Exception {
+		String name = "dev/orbital/mixin/PlayerLoadingWidthMixin";
+		ClassNode mixin = node(name);
+		for (boolean takes : new boolean[] {true, false}) {
+			ClassNode target = node("net/minecraft/server/level/ThrottlingChunkTaskDispatcher");
+			target.name += takes ? "A" : "B"; // (a key of its own)
+			merge(mixin, target, name, false);
+			var info = (org.spongepowered.asm.mixin.extensibility.IMixinInfo) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+					new Class<?>[] {org.spongepowered.asm.mixin.extensibility.IMixinInfo.class}, (p, m, a) -> m.getName().equals("getClassNode") ? mixin : null);
+			new MixinAudit().postApply(target.name, target, name, info);
+			if (takes) {
+				MethodNode h = target.methods.getLast();
+				MethodNode caller = new MethodNode(Opcodes.ACC_PUBLIC, "orbitalTestCaller", "()V", null, null);
+				caller.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, target.name, h.name, h.desc, false));
+				target.methods.add(caller);
+			}
+			assertEquals(takes ? List.of() : List.of("orbital$width()"), MixinAudit.dead(name, MixinAudit.key(name, target.name)));
+		}
+	}
 }

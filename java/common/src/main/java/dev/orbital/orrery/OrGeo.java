@@ -325,7 +325,7 @@ public final class OrGeo {
 	private static final float[] FALL_T = {2.4f, 2.1f, 1.9f};
 	/**
 	 * The rider's island's own path: out past the outer ring, a little above it, going round with its ring (Horizon hangs it there still;
-	 * the port turns it round the machine, by Kyle's decision of 2026-12-12: PARITY.md).
+	 * the port turns it round the machine, by the owner's decision of 2026-12-12: PARITY.md).
 	 */
 	static final float RIDE_R = 150.0f, RIDE_H = 76.0f;
 	private static final float[] LAND_R = {0.0f, 55.0f, 101.0f};
@@ -715,7 +715,7 @@ public final class OrGeo {
 		float th0 = atan2(s[1], s[0]);
 		// (the rider's island goes round with its ring, at its speed, but on a path of its own out past the rings (RIDE_R, RIDE_H), turning to
 		// face the machine as it goes: the rider's view is carried with its turn (OrRide). Horizon hangs it there still: the port departs from
-		// it here by Kyle's decision, 2026-12-12)
+		// it here by the owner's decision, 2026-12-12)
 		boolean apart = isRider && k != 0;
 		float delta = OMEGA[k] * phi(t);
 		float th = th0 + delta;

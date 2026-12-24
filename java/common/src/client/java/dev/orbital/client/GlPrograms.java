@@ -152,9 +152,9 @@ final class GlPrograms {
 			try (Stream<Path> files = Files.list(mine)) {
 				for (Path f : (Iterable<Path>) files::iterator) {
 					String n = f.getFileName().toString();
-					// (a .fail is BakeAhead's note that a program does not build with the driver's inlining set: see markFailed; a .primed its
-					// note that the binary was drawn once in the primer: markPrimed)
-					if (Files.getLastModifiedTime(f).toMillis() < old || !(n.endsWith(".bin") || n.endsWith(".fail") || n.endsWith(".primed"))) {
+					// (a .fail is BakeAhead's note that a program does not build with the driver's inlining set: see markFailed; an earlier
+					// version's .primed notes go: DriverCache keeps what is primed)
+					if (Files.getLastModifiedTime(f).toMillis() < old || !(n.endsWith(".bin") || n.endsWith(".fail"))) {
 						Files.deleteIfExists(f);
 					} else {
 						kept.add(f);
@@ -184,7 +184,8 @@ final class GlPrograms {
 			// (requests a game that was killed left behind)
 			try (Stream<Path> files = Files.list(root)) {
 				for (Path f : (Iterable<Path>) files::iterator) {
-					if (f.getFileName().toString().startsWith("request-") && Files.getLastModifiedTime(f).toMillis() < System.currentTimeMillis() - 3_600_000L) {
+					String n = f.getFileName().toString();
+					if ((n.startsWith("request-") || n.startsWith("prime-")) && Files.getLastModifiedTime(f).toMillis() < System.currentTimeMillis() - 3_600_000L) {
 						Files.deleteIfExists(f);
 					}
 				}
@@ -237,23 +238,9 @@ final class GlPrograms {
 		return GlBuilder.build(name, vertex, fragment, null, dir.resolve(key + ".bin"));
 	}
 
-	/** Whether `key`'s binary has been drawn once in the primer (BakeAhead: markPrimed), so the driver's disk cache holds it finished. */
-	static boolean primedOnDisk(String key) {
-		return dir != null && Files.isRegularFile(dir.resolve(key + ".primed"));
-	}
-
-	/** Has the primer draw `key`'s binary once (BakeAhead, GlBuilder.primeAhead): finished in the driver's disk cache for the next start. */
-	static CompletableFuture<Boolean> primeAhead(String name, String key) {
-		return dir == null ? CompletableFuture.completedFuture(false) : GlBuilder.primeAhead(name, dir.resolve(key + ".bin"));
-	}
-
-	/** Notes that `key`'s binary was drawn once in the primer (BakeAhead), so it is not primed again; tidied as a binary. */
-	static void markPrimed(String key) {
-		try {
-			Files.writeString(dir.resolve(key + ".primed"), "");
-		} catch (IOException ignored) {
-			// (primed again next session)
-		}
+	/** Has the primer draw `key`'s binary once (BakeAhead; GlBuilder.prime). */
+	static CompletableFuture<GlBuilder.Primed> prime(String name, String key) {
+		return GlBuilder.prime(name, dir.resolve(key + ".bin"));
 	}
 
 	/**
@@ -386,7 +373,9 @@ final class GlPrograms {
 						t.how = "from the program cache";
 					}
 					t.step = Step.DONE;
-					if (!keep) {
+					if (keep) {
+						BakeAhead.used(t.name, t.key);
+					} else {
 						drop(t);
 					}
 					return true;

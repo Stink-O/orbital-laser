@@ -8,6 +8,7 @@ import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import dev.orbital.OrbitalMod;
 import dev.orbital.client.mixin.PipelineCacheAccessor;
 import dev.orbital.client.fx.Looks;
+import dev.orbital.early.DriverCache;
 import dev.orbital.client.mixin.RenderSystemAccessor;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,7 +31,13 @@ import net.minecraft.util.Util;
  * pause for it (the old build-ahead, `-Dorbital.warmup.ahead`, loaded every program into the game: +0.8 GB). When the laser is picked,
  * its programs are loaded from the cache in a few hundred ms.
  *
- * Order: the wheel's, the page of the laser chosen first, every laser at the QUALITY chosen, then their other QUALITY's stages. It
+ * Where the driver's cache of finished programs can be handed to the next start (DriverCache: NVIDIA on Linux), each program on disk is
+ * also primed: drawn once in the primer (GlBuilder.Primer), so that the next start's first draw of it is quick. The programs the game
+ * itself built or loaded this session (`used`) come first, a world warp's and the depth merges' too: the game's own finished copies go
+ * when the primed cache is taken over. The primer writes only as it ends normally, so it is ended after a few programs, whenever a
+ * compile comes next, and as soon as the game has work of its own; only then do its programs count (PrimeQueue).
+ *
+ * Order: the laser chosen, its page of the wheel, the rest of the wheel, all at the QUALITY chosen, then their other QUALITY's stages. It
  * waits while the game builds anything of its own (a pick: LOADING), while a strike is on, for 20 s of quiet after either and after
  * joining, and while the machine has less than 6 GB free; a pick that needs the builder while a bake is with it takes it (the bake of
  * that very program is waited for; another is ended and done again later). It resumes in the next session where it left off: what is
@@ -41,7 +48,7 @@ import net.minecraft.util.Util;
  * the driver hands out no binaries (a Mac) there is nothing to keep, and this does nothing.
  *
  * `-Dorbital.bake=off` leaves it off; `-Dorbital.bake.roomMb=N` (default 6144) the memory free it waits for, `-Dorbital.bake.quiet=S`
- * (default 20) the quiet.
+ * (default 20) the quiet; `-Dorbital.bake.prime=off` primes nothing.
  */
 public final class BakeAhead {
 	private BakeAhead() {}
@@ -83,9 +90,17 @@ public final class BakeAhead {
 	private static String curKey;
 	private static CompletableFuture<GlBuilder.Result> build;
 	private static long buildT0;
-	/** The program under way's binary being drawn once in the primer (GlBuilder.primeAhead), for the next start; and its count and time. */
-	private static CompletableFuture<Boolean> priming;
+
+	// ---- the primer (one program at a time, never while a compile of this one's is under way) ----
+	private static final PrimeQueue PRIMES = new PrimeQueue();
+	private static CompletableFuture<GlBuilder.Primed> priming;
 	private static long primeT0;
+	/** The primer is up, to be ended normally by `save`. */
+	private static boolean primerUp;
+	/** The primer ending normally, the driver writing what it finished. */
+	private static CompletableFuture<GlBuilder.Primed> saving;
+	/** When the machine's memory was last looked at for the prime under way (primeGivesWay). */
+	private static long primeRoomAsked;
 	private static int primedN;
 	private static long primedMs;
 	/** The game has taken the program under way as its own (GlPrograms.build of the same key): it is never ended for another. */
@@ -125,14 +140,21 @@ public final class BakeAhead {
 		if (priming != null) {
 			pollPrime();
 		}
-		if (build != null || translation != null || priming != null) {
-			if (!idle()) {
-				quietSince = now;
+		if (saving != null) {
+			pollSave();
+		}
+		boolean idle = idle();
+		if (!idle) {
+			quietSince = now;
+			if (priming != null) {
+				primeGivesWay(now);
 			}
+		}
+		if (build != null || translation != null || priming != null || saving != null) {
 			return;
 		}
-		if (!idle()) {
-			quietSince = now;
+		if (!idle) {
+			save();
 			return;
 		}
 		if (quietSince == 0L) {
@@ -147,6 +169,7 @@ public final class BakeAhead {
 		}
 		if (!GlPrograms.bakeable()) {
 			off = true;
+			clear();
 			OrbitalMod.LOGGER.info("orbital: no programs baked ahead ({}): each laser's are built when it is first picked",
 					GlBuilder.usable() ? "this driver's binaries are not kept" : "this driver hands out no program binaries, or the shader builder is off");
 			return;
@@ -157,7 +180,15 @@ public final class BakeAhead {
 			planCache = cache;
 			next = 0;
 		}
-		if (next >= plan.size()) {
+		if (PRIMES.full()) {
+			save();
+			return;
+		}
+		if (next >= plan.size() && !PRIMES.waits()) {
+			if (primerUp) {
+				save();
+				return;
+			}
 			if (!saidDone) {
 				saidDone = true;
 				if (baked > 0) {
@@ -180,6 +211,7 @@ public final class BakeAhead {
 		// WARN and the plate's WAITING FOR MEMORY are for a laser the player picked, and its give-up after 60 s is not for a bake)
 		if (free < ROOM || !dev.orbital.safe.Room.fitsNow(dev.orbital.safe.Room.MOST)) {
 			roomAsked = now;
+			save();
 			if (!saidRoom) {
 				saidRoom = true;
 				dev.orbital.Log.detail(OrbitalMod.LOGGER, "orbital: baking ahead waits for {} MB free ({} MB now)", ROOM >> 20, free >> 20);
@@ -187,6 +219,12 @@ public final class BakeAhead {
 			return;
 		}
 		saidRoom = false;
+		if (primeNext(now)) {
+			return;
+		}
+		if (next >= plan.size()) {
+			return; // (what was queued was not to be primed after all)
+		}
 		if (!saidStart) {
 			saidStart = true;
 			sessionT0 = now;
@@ -204,15 +242,18 @@ public final class BakeAhead {
 	}
 
 	/**
-	 * The programs to bake, in order: the lasers in the wheel's order, the class (page) of the laser chosen first, each pass once; every
-	 * laser's at the QUALITY chosen, then the other QUALITY's.
+	 * The programs to bake, in order: the laser chosen, then the others in the wheel's order, its class (page) first, each pass once;
+	 * every laser's at the QUALITY chosen, then the other QUALITY's.
 	 */
 	private static List<Recipe> plan() {
 		List<dev.orbital.Laser> wheel = dev.orbital.uplink.Catalog.lasers();
-		dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 		int cls = picked == null ? -1 : dev.orbital.uplink.Catalog.entry(picked.key()).cls();
 		List<String> passes = new ArrayList<>();
 		LinkedHashSet<String> seen = new LinkedHashSet<>();
+		if (picked != null && seen.add(Looks.passOf(picked.index()))) {
+			passes.add(Looks.passOf(picked.index()));
+		}
 		for (int turn = 0; turn < 2; turn++) {
 			for (dev.orbital.Laser l : wheel) {
 				boolean same = dev.orbital.uplink.Catalog.entry(l.key()).cls() == cls;
@@ -254,7 +295,8 @@ public final class BakeAhead {
 			Recipe r = plan.get(next);
 			String name = r.name();
 			if (ShaderWarmup.wanted(name) || GlPrograms.avoid(name)) {
-				// (the game has it: built, or being built, by the game, whose build keeps its binary too; or played safe this session)
+				// (the game has it: built, or being built, by the game, whose build keeps its binary too, primed as `used`; or played safe
+				// this session)
 				skipped++;
 				next++;
 				continue;
@@ -325,7 +367,8 @@ public final class BakeAhead {
 		switch (GlPrograms.onDisk(curKey)) {
 			case GlPrograms.BINARY -> {
 				there++;
-				primeOrFinish();
+				toPrime(name, curKey);
+				finish();
 			}
 			case GlPrograms.FAILS -> {
 				if (inline != null) {
@@ -339,6 +382,7 @@ public final class BakeAhead {
 			default -> {
 				attached = false;
 				preempted = false;
+				save(); // (what the primer has drawn is not left at risk for as long as a compile takes)
 				buildT0 = System.nanoTime();
 				build = GlPrograms.bake(name, vf[0], vf[1], curKey);
 			}
@@ -359,7 +403,8 @@ public final class BakeAhead {
 				baked++;
 				bakedMs += ms;
 				dev.orbital.Log.detail(OrbitalMod.LOGGER, "orbital: baked {} in {} s{}", name, String.format("%.1f", ms / 1000.0), attached ? " (the game took it)" : "");
-				primeOrFinish();
+				toPrime(name, curKey);
+				finish();
 			}
 			case FAILED -> {
 				GlPrograms.markFailed(curKey);
@@ -390,33 +435,89 @@ public final class BakeAhead {
 		}
 	}
 
-	/**
-	 * The program under way is on disk: with `-Dorbital.bake.prime=on` drawn once in the primer first, unless it has been
-	 * (GlPrograms.markPrimed), for the next start (NVIDIA's driver reads its disk cache once a process: nothing for the game running).
-	 * Off by default: measured, the next start did not find the primer's work (GlBuilder's note; rc-fix 2026-12-08, client).
-	 */
-	private static void primeOrFinish() {
-		if (!GlBuilder.BAKE_PRIME || GlPrograms.primedOnDisk(curKey)) {
-			finish();
-			return;
+	// ---- priming for the next start (PrimeQueue) -------------------------------------------------------------------------------
+
+	/** Program `key` of pipeline `name` is on disk: primed for the next start, unless it is already. */
+	private static void toPrime(String name, String key) {
+		if (GlBuilder.primes() && !GlPrograms.avoid(name) && !DriverCache.primed(key)) {
+			PRIMES.add(new PrimeQueue.Program(name, key, GlPrograms.passOf(name)));
 		}
-		primeT0 = System.nanoTime();
-		priming = GlPrograms.primeAhead(cur.name(), curKey);
+	}
+
+	/** Hands the primer the next program waiting, if there is one. */
+	private static boolean primeNext(long now) {
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
+		String chosen = picked == null ? "" : Looks.passOf(picked.index());
+		PrimeQueue.Program p;
+		while ((p = PRIMES.next(chosen)) != null) {
+			if (GlPrograms.onDisk(p.key()) != GlPrograms.BINARY) {
+				PRIMES.skipped();
+				continue;
+			}
+			primeT0 = now;
+			primeRoomAsked = 0L;
+			priming = GlPrograms.prime(p.name(), p.key());
+			return true;
+		}
+		return false;
 	}
 
 	private static void pollPrime() {
 		if (!priming.isDone()) {
 			return;
 		}
-		boolean ok = Boolean.TRUE.equals(priming.getNow(false));
+		GlBuilder.Primed r = priming.getNow(GlBuilder.Primed.DIED);
 		priming = null;
-		if (ok) {
-			long ms = (System.nanoTime() - primeT0) / 1_000_000L;
-			primedN++;
-			primedMs += ms;
-			GlPrograms.markPrimed(curKey);
+		primerUp = r == GlBuilder.Primed.OK || r == GlBuilder.Primed.SKIPPED;
+		switch (r) {
+			case OK -> {
+				long ms = (System.nanoTime() - primeT0) / 1_000_000L;
+				primedMs += ms;
+				PRIMES.drawn(ms);
+			}
+			case SKIPPED -> PRIMES.skipped();
+			case ENDED -> PRIMES.lost(false);
+			case DIED -> PRIMES.lost(true);
+			case OFF -> PRIMES.stop();
 		}
-		finish();
+	}
+
+	/** Has the primer end normally, if one is up. */
+	private static void save() {
+		if (primerUp && priming == null && saving == null) {
+			primerUp = false;
+			saving = GlBuilder.primerSave();
+		}
+	}
+
+	private static void pollSave() {
+		if (!saving.isDone()) {
+			return;
+		}
+		GlBuilder.Primed r = saving.getNow(GlBuilder.Primed.DIED);
+		saving = null;
+		if (r != GlBuilder.Primed.OK) {
+			PRIMES.lost(r == GlBuilder.Primed.DIED);
+			return;
+		}
+		for (PrimeQueue.Program p : PRIMES.saved()) {
+			DriverCache.markPrimed(p.key());
+			primedN++;
+		}
+	}
+
+	/**
+	 * The game has work of its own (a pick, a strike) with a prime under way. The primer holds neither the card nor the game's frames, and
+	 * runs at the lowest priority, so the program under way is finished and no other started; but its memory is the game's if the machine
+	 * is short of it.
+	 */
+	private static void primeGivesWay(long now) {
+		if (now - primeRoomAsked > 2_000_000_000L) {
+			primeRoomAsked = now;
+			if (ShaderWarmup.available() < ROOM) {
+				GlBuilder.primerEnd();
+			}
+		}
 	}
 
 	/** The program under way is done with (baked, there already, or left): the next. */
@@ -441,7 +542,10 @@ public final class BakeAhead {
 			GlBuilder.giveWay(build);
 		}
 		build = null;
+		GlBuilder.primerEnd();
+		PRIMES.stop();
 		priming = null;
+		saving = null;
 		translation = null;
 		translatingName = null;
 		closeModules();
@@ -494,6 +598,9 @@ public final class BakeAhead {
 	 * game has nothing else with the builder and the machine has room for two compiles at once (ShaderWarmup.ROOM_FOR_TWO).
 	 */
 	static CompletableFuture<GlBuilder.Result> giveWay(String key, boolean gameBusy) {
+		if (priming != null && !ShaderWarmup.roomForTwo()) {
+			GlBuilder.primerEnd(); // (drawn again later)
+		}
 		if (build == null || build.isDone()) {
 			return null;
 		}
@@ -517,6 +624,13 @@ public final class BakeAhead {
 		Set<String> mine = KEYS.get(name);
 		if (mine != null && !mine.contains(key) && WARNED.add(name)) {
 			OrbitalMod.LOGGER.warn("orbital: {}'s program baked ahead is not the one the game builds (its text differs): it is built when picked", name);
+		}
+	}
+
+	/** The game has loaded program `key` for pipeline `name` (GlPrograms; render thread): it is primed for the next start before any it has not. */
+	static void used(String name, String key) {
+		if (ON && !off) {
+			toPrime(name, key);
 		}
 	}
 

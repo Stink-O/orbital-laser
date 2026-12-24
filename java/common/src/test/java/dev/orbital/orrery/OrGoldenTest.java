@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
  * is given a stand-in ({@code OrGeo.machine}) that turns island 0 not at all and grinds nothing, and those words are skipped (counted in the output);
  * {@link #everyFrameWithPackageBsMachineIsTheRusts} compares them all once it is, and is skipped, not passed, until then.
  *
- * <p><b>The rider's island departs from Horizon</b> (Kyle's decision, 2026-12-12; PARITY.md): Horizon hangs it still 150 out and 76 up, the
+ * <p><b>The rider's island departs from Horizon</b> (the owner's decision, 2026-12-12; PARITY.md): Horizon hangs it still 150 out and 76 up, the
  * port takes it round the machine with its ring there ({@link OrRideOrbitTest} pins how). So in the {@code rider} case the rider's own island
  * (its warp floats, {@code apply}, its pass words and its shadow pose) and the machine's words (its arm follows that island) are not held to
  * the dump: they are counted as {@code departed}. Every other island of that case, and every word of the other cases, is still the Rust's to

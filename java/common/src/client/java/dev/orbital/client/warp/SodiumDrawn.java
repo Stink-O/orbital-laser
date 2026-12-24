@@ -11,8 +11,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.region.RenderRegion;
 import net.caffeinemc.mods.sodium.client.util.iterator.ByteIterator;
 
 /**
- * The sections Sodium draws this frame, for FoldNative's grid (Fold round 2, `blend`, from Kyle: "fold is still broken, circle under me
- * when the world starts folkng"): the grid leaves out what Sodium's real land covers, and guessing that from Sodium's search distance
+ * The sections Sodium draws this frame, for FoldNative's grid (Fold round 2, `blend`): the grid leaves out what Sodium's real land covers, and guessing that from Sodium's search distance
  * (its culler's cylinder, `after`'s fix) left a round hole of sky where the guess said Sodium draws and it did not. Now the grid asks
  * Sodium's own render lists, made for this frame before Distant Horizons draws (LevelRenderer.prepareChunkRenders, before the main pass):
  * every section with geometry Sodium will draw, as a bit per section in a column, whatever left the rest out (distance, frustum, occlusion,

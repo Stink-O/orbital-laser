@@ -30,7 +30,7 @@ public abstract class UplinkState {
 
 	/** A laser's own settings, a row each in the hub's band. */
 	public enum Row {
-		SOUND("BLAST SOUND"), KNOCK("KNOCKBACK"), FOLLOW("FOLLOW CAMERA"), IMPACT("IMPACT FRAMES"), FLASH("FLASHES"), CREASE("PATTERN"), WORM("TAKE"),
+		SOUND("BLAST SOUND"), KNOCK("KNOCKBACK"), FOLLOW("FOLLOW CAMERA"), IMPACT("IMPACT FRAMES"), FLASH("FLASHES"), CREASE("PATTERN"), WORM("TAKE"), VERSION("VERSION"), STEER("FOLLOW CURSOR"),
 		APPROACH("APPROACH"), ARRIVAL("ARRIVAL"), COLOUR("COLOUR");
 
 		public final String label;
@@ -43,11 +43,12 @@ public abstract class UplinkState {
 		public String[] opts() {
 			return switch (this) {
 				case SOUND -> Wheel.SOUNDS;
-				case KNOCK, FOLLOW -> ON_OFF;
+				case KNOCK, FOLLOW, STEER -> ON_OFF;
 				case IMPACT -> IMPACT_FX;
 				case FLASH -> FULL_SOFT;
 				case CREASE -> Wheel.FD_PATTERNS;
 				case WORM -> HUNT_SCRIPTED;
+				case VERSION -> VERSIONS;
 				case APPROACH -> APPROACH_BUTTONS;
 				case ARRIVAL -> ARRIVAL_BUTTONS;
 				case COLOUR -> NO_OPTS;
@@ -71,6 +72,8 @@ public abstract class UplinkState {
 				case FLASH -> c.impact == 0 ? 1 : 0;
 				case CREASE -> c.pattern;
 				case WORM -> c.wormScripted ? 1 : 0;
+				case VERSION -> c.plasmaVersion;
+				case STEER -> c.plasmaSteer ? 0 : 1;
 				case APPROACH -> c.approach;
 				case ARRIVAL -> c.arrival;
 				case COLOUR -> c.colour;
@@ -79,7 +82,7 @@ public abstract class UplinkState {
 	}
 
 	public static final String[] IMPACT_FX = {"OFF", "KANADA", "BLACK FLASH", "CINEMATIC"};
-	private static final String[] ON_OFF = {"ON", "OFF"}, FULL_SOFT = {"FULL", "SOFT"}, HUNT_SCRIPTED = {"HUNT", "SCRIPTED"}, NO_OPTS = {};
+	private static final String[] ON_OFF = {"ON", "OFF"}, FULL_SOFT = {"FULL", "SOFT"}, HUNT_SCRIPTED = {"HUNT", "SCRIPTED"}, VERSIONS = {"DEFAULT", "ALTERNATE", "LEGACY"}, NO_OPTS = {};
 	private static final String[] APPROACH_BUTTONS = Wheel.buttons(Wheel.APPROACHES), ARRIVAL_BUTTONS = Wheel.buttons(Wheel.ARRIVALS);
 
 	static List<Laser> lasers() {
@@ -184,6 +187,9 @@ public abstract class UplinkState {
 			}
 			if (u.own() != null) {
 				v.add(u.own());
+			}
+			if (u.own() == Row.VERSION) {
+				v.add(Row.STEER); // (the Plasma alone: its beam goes where they look, or stays)
 			}
 			if (u.knocks()) {
 				v.add(Row.KNOCK);
@@ -488,7 +494,7 @@ public abstract class UplinkState {
 	/** The scale's ease rate (per 1/60 s) a blade's coming in runs at (and so where its click falls). */
 	static final float SCALE_RATE = 0.17f;
 	/**
-	 * A blade's click is due this long after it starts coming in: as it is halfway out (~0.06 s; Kyle's pick on 2026-12-07 of
+	 * A blade's click is due this long after it starts coming in: as it is halfway out (~0.06 s; the owner's pick on 2026-12-07 of
 	 * start, half, 90% out and a timed curve stopping dead). Timed on the wheel's own clock, the one its motion runs on, so a
 	 * slow frame as the wheel opens moves both together.
 	 */
@@ -1015,7 +1021,7 @@ public abstract class UplinkState {
 
 	/**
 	 * The pointer moved to `x` with the button held: while that press began on the flying speed's bar, the speed where the pointer
-	 * is along it (past its ends, its ends: 1x and 40x); else nothing. The port's own (Kyle 2026-12-08: holding the mouse on the bar
+	 * is along it (past its ends, its ends: 1x and 40x); else nothing. The port's own (the owner 2026-12-08: holding the mouse on the bar
 	 * should drag).
 	 */
 	public Act drag(float x) {

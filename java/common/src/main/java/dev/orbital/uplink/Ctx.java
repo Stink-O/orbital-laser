@@ -21,13 +21,13 @@ public final class Ctx {
 	/** Whether the player may set their flying speed here (on a server, ops only): the FLY SPEED row is greyed out and dead when not. */
 	public boolean flyOk = true;
 	/**
-	 * The port's own (Kyle 2026-12-08: "easy to reach from the wheel itself, not in settings"): FLY SPEED on the wheel's main
+	 * The port's own (2026-12-08): FLY SPEED on the wheel's main
 	 * view, under SETTINGS at the top right, its bar dragged while the button is held, and not on the settings page. Off: Horizon's
 	 * place for it, a row of the settings page (the golden frames).
 	 */
 	public boolean flyOnWheel;
 	/**
-	 * The port's own clouds note (Kyle 2026-12-10): which clouds are on that can cover the strikes, CLOUDS_GAME and CLOUDS_DH; 0
+	 * The port's own clouds note (the owner 2026-12-10): which clouds are on that can cover the strikes, CLOUDS_GAME and CLOUDS_DH; 0
 	 * shows no note (clouds off, the note put away for this session with OK or for good with DON'T SHOW AGAIN, or Horizon's wheel).
 	 */
 	public int clouds;
@@ -43,6 +43,10 @@ public final class Ctx {
 	public int impact;
 	public int pattern;
 	public boolean wormScripted;
+	/** The Plasma's VERSION: 0 the default, 1 the alternate start, 2 the original (test builds only). */
+	public int plasmaVersion;
+	/** The Plasma's FOLLOW CURSOR: its beam goes where the firer looks (off: it stays where it was fired). */
+	public boolean plasmaSteer = true;
 	public int approach;
 	public int arrival;
 	/** The ship's colour (one for both ship lasers here; Horizon keeps one a laser). */
@@ -70,7 +74,7 @@ public final class Ctx {
 	public java.util.function.Function<String, Warn> danger;
 	/** The port's own plate notes (a shader pack's, stark flashes', terrain damage's: PcFit.notes); off, Horizon's plate. */
 	public boolean notes;
-	/** An Iris shader pack is drawing the world (the land the world warp's lasers bend then stays still). */
+	/** An Iris shader pack is drawing the world and its terrain could not take the world warp: the land the warp's lasers bend stays still. */
 	public boolean shaderPack;
 	/** The game draws with Vulkan (or anything but OpenGL), which the port's effects are not made for: the plate says so first. */
 	public boolean noOpenGl;

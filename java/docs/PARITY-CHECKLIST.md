@@ -126,7 +126,7 @@ compared with the Rust's own output in the unit tests, and seen in the real clie
 | Impact frames (Kanada, Black Flash, Cinematic) | done | the Rod and the Convergence; FULL or SOFT flashes for the Six Stars and the Colossi |
 | QUALITY FAST (half-size smoke) | done | every laser whose Rust pass has a half stage |
 | Cloud shadows (`/orbital shadow`) | done | the Payload's and the Nuke's |
-| Iris shader packs | done | the passes drawn after the pack's picture (`mixin/GameRendererMixin`); the world warp stays off under a pack |
+| Iris shader packs | done | the passes drawn after the pack's picture (`mixin/GameRendererMixin`); the world warp under a pack through Iris' own programs (`IrisWarp`; not the ORRERY's islands) |
 | Sodium | done | the world warp in Sodium's terrain too (`mixin/warp/Sodium*`) |
 | Distant Horizons | done | its far land in the passes' depth (`DhDepth`) and in the world warp (`DhWarp`) |
 | Voxy | check | tried on the port's first versions only |

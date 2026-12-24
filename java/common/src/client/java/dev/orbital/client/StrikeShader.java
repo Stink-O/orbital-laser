@@ -221,6 +221,7 @@ public final class StrikeShader {
 	 * moved on in the passes' loop. {@code -Dorbital.orrery.lead=on} leaves this out (OrClient.startMode).
 	 */
 	public static void frameStart() {
+		LoadScreen.frame(); // (the chosen laser loaded while a world's loading screen is up)
 		OrClock.frameHead();
 		OrClient.frameEvery(); // (the wreck's gears, strike or none)
 		dev.orbital.client.copy.CopyClient.frameStart(); // (the Orrery's saved copy of the land: meshes taken in and shown, strike or none)
@@ -292,9 +293,9 @@ public final class StrikeShader {
 		Object sp = Prof.begin("warmup.frame");
 		ShaderWarmup.frame();
 		Prof.end(sp);
-		// (the world warp's end of frame first: outside every render pass, as it must be; it stays off under a shader pack)
+		// (the world warp's end of frame first: outside every render pass, as it must be; under a shader pack its programs there are built: IrisWarp)
 		boolean pack = shaderPackActive();
-		dev.orbital.client.warp.WorldWarp.underShaderPack(pack);
+		dev.orbital.client.warp.WorldWarp.underShaderPack(pack, pack ? StrikePasses.chosenPass() : null);
 		sp = Prof.begin("warp.frameEnd");
 		dev.orbital.client.warp.WarpRender.frameEnd();
 		dev.orbital.client.copy.CopyClient.frameEnd();
@@ -327,6 +328,14 @@ public final class StrikeShader {
 		if (!shaderPackActive()) {
 			return;
 		}
+		dev.orbital.client.warp.FoldFar.primeAhead(); // [nodh] (its programs drawn once ahead: FarLand.frame does it without a pack)
+		// [farland] (under a pack, only the Fold's grid standing in for the land past the render distance: FarLand.packGrid; else nothing)
+		if (dev.orbital.client.warp.FoldFar.underPack && dev.orbital.client.warp.FoldFar.covers()
+				&& ("fold".equals(dev.orbital.client.warp.WorldWarp.source()) || dev.orbital.client.warp.FoldFar.inUse())) { // (and once more after the Fold, to let the grid go)
+			dev.orbital.client.farland.FarLand.frame(gameRenderer.mainRenderTarget(), cam,
+					StrikeDepth.haveLevelProjection ? new Matrix4f(StrikeDepth.levelProjectionGame) : null);
+		}
+		dev.orbital.client.debris.DebrisRender.drawLate(); // (before the passes: they go over it, as they do without a pack)
 		run(gameRenderer.mainRenderTarget(), cam);
 	}
 

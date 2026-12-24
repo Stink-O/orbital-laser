@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 11 (2026-12-06): an energy sweep for the blades, a load with an impact.
 
-Kyle, asked what he wants (after ui_render10.py):
-  slides  feel "Energy / digital" (something powering on or materialising, a soft energy/data swish, not an object);
-          as a group "One flowing sweep" (one smooth sound for the whole opening, sweeping round with the blades);
-          no reference. Subtle, not gamey: no bright hiss band, no zaps, no chimes or scale steps; depth (low warmth, a
-          smooth top, room).
-  load    "deep sub swell and low impact at start. our final version needs to differentiate from the original sound so
-          look at adding more depth to it in some places".
+The aim (after ui_render10.py):
+  slides  a soft energy sweep, one smooth sound for the whole opening, going round with the blades. No bright hiss band,
+          no zaps, no chimes or scale steps; low warmth, a smooth top, room.
+  load    a deep sub swell and a low impact at the start, more depth, and different from the game's own sound.
 
 SLIDES: one sound per opening. Its length follows the class (n blades: the last starts at 0.04 + 0.026 (n - 1) s and
 settles over ~0.2 s), its stereo place follows the fan-out round the wheel (the bearing -90 + 360 j / n degrees swept

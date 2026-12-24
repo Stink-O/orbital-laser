@@ -180,7 +180,7 @@ public final class StatusPanel {
 		if (mc.player == null) {
 			return;
 		}
-		if (mc.gui.hud.isHidden()) { // F1: hidden with the rest of the game's HUD (Kyle 2026-12-14)
+		if (mc.gui.hud.isHidden()) { // F1: hidden with the rest of the game's HUD (the owner 2026-12-14)
 			lastNs = 0L;
 			return;
 		}

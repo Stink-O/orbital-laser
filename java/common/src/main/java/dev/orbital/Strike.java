@@ -256,6 +256,11 @@ public final class Strike {
 		}
 
 		@Override
+		public void shake(float strength, float seconds) {
+			view.clientEffect(String.format(java.util.Locale.ROOT, "@shake %.2f %.2f", Math.max(0f, Math.min(1f, strength)), seconds));
+		}
+
+		@Override
 		public void push(float x, float y, float z) {
 			if (!player.isSpectator()) {
 				dev.orbital.platform.Services.PLATFORM.send(player, new Net.Push(StrikeViewers.clamp4(x), StrikeViewers.clamp4(y), StrikeViewers.clamp4(z)));
@@ -287,6 +292,11 @@ public final class Strike {
 		@Override
 		public double yaw() {
 			return player.getYRot();
+		}
+
+		@Override
+		public double pitch() {
+			return player.getXRot();
 		}
 
 		@Override
@@ -608,7 +618,7 @@ public final class Strike {
 		// reports it so for its target at (0, y, 0))
 		float shaderSeed = Math.abs(bx * 31L + by + bz * 17L) % (Settings.SEED_MAX + 1);
 		shaderSeed = Settings.seed(player.getUUID(), shaderSeed); // [features hook] LOCK SEED: the seed held, else this one unchanged
-		Laser laser = Laser.byKey(opts.laser);
+		Laser laser = Laser.now(opts.laser, opts.plasmaVersion);
 		LaserSpec spec = LaserSpec.of(laser);
 		if (spec == null) {
 			return false;

@@ -197,7 +197,7 @@ class OrDebrisTest {
 				// (island 0's flight turns with the machine's cog, package B's: until it is written its pieces' places and speeds are not held)
 				boolean mask = standIn && i == 0;
 				if (i > 0 && i == g.rider) {
-					// (the rider's island goes round the machine in the port, where Horizon hangs it (Kyle's decision, 2026-12-12; PARITY.md): its
+					// (the rider's island goes round the machine in the port, where Horizon hangs it (the owner's decision, 2026-12-12; PARITY.md): its
 					// rubble's places and speeds are the port's own. As many pieces, in its place in the run)
 					found = new Placed(i, 0, after, len);
 					break;

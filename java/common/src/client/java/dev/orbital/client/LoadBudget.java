@@ -3,18 +3,20 @@ package dev.orbital.client;
 /**
  * One heavy hand-over to the driver a frame, of everything that loads a laser on the render thread: a program's binary taken
  * (GlPrograms: glProgramBinary), its link status asked, the game finishing a pipeline with it (ShaderWarmup), a program compiled or
- * linked here where the builder can't be used, and a pass's first draw (StrikePrime, where the driver finishes a program).
+ * linked here where the builder can't be used, and a program's first draw (StrikePrime, and the world warps' own: WarpRender, DhWarp,
+ * DhBlazeWarp, FoldFar), where the driver finishes it.
  *
  * Until 2026-12-12 the budget was one a client tick, and the first draw had none: after a long frame the game runs up to ten ticks in
- * the next to catch up, so several programs were taken in one frame (Kyle's log: the World Eater's half stage 187 ms and its other
+ * the next to catch up, so several programs were taken in one frame (the owner's log: the World Eater's half stage 187 ms and its other
  * side 144 ms in the same moment), and a pass's first draw fell in the frame that had just taken another program. Now the frame is
  * the unit: the ticks of a frame (which run before it is drawn) and its drawing share one.
  *
- * Frames are counted at the end of the level's drawing (StrikeShader.render: {@link #frameEnd}). Where nothing is drawn (no world
+ * Frames are counted at the end of the level's drawing (StrikeShader.render: {@link #frameEnd}), and under a world's loading screen by
+ * LoadScreen. Where nothing is drawn (no world
  * open), each tick counts as a frame. `-Dorbital.load.budget=tick` is the old way (one a tick, the first draw outside it).
  * Render thread only.
  */
-final class LoadBudget {
+public final class LoadBudget {
 	private LoadBudget() {}
 
 	static final boolean BY_FRAME = !"tick".equals(System.getProperty("orbital.load.budget"));
@@ -55,8 +57,8 @@ final class LoadBudget {
 		return true;
 	}
 
-	/** For a pass's first draw (StrikePrime): as {@link #take}, or always true the old way (`-Dorbital.load.budget=tick`). */
-	static boolean takeForDraw(String who) {
+	/** For a program's first draw (StrikePrime, the world warps'): as {@link #take}, or always true the old way (`-Dorbital.load.budget=tick`). */
+	public static boolean takeForDraw(String who) {
 		return !BY_FRAME || take(who);
 	}
 

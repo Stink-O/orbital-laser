@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 5 (2026-12-06): three variations on round 4's Objects.
 
-Kyle on round 4 (ui_render4.py): "objects is the best so far. iterate from that. pings had some sloppy sounding stuff".
+After round 4 (ui_render4.py).
 So every set here is the same method as round 4's A (small real objects as banks of Faust pm.modeFilter resonators,
 struck by a pm.strikeModel-style excitation, mode ratios from plate, bar and spring physics) with a different material
 palette. What each changes from round 4's Objects:
@@ -43,7 +43,7 @@ LEVEL = dict(r4.LEVEL)
 MAX_LEN = {"hover": 0.11, "turn": 0.17, "select": 0.16, "on": 0.17, "off": 0.16, "confirm": 0.24, "load": 0.32,
            "deny": 0.24, "warn": 0.30, "stop": 0.32, "open": 0.32, "close": 0.32}
 EASE_MORE = {"deny": 10.0, "close": 10.0}  # their housing knocks eased in a little more than the rest (round 3's 6 ms)
-MIN_LEN = {"hover": 0.045}   # every other sound at least 0.055 s: no bare ticks ("tiny taps" are on Kyle's banned list)
+MIN_LEN = {"hover": 0.045}   # every other sound at least 0.055 s: no bare ticks
 r3.LEVEL, r3.MAX_LEN = LEVEL, MAX_LEN
 r3.CENTROID, r3.CENTROID_LOW = (380.0, 2200.0), {"deny": 340.0, "warn": 360.0, "stop": 340.0, "load": 340.0, "off": 340.0, "close": 340.0}
 

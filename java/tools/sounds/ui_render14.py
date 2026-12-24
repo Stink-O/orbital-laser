@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 14 (2026-12-06): round 13's chord across the blades, an octave lower.
 
-Kyle on round 13 (ui_render13.py): "too high pitched". So the blade voice's range comes down about an octave: base
+After round 13 (ui_render13.py).
+So the blade voice's range comes down about an octave: base
 takes on G2, D3, A3 and E4 (round 13: G3, D4, A4, E5), every chord voiced within that lower register (within ~17
 semitones, a little more for a three-note chord on seven blades). Its root's pitch class is drawn evenly from all
 twelve (round 13 leaned on F). The voice is re-balanced for the lower notes: high-passed at 75 Hz (not 140, which would
@@ -155,7 +156,7 @@ def main():
         tmp = Path(tmp)
         for n, x in sounds.items():
             r8.write_ogg2(x, tmp / f"{n}.ogg")
-        # for the page: round 12's three laser-pick takes, byte for byte (Kyle asked where the laser sound had gone)
+        # for the page: round 12's three laser-pick takes, byte for byte (the owner asked where the laser sound had gone)
         for n in ("g1_load", "g2_load", "g3_load"):
             shutil.copyfile(r2.REPO / "docs/round-2026-12-06-uisound/review12/sounds" / f"{n}.ogg", tmp / f"r12_{n}.ogg")
         dst = args.out / "sounds"

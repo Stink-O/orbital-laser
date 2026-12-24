@@ -300,6 +300,7 @@ public final class BlockEdits {
 			QUEUE.clear();
 			Resend.clear();
 			DhLod.clear();
+			VoxyLod.clear();
 			Oracle.clear();
 			FinishBatch.clear();
 			dev.orbital.world.edit.LightGuard.clear();
@@ -449,6 +450,8 @@ public final class BlockEdits {
 		Resend.tick(s, (pace.slow() || heapShort) && !hidden);
 		// (Distant Horizons told of the chunks that went out, once they have settled: DhLod)
 		DhLod.tick();
+		// (and Voxy, in a game on this machine: VoxyLod)
+		VoxyLod.tick();
 		long afterSends = System.nanoTime();
 		Oracle.tick(s, QUEUE.isEmpty() && URGENT.isEmpty() && LANDING.isEmpty() && FinishBatch.idle());
 		long end = System.nanoTime();

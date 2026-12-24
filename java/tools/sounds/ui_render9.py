@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 9 (2026-12-06): round 7's G3 Brush, changed as little as possible.
 
-Kyle on round 8 (ui_render8.py): "theyre all sloppy now". Its additions (faster breaths, catches, flicks, lifts, colour
-shuffles, ducking) made it worse; round 7's G3 Brush (ui_render7.py, "g3") is the best sound he has heard. So here the
+After round 8 (ui_render8.py).
+Its additions (faster breaths, catches, flicks, lifts, colour
+shuffles, ducking) made it worse; round 7's G3 Brush (ui_render7.py, "g3") is the best so far. So here the
 blade is G3's own sound, rendered exactly as round 7's single blade, and each blade in a run differs only by:
 
   R1  placement   its stereo place by where it stands on the wheel (as round 8: -90 + 360 j / n degrees, equal-power, at
@@ -105,13 +106,12 @@ def build():
 
 # ---------------------------------------------------------------- the load (the laser pick)
 
-# Kyle's sound is the laser pick: WheelChoices.beacon(), the game's beacon activation at pitch 1.6, volume 0.5 (analysed
+# The owner's sound is the laser pick: WheelChoices.beacon(), the game's beacon activation at pitch 1.6, volume 0.5 (analysed
 # from the local asset cache, never copied, shipped or put on the page). As the wheel plays it: 1.85 s, tonal; a low
 # voice that falls (~460 -> ~106 Hz in 0.1 s) then rises faster and faster (~108 Hz at 0.15 s, ~140 at 0.6, ~235 at
 # 1.0, ~280 at 1.1) and lands near 375 Hz at ~1.3 s; over it a chord of three partials (~723, ~940, ~1084 Hz) drifting
 # up ~4-5% throughout, an overtone near 2.2 kHz swelling in to ~0.9 s; everything swelling to a peak at ~0.6-1.0 s and
-# gone by ~1.75 s; -30.9 dBA (loudest 50 ms). Kyle: "i want the same sort of body as it but inspired", "more technical
-# sounding". So our own voices on that shape (our curves, not its samples), the details more technical:
+# gone by ~1.75 s; -30.9 dBA (loudest 50 ms). So our own voices on that shape (our curves, not its samples), the details more technical:
 #   L1  close      the shape alone, clean voices: closest in feel
 #   L2  locked     the same, the riser landing with a soft lock (C Padded's latch and button) and the chord a touch purer
 #   L3  charged    the same, the chord pulsing faintly as it charges (a 14 Hz shimmer that stops as it lands), a clean

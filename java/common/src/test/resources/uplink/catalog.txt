@@ -1,4 +1,4 @@
-plasma|0|64 wide, to bedrock|44.0||46.0|104.0|26.0|200.0|PLASMA
+plasma|0|88 wide, to bedrock|44.0||100.0|104.0|32.0|200.0|PLASMA
 godly|0|56 wide, to bedrock|44.0||44.0|104.0|26.0|200.0|GODLY
 blackhole|0|68 wide, to bedrock|52.0||52.0|112.0|26.0|200.0|BLACK HOLE
 meteor|1|124 wide, to bedrock|100.0||250.0|200.0|38.0|200.0|METEOR STORM

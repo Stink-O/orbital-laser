@@ -529,9 +529,10 @@ public final class OrClient {
 			viewNow = null;
 			return;
 		}
-		if (PACK_STILL && WorldWarp.inShaderPack()) {
-			// (the islands cannot move under a shader pack: the camera carried to where an island would be would leave the land it is drawn
-			// over, so the view stays the player's own and the handover at the swap has nothing to keep. The server's half is unchanged)
+		if (PACK_STILL && WorldWarp.inShaderPack() && !WorldWarp.active()) {
+			// (the islands not moving under a shader pack (its programs with the warp in them not built yet, or not to be had: IrisWarp): the
+			// camera carried to where an island would be would leave the land it is drawn over, so the view stays the player's own and the
+			// handover at the swap has nothing to keep. The server's half is unchanged)
 			if (LOGGED.add("packride")) {
 				dev.orbital.OrbitalMod.LOGGER.info("orrery: a shader pack is on, so the islands stand still and the view stays where the player stands "
 						+ "(the swap puts them down on the island where it lands)");

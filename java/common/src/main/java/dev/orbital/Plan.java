@@ -108,8 +108,16 @@ public final class Plan {
 			return 0.0;
 		}
 
+		/** The firer's view's pitch, degrees, down positive (the Plasma's beam goes after what they look at). */
+		default double pitch() {
+			return 0.0;
+		}
+
 		/** A packet of the laser's own to the firer's client (the Earthquake's walk). */
 		default void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {}
+
+		/** A jolt of the firer's camera now, as a plan's @shake (gathered with the tick's others). */
+		default void shake(float strength, float seconds) {}
 
 		/** Whether the firer is still here: alive, and in the world the strike is in (a hand lets go of one who is not). */
 		default boolean here() {

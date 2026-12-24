@@ -204,7 +204,31 @@ public final class WorldWarp {
 	/** True while a warp is set and on (and its shaders have not failed, and no shader pack is in use): the one cheap test every
 	 *  hook starts with. */
 	public static boolean active() {
-		return on && source != null && !refused && !shaderPack;
+		String s = source;
+		return on && s != null && !refused && (!shaderPack || s.equals(packReady));
+	}
+
+	/**
+	 * As {@link #active}, for the far land past the render distance (Distant Horizons', the mod's own): never under a shader pack, which
+	 * draws that land with programs no warp is joined to (IrisWarp does the game's chunks only).
+	 */
+	static boolean activeFar() {
+		return !shaderPack && active();
+	}
+
+	/** The warp whose programs for the shader pack in use are built (IrisWarp), null when none's are. */
+	private static volatile String packReady;
+
+	/** Told each frame under a pack, after IrisWarp's step: the warp that can be drawn under it now, or null. */
+	private static void packReady(String name) {
+		if (java.util.Objects.equals(name, packReady)) {
+			return;
+		}
+		boolean was = active();
+		packReady = name;
+		if (was != active()) {
+			cullingChanged();
+		}
 	}
 
 	/** An Iris shader pack is drawing the world (StrikeShader.shaderPackActive, refreshed each frame by {@link #underShaderPack}). */
@@ -212,29 +236,31 @@ public final class WorldWarp {
 
 	/**
 	 * Whether an Iris shader pack is in use, told each frame from the render thread (StrikeShader.render), before the terrain of
-	 * the next frame is drawn. While one is, the warp stays off: Iris draws the terrain with the pack's own programs, looked up by
-	 * the pipeline drawn, and has none for the warp's, so the land came out white and untextured (the Earthquake, the Fold and
-	 * the World Eater). The land then stands still under a pack, as it does with the warp off; the hold still holds it.
+	 * the next frame is drawn. While one is, Iris draws the terrain with the pack's own programs, looked up by the pipeline drawn, and has
+	 * none for the warp's pipelines (the land came out white and untextured), so the game's are drawn and the warp is joined to the
+	 * pack's programs instead (IrisWarp: the Earthquake, the Fold, the World Eater). Until those are built, or where they can't be, the
+	 * land stands still, as with the warp off; the hold still holds it. `chosen`: the chosen laser's pass, whose warp is built ahead.
 	 */
-	public static void underShaderPack(boolean pack) {
-		if (pack == shaderPack) {
-			if (pack && on && source != null && !refused && LOGGED.add("shaderpack")) {
-				OrbitalMod.LOGGER.info("[warp] the world warp is left off while a shader pack is in use (Iris has no program for its "
-						+ "pipelines): the land stands still during the {} under a pack", source);
+	public static void underShaderPack(boolean pack, String chosen) {
+		if (pack != shaderPack) {
+			boolean was = active();
+			shaderPack = pack;
+			if (was != active()) {
+				cullingChanged();
 			}
-			return;
 		}
-		boolean was = active();
-		shaderPack = pack;
-		if (was != active()) {
-			cullingChanged();
+		IrisWarp.frame(pack, chosen);
+		String s = source;
+		packReady(pack && IrisWarp.ready(s) ? s : null);
+		if (pack && on && s != null && !refused && packReady == null && IrisWarp.settled(s) && LOGGED.add("shaderpack:" + s)) {
+			OrbitalMod.LOGGER.info("[warp] the {} world warp is left off under this shader pack: the land stands still", s);
 		}
 	}
 
 	/**
-	 * Whether an Iris shader pack is drawing the world now (as last told by {@link #underShaderPack}): the world warp is off for it, so
-	 * nothing that moves with the warped land (a rider's camera, an entity carried on an island, a pipeline drawn ahead for the warp) is
-	 * of any use while it is.
+	 * Whether an Iris shader pack is drawing the world now (as last told by {@link #underShaderPack}): the warp's own pipelines are never
+	 * drawn then (IrisWarp's programs are), and the Orrery's warp is off, so nothing that moves with its land (a rider's camera, an
+	 * entity carried on an island) is of any use while it is.
 	 */
 	public static boolean inShaderPack() {
 		return shaderPack;

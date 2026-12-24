@@ -803,5 +803,15 @@
   "subtitles.orbitallaser.ui.warn": "Laser wheel warns",
   "subtitles.orbitallaser.ui.stop": "Strike is stopped",
   "subtitles.orbitallaser.ui.blade": "Wheel blade clicks into place",
-  "subtitles.orbitallaser.ui.pick": "Laser is loaded"
+  "subtitles.orbitallaser.ui.pick": "Laser is loaded",
+  "subtitles.orbitallaser.plasma.mark": "Target marked",
+  "subtitles.orbitallaser.plasma.bolt": "Plasma lightning strikes",
+  "subtitles.orbitallaser.plasma.beam": "Plasma beam roars",
+  "subtitles.orbitallaser.plasma.settle": "Molten rock settles",
+  "subtitles.orbitallaser.plasma.powerdown": "Plasma emitter powers down",
+  "subtitles.orbitallaser.plasma.arc": "Lightning arcs between the spikes",
+  "subtitles.orbitallaser.plasma.discharge": "Spikes discharge",
+  "subtitles.orbitallaser.plasma.thunder": "Thunder rolls over the crater",
+  "subtitles.orbitallaser.plasma.echo": "Plasma echoes off the land",
+  "subtitles.orbitallaser.plasma.sizzle": "Plasma beam sizzles"
 }

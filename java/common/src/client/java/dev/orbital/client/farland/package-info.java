@@ -12,13 +12,13 @@
  * OpenGL: the field's textures, the columns, the lay-on), `FarMask` (where the game has drawn its own land, a byte a chunk round the
  * camera, fading as chunks come), `FarMaskProbe` (asks the game's sections, or Sodium's, `SodiumReady`). The server half is `dev.orbital.farland`.
  *
- * <p>Where it is cut (2026-12-12, Kyle: "the far lands tends to unload earlier than the chunks are loading"): only over the chunks the
+ * <p>Where it is cut (2026-12-12): only over the chunks the
  * game has really drawn (the client holds the chunk, it is in the game's circle of chunks, and the sections of its surface have meshes),
  * not at a fixed circle at the render distance; the field has land inside the render distance too (`FarFollow.hole` is 0), so it fills
  * every chunk not yet loaded or meshed (just after joining, flying fast, after a teleport) and fades out over 0.6 s as the game's comes.
  * Real land stays in front (the far land is laid on the game's sky pixels), but for what the game drew under the far land's surface in a
  * chunk it has not drawn whole (a chunk still loading has its caves and lower stone meshed before its surface: dark holes in the far land,
- * Kyle's Earthquake on NeoForge, 2026-12-13; `FarLandDraw.under`, `mcctl farland under off`), and never where a world warp may have moved
+ * The owner's Earthquake on NeoForge, 2026-12-13; `FarLandDraw.under`, `mcctl farland under off`), and never where a world warp may have moved
  * the game's land (`WarpCull.moving`: the Earthquake's plates; nowhere under a warp that says nothing of where). While it shows the game's render-distance fog
  * is pushed to 70% of its reach and the atmospheric haze stretched to a light one (`FarLand.fog`), as Distant Horizons moves the
  * game's fog out of the way. Under a chunk the game has drawn the far land is drawn too, sunk to that chunk's lowest column top less a
@@ -31,8 +31,7 @@
  * (`FarLand.underShaderPack`: nothing asked for either), in water or lava, or in another dimension than the field's; the Nether and the
  * End have none (no sky). The field is dropped from the card a minute after it was last shown.
  *
- * <p>How it is drawn (2026-12-13, FarLandDraw.GRID_VERT): blocky, as the game's own land is (blocky-far, Kyle: "Badlands should look
- * stepped, all terrain should look blocky, it's Minecraft"): each cell a flat top at a whole block's height, its walls straight down to
+ * <p>How it is drawn (2026-12-13, FarLandDraw.GRID_VERT): blocky, as the game's own land is (blocky-far): each cell a flat top at a whole block's height, its walls straight down to
  * its lower neighbours (a hill is terraces, a badlands slope small steps, a coarse level's cell the same block wider); shaded by its
  * facing as the game shades faces (tops 1, north/south 0.8, east/west 0.6); lit by the game's lightmap at full sky light; walls skirted
  * past their neighbours (48 blocks at the real chunks' edge: the seam's white line; a quarter block elsewhere); cells outside the view's

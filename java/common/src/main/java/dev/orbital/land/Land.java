@@ -64,7 +64,7 @@ public class Land {
 	 * BELOW of its surface: a deep pool, a lake over a flooded cave) is kept, the read's bottom its ground, as the Supervolcano's own
 	 * read keeps "the sea, or a lake deeper than it reads" (`VcLand`); and a lava pool a crater cuts into is dug with it, its lava
 	 * under the floor sealed (`RdBlast`, `NkBlast`, `SsBlast`, `PlBlast`, `CpStages`). The Rust left both alone, and in a deep crater
-	 * each stood as a pillar of the old land, water or lava on its top, as far up as the land stood (Kyle, 2026-12-05).
+	 * each stood as a pillar of the old land, water or lava on its top, as far up as the land stood (the owner, 2026-12-05).
 	 */
 	public static final boolean FLUID_COLS = !"off".equals(System.getProperty("orbital.land.fluidcols"));
 

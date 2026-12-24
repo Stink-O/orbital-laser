@@ -3,9 +3,8 @@ package dev.orbital.client.farland;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 
 /**
- * Where the game has drawn its own terrain, chunk by chunk round the camera: what the far land leaves out (FarLandDraw's `uM`). Kyle,
- * testing 0.6.0 with FAR LAND: ALWAYS and no Distant Horizons (2026-12-12): "the far lands tends to unload earlier than the chunks are
- * loading": the far land was cut by a fixed cylinder at the render distance, which took the game to have drawn every chunk inside it,
+ * Where the game has drawn its own terrain, chunk by chunk round the camera: what the far land leaves out (FarLandDraw's `uM`). In
+ * 0.6.0 with FAR LAND: ALWAYS and no Distant Horizons (2026-12-12) the far land was cut by a fixed cylinder at the render distance, which took the game to have drawn every chunk inside it,
  * and just after joining, flying fast or after a teleport it has not, so the sky showed in a band between the near chunks and the far
  * land and in a disc round the player. Now it is cut only over the chunks whose land the game really holds meshed, as the Orrery's saved
  * copy clips Distant Horizons' land by the chunks it draws (CopyClient.clipMask), and everywhere else the far land stands in.

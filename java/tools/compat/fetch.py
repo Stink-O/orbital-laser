@@ -7,7 +7,7 @@ there: the runners copy a jar into a fresh run folder's mods (Gradle's -Pextramo
 
   --adopt DIR   take any jar in DIR whose sha512 is in the lock (the jars already on disk: the Gradle cache, the test folders).
                 No download.
-  --approved    download what is still missing from Modrinth's CDN (the lock's URL). Only once Kyle has said yes to downloading
+  --approved    download what is still missing from Modrinth's CDN (the lock's URL). Only once the owner has said yes to downloading
                 third-party mods: without it nothing is downloaded, and what is missing is listed.
   SLUG[@VER]    only these (default: every line of the lock with a version).
 

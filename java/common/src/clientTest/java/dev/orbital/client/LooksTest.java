@@ -99,7 +99,7 @@ class LooksTest {
 		assertTrue(rows.get("payload").table() && rows.get("payload").half());
 		assertFalse(rows.get("fold").table() || rows.get("fold").half());
 		assertTrue(rows.get("strike").lasers().isEmpty());
-		assertEquals(java.util.List.of("plasma", "godly"), rows.get("beams").lasers());
+		assertEquals(java.util.List.of("godly"), rows.get("beams").lasers());
 		assertEquals("strike", Looks.passes().get(0).name(), "passes.txt's first pass (build_shader.py builds `all` in its order)");
 	}
 

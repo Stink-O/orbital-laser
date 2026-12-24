@@ -1,5 +1,5 @@
 # DRAFT, not switched on: the Java port's continuous integration (docs/round-2026-12-04-audit/compat.md). GitHub runs only what is
-# in .github/workflows/, so this does nothing where it is. To switch it on (Kyle's call): copy it to .github/workflows/java-ci.yml.
+# in .github/workflows/, so this does nothing where it is. To switch it on (the owner's call): copy it to .github/workflows/java-ci.yml.
 #
 # What it runs, on every push to a java* branch and every pull request that touches java/:
 #   - build: `./gradlew build` on Linux, Windows and macOS (Java 25): both loaders' jars, the unit tests (common's `test` and
@@ -9,7 +9,7 @@
 #     against the recorded leftovers (tools/tests/leftovers.py) rather than by the suite's own red.
 # Gradle downloads the game, Fabric and NeoForge as it does on a desktop (nothing is committed). The game tests' server runs with
 # the EULA unaccepted (fabric/build.gradle: eula = false), as the local runs do; whether to run Minecraft on GitHub's machines at
-# all is Kyle's call.
+# all is the owner's call.
 name: Java port
 
 on:

@@ -25,7 +25,7 @@ package dev.orbital.orrery;
  * <p><b>What the rider's island does, and what a rider sees.</b> The island they stand on rises, swings out to {@code RIDE_R} 150 blocks
  * from the middle and {@code RIDE_H} 76 up, and goes round the machine there with its ring, at its ring's speed, turning as it goes so it
  * faces the machine all the way; it comes down with its ring, a little on round, and lands among them ({@link OrGeo}; pinned by
- * {@code OrRideOrbitTest}). Horizon hangs it there still (its view carried only the camera's place); the port departs from it here by Kyle's
+ * {@code OrRideOrbitTest}). Horizon hangs it there still (its view carried only the camera's place); the port departs from it here by the owner's
  * decision of 2026-12-12 (PARITY.md), and so carries the island's <b>turn</b> too ({@link #turn}): the camera's heading is the player's
  * own plus the island's turn about the vertical since the strike began (its twist, {@link #heading}). The player walks and looks on the
  * real land as ever: their mouse turns their own heading, which the camera follows one for one, and their steps, taken along their own

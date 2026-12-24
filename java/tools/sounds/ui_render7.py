@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 7 (2026-12-06): the blade slides, gentle and light.
 
-Kyle on round 6's slides (ui_render6.py): "dont like any of the blade slides, theyre too sudden and solid". So nothing
+After round 6's slides (ui_render6.py).
+So nothing
 struck here: each blade's sound swells in over 25-40 ms, is mostly the glide's own friction drawn through soft, light
 material (felt, cloth, a thin padded skin: a few heavily damped modes for colour, not a body), a hint of air, and a long
 soft tail-off (no seat). Quiet: one blade about -36 dBA, the run blending into one soft cascade with a hint of each
@@ -113,7 +114,7 @@ def build():
 
 # ---------------------------------------------------------------- the select: inspired by the game's click
 
-# Kyle: "itll be inspired by the sound not the same", "i want the same sort of body as it but inspired". So the body is
+# The body is
 # matched to the game's click (analysed from the local asset cache, never copied or shipped; --fit REF re-runs the
 # match): a short, dry plastic body near 1.28 kHz, set going by a few milliseconds of noise (so it starts grainy and
 # turns tonal, as the click's does, not a struck ring), falling ~10 dB by 8 ms and ~18 dB by 12 ms, at the click's

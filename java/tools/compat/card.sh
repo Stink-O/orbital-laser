@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# tools/compat/card.sh [SET...]   Everything of the harness that needs the card, queued: waits for an open Minecraft (Kyle's) to
+# tools/compat/card.sh [SET...]   Everything of the harness that needs the card, queued: waits for an open Minecraft (the owner's) to
 # close (by its process id, at most CARD_WAIT seconds, default 21600), then the client sets (default: every set whose jars are
 # fetched), then the Vulkan run of all 25 lasers in three short batches. Each step is one short card job, through the card's gate
 # and a Java slot itself, so other agents' jobs get the card between them. Results under $ORBITAL_COMPAT/results/.
 set -u
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 deadline=$(( $(date +%s) + ${CARD_WAIT:-21600} ))
-# (before each job: no Minecraft open, Kyle's or another agent's, and the load under 12)
+# (before each job: no Minecraft open, the owner's or another agent's, and the load under 12)
 quiet() {
 	while :; do
 		pids=$(ps -C java -o pid=,args= | awk '/launch\.knot\.KnotClient|net\.minecraft\.client\.main\.Main|net\.neoforged\.(devlaunch|fml\.startup)/ {print $1}')

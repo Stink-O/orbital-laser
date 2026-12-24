@@ -94,6 +94,8 @@ public final class Looks {
 				lite.put(pass, e.lite);
 			}
 		}
+		// (the original Plasma, test builds: the Godly's pass, as it was; in no list)
+		BY_INDEX.put(Laser.LEGACY, new Look(Laser.PLASMA_LEGACY, "beams", "stown", Params.NONE, false, false, false, Look.Warp.of(null), Look.Atlas.NONE, false, null, null));
 		LITE_FILES = Collections.unmodifiableMap(lite);
 	}
 
@@ -187,7 +189,8 @@ public final class Looks {
 	/** Every laser's look: one entry a laser, in Laser.ALL's order. (Its pass, half stage and world warp are its passes.txt row's.) */
 	private static List<Entry> entries() {
 		List<Entry> out = new ArrayList<>();
-		out.add(e(Laser.PLASMA).old("stown"));
+		// (the Plasma: hand-written GLSL, plasma.fsh; the words it reads are the client's own from the server's few (PsTable))
+		out.add(e(Laser.PLASMA).params(Params.STOOD).sky().writes(TableWriters::plasma));
 		out.add(e(Laser.GODLY).old("stown"));
 		out.add(e(Laser.BLACK_HOLE).old("sttables").writes(TableWriters::blackHole));
 		out.add(e(Laser.METEOR).old("sttables").writes(TableWriters::meteor));

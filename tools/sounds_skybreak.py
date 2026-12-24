@@ -1401,7 +1401,7 @@ def gaze():
 
 # ==========================================================================================================  the finale
 # ================================================================================  round 6: pressure, crackle and glass
-# Kyle tagged round 5's flare (both halves), the smash's blow and the shudder SLOP: synthetic, gamey. What gave them away:
+# Replaced: round 5's flare (both halves), the smash's blow and the shudder, which sounded synthetic. What gave them away:
 # sines (a boom that is a sinking tone, knocks that are sine bursts, a riser that is a held note), filter sweeps (a
 # band of noise gliding up: a UI riser; a "whoomph" that is a swept band), steady noise under a clean envelope, and a
 # pane that bongs on its few low modes. Against the approved big hits (nuke/blast, payload/blast and blast_alt,
@@ -1699,7 +1699,7 @@ def smash_blow(n, t):
 def smash():
     """The hand slamming the land (SMASH_AT in), the climax: round 6's blow (`smash_blow`) for its first ~1.3 s, then,
     joined over 1.15-1.45 s, round 5's sound as it was, at the level it was written at (the land breaking and rolling
-    it round, and from LIFT_AT the fist pulled up out of the land: Kyle passed that part)."""
+    it round, and from LIFT_AT the fist pulled up out of the land)."""
     d = 10.0
     n = nsm(d)
     t = np.arange(n) / SR

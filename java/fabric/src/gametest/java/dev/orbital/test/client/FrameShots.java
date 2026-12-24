@@ -42,6 +42,9 @@ public final class FrameShots {
 
 	private static void frame() {
 		float t = OrClient.clockNow();
+		if (Float.isNaN(t)) {
+			t = FrameClock.strikeSeconds; // (any other laser: the strike's clock by its ticks)
+		}
 		if (!(t >= from && t <= to)) {
 			return;
 		}

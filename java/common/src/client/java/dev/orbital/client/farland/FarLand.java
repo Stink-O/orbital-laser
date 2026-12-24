@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 
 /**
- * The far land, the client half (the port's own; LOOK: on without Distant Horizons or Voxy by default, Kyle 2026-12-05): for a player without Distant
+ * The far land, the client half (the port's own; LOOK: on without Distant Horizons or Voxy by default, the owner 2026-12-05): for a player without Distant
  * Horizons, a coarse land past the render distance while a strike is drawn, made by the server (dev.orbital.farland) and drawn here
  * (FarLandDraw), fading in as it comes and out a while after the last strike.
  *
@@ -35,7 +35,7 @@ public final class FarLand {
 
 	/**
 	 * What the far land is for: OFF; ON (under strikes, even beside a far-terrain mod: for measuring); AUTO (under strikes, only without
-	 * Distant Horizons or Voxy: the default, Kyle 2026-12-05); ALWAYS (all the time while playing, followed as the player moves, only
+	 * Distant Horizons or Voxy: the default, the owner 2026-12-05); ALWAYS (all the time while playing, followed as the player moves, only
 	 * without Distant Horizons or Voxy: beside them as AUTO, which draws none).
 	 */
 	public enum Mode { OFF, ON, AUTO, ALWAYS }
@@ -73,7 +73,13 @@ public final class FarLand {
 
 	/** Whether this client wants far land under its strikes (and, with {@link #always}, at all times). */
 	public static boolean wants() {
-		return wants(mode, FAR_MOD);
+		return wants(mode, FAR_MOD) || mode != Mode.OFF && packFold();
+	}
+
+	/** With Distant Horizons under a shader pack: wanted for the Fold only (loaded, or under way), whose grid is made from it (FoldFar.overDh). */
+	private static boolean packFold() {
+		return dev.orbital.client.warp.FoldFar.overDh() && ("fold".equals(dev.orbital.client.ClientState.laser) || System.currentTimeMillis() < foldUntil
+				|| "fold".equals(dev.orbital.client.warp.WorldWarp.source()));
 	}
 
 	/** Whether the far land is shown all the time and follows the player (FAR LAND: ALWAYS, with no far-terrain mod to draw it). */
@@ -271,8 +277,19 @@ public final class FarLand {
 		askIfNeeded(fx.id(), fx.laser());
 	}
 
-	/** An Iris shader pack is on (StrikeShader.render: the far land is not drawn under one): it is gone at once, and so is its fog. */
+	/**
+	 * Under an Iris shader pack the far land is drawn only as the Fold's grid (FoldFar.underPack), after the pack's picture
+	 * (StrikeShader.renderLate); the plain far land, which would stand unlit by the pack past the pack's own fog, is not.
+	 */
+	public static boolean packGrid() {
+		return dev.orbital.client.warp.FoldFar.underPack && dev.orbital.client.warp.FoldFar.covers() && dev.orbital.client.warp.FoldFar.standsIn();
+	}
+
+	/** An Iris shader pack is on (StrikeShader.render: the far land is not drawn under one, but as the Fold's grid): it is gone at once, and so is its fog. */
 	public static void underShaderPack() {
+		if (packGrid()) {
+			return; // (drawn after the pack's picture: StrikeShader.renderLate)
+		}
 		if (fade > 0f) {
 			fade = 0f;
 			state = "shader pack";
@@ -387,8 +404,7 @@ public final class FarLand {
 
 	/**
 	 * The game's fog while the far land shows (FarFogMixin, at the end of FogRenderer.setupFog), as Distant Horizons does: out of the way.
-	 * Kyle (2026-12-12): "there's like a layer of fog that covers up, for example the Fold, and you can't really see it through the fog...
-	 * I think the fog is disabled for Distant Horizons". Two fogs washed it out: the render distance's, which this pushed from 0.6 of the
+	 * Since 2026-12-12: two fogs washed it out: the render distance's, which this pushed from 0.6 of the
 	 * render distance to the far land's reach (2,150 blocks: a third of the way into it at the render distance's edge, half at 1,000), and
 	 * the game's own atmospheric haze (26.3's `fog_start_distance` 0 to `fog_end_distance` 1,024: half at 512 blocks, which a render
 	 * distance's fog hides and the far land showed). Now the render distance's starts at 70% of the far land's reach (the horizon still
@@ -406,8 +422,9 @@ public final class FarLand {
 		}
 		float reach = FarField.reach();
 		float start = reach * 0.7f, end = reach * 1.05f;
-		d.renderDistanceStart = d.renderDistanceStart + (Math.max(d.renderDistanceStart, start) - d.renderDistanceStart) * f;
-		d.renderDistanceEnd = d.renderDistanceEnd + (Math.max(d.renderDistanceEnd, end) - d.renderDistanceEnd) * f;
+		float band = fogBand(d.renderDistanceStart, d.renderDistanceEnd), s0 = d.renderDistanceStart - band, e0 = d.renderDistanceEnd - band;
+		d.renderDistanceStart = band + s0 + (Math.max(s0, start) - s0) * f;
+		d.renderDistanceEnd = band + e0 + (Math.max(e0, end) - e0) * f;
 		if (camera != null && camera.entity() instanceof net.minecraft.world.entity.LivingEntity e
 				&& (e.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) || e.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS))) {
 			return;
@@ -416,6 +433,24 @@ public final class FarLand {
 		float k = Math.max(0.25f, Math.min(1f, d.environmentalEnd / 1024f));
 		d.environmentalStart = d.environmentalStart + (Math.max(d.environmentalStart, HAZE_START * k) - d.environmentalStart) * f;
 		d.environmentalEnd = d.environmentalEnd + (Math.max(d.environmentalEnd, HAZE_END * k) - d.environmentalEnd) * f;
+	}
+
+	/**
+	 * What to take off the render distance's two fog numbers to have blocks: 0, or what Sodium Extra adds to both to tell its terrain shader
+	 * a fog shape the player chose (1, 2 or 3 times 2^20; its own fog code takes it off again for the game's shaders).
+	 */
+	public static float fogBand(float start, float end) {
+		float band = (float) Math.floor(start / 1048576f);
+		return band >= 1f && band <= 3f && Math.floor(end / 1048576f) == band ? band * 1048576f : 0f;
+	}
+
+	/** The frame's fog numbers as the far land's shaders take them: the render distance's start and end, the haze's. */
+	private static float[] fogNumbers(FogData fd) {
+		if (fd == null) {
+			return new float[] {1e6f, 1e6f, 1e6f, 1e6f};
+		}
+		float band = fogBand(fd.renderDistanceStart, fd.renderDistanceEnd);
+		return new float[] {fd.renderDistanceStart - band, fd.renderDistanceEnd - band, fd.environmentalStart, fd.environmentalEnd};
 	}
 
 	/** Whether the Fold's grid stood in for the far land and was drawn last frame (then {@link #beforeTerrain} draws it early this frame). */
@@ -439,9 +474,7 @@ public final class FarLand {
 			if (proj == null) {
 				return;
 			}
-			FogData fd = cam.fogData;
-			float[] fog = fd == null ? new float[] {1e6f, 1e6f, 1e6f, 1e6f}
-					: new float[] {fd.renderDistanceStart, fd.renderDistanceEnd, fd.environmentalStart, fd.environmentalEnd};
+			float[] fog = fogNumbers(cam.fogData);
 			float[] light = daylight();
 			float clip = Math.max(0f, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16f - 32f);
 			if (FarLandDraw.gridEarly(main.width, main.height, proj, cam.viewRotationMatrix, clip, fade, fog, light[0], new float[] {light[1], light[2], light[3]})) {
@@ -472,7 +505,8 @@ public final class FarLand {
 		var level = Minecraft.getInstance().level;
 		// (shown under a strike and for LINGER after it, or all the time with FAR LAND: ALWAYS; only in the dimension it was made for)
 		boolean show = wants() && raw != null && (now < showUntil || always() && !followRefused) && level != null && fieldDim == level.dimension() && (now >= foldUntil || grid)
-				&& cam != null && cam.fogType == net.minecraft.world.level.material.FogType.NONE && !dev.orbital.client.StrikeShader.shaderPackActive();
+				&& cam != null && cam.fogType == net.minecraft.world.level.material.FogType.NONE
+				&& (!dev.orbital.client.StrikeShader.shaderPackActive() || packGrid());
 		fade = show ? Math.min(1f, fade + dt / FADE_IN) : Math.max(0f, fade - dt / FADE_OUT);
 		if (show || fade > 0f) {
 			visibleAt = now;
@@ -502,6 +536,9 @@ public final class FarLand {
 		boolean foldGrid = dev.orbital.client.warp.FoldFar.standsIn();
 		// (the Fold's warp on and no grid this frame (its field or program not ready yet): the far land, which can't bend, not drawn)
 		foldSkip = dev.orbital.client.warp.FoldFar.foldWarpOn() && !foldGrid;
+		if (!foldGrid && dev.orbital.client.StrikeShader.shaderPackActive()) {
+			fade = 0f; // (under a shader pack only the grid is drawn: the plain far land not even for the frame the grid goes in)
+		}
 		if (fade <= 0f) {
 			if (FarLandDraw.uploaded() && (!wants() || now > Math.max(showUntil, visibleAt) + 60_000L)) {
 				FarLandDraw.free(); // (a minute after the last: the card's memory back; the field itself kept for the next strike here)
@@ -538,9 +575,7 @@ public final class FarLand {
 			if (proj == null) {
 				return;
 			}
-			FogData fd = cam.fogData;
-			float[] fog = fd == null ? new float[] {1e6f, 1e6f, 1e6f, 1e6f}
-					: new float[] {fd.renderDistanceStart, fd.renderDistanceEnd, fd.environmentalStart, fd.environmentalEnd};
+			float[] fog = fogNumbers(cam.fogData);
 			float[] light = daylight();
 			int rdChunks = Minecraft.getInstance().options.getEffectiveRenderDistance();
 			float clip = Math.max(0f, rdChunks * 16f - 32f);

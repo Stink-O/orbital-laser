@@ -1,7 +1,7 @@
 package dev.orbital.client.item;
 
 /**
- * The spark gap's motion as the loaded laser changes in the hand, the re-arm (Kyle's pick of three, 2026-12-04): the clamps
+ * The spark gap's motion as the loaded laser changes in the hand, the re-arm (the owner's pick of three, 2026-12-04): the clamps
  * rack a little way up the rails with the last of the old light under them, hold, and slam home; on the slam the lens and
  * the bulb light in the new colour, the tip caps jump a hair and the shutters blink open on the new light. About half a
  * second. The whole item keeps still: only its own parts move. The switch sound plays on the slam (OverrideAnim).

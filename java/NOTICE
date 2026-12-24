@@ -44,8 +44,8 @@ common/src/main/java     The strike plans follow the Horizon version's Rust (mod
 common/src/main/resources/assets/orbital
                          Items, models, textures, names, sounds.json and sounds, copied from the Horizon version's
                          orbital-laser-mod/ and orbital-sounds/. The sounds are synthesized by its tools/ scripts; the
-                         ones with recorded layers are listed under Third-party material. The item textures are drawn
-                         by its tools/make_item_textures.py. The wheel's pictures (textures/gui/uplink/) are taken in
+                         ones with recorded layers are listed under Third-party material, and the Plasma's, made with
+                         AI sound tools, at the end. The item textures are drawn by its tools/make_item_textures.py. The wheel's pictures (textures/gui/uplink/) are taken in
                          the game with the mod, so they show its terrain as rendered.
 common/src/main/resources/assets/orbital/data/colossi_view.bin, colossi_statues.bin
                          The Colossi's meshes and statues, made by the Horizon version's tools/colossi_assets.py with
@@ -172,3 +172,8 @@ Sounds with recorded layers (common/src/main/resources/assets/orbital/sounds/)
   (https://freesound.org/s/275441/) and "Big Structure Collision Heard from Inside" by Osvoldon
   (https://freesound.org/s/653294/). Not from Freesound: impactPunch_medium_001 and impactMetal_heavy_004 from Kenney's "Impact Sounds" pack (Kenney, www.kenney.nl,
   https://kenney.nl/assets/impact-sounds, CC0 1.0).
+
+Sounds made with AI sound tools (common/src/main/resources/assets/orbitallaser/sounds/)
+
+  plasma/*.ogg (the remade Plasma): made with ElevenLabs Sound Effects v2, Mirelo SFX 2.0 and Stable Audio 2.5, through
+  fal (https://fal.ai), then cut, layered and mixed. They are under the same terms as the rest of the art (LICENSE, part 1).

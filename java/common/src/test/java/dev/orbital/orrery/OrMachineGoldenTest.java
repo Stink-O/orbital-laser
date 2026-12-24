@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
  * (it runs the machine from the same geo: {@code OrGoldenTest.everyFrameWithPackageBsMachineIsTheRusts}). Every comparison is in ulps (floats
  * lying between the two); each test prints how many floats were compared, how many were the same to the bit, and the worst difference and where.
  *
- * <p><b>The rider case's motion is the port's own</b> (Kyle's decision, 2026-12-12; PARITY.md): Horizon hangs the rider's island still out past
+ * <p><b>The rider case's motion is the port's own</b> (the owner's decision, 2026-12-12; PARITY.md): Horizon hangs the rider's island still out past
  * the rings, the port takes it round the machine with its ring ({@code OrRideOrbitTest}), and the machine's arm holds it and drags after it, so
  * the {@code rider} case's events and per-frame poses, solids and sparks are not held to the dump ({@link #moving}); its boxes still are, and
  * every other case is the Rust's to the bit.

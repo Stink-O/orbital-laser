@@ -131,6 +131,13 @@ public final class OrbitalCommands {
 				.then(Commands.literal("fast").executes(ctx -> quality(ctx.getSource().getPlayerOrException(), false)))
 				.then(Commands.literal("performance").executes(ctx -> qualityPerformance(ctx.getSource().getPlayerOrException())))
 				.then(Commands.literal("perf").executes(ctx -> qualityPerformance(ctx.getSource().getPlayerOrException()))))
+			.then(Commands.literal("plasmafollow")
+				.then(Commands.literal("on").executes(ctx -> plasmaFollow(ctx.getSource().getPlayerOrException(), true)))
+				.then(Commands.literal("off").executes(ctx -> plasmaFollow(ctx.getSource().getPlayerOrException(), false))))
+			.then(Commands.literal("plasmaversion")
+				.then(Commands.literal("default").executes(ctx -> plasmaVersion(ctx.getSource().getPlayerOrException(), "default")))
+				.then(Commands.literal("alternate").executes(ctx -> plasmaVersion(ctx.getSource().getPlayerOrException(), "alternate")))
+				.then(Commands.literal("legacy").executes(ctx -> plasmaVersion(ctx.getSource().getPlayerOrException(), "legacy"))))
 			.then(Commands.literal("shadow")
 				.then(Commands.literal("on").executes(ctx -> shadow(ctx.getSource().getPlayerOrException(), "on")))
 				.then(Commands.literal("off").executes(ctx -> shadow(ctx.getSource().getPlayerOrException(), "off"))))
@@ -481,6 +488,22 @@ public final class OrbitalCommands {
 	private static int lite(ServerPlayer p, String laser, String v) {
 		SettingsNet.apply(p, "lite", laser + " " + v);
 		say(p, "Lite " + laser + ": " + v + " (QUALITY FAST only)");
+		return 1;
+	}
+
+	/** `/orbital plasmaversion default|alternate|legacy`: which Plasma fires, as the wheel's VERSION row. */
+	private static int plasmaVersion(ServerPlayer p, String v) {
+		Settings.of(p.getUUID()).plasmaVersion = dev.orbital.plasma.PsTable.versionOf(v);
+		SettingsNet.apply(p, "plasmaversion", v);
+		say(p, "Plasma version: " + v);
+		return 1;
+	}
+
+	/** `/orbital plasmafollow on|off`: whether the Plasma goes where its firer looks, as the wheel's FOLLOW CURSOR row (the next strike). */
+	private static int plasmaFollow(ServerPlayer p, boolean on) {
+		Settings.of(p.getUUID()).plasmaSteer = on;
+		SettingsNet.apply(p, "plasmafollow", on ? "on" : "off");
+		say(p, on ? "The Plasma follows your cursor" : "The Plasma stays where you fire it");
 		return 1;
 	}
 

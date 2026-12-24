@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 6 (2026-12-06): blade slides and a remade select, on round 5's C Padded.
 
-Kyle picked round 5's C (ui_render5.py, palette "c"). Then: "there should be some sounds for when the blades slide out
-and they play for each blade in a satisfying way ... maybe in essence C but more of a slight woosh sound, but not a woosh
-sound some thing similar", and of the game's button click the wheel plays today: "i want it to sound pretty much the
-same, but different" ("more technical sounding").
+After round 5's C (ui_render5.py, palette "c"): a sound for each blade as it slides out, softer than a woosh, and a click close to the game's button
+click but the mod's own.
 
 1. Blade slides. The wheel opens with its class's blades (3 to 7) sliding out one after another: UplinkState.openBlades()
    starts blade j at 0.04 + 0.026 j s, each eases from -55 degrees to its place (ease rate 0.15 a sixtieth of a second:

@@ -31,7 +31,7 @@ class PlanBenchTest {
 	private record Case(String laser, String name, boolean terrain, int variant, double z) {}
 
 	private static final List<Case> CASES = List.of(
-			new Case("plasma", "near", true, 0, 300), new Case("plasma", "noterrain", false, 0, 300),
+			
 			new Case("godly", "near", true, 0, 300), new Case("godly", "noterrain", false, 0, 300),
 			new Case("blackhole", "near", true, 0, 300), new Case("blackhole", "noterrain", false, 0, 300),
 			new Case("meteor", "near", true, 0, 300), new Case("meteor", "noterrain", false, 0, 300),

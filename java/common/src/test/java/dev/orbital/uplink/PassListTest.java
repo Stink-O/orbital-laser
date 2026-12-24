@@ -51,7 +51,7 @@ class PassListTest {
 				bends.add(u.key());
 			}
 		}
-		assertEquals(new TreeSet<>(Set.of("payload", "nuke", "rod", "supercell", "hurricane", "skybreak", "carpetbomb", "convergence",
+		assertEquals(new TreeSet<>(Set.of("plasma", "payload", "nuke", "rod", "supercell", "hurricane", "skybreak", "carpetbomb", "convergence",
 				"supervolcano", "worldeater", "earthquake", "sixstars", "colossi", "orrery")), half);
 		assertEquals(new TreeSet<>(Set.of("fold", "worldeater", "earthquake", "orrery")), bends);
 	}

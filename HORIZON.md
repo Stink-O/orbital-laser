@@ -30,7 +30,7 @@ orbit. It digs a crater and a shaft to bedrock, flattens what stands round it an
 </p>
 
 **Orbital Laser is out for Minecraft Java.** It's for 26.3, on Fabric and NeoForge.
-[Get the Java version](https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.1-java).
+[Get the Java version](https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.2-java).
 
 This page is for the Horizon version, where I still make every new strike first. `./play.sh` sets up everything it needs
 from this repo and my fork.

@@ -120,7 +120,7 @@ PROJECT = HERE.parent
 RAY_DEPTH = "2.0e-5"
 # ([sky rays]) Three passes take a pixel's direction from the point under it, and for a pixel of the sky, which has none, from the point at
 # depth 0.5: a tenth of a block off, which the walking bob swings, so all they drew over the sky (the Orrery's sun, its painted sky, its
-# beam above the skyline) swayed with the hand while walking (Kyle, 2026-12-11; the Unloading had the same: 3i). The direction alone is taken
+# beam above the skyline) swayed with the hand while walking (the owner, 2026-12-11; the Unloading had the same: 3i). The direction alone is taken
 # from RAY_DEPTH there; the point itself stays where it was, as each pass uses it for more than the direction. With no bob both lie on one
 # ray: the picture is the same. By pass: the text, what takes its place, and how often it is there where that is not once.
 SKY_RAYS = {
@@ -152,7 +152,8 @@ def read_passes(path=PASS_LIST):
             sys.exit(f"{path}: a row is not `pass lasers table|- half|- {'|'.join(WARPS)}`: {' '.join(r)}")
     return rows
 _ROWS = read_passes()
-PASSES = [r[0] for r in _ROWS]
+# (the Plasma's is hand-written GLSL, plasma.fsh, with no WGSL source: never generated here)
+PASSES = [r[0] for r in _ROWS if r[0] != "plasma"]
 TABLE = {r[0] for r in _ROWS if r[2] == "table"}
 HALF = {r[0] for r in _ROWS if r[3] == "half"}
 # the passes whose table length stays read at each read (4b leaves them): the World Eater's join took the driver 1.2 GB with it

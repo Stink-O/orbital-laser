@@ -171,7 +171,7 @@ public final class OverrideFx {
 		float side = (hand == InteractionHand.MAIN_HAND) == (p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) ? 1f : -1f;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		OverrideAnim.Pose a = OverrideAnim.sample(p.getId(), pt);
-		// (Kyle, 2026-12-03: straight up as it charges, no turn and no push forward, far enough that the pommel comes into view;
+		// (the owner, 2026-12-03: straight up as it charges, no turn and no push forward, far enough that the pommel comes into view;
 		// up on its own eased curve, down on the raise's spring: OverrideAnim's lift)
 		pose.translate(0f, LIFT * a.lift, 0f);
 		if (a.charging) {

@@ -33,6 +33,7 @@ public final class OrbitalClient {
 				}
 			}
 		});
+		dev.orbital.client.compat.EntityCullingCompat.register();
 		MixinReport.register(); // [compat] the mixin audit's WARN at the first world joined
 		NetClient.register(); // (every packet the client takes: the strikes' pictures, sounds, shoves, shakes, carries, settings)
 		PackRules.register(); // [pack] the server's pack rules (lasers switched off), for the wheel

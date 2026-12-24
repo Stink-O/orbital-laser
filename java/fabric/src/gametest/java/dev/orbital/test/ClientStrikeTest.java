@@ -198,7 +198,7 @@ public class ClientStrikeTest implements FabricClientGameTest {
 			mc.options.renderDistance().set(Integer.parseInt(p("rd", "12")));
 			mc.options.improvedTransparency().set(p("oit", "0").equals("1"));
 			// (silent: tools/ctest.sh also sends the sound to OpenAL's null device)
-			mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+			mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(Boolean.getBoolean("orbital.ctest.soundlog") ? 1.0 : 0.0); // (sounds at no volume are never started, so the log of where they are needs some: ctest.sh gives the game no output device)
 			// (particles=minimal: the game's own particles off, to tell them from the strike pass's drawing)
 			if (p("particles", "all").equals("minimal")) {
 				mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL);
@@ -607,6 +607,12 @@ public class ClientStrikeTest implements FabricClientGameTest {
 						// (cams: the eye moved to this moment's place, flying there; the chunks are loaded already)
 						eye(ctx, server, gy, cams.get(Math.min(ti, cams.size() - 1)));
 						ctx.waitTicks(6);
+					}
+					if (!p("pbdump", "").isEmpty()) {
+						// (pbdump=DIR: the pass's inputs of this moment written there for tools/passbench, DIR/NN.*: PassDump)
+						int nn = ti;
+						ctx.runOnClient(mc -> dev.orbital.client.PassDump.request(p("pbdump", "") + " " + String.format(Locale.ROOT, "%02d", nn)));
+						ctx.waitTicks(3);
 					}
 					float at = times[ti];
 					notes.add(ctx.computeOnClient(mc -> {

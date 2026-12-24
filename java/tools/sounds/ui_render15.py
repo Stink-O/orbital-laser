@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 15 (2026-12-06): the blade opening as clicks, by round 4's Objects method.
 
-Kyle on round 14 (ui_render14.py): "dont like how synth-y the blade openings got", "could you make it clicky?". So no
+After round 14 (ui_render14.py).
+So no
 synth voices or chords: each blade is a small real object clicking as it seats, made the way round 4's Objects were
-(his favourite so far: Faust pm.modeFilter banks struck by a pm.strikeModel-style excitation; ui_render4's modal and
+(Faust pm.modeFilter banks struck by a pm.strikeModel-style excitation; ui_render4's modal and
 strike), short, defined, satisfying; its top eased over ~2 ms so a click keeps its definition without a sharp
 "snare" spike.
 
@@ -88,9 +89,8 @@ def run(kind, n, seed, takes):
 
 # ---------------------------------------------------------------- the laser pick: G3 fixed, with an electrical charge
 
-# Kyle: "maybe a electrical charge sound at the start of the picking laser, more maybe as an addition for more depth,
-# also the G3 picking laser one is sloppy at the end". So round 12's G3 Ours (ui_render12.our_load) without its
-# ending (the gliding tonal exhale after the lock, the sloppy part): it ends on the lock, its tail faded out cleanly
+# Round 12's G3 Ours (ui_render12.our_load) without its
+# ending (the gliding tonal exhale after the lock): it ends on the lock, its tail faded out cleanly
 # from 0.35 s after it; and before it an electrical charge, a short subtle charge-up (a capacitor or coil energising):
 # a soft hum rising ~55 -> ~165 Hz (odd harmonics, rounded off), a faint fine crackle thickening as it charges (sparse
 # grains of a millisecond, 1.5-5 kHz, smooth), leading into the low impact.

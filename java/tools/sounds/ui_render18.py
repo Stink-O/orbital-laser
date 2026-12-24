@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 18 (2026-12-07): the laser pick, five different ways to the beacon's gesture.
 
-Kyle's brief this round: "i want you do deploy an agent thatll explore 5 different approaches, see what it can do i
-want it to know that it should sound like the minecraft one currently but should compliment the existing sounds already
-used for the ui"; "the last best picking laser sound was relay, but dont use it as a checkpoint, just letting you know".
-Standing: "i dont want any minecraft soudns in the ui. i want it to be sublte, but fitting"; "no i want you to make
-synthetic audio just not using those synth notes". Rejected before: round 15 "too clean", round 16 "the riser and synth
-soundns just sound cheap" (clean oscillator risers, pads, tape wobble and chorus on a synth voice), round 17 "sloppy"
-(its P1 Relay the best pick so far), and fussy extras on the blades ("sloppy").
+Five approaches to a sound with the shape of the game's beacon, fitting the wheel's other sounds, with none of
+Minecraft's audio in it. Left behind: clean oscillator risers, pads, tape wobble and chorus on a synth voice (rounds 15
+and 16) and fussy extras on the blades. Round 17's P1 Relay was the closest so far.
 
-"The minecraft one" is WheelChoices.beacon(): the game's beacon activate through SimpleSoundInstance.forUI(event, 1.6f,
+The game's sound is WheelChoices.beacon(): the game's beacon activate through SimpleSoundInstance.forUI(event, 1.6f,
 0.5f). forUI's arguments are (sound, PITCH, VOLUME) (checked in the 26.3 client: it hands the third to the constructor's
 volume and the second to its pitch), so the game plays it at pitch 1.6 and volume 0.5, not pitch 0.5: 1.85 s long.
 (At pitch 0.5 it would be 5.9 s.) Analysed locally as the game plays it, never copied, resampled, layered or put on the

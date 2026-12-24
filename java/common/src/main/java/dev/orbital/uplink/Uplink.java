@@ -52,7 +52,7 @@ public final class Uplink extends UplinkState {
 	public static final String NEW = "NEW", NEW_LASER = "NEW LASER";
 	/**
 	 * Blades laid out as Horizon 0.5.19 laid them (Geo.place), for the goldens made from its frames: the port lays them out its
-	 * own way (BladeLayout, Kyle 2026-12-12) unless this is set.
+	 * own way (BladeLayout, the owner 2026-12-12) unless this is set.
 	 */
 	public static boolean HORIZON_BLADES = false;
 	/** The port's own: what a blade says of a laser that may stutter or struggle on this PC (PcFit: nothing is locked for it). */
@@ -287,7 +287,7 @@ public final class Uplink extends UplinkState {
 					label(p, m, sub, sp[0], sp[1], pl.subS(), subC, wedge);
 				}
 				if (c.isNew(b.i)) {
-					// (a sticker over the icon's top right corner, at LOADED's size whatever the blade leaves its name: Kyle's pick of
+					// (a sticker over the icon's top right corner, at LOADED's size whatever the blade leaves its name: the owner's pick of
 					// four, 2026-12-15)
 					float ns = m.size(Font.LOADED) * k, nw = p.width(NEW, ns), nh = LINE * ns;
 					// (held by its lower left corner, so it hides as little of a small icon as of a large one)
@@ -518,8 +518,7 @@ public final class Uplink extends UplinkState {
 	public static final String FLY_SPEED = "FLY SPEED";
 
 	/**
-	 * The port's own FLY SPEED panel on the wheel's main view (Kyle 2026-12-08: "easy to reach from the wheel itself, not in
-	 * settings"), under SETTINGS at the top right, as dark as the corner switches: its name, the bar (1x to 40x: a click sets the
+	 * The port's own FLY SPEED panel on the wheel's main view (2026-12-08), under SETTINGS at the top right, as dark as the corner switches: its name, the bar (1x to 40x: a click sets the
 	 * speed, and while the button is held it follows the pointer: UplinkState.drag) and the box a speed up to 1000x is typed in.
 	 * Greyed and dead where the server keeps the flying speed for ops (Ctx.flyOk).
 	 */
@@ -562,7 +561,7 @@ public final class Uplink extends UplinkState {
 	}
 
 	/**
-	 * The port's own clouds note (Kyle 2026-12-10), under TERRAIN DAMAGE at the top left while clouds that can cover the strikes are
+	 * The port's own clouds note (the owner 2026-12-10), under TERRAIN DAMAGE at the top left while clouds that can cover the strikes are
 	 * on and the player has not put it away: a dark card as the corner switches, its title in amber as the slow-PC warning's head,
 	 * what to do, and OK (gone for this session) and DON'T SHOW AGAIN (gone for good). It never changes the player's settings, and
 	 * nothing waits on it.

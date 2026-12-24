@@ -218,6 +218,8 @@ public final class ClientState {
 				case "foldpattern" -> foldPattern = parse(v, 0, 0, 2);
 				case "carryview" -> carryTurn = !v.equals("still");
 				case "worldeater" -> weScripted = v.equals("scripted");
+				case "plasmaversion" -> dev.orbital.plasma.PsTable.version = dev.orbital.plasma.PsTable.versionOf(v);
+				case "plasmafollow" -> dev.orbital.plasma.PsTable.steer = !v.equals("off");
 				// (Horizon's earlier takes of the sky's sound, skysound=v1 to v4, are the sound: on; only an explicit off turns it off)
 				case "skysound" -> skySound = !v.equals("off");
 				case "cloudnote" -> cloudNote = !v.equals("off");
@@ -316,7 +318,7 @@ public final class ClientState {
 					"arrival=" + arrival, "colour=" + colour, "hud=" + (hud ? 1 : 0), "messages=" + (messages ? 1 : 0),
 					"knockback=" + (knock ? "on" : "off"), "follow=" + (follow ? "on" : "off"), "followdistance=" + followDistance,
 					"seed=" + (seedLock >= 0 ? String.valueOf(seedLock) : "random"), "foldpattern=" + foldPattern,
-					"carryview=" + (carryTurn ? "turn" : "still"), "worldeater=" + (weScripted ? "scripted" : "hunt"), "skysound=" + (skySound ? "on" : "off"), "cloudnote=" + (cloudNote ? "on" : "off"), "farfog=" + farFog,
+					"carryview=" + (carryTurn ? "turn" : "still"), "worldeater=" + (weScripted ? "scripted" : "hunt"), "plasmaversion=" + dev.orbital.plasma.PsTable.VERSIONS.get(dev.orbital.plasma.PsTable.version), "plasmafollow=" + (dev.orbital.plasma.PsTable.steer ? "on" : "off"), "skysound=" + (skySound ? "on" : "off"), "cloudnote=" + (cloudNote ? "on" : "off"), "farfog=" + farFog,
 					"farland=" + dev.orbital.client.farland.FarLand.key(dev.orbital.client.farland.FarLand.mode),
 					"foldearly=" + dev.orbital.client.warp.FoldAuto.mode.name().toLowerCase(java.util.Locale.ROOT), // [auto]
 					"debris=" + (debrisInstanced ? "instanced" : "entities"), "qualitytouched=" + (qualityTouched ? 1 : 0), "nowarn=" + String.join(",", noWarn), // [warn]
@@ -403,6 +405,8 @@ public final class ClientState {
 			case "foldpattern" -> foldPattern = parse(value, 0, 0, 2);
 			case "carryview" -> carryTurn = value.equals("turn");
 			case "worldeater" -> weScripted = value.equals("scripted");
+			case "plasmaversion" -> dev.orbital.plasma.PsTable.version = dev.orbital.plasma.PsTable.versionOf(value);
+			case "plasmafollow" -> dev.orbital.plasma.PsTable.steer = value.equals("on");
 			case "skysound" -> skySound = value.equals("on");
 			case "farfog" -> farFog = farFogMode(value);
 			case "farland" -> dev.orbital.client.farland.FarLand.mode = dev.orbital.client.farland.FarLand.parse(value);

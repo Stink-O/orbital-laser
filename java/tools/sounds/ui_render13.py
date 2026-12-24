@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 13 (2026-12-06): a chord across the blades, built on round 12's O1 Online.
 
-Kyle on round 12 (ui_render12.py): "maybe the online one, but the pitch on them are all randomised, but the randomised
-lot are all harmonsise? depending on the amount on the page they all still harmonize? and its a different
-harmonisation every time you open an new page? id like the sound to be more subtle though".
-
+After round 12 (ui_render12.py).
 So one short sound per blade again (as each blade fans out), each blade an O1 "online" voice made subtler: quieter
 (~-38 dBA a blade, a run ~-34), a softer, shorter filter opening, much less bass (O1 had a third of its energy under
 80 Hz: these start at ~200 Hz and are high-passed at 140), shorter. Each opening picks a chord at random from a palette
@@ -128,8 +125,7 @@ def run(notes, base):
 
 # ---------------------------------------------------------------- variation for the frequent sounds (C Padded)
 
-# Kyle: "i do want more variance in some of these sound effects so they dont get tiring, these menus will be used
-# quite a lot". Each frequent sound gets several takes the game picks between at random (sounds.json lists several
+# Each frequent sound gets several takes the game picks between at random (sounds.json lists several
 # files per event), each the same object struck slightly differently: new strike seeds (the contact's noise and
 # timing), and its materials' modes moved by up to +-1.5%. On top, the game adds a small pitch and level jitter per
 # play. The rows below play a sound's takes back to back with that jitter.

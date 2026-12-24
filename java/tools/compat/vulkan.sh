@@ -6,7 +6,7 @@
 # The game folder is a copy of the test game folder (VULKAN_FROM: its world "New World", read only) with an
 # empty mods folder and `preferredGraphicsBackend:"vulkan"`, at $ORBITAL_COMPAT/vulkan-run; tools/playtest.sh copies that
 # over this checkout's run/ and plays tools/compat/vulkan-driver.sh in it, through the card's gate, a Java slot and capped.sh.
-# It first waits for any Minecraft game already open (Kyle's) to close, at most VULKAN_WAIT seconds (default 21600), checking its
+# It first waits for any Minecraft game already open (the owner's) to close, at most VULKAN_WAIT seconds (default 21600), checking its
 # process by id; then runs once. Out: build/playtest/vulkan25/ (screenshots, drive.log, the game's log) and a table in
 # $ORBITAL_COMPAT/results/vulkan-STAMP/summary.md.
 set -u

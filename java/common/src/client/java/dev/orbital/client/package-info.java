@@ -48,7 +48,8 @@
  * level's projection, the camera shake, the passes under an Iris pack); building programs in the background, for ShaderWarmup
  * (GlPipelineRecompilerMixin, GlProgramInvoker, PipelineCacheAccessor, RenderSystemAccessor; GlTextureInvoker and
  * GlTextureViewInvoker hand DhDepth Distant Horizons' depth as a texture of the game's); the Orbital Override (ItemModelsAccessor,
- * ItemTintSourcesAccessor, ItemStackRenderStateAccessor, Override*Mixin); the carries (PlayerTravelMixin); instanced
+ * ItemTintSourcesAccessor, ItemStackRenderStateAccessor, Override*Mixin); the carries (PlayerTravelMixin); the Plasma's
+ * sounds kept in step with its picture (SoundManagerAccessor, SoundEngineAccessor, ChannelAccessor: fx/InStep); instanced
  * debris (DebrisSolidMixin); and in {@code mixin.warp} the world warp and terrain hold: the terrain shader source
  * (ShaderConfigsMixin), each layer's pipeline and numbers (ChunkSectionsDrawMixin, ChunkSectionsToRenderMixin), culling under a
  * warp (CameraMixin, OcclusionGraphMixin, OctreeBranchMixin, OctreeLeafMixin), the meshes the hold keeps (SectionHoldMixin,

@@ -171,6 +171,8 @@ public final class SettingsNet {
 				case "knockback" -> s.knock = v != 0;
 				case "debris" -> s.debrisInstanced = v != 0; // [debris]
 				case "foldpattern" -> s.foldPattern = Math.max(0, Math.min(2, v));
+				case "plasmaversion" -> s.plasmaVersion = Math.max(0, Math.min(2, v));
+				case "plasmafollow" -> s.plasmaSteer = v != 0;
 				case "carryview" -> s.carryTurn = v != 0;
 				case "worldeater" -> s.weScripted = v != 0;
 				case "skysound" -> s.skySound = v != 0;

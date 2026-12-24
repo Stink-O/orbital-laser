@@ -308,6 +308,7 @@ public final class Resend {
 		}
 		// (its far land too, whoever sees it: DhLod)
 		dev.orbital.world.DhLod.changed(level, key);
+		dev.orbital.world.VoxyLod.changed(level, key);
 		// (and the Orrery's saved copy of the land, for the viewers who lack it: OrCopyServer)
 		dev.orbital.orrery.OrCopyServer.changed(level, key);
 		var players = level.getChunkSource().chunkMap.getPlayers(chunk.getPos(), false);

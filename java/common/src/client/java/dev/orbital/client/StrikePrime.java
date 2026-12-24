@@ -30,7 +30,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
  * (StrikePasses.chosenBuilt, dev.orbital.FireHold) only once its pipelines are primed, so the wait comes while LOADING shows, before
  * the strike. One pipeline a frame (SPREAD), and never in a frame that took a program (LoadBudget); the chosen laser's first,
  * others only while no strike is on.
- * `-Dorbital.prime=off` leaves it out. Called by StrikeShader.run each frame; the warps prime their own (WarpRender, DhWarp).
+ * `-Dorbital.prime=off` leaves it out. Called by StrikeShader.run each frame, and by LoadScreen while a world loads; the warps prime
+ * their own (WarpRender, DhWarp), within the same one a frame.
  */
 final class StrikePrime {
 	private StrikePrime() {}
@@ -87,15 +88,15 @@ final class StrikePrime {
 			return; // (this frame has taken a program already: LoadBudget, the next frame)
 		}
 		try {
-			if (StrikeShader.DH_LOADED && wantsPrime(StrikeDepth.mergePipe)) {
-				primeMerge(main, StrikeDepth.mergePipe, true);
+			// (until Distant Horizons has drawn something its merge can't be, and what comes after it goes on meanwhile)
+			if (StrikeShader.DH_LOADED && wantsPrime(StrikeDepth.mergePipe) && primeMerge(main, StrikeDepth.mergePipe, true)) {
 				return;
 			}
 			if (wantsPrime(StrikeDepth.groundPipe)) {
 				primeMerge(main, StrikeDepth.groundPipe, false);
 				return;
 			}
-			dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+			dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 			Pass chosen = picked != null ? StrikePasses.PASSES.get(Looks.passOf(picked.index())) : null;
 			if (chosen != null && wanted(chosen) != null) {
 				primePass(main, cam, chosen);
@@ -114,6 +115,52 @@ final class StrikePrime {
 			OrbitalMod.LOGGER.warn("orbital: drawing a strike pass ahead of its strike failed ({}): it is drawn first at the strike", e.toString());
 			SafeMode.event("drawing a pass ahead failed: " + e);
 		}
+	}
+
+	/** Set once a draw with no world failed: the rest are left for the world's frames. */
+	private static boolean aheadOff;
+
+	/**
+	 * As {@link #some}, with no world yet (LoadScreen): the chosen laser's next pipeline only, seen from a camera made up here, as the game
+	 * has none. Distant Horizons' merge and the world warps need their land drawn, so they wait for the world.
+	 */
+	static void ahead(RenderTarget main) {
+		if (!PRIME || aheadOff || (LoadBudget.BY_FRAME && !LoadBudget.free())) {
+			return;
+		}
+		String n = StrikePasses.chosenPass();
+		Pass chosen = n == null ? null : StrikePasses.PASSES.get(n);
+		List<RenderPipeline> set = chosen == null ? null : wanted(chosen);
+		boolean ground = wantsPrime(StrikeDepth.groundPipe);
+		if (!ground && set == null) {
+			return;
+		}
+		StrikeDraw.lastStrikeNs = System.nanoTime(); // (the shared pictures it draws with are kept for the next one)
+		try {
+			if (ground) {
+				primeMerge(main, StrikeDepth.groundPipe, false);
+			} else {
+				primePass(main, noWorld(main), chosen);
+			}
+		} catch (Throwable e) {
+			// (not taken as drawn, as it is in a world: it is tried again there)
+			aheadOff = true;
+			PRIMED.remove(StrikeDepth.groundPipe);
+			if (set != null) {
+				set.forEach(PRIMED::remove);
+			}
+			OrbitalMod.LOGGER.warn("orbital: drawing a strike pass under the loading screen failed ({}): it is drawn ahead in the world instead", e.toString());
+		}
+	}
+
+	/** A camera as the game's, level, 100 up, for a frame with no world. */
+	private static CameraRenderState noWorld(RenderTarget main) {
+		CameraRenderState cam = new CameraRenderState();
+		cam.pos = new net.minecraft.world.phys.Vec3(0.0, 100.0, 0.0);
+		cam.depthFar = 1024f;
+		// (the game's own projection: its depth is reversed, so near and far change places)
+		cam.projectionMatrix.setPerspective((float) Math.toRadians(70.0), (float) main.width / main.height, cam.depthFar, 0.05f, StrikeDepth.zeroToOne());
+		return cam;
 	}
 
 	/** The pipelines `p` draws with at the QUALITY chosen, if they are all built and one of them is not primed yet; else null. */
@@ -214,15 +261,15 @@ final class StrikePrime {
 				p.name, only != null ? " (" + only.getLocation().getPath() + ")" : "", ms);
 	}
 
-	/** Draws a depth merge once into the corner pixel of its picture (which it writes whole each frame it is used). */
-	private static void primeMerge(RenderTarget main, RenderPipeline pipe, boolean dh) {
+	/** Draws a depth merge once into the corner pixel of its picture (which it writes whole each frame it is used). False: it can't be yet. */
+	private static boolean primeMerge(RenderTarget main, RenderPipeline pipe, boolean dh) {
 		GpuTextureView dhView = dh ? DhDepth.view() : null;
 		if (dh && dhView == null) {
 			// (Distant Horizons has drawn nothing yet: tried again next frame, and given up on after a while)
 			if (PRIME_WAITED.merge(pipe, 1, Integer::sum) > PRIME_PATIENCE) {
 				PRIMED.add(pipe);
 			}
-			return;
+			return false;
 		}
 		LoadBudget.takeForDraw(dh ? "first draw dhmerge" : "first draw groundmerge");
 		Object sp = Prof.begin(dh ? "prime:dhmerge" : "prime:groundmerge");
@@ -249,5 +296,6 @@ final class StrikePrime {
 			PRIMED.add(pipe);
 			Prof.end(sp);
 		}
+		return true;
 	}
 }

@@ -1,7 +1,6 @@
 package dev.orbital.client.item;
 
 import dev.orbital.DesignatorItem;
-import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -54,7 +53,7 @@ public final class OverrideAnim {
 		public int rgb;
 	}
 
-	private static final Map<Integer, State> STATES = new HashMap<>();
+	private static final Map<Integer, State> STATES = new java.util.concurrent.ConcurrentHashMap<>(); // (EntityCulling's thread asks beamActive)
 	private static final Pose REST = new Pose();
 	static {
 		REST.fireAge = -1f;
@@ -143,7 +142,7 @@ public final class OverrideAnim {
 		float raiseTo = using ? 1f : 0f;
 		s.raiseV = (s.raiseV + (raiseTo - s.raise) * 0.27f) * 0.52f;
 		s.raise += s.raiseV;
-		// the first-person lift (Kyle, 2026-12-03): going up, a smootherstep over LIFT_TICKS from wherever it was, so it starts
+		// the first-person lift (the owner, 2026-12-03): going up, a smootherstep over LIFT_TICKS from wherever it was, so it starts
 		// gently and settles without overshoot; let go, the same spring as the raise brings it back down
 		if (using) {
 			if (s.liftT < 0f) {
@@ -208,6 +207,12 @@ public final class OverrideAnim {
 		s.using = using;
 		s.charging = charging;
 		s.held = holding;
+	}
+
+	/** Is this holder charging, or is their line into the sky showing? (Any thread.) */
+	public static boolean beamSoon(int id) {
+		State s = STATES.get(id);
+		return s != null && (s.using || s.fireAge >= 0f && s.fireAge < BEAM_TICKS);
 	}
 
 	/** Is the line into the sky showing for this holder? */

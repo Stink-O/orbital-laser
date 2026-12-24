@@ -331,7 +331,7 @@ public final class DhBlazeWarp {
 			boolean fold = "fold".equals(src);
 			if (on && !"off".equals(DhWarp.mode) && src != null) {
 				want(src);
-				if (WorldWarp.active()) {
+				if (WorldWarp.activeFar()) {
 					backs = "auto".equals(DhWarp.backsMode) ? DhWarp.moved() > 0f : "on".equals(DhWarp.backsMode);
 					p = readyBoth(src, !backs) ? src : null;
 					if (p != null && fold && WarpRender.leanNow() && readyBoth(DhWarp.RIPPLE, !backs)) {
@@ -347,15 +347,17 @@ public final class DhBlazeWarp {
 			// (FoldNative's field read ahead in the drop's quiet second, as DhWarp.frame does for its OpenGL renderer: the ripples' program for one
 			// frame, every bit of the warp's work off (orbPlain 1, 1))
 			readAhead = false;
-			if (p == null && on && !"off".equals(DhWarp.mode) && fold && FoldNative.readAhead() && readyBoth(DhWarp.RIPPLE, !backs)) {
+			if (p == null && on && !"off".equals(DhWarp.mode) && fold && !FoldFar.overDh() && FoldNative.readAhead() && readyBoth(DhWarp.RIPPLE, !backs)) {
 				p = DhWarp.RIPPLE;
 				readAhead = true;
 			}
 			DhWarp.readAhead = readAhead;
-			setCull(p != null);
+			setCull(p != null || FoldFar.standsIn());
 			chosen = p;
 			DhWarpProgram g = p != null ? GRID.get(p) : null;
-			FoldNative.frame(p != null, fold, g != null && g.state == DhWarpProgram.State.READY);
+			if (!(fold && FoldFar.overDh())) { // (the grid's field is the far land's then: FoldFar.frame has set the cut and the seam)
+				FoldNative.frame(p != null, fold, g != null && g.state == DhWarpProgram.State.READY);
+			}
 			FoldLite.frame(p != null && !readAhead ? DhWarp.reach() : 0f);
 			written = false;
 			if (p != null && readAhead) {
@@ -501,6 +503,9 @@ public final class DhBlazeWarp {
 				derive();
 			}
 			terrainPass = true;
+			// (each pass sets its own buffers: from 3.5 its land has no vertex buffer, and one left from another draw is not its land)
+			lastVertex = null;
+			lastIndex = null;
 			pass = rp;
 			base = p;
 			drawn = null;
@@ -585,7 +590,7 @@ public final class DhBlazeWarp {
 				transparentDrawn = frame;
 			}
 			if (FoldNative.recording() && lastVertex instanceof GlBuffer v && lastIndex instanceof GlBuffer i) {
-				FoldNative.recordBuffer(v.handle(), i.handle(), count);
+				FoldNative.recordBuffer(v.handle(), i.handle(), count, DhFormat.stride(base));
 			}
 			if (chosen == null && !WorldWarp.active() && dev.orbital.client.StrikeShader.PRIME) {
 				prime(count);
@@ -618,8 +623,8 @@ public final class DhBlazeWarp {
 				break;
 			}
 		}
-		if (w == null) {
-			return;
+		if (w == null || !dev.orbital.client.LoadBudget.takeForDraw("first draw dh warp")) {
+			return; // (one hand-over a frame: the next)
 		}
 		if (ring == null) {
 			ring = new MappableRingBuffer(() -> "orbital world warp (Distant Horizons)", GpuBuffer.USAGE_MAP_WRITE | GpuBuffer.USAGE_UNIFORM, DhBlazeShaders.BLOCK_BYTES);
@@ -676,6 +681,9 @@ public final class DhBlazeWarp {
 			gridPrimeFrame = frame;
 			for (DhWarpProgram q : GRID.values()) {
 				if (q.state == DhWarpProgram.State.READY && !q.primed) {
+					if (!dev.orbital.client.LoadBudget.takeForDraw("first draw grid " + q.warp)) {
+						break;
+					}
 					long t0 = System.nanoTime();
 					try {
 						drawGrid(q, e, true);

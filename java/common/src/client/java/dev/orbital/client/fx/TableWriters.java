@@ -111,4 +111,30 @@ final class TableWriters {
 			a.changed(SbFragBounds.SB_FBND, SbFragBounds.SB_FBND_END);
 		}
 	}
+
+	private static final java.util.LinkedHashMap<Integer, dev.orbital.plasma.PsTable> PLASMAS = new java.util.LinkedHashMap<>();
+
+	/** The Plasma's beam, heat, lightning and crown, from the server's words (PsTable), one table's state a strike. */
+	static void plasma(Table a, Net.StrikeFx s, float t, boolean prime) {
+		if (prime) {
+			return;
+		}
+		dev.orbital.plasma.PsTable table = PLASMAS.computeIfAbsent(s.id(), k -> new dev.orbital.plasma.PsTable());
+		while (PLASMAS.size() > 4) {
+			PLASMAS.remove(PLASMAS.keySet().iterator().next());
+		}
+		if (a.words() == null || a.words().length < dev.orbital.plasma.PsGeo.WORDS) {
+			a.words(dev.orbital.plasma.PsTable.whole(a.words()));
+			a.changed(0, dev.orbital.plasma.PsGeo.WORDS);
+			table.again();
+		}
+		table.frame(a.words(), t, s.seed());
+		PlasmaSight.flare(table, a.words(), t, s.bx(), s.by(), s.bz());
+		PlasmaWorld.update(s.id(), s.bx(), s.by(), s.bz(), a.words(), t, table);
+		PlasmaSizzle.update(s.id(), s.bx(), s.by(), s.bz(), a.words(), t);
+		PlasmaCracks.update(s.id(), s.seed(), s.bx(), s.by(), s.bz(), a.words(), t);
+		for (int i = 0; i < table.changes; i++) {
+			a.changed(table.changed[2 * i], table.changed[2 * i + 1]);
+		}
+	}
 }

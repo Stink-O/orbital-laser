@@ -438,7 +438,7 @@ TABLE = re.compile(r"^((?:float|int|uint|vec[234]|ivec[234]|uvec[234]) \w+\[\d+\
 # And the land the warp leaves where it is (the warp off, or past the disc) is drawn as the game draws it: the original dropped every face
 # there with no sky and no block light (`dark`), which in Horizon are faces it never lights, but in the game they are real ground the eye
 # can see: the floor of a river or lake deep enough that no light reaches it. While the Orrery's warp was on, the floors of the water all
-# round it went (Kyle, 0.6.0, 2026-12-14: the water see-through to the sky, mottled where the floor was deep).
+# round it went (the owner, 0.6.0, 2026-12-14: the water see-through to the sky, mottled where the floor was deep).
 ORR_DARK = [
     ("        lift = mix(1.0, min(orr_lm(12.0) / orr_lm(sky), 7.0), 0.85 * step(sky, 12.0));",
      "        let su = clamp(sky / 15.0, 0.0, 1.0);\n"

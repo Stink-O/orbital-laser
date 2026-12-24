@@ -802,7 +802,7 @@ public final class OrSounds {
 	static final float SKP_ARC = (float) Math.PI / 3.0f;
 	/**
 	 * Seconds each whoosh is begun early: the game starts a sound on its next tick, and the ear takes the middle of the swell, a little
-	 * past the file's loudest moment, for when it goes over (measured against the sky in a recording: 0.13 late). Kyle approved the sound
+	 * past the file's loudest moment, for when it goes over (measured against the sky in a recording: 0.13 late). The owner approved the sound
 	 * only after it matched the sky: keep this lead, or measure it again.
 	 */
 	static final float SKP_EARLY = 0.12f;

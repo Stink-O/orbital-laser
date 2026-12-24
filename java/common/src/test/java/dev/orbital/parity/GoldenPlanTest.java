@@ -53,7 +53,7 @@ class GoldenPlanTest {
 	}
 
 	static {
-		laser("plasma", SMALL, s("near", 1, 0, 300), s("far", 1, 0, 2500), s("noterrain", 0, 0, 300));
+		// (the Plasma: remade for Java alone, no Horizon plan to match)
 		laser("godly", SMALL, s("near", 1, 0, 300), s("far", 1, 0, 2500), s("noterrain", 0, 0, 300));
 		laser("blackhole", SMALL, s("near", 1, 0, 300), s("far", 1, 0, 2500), s("noterrain", 0, 0, 300));
 		laser("meteor", SMALL, s("near", 1, 0, 300), s("far", 1, 0, 2000), s("noterrain", 0, 0, 300));
@@ -81,7 +81,7 @@ class GoldenPlanTest {
 		laser("unloading", BIG, s("near", 1, 0, 300), s("noterrain", 0, 0, 300));
 	}
 
-	private static final List<String> PLANS = List.of("plasma", "godly", "blackhole", "meteor", "mothership");
+	private static final List<String> PLANS = List.of("godly", "blackhole", "meteor", "mothership");
 	private static final float[] SEEDS = {37.0f, 0.0f, 418.0f, 999.0f};
 
 	@Test

@@ -581,7 +581,7 @@ class OrSoundsTest {
 					mine.add(line(e));
 				}
 			}
-			// (the rider's island goes round the machine in the port, where Horizon hangs it (Kyle's decision, 2026-12-12; PARITY.md): what the
+			// (the rider's island goes round the machine in the port, where Horizon hangs it (the owner's decision, 2026-12-12; PARITY.md): what the
 			// stages work out from the islands as they are then (the islands going by the rider, the rider's own blow) is the port's own there,
 			// so only the first schedule's lines are held to the dump in that strike; and the machine's own sounds there (its arm holds that island and
 			// drags after it, which times the escapement's snaps and the arms' blows) only as many of each as the dump's, not to the moment)

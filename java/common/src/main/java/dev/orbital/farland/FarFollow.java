@@ -41,8 +41,8 @@ public final class FarFollow {
 	/**
 	 * The radius round the middle the server makes nothing in (blocks): none, for every field (2026-12-12). It left out the land inside
 	 * the render distance (less 64 and the threshold for a field to follow, less three chunks for a strike's), which took the game to
-	 * have drawn all of its chunks there; just after joining, flying fast or after a teleport it has not, and Kyle saw the sky in a band
-	 * and a disc round him ("the far lands tends to unload earlier than the chunks are loading"). Now the client leaves the far land out
+	 * have drawn all of its chunks there; just after joining, flying fast or after a teleport it has not, and the sky showed in a band
+	 * and a disc round the player. Now the client leaves the far land out
 	 * only over the chunks the game has really drawn (client/farland/FarMask), and the field has land everywhere to stand in for the rest
 	 * (inside the render distance the server mostly reads it from its loaded chunks: cheap). `rd` and `follow` are kept for the callers.
 	 */

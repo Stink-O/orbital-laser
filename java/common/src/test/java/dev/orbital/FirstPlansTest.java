@@ -36,7 +36,7 @@ class FirstPlansTest {
 
 	private static List<Case> cases() {
 		List<Case> c = new ArrayList<>();
-		for (String l : List.of("plasma", "godly", "blackhole", "meteor", "mothership")) {
+		for (String l : List.of("godly", "blackhole", "meteor", "mothership")) {
 			for (float seed : new float[] {37f, 418f}) {
 				c.add(new Case(l, true, 0, 300, 0, 0, seed));
 				c.add(new Case(l, false, 0, 300, 0, 0, seed));

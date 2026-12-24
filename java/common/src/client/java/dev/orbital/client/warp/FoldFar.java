@@ -39,13 +39,24 @@ import org.lwjgl.system.MemoryStack;
  * window, and `early` with its zone (kept for Sodium's sections only), are as with Distant Horizons.</li>
  * </ul>
  * `-Dorbital.fold.native.far=off` (`mcctl foldnative far off`): as before, the far land stands aside under the Fold. With Distant Horizons
- * installed none of this runs (FoldNative reads Distant Horizons as ever), nor with FoldNative off or the far land off.
+ * installed none of this runs (FoldNative reads Distant Horizons as ever) but under a shader pack ({@link #overDh}), nor with FoldNative off or the far land off.
  */
 public final class FoldFar {
 	private FoldFar() {}
 
 	/** The switch (on by default: `-Dorbital.fold.native.far=off`, `mcctl foldnative far on|off`). */
 	public static volatile boolean on = !"off".equals(System.getProperty("orbital.fold.native.far"));
+	/**
+	 * Under an Iris shader pack too (2026-12-20): the grid drawn after the pack's picture (StrikeShader.renderLate, FarLand.frame), laid on
+	 * its sky pixels as without a pack, lit and fogged as the far land is (not by the pack). Without it the Fold under a pack bent only the
+	 * loaded chunks, and past them was the pack's sky and the void. `-Dorbital.fold.packfar=off`: as before.
+	 */
+	public static volatile boolean underPack = !"off".equals(System.getProperty("orbital.fold.packfar"));
+
+	/** Whether the grid may be drawn now as far as a shader pack goes: none on, or one on and {@link #underPack}. */
+	public static boolean packAllows() {
+		return !WorldWarp.inShaderPack() || underPack;
+	}
 	/** Whether Distant Horizons is installed (asked once; not at class load, so the shaders' text can be made without the game). */
 	private static Boolean dh;
 
@@ -56,6 +67,15 @@ public final class FoldFar {
 		}
 		return d;
 	}
+	/**
+	 * Distant Horizons installed and an Iris shader pack on: its land is then drawn with programs no warp is joined to (WorldWarp.activeFar),
+	 * so the Fold's far land is the grid over the mod's own field, as without Distant Horizons, and Distant Horizons' land is left out
+	 * while the grid stands in (DhWarpCull). Without it the Fold's void stood where that land was (2026-12-24, 3.4.1 and 3.5.0 alike).
+	 */
+	public static boolean overDh() {
+		return underPack && WorldWarp.inShaderPack() && dh();
+	}
+
 	/** The field's textures' size (texels a side, each level). */
 	static final int RES_FAR = 512;
 	/**
@@ -82,9 +102,9 @@ public final class FoldFar {
 	private static Prog chosen;
 	private static float fillMs;
 
-	/** Whether it can run at all: on, FoldNative on, no Distant Horizons, nothing failed. */
+	/** Whether it can run at all: on, FoldNative on, no Distant Horizons (or {@link #overDh}), nothing failed. */
 	static boolean usable() {
-		return on && !dh() && FoldNative.on && !failed;
+		return on && FoldNative.on && !failed && (!dh() || overDh());
 	}
 
 	/** Whether the grid will stand in for the far land under the Fold's warp (else the far land stands aside under it, as before). */
@@ -100,6 +120,11 @@ public final class FoldFar {
 	/** Whether the grid stands in for the far land this frame (FarLand: drawn with {@link #draw} in place of its columns). */
 	public static boolean standsIn() {
 		return chosen != null;
+	}
+
+	/** Whether a Fold's grid is still set up: {@link #frame} must run once more after the Fold, which lets it go (and Distant Horizons' land back). */
+	public static boolean inUse() {
+		return setUp || chosen != null;
 	}
 
 	// ---- the programs ------------------------------------------------------------------------------------------------------------
@@ -291,7 +316,7 @@ public final class FoldFar {
 			if (hArr != 0 && t >= 1f) {
 				step(version, hArr, cArr, fx, fz);
 			}
-			chosen = WorldWarp.active() && ready ? choose() : null;
+			chosen = (WorldWarp.activeFar() || (underPack && WorldWarp.inShaderPack() && WorldWarp.active())) && ready ? choose() : null;
 			FoldNative.farFrame(chosen != null, false);
 			if (chosen != null) {
 				// (the land under the warp reaches as far as the far land: the warps read it as Horizon's far terrain's fog, as with DH)
@@ -500,6 +525,22 @@ public final class FoldFar {
 	 * One program a frame not yet drawn is drawn once, as LOADING shows: three vertices of zeros, into one pixel of a 1 by 1 picture of the
 	 * far land's formats (colour, distance, depth), in the state the far land draws in, so the driver finishes it now and not at the warp.
 	 */
+	/**
+	 * Under an Iris shader pack (StrikeShader.renderLate), where FarLand.frame, which primes them otherwise, is not run before a Fold: the
+	 * grid's programs built so far drawn once ahead, one a frame. Without it a Fold fired under a pack waited the server's 300 s for them
+	 * (FireHold: "fold's effects were not built ... fired without them"), found 2026-12-20 with Complementary Reimagined.
+	 */
+	public static void primeAhead() {
+		if (!usable()) {
+			return;
+		}
+		try {
+			prime();
+		} catch (Throwable t) {
+			fail("prime", t);
+		}
+	}
+
 	private static void prime() {
 		Prog g = null;
 		for (Prog p : PROGS.values()) {
@@ -508,7 +549,7 @@ public final class FoldFar {
 				break;
 			}
 		}
-		if (g == null) {
+		if (g == null || !dev.orbital.client.LoadBudget.takeForDraw("first draw far grid " + g.warp)) {
 			return;
 		}
 		long t0 = System.nanoTime();
@@ -596,7 +637,7 @@ public final class FoldFar {
 	/**
 	 * The strip below the horizon past the field's end, handed to the passes as land (`-Dorbital.fold.native.horizon=off`, `mcctl
 	 * foldnative horizon on|off`: as before). The far land's field ends at 2,048 blocks; Distant Horizons' land (Horizon's far terrain) at
-	 * its own reach, ~4,096 at Kyle's settings. The Fold's pass paints its void (fold.wgsl's `under`) over every pixel of sky below the
+	 * its own reach, ~4,096 at the owner's settings. The Fold's pass paints its void (fold.wgsl's `under`) over every pixel of sky below the
 	 * horizon from FD_FOLD - 0.5, where its land has left; past the grid's end that is land that was never drawn, so from 18.5 s to ~23 s,
 	 * until the swell lifts the land's end over the horizon, a black band with stars ran along it (the release-candidate check's problem
 	 * 6; with Distant Horizons the gap is far thinner and its clouds lie over it). Here those pixels, the rays below the horizon down to a

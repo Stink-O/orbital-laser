@@ -1,11 +1,5 @@
 # FirstPlansTest: every event of each case, as `play` writes them, hashed (SHA-256). Remade only when a plan
 # is meant to change, after tools/parity/compare.py says PARITY for it again.
-plasma v0 z300 at 0,0 seed 37.0 93fa2c909e21de1e09b5b921f55354f90b4c58fa11a5a814d4e59ebf634c4478
-plasma-noterrain v0 z300 at 0,0 seed 37.0 288940d03993c4739a3d04492c95501c8213166de68933a2224cd7739182b2bc
-plasma v0 z-2000 at 137,-61 seed 37.0 ccfb59e30d60008156d5748b2360a57881f54104cb11105060aab5233b7682dd
-plasma v0 z300 at 0,0 seed 418.0 93fa2c909e21de1e09b5b921f55354f90b4c58fa11a5a814d4e59ebf634c4478
-plasma-noterrain v0 z300 at 0,0 seed 418.0 288940d03993c4739a3d04492c95501c8213166de68933a2224cd7739182b2bc
-plasma v0 z-2000 at 137,-61 seed 418.0 ccfb59e30d60008156d5748b2360a57881f54104cb11105060aab5233b7682dd
 godly v0 z300 at 0,0 seed 37.0 fdf6be1bd60ffcea43111b96f6e7900e4a5ae226af9e78d6c97f7e9067c5a70d
 godly-noterrain v0 z300 at 0,0 seed 37.0 5289c8c0235c584c95875131f2e2e2d551168d6c53aed14aabd836cb9f6b21d5
 godly v0 z-2000 at 137,-61 seed 37.0 1a0ce57f1172c3debc067dc932e6c448b969247027d3c05984376ae06f38930b

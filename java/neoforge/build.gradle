@@ -24,6 +24,14 @@ sourceSets {
 		java.srcDir common.file("src/client/java")
 		resources.srcDir common.file("src/main/resources")
 		resources.srcDir common.file("src/client/resources")
+		// (in the outer jar alone: below)
+		java.exclude "dev/orbital/early/**"
+	}
+	// What runs before NeoForge opens its loading window (dev.orbital.early): the outer jar's classes, or a folder of their own on the
+	// dev run's class path. Never in the mod too: NeoForge won't start if a package of the mod's was loaded this early.
+	early {
+		java.srcDir common.file("src/client/java")
+		java.include "dev/orbital/early/**"
 	}
 }
 
@@ -80,7 +88,11 @@ neoForge {
 	}
 }
 
+// (the loader's and the game's classes, LWJGL among them)
+neoForge.addModdingDependenciesTo(sourceSets.early)
+
 dependencies {
+	implementation sourceSets.early.output
 	// Distant Horizons' API (one jar for both loaders) and Sodium: compile only, as on Fabric. Sodium's Fabric jar: its NeoForge
 	// jar holds its classes in a nested jar (jar-in-jar) that javac can't read, and the classes the mixins name are the same
 	compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
@@ -125,8 +137,49 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
-jar {
+// The jar to download is two in one, as Sodium's is. NeoForge looks in the mods folder for jars with an early service before its
+// loading window opens, and such a jar is never read as a mod itself: only the jars nested in it are. So the outer jar holds the
+// early service (dev.orbital.early), and the mod is nested in it, NeoForge's jar-in-jar way.
+def licences = copySpec {
 	from(["LICENSE", "NOTICE"].collect { rootProject.file(it) }) {
 		rename { "${it}_orbital-laser" }
 	}
 }
+
+def modJar = tasks.named("jar") {
+	archiveClassifier = "mod"
+	destinationDirectory = layout.buildDirectory.dir("nested")
+	with licences
+}
+
+def nestedMetadata = tasks.register("nestedMetadata") {
+	def out = layout.buildDirectory.file("nested/metadata.json")
+	def version = project.version.toString()
+	def path = modJar.flatMap { it.archiveFileName }.map { "META-INF/jarjar/" + it }
+	inputs.property "version", version
+	inputs.property "path", path
+	outputs.file out
+	doLast {
+		out.get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+				identifier: [group: "dev.orbital", artifact: "orbital-laser-neoforge"],
+				version: [range: "[" + version + ",)", artifactVersion: version],
+				path: path.get(), isObfuscated: false]]]))
+	}
+}
+
+def outerJar = tasks.register("outerJar", Jar) {
+	// (stored as it is: the nested jar is compressed already, and NeoForge copies it out at every start)
+	entryCompression = ZipEntryCompression.STORED
+	from sourceSets.early.output
+	with licences
+	from(modJar) { into "META-INF/jarjar" }
+	from(nestedMetadata) { into "META-INF/jarjar" }
+	// (for launchers and mod sites, which read the name, version and picture from the jar they are given; NeoForge reads the mod's)
+	from(processResources) {
+		include "META-INF/neoforge.mods.toml", "assets/orbitallaser/icon.png"
+	}
+	manifest {
+		attributes "FMLModType": "LIBRARY", "Automatic-Module-Name": "orbitallaser_early"
+	}
+}
+tasks.named("assemble") { dependsOn outerJar }

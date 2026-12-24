@@ -224,8 +224,8 @@ public class WheelScreen extends Screen {
 	}
 
 	/**
-	 * The pointer moved with a button held: while the press began on the flying speed's bar, the speed follows it (the port's own;
-	 * Kyle 2026-12-08: "the value should follow the mouse while the button is held").
+	 * The pointer moved with a button held: while the press began on the flying speed's bar, the speed follows it (the port's own,
+	 * 2026-12-08).
 	 */
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {

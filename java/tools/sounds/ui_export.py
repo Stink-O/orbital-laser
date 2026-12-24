@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The Uplink's interface sounds as the mod ships them (2026-12-06): Kyle's picks, rendered into the mod's assets.
+"""The Uplink's interface sounds as the mod ships them (2026-12-06): the owner's picks, rendered into the mod's assets.
 
   - the ordinary sounds: round 5's C Padded (ui_render5.py, palette "c"), each in several takes the game picks between
     at random (round 13's variation: the same object struck slightly differently, ui_render13.c_variant), take 0 the
-    set as Kyle heard and picked it
+    set as the owner heard and picked it
   - the blade click: round 15's K1 Soft precise (ui_render15.click), five takes; the game repitches each blade's click to
     a note of a harmony picked per open (round 16, client/wheel/UiSounds.java)
-  - the laser pick: round 18's S2 Breath (ui_render18.py, "s2"; Kyle 2026-12-07 "S2 is great!"), its three takes as on
+  - the laser pick: round 18's S2 Breath (ui_render18.py, "s2"), its three takes as on
     the page, folded to mono (they are all but mono: L and R correlate 0.999), at the level they were heard at
 
 Files: common/src/main/resources/assets/orbitallaser/sounds/ui/NAME_N.ogg, mono 48 kHz (mono so the game can place the

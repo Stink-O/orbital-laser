@@ -9725,5 +9725,474 @@
       }
     ],
     "subtitle": "subtitles.orbitallaser.ui.pick"
+  },
+  "plasma.crack1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack1",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.crack2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack2",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.crack3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack3",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.crack4": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack4",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.crack5": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack5",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.crack6": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/crack6",
+        "attenuation_distance": 320
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.w_start": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_start_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_startalt": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_start_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_beam": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_beam",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.beam"
+  },
+  "plasma.w_off_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_off_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.powerdown"
+  },
+  "plasma.w_off_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_off_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.powerdown"
+  },
+  "plasma.w_crater": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_crater",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.settle"
+  },
+  "plasma.w_reveal_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_reveal_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_reveal_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_reveal_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_sky": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_sky",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.thunder"
+  },
+  "plasma.w_echo_l": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_echo_l",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.echo"
+  },
+  "plasma.w_echo_r": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_echo_r",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.echo"
+  },
+  "plasma.w_arc01": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc01",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc02": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc02",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc03": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc03",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc04": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc04",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc05": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc05",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc06": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc06",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc07": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc07",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc08": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc08",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc09": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc09",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc10": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc10",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc11": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc11",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc12": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc12",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc13": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc13",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc14": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc14",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc15": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc15",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc16": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc16",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_arc17": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_arc17",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.arc"
+  },
+  "plasma.w_mid_start": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_start_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_mid_startalt": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_start_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_mid_beam": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_beam",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.beam"
+  },
+  "plasma.w_mid_crater_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_crater_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.settle"
+  },
+  "plasma.w_mid_crater_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_crater_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.settle"
+  },
+  "plasma.w_mid_reveal_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_reveal_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_mid_reveal_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_mid_reveal_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_deep_start": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_start_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_deep_startalt": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_start_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.mark"
+  },
+  "plasma.w_deep_beam": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_beam",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.beam"
+  },
+  "plasma.w_deep_crater_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_crater_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.settle"
+  },
+  "plasma.w_deep_crater_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_crater_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.settle"
+  },
+  "plasma.w_deep_reveal_a": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_reveal_a",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_deep_reveal_b": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_deep_reveal_b",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.discharge"
+  },
+  "plasma.w_crackfar1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_crackfar1",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.w_crackfar2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_crackfar2",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.w_crackfar3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/w_crackfar3",
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.bolt"
+  },
+  "plasma.sizzle": {
+    "sounds": [
+      {
+        "name": "orbitallaser:plasma/sizzle",
+        "attenuation_distance": 320,
+        "preload": true
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.plasma.sizzle"
   }
 }

@@ -3,7 +3,7 @@
 #   SLUG  SIDE  LOADER  PIN  WHY
 # SLUG: the project's Modrinth slug. SIDE: server (a headless game test, CPU only) or client (the client test, on the card).
 # LOADER: fabric or neoforge. PIN: an exact Modrinth version_number, or `latest` / `latest-release` (resolve.py pins it in
-# mods.lock.tsv; the lock, not this file, is what fetch.py downloads). Nothing here is downloaded until Kyle has said yes.
+# mods.lock.tsv; the lock, not this file, is what fetch.py downloads). Nothing here is downloaded until the owner has said yes.
 #
 # Server-side modpack staples: each writes into chunk sections, the light engine or the chunk system the strike engine drives.
 c2me-fabric      server  fabric  latest          chunk generation and I/O made parallel (the force-loaded land)
@@ -14,10 +14,10 @@ ferrite-core     server  fabric  latest-release  block state tables shared to sa
 modernfix        server  fabric  latest-release  a catch-all of startup and memory fixes (none for 26.3 on 2026-12-04)
 krypton          server  fabric  latest-release  the network stack (StrikeWords' big packets, the chunk resends)
 # Client: renderers and their neighbours (the world warp's and the hold's mixins, the passes' depth, the HUD layers).
-sodium           client  fabric  mc26.3-0.9.2-fabric          Kyle's set-up (on disk)
+sodium           client  fabric  mc26.3-0.9.2-fabric          the owner's set-up (on disk)
 sodium           client  fabric  mc26.3-0.9.4-beta.2-fabric   the newest Sodium: the warp's Sodium mixins against its renames
-iris             client  fabric  1.11.7+26.3-fabric           Kyle's set-up (on disk)
-distanthorizons  client  fabric  3.3.4-26.3                   Kyle's set-up (on disk)
+iris             client  fabric  1.11.7+26.3-fabric           the owner's set-up (on disk)
+distanthorizons  client  fabric  3.3.4-26.3                   the owner's set-up (on disk)
 distanthorizons  client  fabric  3.4.0-26.3                   the newest Distant Horizons (DhDepth, DhWarp)
 immediatelyfast  client  fabric  latest-release  batches the HUD's and entities' drawing (the status panel, the beams)
 entityculling    client  fabric  latest-release  skips entities it judges hidden (the Override's bolt, the debris)

@@ -129,7 +129,7 @@ class OrWreckTest {
 		OrGolden gold = OrGolden.load(37);
 		for (String[] s : SCENARIOS) {
 			if (s[0].equals("rider")) {
-				// (the rider's island, and the arm that holds it, go round the machine in the port, where Horizon hangs them (Kyle's decision,
+				// (the rider's island, and the arm that holds it, go round the machine in the port, where Horizon hangs them (the owner's decision,
 				// 2026-12-12; PARITY.md): the wreck of that arm is the port's own)
 				continue;
 			}

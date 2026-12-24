@@ -196,7 +196,7 @@ class OrShadowGoldenTest {
 
 	/**
 	 * Whether word k of the {@code rider} case is the port's own, not the dump's: the rider's island goes round the machine in the port, where
-	 * Horizon hangs it (Kyle's decision, 2026-12-12; PARITY.md, {@code OrRideOrbitTest}), so its shadow's pose and the machine's solids (its arm
+	 * Horizon hangs it (the owner's decision, 2026-12-12; PARITY.md, {@code OrRideOrbitTest}), so its shadow's pose and the machine's solids (its arm
 	 * follows it) are left out. Everything else of that case is still the Rust's to the bit.
 	 */
 	static boolean departs(OrGolden.Case c, int k) {

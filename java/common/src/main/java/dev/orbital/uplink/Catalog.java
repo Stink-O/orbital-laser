@@ -70,7 +70,7 @@ public final class Catalog {
 	public static Entry entry(String key) {
 		return switch (key) {
 			// strike.rs's plan: everything above ground blown away within 44 blocks, 52 for the black hole (`blast_r`)
-			case "plasma" -> new Entry(BEAMS, "64 wide, to bedrock", 44f);
+			case "plasma" -> new Entry(BEAMS, "88 wide, to bedrock", 44f);
 			case "godly" -> new Entry(BEAMS, "56 wide, to bedrock", 44f);
 			case "blackhole" -> new Entry(BEAMS, "68 wide, to bedrock", 52f);
 			// the extinction: the land cleared out to 100
@@ -189,7 +189,8 @@ public final class Catalog {
 	 */
 	public static float marks(String key) {
 		return switch (key) {
-			case "plasma" -> 46f;
+			case "plasmalegacy" -> 46f;
+			case "plasma" -> 100f; // (its crater is where the firer took it, up to 60 off: this for one near the target)
 			case "godly" -> 44f;
 			case "blackhole" -> 52f;
 			case "meteor" -> 250f;

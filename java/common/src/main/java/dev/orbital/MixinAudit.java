@@ -49,6 +49,11 @@ public final class MixinAudit implements IMixinConfigPlugin {
 	private static final Set<String> STARTED = ConcurrentHashMap.newKeySet();
 	/** Mixin and target finished (postApply), with the injectors that hooked nothing there ("handler()" names). */
 	private static final Map<String, List<String>> DONE = new ConcurrentHashMap<>();
+	/**
+	 * Mixins with one of MixinExtras' injectors, by the same key: it puts its calls in after every plugin has been told the target is
+	 * finished, so these are judged at the report, from the target's tree as it then stands (let go once judged).
+	 */
+	private static final Map<String, ClassNode[]> LATER = new ConcurrentHashMap<>();
 
 	/** The mod's own mixin configs this audit reads (its NeoForge-only one is `required` and `defaultRequire: 1`: Mixin fails loudly there). */
 	public static final List<String> CONFIGS = List.of("orbitallaser.mixins.json", "orbitallaser.client.mixins.json");
@@ -102,6 +107,12 @@ public final class MixinAudit implements IMixinConfigPlugin {
 			"LightStorageGuardMixin", new String[] {"scalablelux.mixins.json", "ScalableLux", "moonrise.mixins.json", "Moonrise", "starlight.mixins.json", "Starlight",
 				"phosphor.mixins.json", "Phosphor", "ca/spottedleaf/starlight/mixin/common/lightengine/LevelLightEngineMixin.class", "Starlight"});
 
+	/** Mixins whose injectors are for different builds of another mod, one of them enough: DhBlazeUniformMixin's, Distant Horizons 3.3's and 3.4's. */
+	static final Set<String> ONE_IS_ENOUGH = Set.of("DhBlazeUniformMixin");
+
+	/** Mixins into a class only some versions of its mod have, which the others do without (IrisWorldTargetsMixin: Iris 1.12 and later). */
+	private static final Set<String> SOME_VERSIONS = Set.of("warp.IrisWorldTargetsMixin");
+
 	/** Mixins that stood down (short name to the mod they gave way to): reported in the detail line, never as lost. */
 	private static final Map<String, String> STOOD_DOWN = new ConcurrentHashMap<>();
 
@@ -122,7 +133,11 @@ public final class MixinAudit implements IMixinConfigPlugin {
 	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
 		List<String> dead;
 		try {
-			dead = deadInjectors(mixinInfo.getClassNode(0), targetClass, mixinClassName);
+			ClassNode mixin = mixinInfo.getClassNode(0);
+			dead = deadInjectors(mixin, targetClass, mixinClassName);
+			if (!dead.isEmpty() && hasMixinExtras(mixin)) {
+				LATER.put(key(mixinClassName, targetClassName), new ClassNode[] {mixin, targetClass});
+			}
 		} catch (Throwable t) {
 			// (never let the audit stop a mixin: it is only a report)
 			dead = List.of();
@@ -131,7 +146,20 @@ public final class MixinAudit implements IMixinConfigPlugin {
 		DONE.put(key(mixinClassName, targetClassName), dead);
 	}
 
-	private static String key(String mixin, String target) {
+	private static boolean hasMixinExtras(ClassNode mixin) {
+		return mixin.methods.stream().flatMap(m -> annotations(m).stream()).anyMatch(a -> a.desc.startsWith(MIXINEXTRAS_INJECT));
+	}
+
+	/** The injectors that hooked nothing, of a mixin and target finished; null if they are not. */
+	static List<String> dead(String mixin, String key) {
+		ClassNode[] later = LATER.remove(key);
+		if (later != null) {
+			DONE.put(key, deadInjectors(later[0], later[1], mixin));
+		}
+		return DONE.get(key);
+	}
+
+	static String key(String mixin, String target) {
 		return mixin.replace('/', '.') + "|" + target.replace('/', '.');
 	}
 
@@ -165,10 +193,12 @@ public final class MixinAudit implements IMixinConfigPlugin {
 	public static List<String> deadInjectors(ClassNode mixin, ClassNode target, String mixinClassName) {
 		String mixinDotted = mixinClassName.replace('/', '.');
 		List<String> dead = new ArrayList<>();
+		int injectors = 0;
 		for (MethodNode h : mixin.methods) {
 			if (!isInjector(h)) {
 				continue;
 			}
+			injectors++;
 			List<MethodNode> merged = new ArrayList<>();
 			for (MethodNode m : target.methods) {
 				if (m.desc.equals(h.desc) && mergedName(m.name, h.name) && mergedFrom(m, mixinDotted)) {
@@ -178,6 +208,9 @@ public final class MixinAudit implements IMixinConfigPlugin {
 			if (merged.isEmpty() || !calledFrom(target, merged)) {
 				dead.add(h.name + "()");
 			}
+		}
+		if (dead.size() < injectors && ONE_IS_ENOUGH.contains(mixinDotted.substring(mixinDotted.lastIndexOf('.') + 1))) {
+			return List.of();
 		}
 		return dead;
 	}
@@ -276,6 +309,9 @@ public final class MixinAudit implements IMixinConfigPlugin {
 		for (String m : List.of("warp.DhBlazePassMixin", "warp.DhBlazeUniformMixin", "warp.DhBlazeShaderMixin")) {
 			f.put(m, dhBlaze);
 		}
+		for (String m : List.of("warp.IrisTransformPatcherMixin", "warp.IrisShaderMapMixin", "warp.IrisWorldTargetsMixin")) {
+			f.put(m, "the world warp under an Iris shader pack");
+		}
 		f.put("warp.DhFadeMixin", "Distant Horizons' fade of the game's picture into its far land left out while an Orrery is up");
 		String orEntities = "the Orrery's entities and block entities carried with their islands";
 		for (String m : List.of("warp.OrEntityDispatcherMixin", "warp.OrBlockEntityDispatcherMixin", "warp.OrEntityStateMixin", "warp.OrBlockEntityStateMixin",
@@ -283,15 +319,18 @@ public final class MixinAudit implements IMixinConfigPlugin {
 			f.put(m, orEntities);
 		}
 		f.put("GameRendererMixin", "the camera shake, the strike passes under an Iris shader pack, and the level's projection they are drawn with");
+		f.put("LevelLoadTrackerMixin", "the chosen laser loaded behind a world's loading screen");
 		String warmup = "the strike passes built off the render thread (ShaderWarmup)";
 		for (String m : List.of("GlPipelineRecompilerMixin", "GlProgramInvoker", "RenderSystemAccessor", "PipelineCacheAccessor")) {
 			f.put(m, warmup);
 		}
 		f.put("GlTextureInvoker", "Distant Horizons' far terrain in the strike passes' depth (DhDepth)");
 		f.put("GlTextureViewInvoker", "Distant Horizons' far terrain in the strike passes' depth (DhDepth)");
+		f.put("GlReadBufferMixin", "the picture read back after Distant Horizons reads its depth (the world black under a strike without it)");
 		f.put("DebrisSolidMixin", "the instanced debris");
 		f.put("OrRenderSolidMixin", "the Orrery's boxes and rubble");
 		f.put("OrRenderLateMixin", "the Orrery's boxes and rubble under an Iris shader pack");
+		f.put("GlReadBufferMixin", "the picture kept from going black under a strike beside Distant Horizons 3.4");
 		f.put("FarFogMixin", "the far land's fog (without Distant Horizons or Voxy by default)");
 		f.put("FarFoldEarlyMixin", "the Fold's seam blended into its grid over the far land (without Distant Horizons)");
 		String item = "the Orbital Override's look and motion in the hand";
@@ -302,6 +341,9 @@ public final class MixinAudit implements IMixinConfigPlugin {
 		f.put("OverrideBeamMixin", "the Orbital Override's bolt into the sky");
 		f.put("OverrideCullMixin", "the Orbital Override's bolt into the sky");
 		f.put("PlayerTravelMixin", "the carries (the Tsunami's, the Earthquake's walk)");
+		for (String m : List.of("SoundManagerAccessor", "SoundEngineAccessor", "ChannelAccessor")) {
+			f.put(m, "the Plasma's sounds kept in step with its picture");
+		}
 		f.put("EntityCollideMixin", "quick entity collisions among a strike's falling blocks");
 		f.put("StopPayloadMixin", "STOP STRIKE taken at once");
 		f.put("TicketStorageAccess", "old builds' leftover force-loads cleared from a world");
@@ -414,7 +456,7 @@ public final class MixinAudit implements IMixinConfigPlugin {
 					continue; // (Sodium's, with no Sodium: not wanted)
 				}
 				String k = mixin + "|" + t;
-				List<String> dead = DONE.get(k);
+				List<String> dead = dead(mixin, k);
 				if (dead != null) {
 					if (!dead.isEmpty()) {
 						ok = false;
@@ -423,6 +465,8 @@ public final class MixinAudit implements IMixinConfigPlugin {
 				} else if (STARTED.contains(k)) {
 					ok = false;
 					lost.add(new Loss(feature, shortName, "did not apply to " + simple(t) + " (Mixin's error is in the log above)"));
+				} else if (SOME_VERSIONS.contains(shortName) && loader.getResource(t.replace('.', '/') + ".class") == null) {
+					continue; // (not wanted by this version of that mod)
 				} else if (canLook(loader) && loader.getResource(t.replace('.', '/') + ".class") == null) {
 					ok = false;
 					lost.add(new Loss(feature, shortName, simple(t) + " is not in this " + (owner.equals("minecraft") ? "game" : owner) + " build"));

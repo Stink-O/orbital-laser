@@ -382,7 +382,7 @@ public final class DhWarp {
 			DhWarpProgram p = null;
 			if (openGl && !"off".equals(mode) && src != null) {
 				want(src);
-				if (WorldWarp.active()) {
+				if (WorldWarp.activeFar()) {
 					p = PROGS.get(src);
 					if (p != null && p.state != DhWarpProgram.State.READY) {
 						p = null;
@@ -401,7 +401,7 @@ public final class DhWarp {
 			}
 			// (FoldNative's field read ahead, in the drop's quiet second: the ripples' program bound for one frame, its warp switched off)
 			readAhead = false;
-			if (p == null && Boolean.TRUE.equals(openGl) && !"off".equals(mode) && "fold".equals(src) && FoldNative.readAhead()) {
+			if (p == null && Boolean.TRUE.equals(openGl) && !"off".equals(mode) && "fold".equals(src) && !FoldFar.overDh() && FoldNative.readAhead()) {
 				DhWarpProgram r = PROGS.get(RIPPLE);
 				if (r != null && r.state == DhWarpProgram.State.READY) {
 					p = r;
@@ -418,10 +418,18 @@ public final class DhWarp {
 				}
 			}
 			// (the tail's program clips the copy's chunks only: Distant Horizons culls as it does with none of ours bound)
+			if (!FoldFar.standsIn()) {
+				packCull(false); // (let go before one of ours is bound again)
+			}
 			set(p, !(p != null && readAhead && p.warp.equals("orrery") && dev.orbital.client.copy.CopyClient.clipsAlone()));
 			// (FoldNative: its grid in place of this land, once read, while the grid's program for the same warp is built)
 			DhWarpProgram g = p != null ? GRID.get(p.warp) : null;
-			FoldNative.frame(p != null, "fold".equals(src), g != null && g.state == DhWarpProgram.State.READY);
+			if (!("fold".equals(src) && FoldFar.overDh())) { // (the grid's field is the far land's then: FoldFar.frame)
+				FoldNative.frame(p != null, "fold".equals(src), g != null && g.state == DhWarpProgram.State.READY);
+			}
+			if (FoldFar.standsIn()) {
+				packCull(true);
+			}
 			FoldLite.frame(p != null && !readAhead ? reach() : 0f);
 			if (p != null && !readAhead) {
 				backs = "auto".equals(backsMode) ? moved() > 0f : "on".equals(backsMode);
@@ -454,6 +462,20 @@ public final class DhWarp {
 
 	/** Whether Distant Horizons' culling is replaced by ours (everything kept: the land a warp may have moved) while a program of ours is bound. */
 	private static boolean boundEverything;
+
+	/** Whether its culling is replaced with none of our programs bound: under a shader pack, while the Fold's grid is in this land's place. */
+	private static boolean boundPack;
+
+	private static void packCull(boolean want) {
+		if (want != boundPack) {
+			if (want) {
+				DhApi.overrides.bind(IDhApiCullingFrustum.class, EVERYTHING);
+			} else if (!boundEverything) {
+				DhApi.overrides.unbind(IDhApiCullingFrustum.class, EVERYTHING);
+			}
+			boundPack = want;
+		}
+	}
 
 	private static void set(DhWarpProgram p) {
 		set(p, true);
@@ -625,6 +647,9 @@ public final class DhWarp {
 			primeGrid();
 			return;
 		}
+		if (!dev.orbital.client.LoadBudget.takeForDraw("first draw dh_" + p.warp)) {
+			return; // (one hand-over a frame: the next)
+		}
 		Object sp = dev.orbital.client.Prof.begin("prime:dh_" + p.warp);
 		long t0 = System.nanoTime();
 		int prog = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
@@ -700,7 +725,7 @@ public final class DhWarp {
 				break;
 			}
 		}
-		if (g == null) {
+		if (g == null || !dev.orbital.client.LoadBudget.takeForDraw("first draw grid " + g.warp)) {
 			return;
 		}
 		long t0 = System.nanoTime();

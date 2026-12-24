@@ -130,6 +130,7 @@ public final class OrbitalCtl {
 					return "ok";
 				});
 				// (the card's time over the strike passes and Distant Horizons' drawing, for measuring: `spans on`, then `spans` for each one's mean since last asked)
+				case "loadmark" -> LoadProbe.mark(arg);
 				case "spans" -> onRender(() -> {
 					if (arg.equals("on") || arg.equals("off")) {
 						GpuSpans.on = arg.equals("on");
@@ -395,10 +396,16 @@ public final class OrbitalCtl {
 					return "ok";
 				});
 				case "key" -> onRender(() -> {
-					int[] k = keyOf(arg.trim().toLowerCase(Locale.ROOT));
+					// (`key c down` and `key c up`: held between the two, as a zoom key is)
+					String[] a = arg.trim().toLowerCase(Locale.ROOT).split(" ");
+					int[] k = keyOf(a[0]);
 					var ev = new net.minecraft.client.input.KeyEvent(k[0], k[1], 0);
-					mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, ev);
-					mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, ev);
+					if (a.length < 2 || a[1].equals("down")) {
+						mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, ev);
+					}
+					if (a.length < 2 || a[1].equals("up")) {
+						mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, ev);
+					}
 					return "ok screen " + screenName(mc);
 				});
 				case "window" -> onRender(() -> {
@@ -680,6 +687,12 @@ public final class OrbitalCtl {
 					mc.execute(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), mc,
 							net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(addr),
 							new net.minecraft.client.multiplayer.ServerData("orbital test", addr, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null));
+					yield "ok";
+				}
+				case "world" -> {
+					// (`world NAME`: a world opened from the title as the world list opens it)
+					String world = arg.trim();
+					mc.execute(() -> mc.createWorldOpenFlows().openWorld(world, () -> {}));
 					yield "ok";
 				}
 				case "quit" -> {

@@ -7,8 +7,8 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 
 /**
- * The Fold's seam blended (Fold round 2, `blend`, 2026-12-06), from Kyle: "keep blending band but actuqlly make it look blended", then
- * "maybe more gradual". Before, the band past `near` dropped whole real block columns one by one (WarpShaders' column hash) over the grid:
+ * The Fold's seam blended (Fold round 2, `blend`, 2026-12-06): a gradual crossfade.
+ * Before, the band past `near` dropped whole real block columns one by one (WarpShaders' column hash) over the grid:
  * close up a ragged edge of missing columns, not a blend.
  *
  * <p>Now the band's real land is crossfaded into the grid pixel by pixel, in screen space. Distant Horizons draws its land (FoldNative's

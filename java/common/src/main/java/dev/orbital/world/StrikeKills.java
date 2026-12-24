@@ -21,7 +21,7 @@ import net.minecraft.world.level.ChunkPos;
 
 /**
  * The strikes' kills ({@code execute positioned ... run kill @e[...]}, as ServerRules leaves them), run without the command and
- * without one death holding the server's tick (the port's own; 2026-12-12, Kyle's log: "a strike command took 154 ms" for the
+ * without one death holding the server's tick (the port's own; 2026-12-12, a log showed 154 ms for the
  * Orrery's kill at its land swap).
  *
  * <p>The victims are exactly the command's: its selector is read by the game's own parser and its entities found by the game's own

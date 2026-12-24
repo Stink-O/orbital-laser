@@ -235,7 +235,7 @@ final class StrikePasses {
 		if (atlas) {
 			ATLAS_PIPES.put(pipe, Boolean.TRUE);
 		}
-		// (drawn once in the shader builder after its link, with what `bind` binds here, so the driver keeps it finished: GlBuilder.PRIME)
+		// (drawn once in the shader primer, with what `bind` binds here, so the driver keeps it finished for the next start: GlBuilder.Primer)
 		GlBuilder.primeWith(pipe.getLocation().toString(), GlBuilder.Prime.spec(pipe, primeSamplers(p, halfPictures, atlas), PRIME_LINEAR));
 		// (built in the background, never compiled on the render thread: ShaderWarmup)
 		ShaderWarmup.want(pipe);
@@ -323,7 +323,7 @@ final class StrikePasses {
 		if (dev.orbital.client.farland.FarLand.wants()) {
 			StrikeDepth.farPipeline(); // [farland] (built ahead with the rest, when the far land is on)
 		}
-		dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 		if (picked == null) {
 			return;
 		}
@@ -337,8 +337,9 @@ final class StrikePasses {
 		ShaderWarmup.allowWarp(n);
 		if (StrikeShader.DH_LOADED) {
 			dev.orbital.client.warp.DhWarp.want(n); // (and its version for Distant Horizons' far land)
-		} else if (dev.orbital.client.farland.FarLand.wants()) {
-			dev.orbital.client.warp.FoldFar.want(n); // [nodh] (the Fold's grid over the far land, without Distant Horizons)
+		}
+		if (dev.orbital.client.farland.FarLand.wants()) {
+			dev.orbital.client.warp.FoldFar.want(n); // [nodh] (the Fold's grid over the far land, without Distant Horizons or under a shader pack)
 		}
 		List<RenderPipeline> want = passesOf(n);
 		if (now) {
@@ -399,7 +400,7 @@ final class StrikePasses {
 	 * Horizons'. The firer's client tells the server this (ShaderWarmup.report, dev.orbital.FireHold): a strike waits for it.
 	 */
 	static boolean chosenBuilt() {
-		dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 		if (picked == null) {
 			return true;
 		}
@@ -416,8 +417,25 @@ final class StrikePasses {
 		if ("orrery".equals(picked.key()) && !dev.orbital.client.render.OrGpuRender.pipelinesReady()) {
 			return false; // (the machine's and the rubble's pipelines: the strike is held until they are built)
 		}
-		return ShaderWarmup.warpReady(n) && dev.orbital.client.warp.WarpRender.warpPrimed(n) && (!StrikeShader.DH_LOADED || dev.orbital.client.warp.DhWarp.primed(n))
+		return dev.orbital.client.warp.IrisWarp.settled(n) && ShaderWarmup.warpReady(n) && dev.orbital.client.warp.WarpRender.warpPrimed(n) && (!StrikeShader.DH_LOADED || dev.orbital.client.warp.DhWarp.primed(n))
 				&& dev.orbital.client.warp.FoldFar.primed(n); // [nodh]
+	}
+
+	/**
+	 * Whether the chosen laser's own passes and the ground's merge are built and drawn once (or given up on): what LoadScreen keeps the loading
+	 * screen up for. Not the world warps' and Distant Horizons': small, and they wait for land that may not be in view.
+	 */
+	static boolean chosenDrawn() {
+		String n = chosenPass();
+		if (n == null) {
+			return true;
+		}
+		for (RenderPipeline pipe : passesOf(n)) {
+			if (!ShaderWarmup.ready(pipe) || !StrikePrime.primed(pipe)) {
+				return false;
+			}
+		}
+		return StrikeDepth.groundPipe == null || (ShaderWarmup.ready(StrikeDepth.groundPipe) && StrikePrime.primed(StrikeDepth.groundPipe));
 	}
 
 	/**
@@ -425,7 +443,7 @@ final class StrikePasses {
 	 * a strike this client did not fire is nearer drawn from its first frame.
 	 */
 	static void wantLaser(String key) {
-		dev.orbital.Laser l = dev.orbital.Laser.byKey(key);
+		dev.orbital.Laser l = dev.orbital.Laser.now(key);
 		if (l == null) {
 			return;
 		}
@@ -441,7 +459,7 @@ final class StrikePasses {
 	 */
 	static void wantAll() {
 		List<String> names = new ArrayList<>();
-		dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 		if (picked != null) {
 			names.add(Looks.passOf(picked.index()));
 		}
@@ -472,7 +490,7 @@ final class StrikePasses {
 
 	/** The chosen laser's pass name, or null. */
 	static String chosenPass() {
-		dev.orbital.Laser picked = dev.orbital.Laser.byKey(ClientState.laser);
+		dev.orbital.Laser picked = dev.orbital.Laser.now(ClientState.laser);
 		return picked == null ? null : Looks.passOf(picked.index());
 	}
 

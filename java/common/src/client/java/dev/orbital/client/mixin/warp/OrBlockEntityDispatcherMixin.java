@@ -22,9 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * The block entities (chests, signs, beds, banners...) on the Orrery's islands (OrEntityWarp): the game's extraction is repeated for one an island carries,
  * with its distance test asked where it is drawn (the camera put back where the island's land lay), its render state is told its island, and the island's
  * turn and move are put on its pose before its renderer runs. Sodium extracts through this method too. With the warp off, each hook is the one test
- * {@code OrEntityWarp.live}.
+ * {@code OrEntityWarp.live}. Its priority is below the usual, so its head hook runs first: EntityCulling's, at the same head, leaves out a block
+ * entity whose real place is out of view, and a carried one is drawn elsewhere (client/compat/EntityCullingCompat has the rest).
  */
-@Mixin(BlockEntityRenderDispatcher.class)
+@Mixin(value = BlockEntityRenderDispatcher.class, priority = 900)
 public abstract class OrBlockEntityDispatcherMixin {
 	@Shadow
 	private Vec3 cameraPos;

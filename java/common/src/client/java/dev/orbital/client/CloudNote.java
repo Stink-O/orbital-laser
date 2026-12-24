@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 
 /**
- * The clouds note (the port's own; Kyle 2026-12-10: "a recommendation to the user to turn off any clouds"): the strikes look wrong
+ * The clouds note (the port's own, 2026-12-10: it suggests turning clouds off): the strikes look wrong
  * through clouds, the game's and Distant Horizons' own. While either is on, the wheel's first opening in a session shows a card
  * saying so (uplink/Uplink's cloudNote: under TERRAIN DAMAGE, with OK and DON'T SHOW AGAIN), and a strike of the player's fired
  * before the wheel has shown it says it once in a toast. DON'T SHOW AGAIN is kept (ClientState.cloudNote, `cloudnote=off`).

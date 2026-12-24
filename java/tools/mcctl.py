@@ -18,7 +18,7 @@ The game must have been started with -Dorbital.ctl=PORT (tools/game.sh does it: 
     tools/mcctl.py wheel state                    # what the wheel is doing (class, settings page, field typed in, settings);
                                                   # `wheel hits` its click regions, `wheel where TARGET` one's middle in GUI pixels
     tools/mcctl.py mouse 640 360                  # real input through the game's handlers: the cursor to GUI pixels (640, 360);
-                                                  # `press left|right`, `scroll -1`, `key escape|enter|left|right|backspace|r`, `type 123`
+                                                  # `press left|right`, `scroll -1`, `key escape|enter|left|right|backspace|r` (`key c down`, `key c up`: held), `type 123`
                                                   # `press left down` holds the button, `press left up` lets go (a drag: down, `mouse X Y`..., up)
     tools/mcctl.py use on                         # hold the use button down (the Orbital Override's countdown, then it fires); `use off` lets go
     tools/mcctl.py frames 2                       # the last 2 seconds' frames: how many, their lengths' mean, median, p95, longest (ms)

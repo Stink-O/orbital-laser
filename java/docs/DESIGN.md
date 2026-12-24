@@ -112,8 +112,9 @@ passing when you change a plan: change the Rust first, or say in PARITY.md why t
 Three lasers bend the land itself: the Fold, the Earthquake and the World Eater. In Horizon that is the fork's `render.set-warp`;
 here `client/warp/` joins the warp's GLSL (made by `tools/build_warp.py`) to the game's and Sodium's terrain shaders, turns their
 culling off while the warp is on (`mixin/warp/`), holds the old land on screen while the new goes in (`WorldHold`,
-`SodiumHold`) and bends Distant Horizons' far land too (`DhWarp`). It stays off under an Iris shader pack, which has no program
-for the warped pipelines: the land stays still and the rest of the strike plays.
+`SodiumHold`) and bends Distant Horizons' far land too (`DhWarp`). Under an Iris shader pack, which has no program
+for the warped pipelines, Iris is asked for its own terrain programs again with the warp joined in (`IrisWarp`), and they are swapped
+in while the warp is on; the ORRERY's islands and the far land stay still under a pack.
 
 ## Sound
 

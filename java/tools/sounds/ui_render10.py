@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 10 (2026-12-06): depth, for the load and the blade slides.
 
-Kyle on round 9 (ui_render9.py): "need more depth on the load, still dont like the blade slides, they also kind of need
-more depth". For him depth has meant: energy over more of the spectrum (a real low body in
+After round 9 (ui_render9.py).
+Depth here means: energy over more of the spectrum (a real low body in
 80-300 Hz and some sub, not one band 120-500 Hz wide), longer resonance and tails, and space. So:
 
 LOAD (round 9's beacon-inspired shape, all three takes, kept clean: no grit, no snap on the front)

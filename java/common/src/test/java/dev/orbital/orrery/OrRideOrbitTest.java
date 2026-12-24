@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * The rider's island ORBITS (Kyle's decision, 2026-12-12; PARITY.md: Horizon hangs it still, the port departs from it here). It rises and
+ * The rider's island ORBITS (the owner's decision, 2026-12-12; PARITY.md: Horizon hangs it still, the port departs from it here). It rises and
  * swings out to {@code RIDE_R} 150 blocks from the middle and {@code RIDE_H} 76 up, as Horizon's, and there goes round the machine with its
  * ring, at its ring's speed (so it keeps its place among its ring's islands and their arms), turned as far as it has gone round so it faces
  * the machine all the way; it comes down with its ring a little further on and lands among them, facing the machine, where the swap lays it.

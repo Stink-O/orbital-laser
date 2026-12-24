@@ -82,6 +82,9 @@ final class StrikeFrame {
 			// (Distant Horizons moves the game's fog numbers out of the way and lays a haze of its own from the render distance on: the
 			// game's own numbers there, then, and the pass takes no more out than the pixel has)
 			float hazeEnd = gameFog == null ? 0f : gameFog.renderDistanceEnd, hazeStart = gameFog == null ? 0f : gameFog.renderDistanceStart;
+			float band = dev.orbital.client.farland.FarLand.fogBand(hazeStart, hazeEnd); // (Sodium Extra's fog shapes)
+			hazeEnd -= band;
+			hazeStart -= band;
 			if (gameFog != null && StrikeShader.DH_LOADED) {
 				hazeEnd = Math.min(hazeEnd, mc.options.getEffectiveRenderDistance() * 16f);
 				hazeStart = Math.min(hazeStart, hazeEnd * 0.75f);
@@ -124,7 +127,7 @@ final class StrikeFrame {
 				b.putVec4(we[0], we[1], we[2], we[3]).putVec4(we[4], we[5], we[6], we[7]).putVec4(we[8], we[9], we[10], we[11]).putVec4(we[12], we[13], we[14], we[15]);
 			} else {
 				b.putVec4((float) s.tx(), (float) s.ty(), (float) s.tz(), t);                     // [0] the target point, the strike's clock
-				b.putVec4(s.bx() + 0.5f, s.bz() + 0.5f, s.wing(), s.laser());                      // [1] the target block's middle, wing angle, laser
+				b.putVec4(s.bx() + 0.5f, s.bz() + 0.5f, s.wing(), s.laser() % dev.orbital.Laser.LEGACY);                      // [1] the target block's middle, wing angle, laser
 				b.putVec4(s.seed(), 1.0f, kind == Look.Params.FOLD ? foldParams(a, t)[10] : 0f, s.by()); // [2] seed, intensity, capture (the Fold's: the land's level and panel), block y
 				float[] p3 = params3(a, kind, t);
 				b.putVec4(p3[0], p3[1], p3[2], p3[3]);                                              // [3]
@@ -216,7 +219,7 @@ final class StrikeFrame {
 	static float[] foldParams(LiveStrike a, float t) {
 		Net.StrikeFx s = a.fx;
 		float lie = a.words != null && a.words.length > 0 ? Float.intBitsToFloat(a.words[0]) : 0f;
-		return new float[] {(float) s.tx(), (float) s.ty(), (float) s.tz(), t, s.bx() + 0.5f, s.bz() + 0.5f, s.wing(), s.laser(),
+		return new float[] {(float) s.tx(), (float) s.ty(), (float) s.tz(), t, s.bx() + 0.5f, s.bz() + 0.5f, s.wing(), s.laser() % dev.orbital.Laser.LEGACY,
 				s.seed(), 1.0f, lie, s.by(), s.meX(), s.meY(), s.meZ(), 4.0f + (s.arrival() == 1 ? 0.25f : 0f)};
 	}
 

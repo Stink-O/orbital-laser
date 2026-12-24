@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 16 (2026-12-06): the laser pick with texture, and K1's clicks harmonised.
 
-Kyle on round 15's laser pick (ui_render15.py, Q1-Q3): "dont like the picking lasers, too clean sounding". That is the
-opposite of his round 3 note ("too rought sounding, and not very subtle"), so these aim between: texture and
+After round 15's laser pick (ui_render15.py, Q1-Q3).
+That is the
+opposite of round 3, which was too rough, so these aim between: texture and
 imperfection, not loudness or noise. The beacon reference (local only) shows where its life is: not noise (it has
 less between its partials than round 15's Q1) but motion: its level wobbles ~1.7 dB from moment to moment where Q1's
 moves ~1.0. So, three ways to give the body motion and grain, each over round 15's G3 base (ui_render12's G3 without
@@ -17,7 +18,7 @@ its ending, the low impact and the sub swell kept):
                  housing ring answers it, a little room around it, the partials beating a little, a light wobble
 Each in five takes (its random parts reseeded, pitch +-1%, level +-0.5 dB: the load's variance rule), at the wheel's level.
 
-K1 HARMONISED: Kyle picked K1 Soft precise: "k1 is good. still slight harmonisation?". Each open picks a consonant
+K1 HARMONISED: from K1 Soft precise. Each open picks a consonant
 set at random (round 13's palette: a different root and voicing every time) and repitches each blade's K1 click to one
 of its notes within a few semitones of the click's own pitch (-4 .. +5: pitch 0.79-1.33), dealt so no three climb or
 fall in a row: slight, a click not a melody. In the game this is play-time pitch (the game's pitch parameter, chosen

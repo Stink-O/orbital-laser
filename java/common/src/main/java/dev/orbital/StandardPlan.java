@@ -30,7 +30,7 @@ public final class StandardPlan {
 
 	/** What sets the three apart: the impact's jolt, the accents' times, the shard thrown up, how far the blast clears. */
 	private enum Kind {
-		PLASMA(Laser.PLASMA, 0.95f, new float[] {1.1f, 2.4f, 3.9f, 5.3f, 6.8f}, "minecraft:blackstone", 44),
+		PLASMA(Laser.PLASMA_LEGACY, 0.95f, new float[] {1.1f, 2.4f, 3.9f, 5.3f, 6.8f}, "minecraft:blackstone", 44),
 		GODLY(Laser.GODLY, 0.8f, new float[] {1.4f, 3.9f, 6.6f}, "minecraft:calcite", 44),
 		BLACK_HOLE(Laser.BLACK_HOLE, 0.9f, new float[] {1.4f, 3.9f, 6.6f}, "minecraft:crying_obsidian", 52);
 

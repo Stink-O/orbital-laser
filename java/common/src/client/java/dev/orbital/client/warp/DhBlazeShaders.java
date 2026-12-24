@@ -55,9 +55,9 @@ public final class DhBlazeShaders {
 	/** The block's size, bytes (std140): 6 + 1 + 1 + 4 + 64 + 1 + 5 + 1 + 4 vec4s. */
 	public static final int BLOCK_BYTES = (6 + 1 + 1 + 4 + 64 + 1 + 5 + 1 + 4) * 16;
 
-	/** Where the warp's varyings go: past Distant Horizons' own (0 to 5, and 6 its fragment shader gives gl_FragCoord). */
+	/** Where the warp's varyings go: past Distant Horizons' own (0 to 5, 6 its fragment shader gives gl_FragCoord, 7 and 8 its models' from 3.4). */
 	private static final String[][] VARYINGS = {
-			{"vec3 orbHome;", "8"}, {"vec3 orbAt;", "9"}, {"vec2 orbLight;", "10"}, {"float orbCut;", "11"}};
+			{"vec3 orbHome;", "9"}, {"vec3 orbAt;", "10"}, {"vec2 orbLight;", "11"}, {"float orbCut;", "12"}};
 
 	/** Distant Horizons' Blaze terrain vertex shader with the warp in `warp` (the generated GLSL for the vertex stage) joined to it. */
 	public static String vertex(String source, String warp) {
@@ -66,15 +66,21 @@ public final class DhBlazeShaders {
 		}
 		String s = source.replace("\r\n", "\n");
 		// (its per-buffer block given the buffer's width, which DhBlazeUniformMixin writes after its corner: std140 packs a float there)
-		s = once(s, "    vec3 uModelOffset;\n};", "    vec3 uModelOffset;\n    float orbBufW;\n};");
+		// (3.4 has the corner and the camera's block in whole numbers, the rest of the camera's place apart, and a vertex's material, its
+		// face and its tile in one attribute)
+		boolean whole = s.contains("    ivec3 uModelOffset;\n};");
+		String corner = whole ? "    ivec3 uModelOffset;\n" : "    vec3 uModelOffset;\n";
+		s = once(s, corner + "};", corner + "    float orbBufW;\n};");
+		// (from 3.5 a vertex is read out of a texture: its material comes with it)
+		String decoded = s.contains("DhVertex vertex = dh_decodeVertex(") ? "vertex.material" : null;
 		s = WarpShaders.dhVertex(s, warp);
 		s = once(s, WarpShaders.dhUniforms(), BLOCK);
 		s = once(s, "uniform vec3 orbSeal;\n", "");
-		s = once(s, "min((irisData.x == 12u ? orbSeal.x : orbSeal.y) * length(vertexWorldPos.xz) * 0.001, orbSeal.z)",
-				"min((irisMaterial == 12u ? orbSealU.x : orbSealU.y) * length(vertexWorldPos.xz) * 0.001,"
+		s = once(s, "min((" + (decoded != null ? decoded : "irisData.x") + " == 12u ? orbSeal.x : orbSeal.y) * length(vertexWorldPos.xz) * 0.001, orbSeal.z)",
+				"min((" + (decoded != null ? decoded : whole ? "materialNormalTile.x" : "irisMaterial") + " == 12u ? orbSealU.x : orbSealU.y) * length(vertexWorldPos.xz) * 0.001,"
 				+ " orbSealU.z > 0.0 && orbBufW > 0.0 ? orbBufW / 64.0 * orbSealU.z : 1.0e6)");
 		s = once(s, "warp_section = vec3(uModelOffset.x, mix(uModelOffset.y, orbPos.y, orbOwnY), uModelOffset.z);",
-				"vec3 orbCorner = uModelOffset - uCameraPos;\n"
+				"vec3 orbCorner = " + (whole ? "vec3(uModelOffset - uCorseCameraPos) - uFineCameraPos" : "uModelOffset - uCameraPos") + ";\n"
 				+ "    warp_section = vec3(orbCorner.x, mix(orbCorner.y, orbPos.y, orbOwnY), orbCorner.z);");
 		for (String[] v : VARYINGS) {
 			s = once(s, "out " + v[0] + "\n", "layout(location = " + v[1] + ") out " + v[0] + "\n");

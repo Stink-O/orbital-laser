@@ -161,15 +161,33 @@ public final class DebrisRender {
 		if (drawCount == 0 || failed) {
 			return;
 		}
+		if (dev.orbital.client.StrikeShader.shaderPackActive()) {
+			return; // (the solid pass is the pack's, whose targets this pipeline knows nothing of: drawLate)
+		}
 		drewInSolid = true;
 		draw(pass);
 	}
 
 	/** After the level (LevelRenderEvents.END_MAIN): the throws drawn in a pass of their own if the solid pass's hook never ran. */
 	public static void endMain() {
-		if (drawCount == 0 || failed || drewInSolid) {
+		if (drawCount == 0 || failed || drewInSolid || dev.orbital.client.StrikeShader.shaderPackActive()) {
 			return;
 		}
+		ownPass();
+	}
+
+	/**
+	 * With an Iris shader pack on: over the pack's finished picture, against the level's depth (StrikeShader.renderLate, before the strike
+	 * passes), lit by the game's lightmap and not by the pack.
+	 */
+	public static void drawLate() {
+		if (drawCount == 0 || failed) {
+			return;
+		}
+		ownPass();
+	}
+
+	private static void ownPass() {
 		try {
 			RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 			try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Orbital debris", main.getColorTextureView(),

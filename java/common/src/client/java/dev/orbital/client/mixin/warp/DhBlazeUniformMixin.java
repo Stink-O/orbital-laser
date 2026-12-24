@@ -6,7 +6,9 @@ import com.seibel.distanthorizons.core.dataObjects.render.bufferBuilding.LodBuff
 import com.seibel.distanthorizons.core.pos.DhSectionPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
@@ -21,13 +23,23 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class DhBlazeUniformMixin {
 	@Redirect(method = "tryUpload", at = @At(value = "INVOKE",
 			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeLodUniformBufferWrapper;putVec3f(FFF)Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;"))
-	private BlazeUniformBufferWrapper orbital$cornerAndWidth(BlazeLodUniformBufferWrapper self, float x, float y, float z, LodBufferContainer container) {
-		float width;
+	private BlazeUniformBufferWrapper orbital$cornerAndWidth(BlazeLodUniformBufferWrapper self, float x, float y, float z, @Coerce Object container) {
+		return self.putVec4f(x, y, z, orbital$width(container));
+	}
+
+	/** From 3.4 the corner is an ivec3: the same one element of 16 bytes, its whole numbers' bits handed over as floats (copied, never reckoned with). */
+	@Redirect(method = "tryUpload", at = @At(value = "INVOKE",
+			target = "Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeLodUniformBufferWrapper;putVec3i(III)Lcom/seibel/distanthorizons/common/render/blaze/wrappers/uniform/BlazeUniformBufferWrapper;"))
+	private BlazeUniformBufferWrapper orbital$wholeCornerAndWidth(BlazeLodUniformBufferWrapper self, int x, int y, int z, @Coerce Object container) {
+		return self.putVec4f(Float.intBitsToFloat(x), Float.intBitsToFloat(y), Float.intBitsToFloat(z), orbital$width(container));
+	}
+
+	@Unique
+	private static float orbital$width(Object container) {
 		try {
-			width = DhSectionPos.getBlockWidth(container.pos);
+			return container instanceof LodBufferContainer c ? DhSectionPos.getBlockWidth(c.pos) : 0f;
 		} catch (Throwable t) {
-			width = 0f; // (another Distant Horizons: the warp's seal goes uncapped)
+			return 0f; // (another Distant Horizons: the warp's seal goes uncapped)
 		}
-		return self.putVec4f(x, y, z, width);
 	}
 }

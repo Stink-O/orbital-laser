@@ -309,7 +309,7 @@ public final class PcFit {
 				out.add("STARK FLASHES: FLASHES SOFT IF PHOTOSENSITIVE");
 			}
 		}
-		// (no note that terrain damage changes the land for good: a player who turned it on expects that; Kyle 2026-12-12)
+		// (no note that terrain damage changes the land for good: a player who turned it on expects that; the owner 2026-12-12)
 		return out;
 	}
 

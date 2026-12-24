@@ -54,6 +54,10 @@ public final class Settings {
 		public boolean debrisInstanced = "instanced".equals(System.getProperty("orbital.debris"));
 		/** The Fold's crease pattern: 0 umbrella, 1 waterbomb, 2 diagonal (`/orbital foldpattern a|b|c`). */
 		public int foldPattern = 0;
+		/** This player's Plasma (the wheel's VERSION row, `/orbital plasmaversion`): 0 default, 1 the alternate start, 2 the original. */
+		public int plasmaVersion = 0;
+		/** Whether this player's Plasma goes where they look (the wheel's FOLLOW CURSOR row, `/orbital plasmafollow on|off`). */
+		public boolean plasmaSteer = true;
 		/** The Hurricane's and the Tsunami's carry turn and sway the view (`/orbital carryview turn|still`). */
 		public boolean carryTurn = true;
 		/** The World Eater's take: false the hunt (the default), true the scripted one-arch show. */

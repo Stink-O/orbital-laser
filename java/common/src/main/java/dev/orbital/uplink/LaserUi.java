@@ -38,7 +38,7 @@ public record LaserUi(String key, int sound, Row own, boolean knocks, boolean fo
 
 	/** Every laser the wheel shows, in Laser.ALL's order. */
 	public static final List<LaserUi> ALL = List.of(
-			ui("plasma", 8.4f),
+			ui("plasma", 8.4f).own(Row.VERSION),
 			ui("godly", 8.3f),
 			ui("blackhole", 14.0f),
 			ui("meteor", 16.4f),
@@ -65,7 +65,7 @@ public record LaserUi(String key, int sound, Row own, boolean knocks, boolean fo
 			// (after its burst's pieces moved to the CPU: colossi-perf.md)
 			ui("colossi", 35.4f).own(Row.FLASH),
 			ui("unloading", 16.8f).knock(),
-			// (2026-12-11, with the world swap in and the pass made cheaper: Kyle's set-up, 2560 x 1440, QUALITY FAST, fired from 336 blocks off, the worst
+			// (2026-12-11, with the world swap in and the pass made cheaper: the owner's set-up, 2560 x 1440, QUALITY FAST, fired from 336 blocks off, the worst
 			// 2 s window's mean frame at 35 s: docs/orrery-port/F1-pass-cost.md; no KNOCKBACK row, as Horizon has none: the plate says MOVES YOU, the island under the
 			// player carries them; /orbital skysound has no row on the wheel either)
 			ui("orrery", 12.9f));

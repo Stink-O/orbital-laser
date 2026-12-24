@@ -303,8 +303,12 @@ public final class LaserSpec {
 	}
 
 	static {
-		// The first three: StandardPlan; far targets' land kept loaded by the strike itself (ownLand)
-		b(Laser.PLASMA, 100, s -> StandardPlan.plan(s.laser(), s.bx(), s.by(), s.bz(), s.px(), s.py(), s.pz(), s.terrain(), s.dim(), s.seed(), s.me()))
+		// The Godly and the Black Hole: StandardPlan; far targets' land kept loaded by the strike itself (ownLand)
+		// (the Plasma: remade, the Java version's own plan; its forceloads hold the 21 x 21 chunks round the target)
+		b(Laser.PLASMA, 961, s -> dev.orbital.plasma.PsPlan.plan(s.laser(), s.bx(), s.by(), s.bz(), s.terrain(), s.dim(), s.seed(), s.me(), s.variant()))
+				.variant(o -> o.plasmaVersion | (o.plasmaSteer ? 0 : dev.orbital.plasma.PsPlan.STAYS)).sim(0).pieces(dev.orbital.world.Leftovers.Policy.DIAGONAL).add();
+		// (the original Plasma, as 0.6.1 has it: the VERSION row, Laser.now)
+		b(Laser.PLASMA_LEGACY, 100, s -> StandardPlan.plan(s.laser(), s.bx(), s.by(), s.bz(), s.px(), s.py(), s.pz(), s.terrain(), s.dim(), s.seed(), s.me()))
 				.ownLand(70).keepsTable().add();
 		b(Laser.GODLY, 100, s -> StandardPlan.plan(s.laser(), s.bx(), s.by(), s.bz(), s.px(), s.py(), s.pz(), s.terrain(), s.dim(), s.seed(), s.me()))
 				// "chunks of the ground left hanging in the air above the crater" (StandardPlan.godlyAftermath)

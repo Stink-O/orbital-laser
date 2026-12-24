@@ -98,18 +98,28 @@ class MixinTargetsTest {
 			for (String t : MixinAudit.targets(bytes)) {
 				String internal = t.replace('.', '/');
 				ClassNode target = node(internal);
+				if (target == null && MixinAudit.ownerMod(t).equals("iris")) {
+					continue; // (Iris is not on the class path: MixinAudit looks in the game)
+				}
 				if (target == null) {
 					bad.add(shortName + ": target " + t + " is not in this game or Sodium build");
 					continue;
 				}
+				List<String> missed = new ArrayList<>();
+				int hooks = 0;
 				for (MethodNode h : mixin.methods) {
 					for (AnnotationNode a : annotations(h.visibleAnnotations, h.invisibleAnnotations)) {
 						String why = check(a, h, target);
+						hooks += MixinAudit.isInjector(withOnly(h, a)) ? 1 : 0;
 						if (why != null) {
-							bad.add(shortName + "." + h.name + " -> " + simple(t) + ": " + why);
+							missed.add(shortName + "." + h.name + " -> " + simple(t) + ": " + why);
 						}
 						checked++;
 					}
+				}
+				// (a mixin with a hook for each of two builds of another mod needs one of them)
+				if (!MixinAudit.ONE_IS_ENOUGH.contains(shortName) || missed.size() >= hooks) {
+					bad.addAll(missed);
 				}
 				for (FieldNode f : mixin.fields) {
 					for (AnnotationNode a : annotations(f.visibleAnnotations, f.invisibleAnnotations)) {

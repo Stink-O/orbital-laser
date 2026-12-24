@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.1-java"><b>Download from GitHub</b></a>
+  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.2-java"><b>Download from GitHub</b></a>
   &nbsp;·&nbsp;
   <a href="HORIZON.md"><b>Horizon version</b></a>
 </p>
@@ -37,7 +37,7 @@ Want it ready to go? [Get the Orbital Laser modpack](https://www.curseforge.com/
 ## Requirements
 
 Minecraft: Java Edition **26.3** with Fabric Loader **0.20.1** or newer and Fabric API **0.165.0+26.3**, or NeoForge
-**26.3.0.119**. Sodium and Distant Horizons are optional; shader packs (Iris) aren't recommended. [INSTALL.md](java/INSTALL.md) has the versions, what each
+**26.3.0.119**. Sodium, Distant Horizons and shader packs (Iris) are optional. [INSTALL.md](java/INSTALL.md) has the versions, what each
 optional mod adds and how to install it with each launcher.
 
 ## Your first strike
@@ -143,7 +143,7 @@ If you have Distant Horizons 3.3.4, it uses that instead, which looks a lot bett
 ## The lasers
 
 <p align="center">
-  <img alt="The Unloading" width="850" src="java/docs/media/unloading.webp">
+  <img alt="The Plasma" width="850" src="java/docs/media/plasma.webp">
 </p>
 
 26 strikes in five classes, the same five as the wheel.
@@ -211,20 +211,16 @@ stark impact frames out.
 
 Checked in the automated client test on Linux with an NVIDIA card (OpenGL):
 
-- **Sodium** 0.9.2: works.
-- **Distant Horizons** 3.3.4: works; the effects are drawn against its far land, and the land bending under the Fold
+- **Sodium** 0.9.2 to 0.9.4 on Fabric, 0.9.4 on NeoForge.
+- **Distant Horizons** 3.3.4, 3.4.1 and 3.5.0: all work. The effects are drawn against its far land, and the land bending under the Fold
   bends its far land too, so the strike is whole when fired from hundreds of blocks away. This costs a lot of frame rate
   while the Fold is shut, more the further Distant Horizons draws and the bigger the window: `/orbital dhwarp off` leaves
-  its land still. The Earthquake leaves far land where it is. Distant Horizons 3.4 isn't supported yet (its far land
-  doesn't take the strikes' moving land), and once 3.4 has opened a world, 3.3.4 can't read that world's far-land data
-  until it is rebuilt.
-- **Shaders (Iris): not recommended.** With a shader pack on, some lasers draw fine and others break, and which ones
-  depends on the pack. Use one at your own discretion; I'm actively working on making them work.
+  its land still. The Earthquake leaves far land where it is.
+- **Shader packs (Iris):** tested with Complementary Reimagined r5.10 on Fabric and NeoForge (Iris 1.12.3). Other packs may
+  still break some lasers. The Fold runs slowly with a shader pack on.
+- **Voxy** runs beside the mod without errors, but I haven't fully checked how strikes look in its far land.
 
-On NeoForge, Sodium 0.9.4-beta.2 and Distant Horizons 3.3.4 work. Don't add Iris there: no Sodium and Iris pair works
-together on NeoForge 26.3.0.119 yet, and in our tests adding it broke the strikes' picture.
-
-Not checked: Voxy (only a first look on Windows, in an early version of this port), other graphics cards than NVIDIA
+Not checked: other graphics cards than NVIDIA
 (AMD, Intel), Windows beyond a first look, macOS.
 
 ## For other mods
@@ -290,8 +286,8 @@ You need a JDK 25. From the repository's `java/` folder:
 ./gradlew build          # Windows: gradlew.bat build
 ```
 
-The Fabric jar is `java/build/libs/orbital-laser-fabric-0.6.1+mc26.3.jar` and the NeoForge one
-`java/neoforge/build/libs/orbital-laser-neoforge-0.6.1+mc26.3.jar`. Gradle downloads Minecraft's build files, Fabric Loader,
+The Fabric jar is `java/build/libs/orbital-laser-fabric-0.6.2+mc26.3.jar` and the NeoForge one
+`java/neoforge/build/libs/orbital-laser-neoforge-0.6.2+mc26.3.jar`. Gradle downloads Minecraft's build files, Fabric Loader,
 Fabric API and NeoForge itself; none of them is in this repository. Contributors: read [AGENTS.md](java/AGENTS.md) and [docs/](java/docs/README.md)
 first, and run every build and test through `tools/capped.sh` ([docs/TESTING.md](java/docs/TESTING.md), "Running anything
 heavy"). Java work stays inside `java/`.
@@ -307,4 +303,5 @@ from Minecraft is included.
 ## AI
 
 This mod was heavily assisted by AI code. I extensively test every new feature by hand, and always respond to issues and
-feedback myself. All of the assets, currently just a few textures, were and will in the future always be human-made.
+feedback myself. The textures are human-made. Some of the
+Plasma's sounds were made with AI sound tools and then edited; NOTICE lists them.

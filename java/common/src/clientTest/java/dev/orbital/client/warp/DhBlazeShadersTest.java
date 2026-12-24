@@ -52,6 +52,21 @@ class DhBlazeShadersTest {
 		}
 	}
 
+	/** From 3.5 its vertex comes out of a texture (`DhVertex vertex`), by functions included in an #if of their own: the warp joins after them. */
+	@Test
+	void joinsAShaderThatDecodesItsVertices() throws IOException {
+		String vert = text("assets/distanthorizons/shaders/terrain/blaze/vert.vsh").replace("\r\n", "\n");
+		int out = vert.indexOf("layout(location = 0) out ");
+		int main = vert.indexOf("void main()");
+		assertTrue(out >= 0 && main > out);
+		int body = vert.indexOf('{', main) + 1;
+		String include = "#ifdef DH_COMPILED_WITH_SHADERC\n#else\nDhVertex dh_decodeVertex(int i) {\n    return DhVertex(0u);\n}\n#endif\n";
+		String s = DhBlazeShaders.vertex(vert.substring(0, out) + include + vert.substring(out, body) + "\n    DhVertex vertex = dh_decodeVertex(gl_VertexID);\n"
+				+ vert.substring(body), text("assets/orbitallaser/shaders/warp/earthquake_vertex.glsl"));
+		assertTrue(s.contains("min((vertex.material == 12u ?"), "the seal's material is the decoded vertex's");
+		assertTrue(s.indexOf("uniform " + DhBlazeShaders.BLOCK_NAME) > s.indexOf("#endif\n"), "the warp lies outside the include's #if");
+	}
+
 	private static int count(String s, String what) {
 		int n = 0;
 		for (int at = s.indexOf(what); at >= 0; at = s.indexOf(what, at + 1)) {

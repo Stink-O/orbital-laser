@@ -242,7 +242,7 @@ class UplinkLayoutTest {
 		c.shaderPack = true;
 		c.impact = 1;
 		c.fast = false;
-		// (the port's own settings rows, so its sectioned page (STRIKES, GRAPHICS, THIS PC, YOU) is laid out at every size: Kyle's layout A)
+		// (the port's own settings rows, so its sectioned page (STRIKES, GRAPHICS, THIS PC, YOU) is laid out at every size: the owner's layout A)
 		c.foldEarly = 0;
 		c.farLand = 0;
 		// (FLY SPEED on the wheel's main view, and the clouds note at its widest, both kinds of clouds on: laid out at every size)
@@ -584,7 +584,7 @@ class UplinkLayoutTest {
 	}
 
 	/**
-	 * [auto] The port's sectioned settings page (Kyle's layout A): its four headings in order, top to bottom, each over its rows, and every
+	 * [auto] The port's sectioned settings page (the owner's layout A): its four headings in order, top to bottom, each over its rows, and every
 	 * row's control a click away at every GUI size (the headings take no clicks).
 	 */
 	@Test
@@ -633,7 +633,7 @@ class UplinkLayoutTest {
 			}
 			assertTrue(rowY[0] > ys[0] && rowY[0] < ys[1], tag + ": TERRAIN DAMAGE under STRIKES");
 			assertTrue(rowY[1] > ys[1] && rowY[1] < ys[2], tag + ": FOLD SMOOTHING under GRAPHICS");
-			// (FLY SPEED is on the wheel's main view on the port's own wheel, not on the page: Kyle 2026-12-08)
+			// (FLY SPEED is on the wheel's main view on the port's own wheel, not on the page: the owner 2026-12-08)
 			assertTrue(Float.isNaN(rowY[2]) || rowY[2] == 0f, tag + ": no FLY SPEED row on the page");
 			assertTrue(u.hits().stream().noneMatch(h -> h.hit() instanceof Hit.FlyBar || h.hit() instanceof Hit.FlyField), tag + ": no fly controls on the page");
 			// (the port's page calls Horizon's SHOW LOADED LASER the HUD PANEL; the ORBITAL OVERRIDE row is gone: always the spark gap)
@@ -762,7 +762,7 @@ class UplinkLayoutTest {
 		assertEquals(List.of(Row.CREASE, Row.KNOCK), UplinkState.rows(Kit.key("fold")));
 		assertEquals(List.of(Row.WORM, Row.KNOCK), UplinkState.rows(Kit.key("worldeater")));
 		assertEquals(List.of(Row.KNOCK), UplinkState.rows(Kit.key("supercell")));
-		assertTrue(UplinkState.rows(Kit.key("plasma")).isEmpty());
+		assertEquals(List.of(Row.VERSION, Row.STEER), UplinkState.rows(Kit.key("plasma")));
 		// the corners
 		Kit.settle(u, c, m, bg);
 		assertEquals(new Act.Terrain(false), Kit.clickOn(u, c, UplinkState.H_TERRAIN));
@@ -1023,7 +1023,7 @@ class UplinkLayoutTest {
 	}
 
 	/**
-	 * The port's own FLY SPEED on the wheel's main view (Kyle 2026-12-08): at every GUI size its bar and box are on the main view
+	 * The port's own FLY SPEED on the wheel's main view (the owner 2026-12-08): at every GUI size its bar and box are on the main view
 	 * under SETTINGS (and not on the settings page); a click on the bar sets the speed, and with the button held the speed follows
 	 * the pointer along it (past its ends, 1x and 40x) until it is let go; the box takes the keyboard; greyed and dead without
 	 * the server's leave.
@@ -1084,7 +1084,7 @@ class UplinkLayoutTest {
 	}
 
 	/**
-	 * The port's own clouds note (Kyle 2026-12-10): with clouds on it says so under TERRAIN DAMAGE, naming the settings for the
+	 * The port's own clouds note (the owner 2026-12-10): with clouds on it says so under TERRAIN DAMAGE, naming the settings for the
 	 * clouds that are on, and OK and DON'T SHOW AGAIN put it away; with none on there is no note; laid out clean at every size.
 	 */
 	@Test
@@ -1224,7 +1224,7 @@ class UplinkLayoutTest {
 		}
 	}
 
-	// ---- the blades' icons and names (BladeLayout, the port's own: Kyle 2026-12-12) ----
+	// ---- the blades' icons and names (BladeLayout, the port's own: the owner 2026-12-12) ----
 
 	/** The GUI sizes of the screens players use (1280 x 720 to 3840 x 2160 at GUI scales 1 to 4), as the game rounds them. */
 	static float[][] screens() {

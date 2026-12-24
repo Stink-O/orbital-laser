@@ -31,6 +31,8 @@ public final class WheelNet {
 		option("followdistance", (int) Math.round(ClientState.followDistance * 10.0));
 		option("seed", ClientState.seedLock);
 		option("foldpattern", ClientState.foldPattern);
+		option("plasmaversion", dev.orbital.plasma.PsTable.version);
+		option("plasmafollow", dev.orbital.plasma.PsTable.steer ? 1 : 0);
 		option("carryview", ClientState.carryTurn ? 1 : 0);
 		option("worldeater", ClientState.weScripted ? 1 : 0);
 		option("skysound", ClientState.skySound ? 1 : 0);

@@ -77,11 +77,11 @@ public final class FoldNative {
 	private static volatile float cutNow = -1f;
 
 	/**
-	 * Fold round 2 (`fd2-early`, 2026-12-05), look-similar, ON by default (Kyle 2026-12-06): the grid and the cut from the warp's first frames (the
+	 * Fold round 2 (`fd2-early`, 2026-12-05), look-similar, ON by default (the owner 2026-12-06): the grid and the cut from the warp's first frames (the
 	 * ripples, the drop) instead of from the swell, with the real land kept round the target while the drop and the ripples work there
 	 * (`keep`), where a height field can't draw them (the spike, fold.md). `-Dorbital.fold.native.early=on`, `mcctl foldnative early on`.
 	 */
-	// (on by default since 2026-12-06, Kyle: "yes turn it on by default"; since Fold round 2's `auto` (2026-12-06) decided by FoldAuto for each
+	// (on by default since 2026-12-06; since Fold round 2's `auto` (2026-12-06) decided by FoldAuto for each
 	// strike: FOLD SMOOTHING AUTO|ON|OFF, `-Dorbital.fold.native.early=auto|on|off`; this reads whether it is on for this strike now)
 	static boolean early() {
 		return FoldAuto.zone();
@@ -405,9 +405,8 @@ public final class FoldNative {
 		return t < nearTo && (t >= nearFrom || FoldAuto.cutEarly());
 	}
 
-	// ---- the seam between Sodium's real land and the grid (Fold round 2, `after`, from Kyle's NeoForge play, 2026-12-06) ----------
-	// Kyle: "when the world starts folding, it sort of snaps into a less detailed version of the world ... theres no smooth seamless
-	// transition"; and flying high: "an empty circle below me where the land should be". The grid now begins where Sodium's land may thin
+	// ---- the seam between Sodium's real land and the grid (Fold round 2, `after`, NeoForge, 2026-12-06) ----------
+	// The change to the grid was sudden, and flying high left an empty circle under the player. The grid now begins where Sodium's land may thin
 	// out (the band's inner edge), and Sodium's land past that thins out column by column (WarpShaders' orbSeam, a hash of the block's
 	// column) to nothing at the band's outer edge, so the two meet in a band where both draw, not at an edge; the grid leaves out only what
 	// Sodium really draws there, by Sodium's own test (its sections within its search distance across the ground AND up and down: flying
@@ -417,7 +416,7 @@ public final class FoldNative {
 
 	/**
 	 * The band's width, blocks (`-Dorbital.fold.native.band=`, `mcctl foldnative band N [OUT]`; 0: an edge at `near` + {@link #bandOut}).
-	 * Fold round 2, `blend` (Kyle: "maybe more gradual"): 56, from 96 to 152 (Sodium's land reaching as far as with `after`'s 24-block band,
+	 * Fold round 2, `blend` (more gradual): 56, from 96 to 152 (Sodium's land reaching as far as with `after`'s 24-block band,
 	 * 128 to 152), crossfaded (FoldBlend); `after`'s was 24 past `near`.
 	 */
 	public static volatile float band = Float.parseFloat(System.getProperty("orbital.fold.native.band", "56"));
@@ -466,8 +465,8 @@ public final class FoldNative {
 		setCut(s <= 0f ? near + o : -1f);
 	}
 
-	// ---- where the field holds land (Fold round 2, `blend`: Kyle's hole, fired on fresh land) ---------------------------------------
-	// Kyle teleported to fresh land and fired within a minute: Distant Horizons hadn't built its land round him yet when the field was read
+	// ---- where the field holds land (Fold round 2, `blend`: the owner's hole, fired on fresh land) ---------------------------------------
+	// The owner teleported to fresh land and fired within a minute: Distant Horizons hadn't built its land round him yet when the field was read
 	// (3.6 s), so the grid had nothing to draw there (it leaves out what holds no land, as Distant Horizons does), while Sodium's sections
 	// past `near` were cut and the band faded what was left: a round hole of sky round the player, as wide as the land missing. Now, as the
 	// field is read (and read again), which of its 16-block cells hold land is read back (its first level, from a mip level 16 blocks a
@@ -487,7 +486,7 @@ public final class FoldNative {
 	/** Reads which of the field's cells hold land, after a read. Render thread, outside any pass of the game's. */
 	/**
 	 * Measuring only (`-Dorbital.fold.native.debughole=R`, `mcctl foldnative debughole R`): after each read the field's land within R blocks
-	 * (a square) of where the player stood is cleared, as if Distant Horizons had none there yet (Kyle's fresh land), to show what the
+	 * (a square) of where the player stood is cleared, as if Distant Horizons had none there yet (the owner's fresh land), to show what the
 	 * player sees then. 0: off.
 	 */
 	public static volatile float debugHole = Float.parseFloat(System.getProperty("orbital.fold.native.debughole", "0"));
@@ -803,28 +802,28 @@ public final class FoldNative {
 	}
 
 	/** DhWarp's program was given a buffer to draw (Distant Horizons has bound it and its index buffer). */
-	static void record(int vbo) {
+	static void record(int vbo, int stride) {
 		int ibo = GL11C.glGetInteger(GL15C.GL_ELEMENT_ARRAY_BUFFER_BINDING);
 		int bound = GL11C.glGetInteger(GL15C.GL_ARRAY_BUFFER_BINDING);
 		if (ibo == 0 || bound != vbo) {
 			return;
 		}
 		int bytes = GL15C.glGetBufferParameteri(GL15C.GL_ARRAY_BUFFER, GL15C.GL_BUFFER_SIZE);
-		int verts = bytes / 16;
+		int verts = bytes / stride;
 		int iboBytes = GL15C.glGetBufferParameteri(GL15C.GL_ELEMENT_ARRAY_BUFFER, GL15C.GL_BUFFER_SIZE);
 		int idx = Math.min(verts / 4 * 6, iboBytes / 4);
 		if (idx <= 0) {
 			return;
 		}
 		REC.add(new long[] {vbo, ibo, idx, Double.doubleToRawLongBits(offX), Double.doubleToRawLongBits(offY), Double.doubleToRawLongBits(offZ),
-				passIndex == 0 ? 1 : 0});
+				passIndex == 0 ? 1 : 0, stride});
 	}
 
 	/** As {@link #record}, under Distant Horizons' Blaze renderer (DhBlazeWarp): its buffers' GL names and the indices drawn, as handed. */
-	static void recordBuffer(int vbo, int ibo, int idx) {
+	static void recordBuffer(int vbo, int ibo, int idx, int stride) {
 		if (vbo != 0 && ibo != 0 && idx > 0) {
 			REC.add(new long[] {vbo, ibo, idx, Double.doubleToRawLongBits(offX), Double.doubleToRawLongBits(offY), Double.doubleToRawLongBits(offZ),
-					passIndex == 0 ? 1 : 0});
+					passIndex == 0 ? 1 : 0, stride});
 		}
 	}
 
@@ -871,6 +870,13 @@ public final class FoldNative {
 		if (st != St.RECORD) {
 			return;
 		}
+		if (REC.isEmpty()) {
+			// (Distant Horizons from 3.5 draws its land out of textures, with no vertex buffer to read: a grid made of nothing would hide it)
+			st = St.FAILED;
+			why = "no buffer of its land to read";
+			OrbitalMod.LOGGER.info("[warp] FoldNative: Distant Horizons gave no buffer of its land to read (3.5 and later): its own land drawn, warped");
+			return;
+		}
 		long t0 = System.nanoTime();
 		try {
 			capture();
@@ -912,6 +918,7 @@ public final class FoldNative {
 	/** The field's middle at the far land's (its cells line up with the texels), its reach, and the target from it (FoldFar). */
 	static void farCentre(double x, double z, float reach) {
 		farMode = true;
+		st = St.IDLE; // (nothing of Distant Horizons' land is held in the field now)
 		capX = x;
 		capZ = z;
 		coarseHalf = Math.max(reach, FINE_HALF * 2f);
@@ -1188,7 +1195,13 @@ public final class FoldNative {
 						if (!GL15C.glIsBuffer(vbo) || !GL15C.glIsBuffer((int) r[1])) {
 							continue;
 						}
-						ARBVertexAttribBinding.glBindVertexBuffer(0, vbo, 0L, 16);
+						if (r[7] >= DhFormat.OFFSETS) {
+							GL20C.glEnableVertexAttribArray(3);
+						} else {
+							GL20C.glDisableVertexAttribArray(3);
+							GL30C.glVertexAttribI4ui(3, 0, 0, 0, 0);
+						}
+						ARBVertexAttribBinding.glBindVertexBuffer(0, vbo, 0L, (int) r[7]);
 						GL15C.glBindBuffer(GL15C.GL_ELEMENT_ARRAY_BUFFER, (int) r[1]);
 						GL20C.glUniform3f(cuOff, (float) (Double.longBitsToDouble(r[3]) - capX), (float) Double.longBitsToDouble(r[4]),
 								(float) (Double.longBitsToDouble(r[5]) - capZ));
@@ -1320,6 +1333,7 @@ public final class FoldNative {
 			+ "in uvec4 vPosition;\n"
 			+ "in vec4 color;\n"
 			+ "in uvec4 irisData;\n"
+			+ "in uvec4 offsetData;\n"
 			+ "uniform vec3 capOff;\n"
 			+ "uniform vec4 capScale;\n"
 			+ "out vec4 cCol;\n"
@@ -1327,7 +1341,11 @@ public final class FoldNative {
 			+ "flat out uint cTile;\n"
 			+ "void main() {\n"
 			// (its corner's x and z from the field's middle, its y the world's)
-			+ "    vec3 p = vec3(vPosition.xyz) + capOff;\n"
+			+ "    vec3 p = vec3(vPosition.xyz) + vec3(offsetData.xyz) / 256.0 + capOff;\n"
+			// (Distant Horizons 3.4's models: their places are signed)
+			+ "    if ((offsetData.w & 1u) != 0u) {\n"
+			+ "        p -= vec3(greaterThan(vPosition.xyz, uvec3(32767u))) * 65536.0;\n"
+			+ "    }\n"
 			+ "    uint lights = vPosition.a & 0xFFu;\n"
 			// (sky, block: LodQuadBuilder packs `sky | block << 4`)
 			+ "    cLight = vec2(float(lights % 16u), float(lights / 16u)) / 15.0;\n"
@@ -1387,7 +1405,7 @@ public final class FoldNative {
 		if (capProg != 0) {
 			return;
 		}
-		capProg = link(CAP_VERT, CAP_FRAG, new String[] {"vPosition", "color", "irisData"});
+		capProg = link(CAP_VERT, CAP_FRAG, new String[] {"vPosition", "color", "irisData", "offsetData"});
 		cuOff = GL20C.glGetUniformLocation(capProg, "capOff");
 		cuScale = GL20C.glGetUniformLocation(capProg, "capScale");
 		cuAtlas = GL20C.glGetUniformLocation(capProg, "capAtlas");
@@ -1405,7 +1423,8 @@ public final class FoldNative {
 		ARBVertexAttribBinding.glVertexAttribIFormat(0, 4, GL11C.GL_UNSIGNED_SHORT, 0);
 		ARBVertexAttribBinding.glVertexAttribFormat(1, 4, GL11C.GL_UNSIGNED_BYTE, true, 8);
 		ARBVertexAttribBinding.glVertexAttribIFormat(2, 4, GL11C.GL_UNSIGNED_BYTE, 12);
-		for (int i = 0; i < 3; i++) {
+		ARBVertexAttribBinding.glVertexAttribIFormat(3, 4, GL11C.GL_UNSIGNED_BYTE, 16);
+		for (int i = 0; i < 4; i++) {
 			ARBVertexAttribBinding.glVertexAttribBinding(i, 0);
 		}
 		resVao = GL30C.glGenVertexArrays();
@@ -1796,13 +1815,13 @@ public final class FoldNative {
 		GL13C.glActiveTexture(act);
 	}
 
-	// ---- the sections Sodium draws (Fold round 2, `blend`: Kyle's hole under him, flying high as the land folds) ----------------------
+	// ---- the sections Sodium draws (Fold round 2, `blend`: the owner's hole under him, flying high as the land folds) ----------------------
 	/** `-Dorbital.fold.native.sodiummask=off` (`mcctl foldnative sodiummask off`): the grid guesses Sodium's land from its reach, as `after` did. */
 	/** How far behind Distant Horizons' land the grid is drawn where both may draw (blocks along the eye's ray: orbPushG). */
 	static final float PUSH = 48f;
 	/**
 	 * `-Dorbital.fold.native.behind=on` (`mcctl foldnative behind on`): the grid drawn behind Distant Horizons' land in the zone and handovers
-	 * instead of leaving pixels out for it. OFF by default: it cost 3-4 ms a frame there (kF1) and the hole Kyle saw was the field's missing
+	 * instead of leaving pixels out for it. OFF by default: it cost 3-4 ms a frame there (kF1) and the hole the owner saw was the field's missing
 	 * land (coverage), not this; kept for trying.
 	 */
 	public static volatile boolean behind = "on".equals(System.getProperty("orbital.fold.native.behind"));
@@ -1883,6 +1902,8 @@ public final class FoldNative {
 				+ "out vec3 vBlockPos;\n"
 				+ "flat out uint vNormalIndex;\n"
 				+ "flat out uint vTextureTileId;\n"
+				+ "out vec2 vModelUv;\n"
+				+ "flat out uint vUsesModelUv;\n"
 				+ "out vec3 orbTint;\n"
 				+ (WarpShaders.DEBUG ? "flat out uint orbMat;\n" : "")
 				+ "uniform mat4 uCombinedMatrix;\n"
@@ -1927,6 +1948,8 @@ public final class FoldNative {
 				+ "    vBlockPos = vPos.xyz;\n"
 				+ "    vNormalIndex = 1u;\n"
 				+ "    vTextureTileId = 0u;\n"
+				+ "    vModelUv = vec2(0.0);\n"
+				+ "    vUsesModelUv = 0u;\n"
 				+ "    vertexColor = vec4(1.0);\n"
 				+ "    vertexWorldPos = orbW.pos;\n"
 				+ "    vertexYPos = h;\n"
@@ -1977,7 +2000,7 @@ public final class FoldNative {
 				+ "    if (orbFieldB.w > 0.0 && dot(orbHome.xz, orbHome.xz) < orbFieldB.w * orbFieldB.w && orbSodiumDraws(orbHome)) {\n"
 				+ "        discard;\n"
 				+ "    }\n"
-				// (`early`: the zone round the target left to the real land. Fold round 2, `blend` (Kyle's hole flying high): the grid no longer
+				// (`early`: the zone round the target left to the real land. Fold round 2, `blend` (the owner's hole flying high): the grid no longer
 				// gives way to Distant Horizons' land by leaving pixels out, which left a hole wherever its land wasn't drawn after all (its clip,
 				// its culling, a high camera); it lies behind it instead (the vertex shader pushes it back along the eye's ray there: orbPushG), so
 				// Distant Horizons' land is in front where it draws, dithered out by its own share as it hands over, and the grid fills the rest.
@@ -2022,7 +2045,7 @@ public final class FoldNative {
 				+ "    float t = orbWarp[0].w;\n"
 				+ "    vec2 al = la.rg / max(la.b, 1.0e-4);\n"
 				+ "    vec3 raw = ca.rgb / max(ca.a, 1.0e-4);\n"
-				// (Fold round 2, `after`, Kyle: the grid "looks flat geometrically and lighting wise". Near (a block or more a pixel) the
+				// (Fold round 2, `after`, the grid looked flat in shape and light. Near (a block or more a pixel) the
 				// block's own column: its top, where the grid's surface lies at the block's height, lit and textured as Distant Horizons lays
 				// its tile on a top; where the surface runs between two blocks' heights, a side, shaded as a block's side; so the relief reads as
 				// blocks, not a smooth sheet)

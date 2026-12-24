@@ -68,7 +68,7 @@ public final class WheelChoices {
 		c.lite = !ClientState.qualityFull && ClientState.qualityLite;
 		c.fly = ClientState.fly;
 		c.flyOk = ClientState.flyOk;
-		c.flyOnWheel = true; // (the port's own: FLY SPEED on the wheel's main view, not the settings page; Kyle 2026-12-08)
+		c.flyOnWheel = true; // (the port's own: FLY SPEED on the wheel's main view, not the settings page; the owner 2026-12-08)
 		c.clouds = dev.orbital.client.CloudNote.forWheel(); // (the port's own clouds note, while it is on this wheel)
 		c.seed = ClientState.seedLock >= 0 ? ClientState.seedLock : ClientState.lastSeed;
 		c.locked = ClientState.seedLock >= 0;
@@ -79,17 +79,19 @@ public final class WheelChoices {
 		c.impact = ClientState.impact ? 1 + indexOf(Wheel.IMPACT_ORDER, ClientState.impactStyle) : 0;
 		c.pattern = ClientState.foldPattern;
 		c.wormScripted = ClientState.weScripted;
+		c.plasmaVersion = dev.orbital.plasma.PsTable.version;
+		c.plasmaSteer = dev.orbital.plasma.PsTable.steer;
 		c.approach = ClientState.approach;
 		c.arrival = ClientState.arrival;
 		c.colour = ClientState.colour;
 		c.fired = Fired.byLaser();
 		c.loading = StatusPanel.loadingSeconds();
 		c.view = LodTip.view();
-		// (the port's own: how this PC plays each laser, the plate's notes, and whether a shader pack is drawing the world)
+		// (the port's own: how this PC plays each laser, the plate's notes, and whether a shader pack leaves the land still)
 		c.pc = PcCheck.pc();
 		c.noWarn = ClientState.noWarn; // [warn] the lasers whose warning card the player turned off
 		c.notes = true;
-		c.shaderPack = StrikeShader.shaderPackActive();
+		c.shaderPack = StrikeShader.shaderPackActive() && dev.orbital.client.warp.IrisWarp.landStill();
 		c.noOpenGl = GraphicsApi.notOpenGl();
 		c.safeNote = SafeMode::note; // [crash] the plate's safe-mode note (java/docs/round-2026-12-04-audit/crash.md)
 		c.danger = SafeMode::card; // [crash][warn] a laser played safe, or waiting for memory: its red card at the pick
@@ -380,6 +382,16 @@ public final class WheelChoices {
 						ClientState.weScripted = k == 1;
 						ClientState.save();
 						WheelNet.option("worldeater", k);
+					}
+					case VERSION -> {
+						dev.orbital.plasma.PsTable.version = Math.min(k, 2);
+						ClientState.save();
+						WheelNet.option("plasmaversion", dev.orbital.plasma.PsTable.version);
+					}
+					case STEER -> {
+						dev.orbital.plasma.PsTable.steer = k == 0;
+						ClientState.save();
+						WheelNet.option("plasmafollow", dev.orbital.plasma.PsTable.steer ? 1 : 0);
 					}
 					case APPROACH -> {
 						ClientState.approach = Math.min(k, Wheel.APPROACHES.length - 1);

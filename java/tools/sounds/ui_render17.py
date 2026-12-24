@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 17 (2026-12-06): the laser pick from physical models only.
 
-Kyle on round 16: "the riser and synth soundns just sound cheap"; then: "no i want you to make synthetic audio just not
-using those synth notes". So still synthesised, but no oscillator notes, no risers or pitch sweeps, no tonal pads:
-everything is made the way round 4's Objects were (his "best so far"): noise and impulses through Faust modal banks
+After round 16.
+So still synthesised, but no oscillator notes, no risers or pitch sweeps, no tonal pads:
+everything is made the way round 4's Objects were: noise and impulses through Faust modal banks
 (pm.modeFilter: ui_render4's modal, strike) of physical things, the texture coming from the models themselves
 (inharmonic partials, uneven decays, small irregularities).
 
-  - the low impact and the deep swell he asked for: a big membrane (a circular membrane's modes on ~44 Hz), struck by
+  - the low impact and the deep swell: a big membrane (a circular membrane's modes on ~44 Hz), struck by
     a broad soft mallet (the impact), and set going by slowly swelling air pressure (the swell): a physical thump and
     rumble with body, not a sine sub
   - electrical parts made physically: a transformer's buzz as a jittered train of tiny impulses (~100 Hz, its period and

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 2 (2026-12-06): three candidate sets built with a real toolchain.
 
-Round 1 (ui_synth.py: plain numpy) was "all slop" to Kyle: hand-made synthesis read as gamey and synthetic, and it sat
+Round 1 (ui_synth.py: plain numpy) was dropped: hand-made synthesis read as gamey and synthetic, and it sat
 very dark (centroids 160-690 Hz, nothing over 2 kHz) and quiet. This round builds the same twelve sounds from Surge XT
 voices played through DawDreamer, layered, with studio effects (Spotify Pedalboard's compressor, filters, saturation
 and freeverb rooms; a Dattorro plate compiled by DawDreamer's Faust), and every sound measured with librosa against the

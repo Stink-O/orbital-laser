@@ -193,7 +193,7 @@ DISPLAY = {
     # (the same numbers as the right hand's: the game mirrors a left hand's transform itself, its y and z turns and x shift negated
     # (ItemTransform.apply's left-hand fix), and the model is symmetric about x 8, so the off hand shows the main hand's mirror.
     # Vanilla's flat items write their left hand's turns negated because a flat sprite lies in the mirror plane; a 3D model
-    # given those turned the same way in both hands, facing out instead of in, the off-hand fault Kyle saw on 2026-12-06)
+    # given those turned the same way in both hands, facing out instead of in, the off-hand fault the owner saw on 2026-12-06)
     'firstperson_lefthand': {'rotation': [0, -62, 14], 'translation': [1.13, 3.4, 1.13], 'scale': [0.44, 0.44, 0.44]},
 }
 

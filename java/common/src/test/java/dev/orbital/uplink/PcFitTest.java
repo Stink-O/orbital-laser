@@ -192,7 +192,7 @@ class PcFitTest {
 		c.fast = false;
 		c.pc = new PcFit.Pc(PcFit.State.DONE, 1f, false, "X", null, false);
 		assertTrue(PcFit.notes(c, "payload", null).contains("QUALITY FAST RECOMMENDED"));
-		assertFalse(PcFit.notes(c, "plasma", null).contains("QUALITY FAST RECOMMENDED"), "no half-size stage: QUALITY changes nothing");
+		assertFalse(PcFit.notes(c, "godly", null).contains("QUALITY FAST RECOMMENDED"), "no half-size stage: QUALITY changes nothing");
 		c.heapMiB = 2048;
 		assertTrue(PcFit.notes(c, "worldeater", null).contains(PcFit.LOW_MEMORY_NOTE), "a 2 GB heap: the heavy plates say so");
 		assertFalse(PcFit.notes(c, "plasma", null).contains(PcFit.LOW_MEMORY_NOTE), "a light laser: nothing");

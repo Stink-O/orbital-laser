@@ -75,7 +75,7 @@ final class FarLandDraw {
 	 * off`: as before). A chunk still loading has its lower sections meshed before its surface's (the game meshes what it has, and a strike
 	 * that holds back the game's chunk generation while its own land loads, world/WorkerCap, leaves chunks so for seconds): the caves and
 	 * stone faces under the land, which the game draws and the sky shows round, stayed in front of the far land standing in for that chunk,
-	 * dark holes in it (Kyle, the Earthquake on NeoForge with FAR LAND: ALWAYS, 2026-12-13: "the world generation stops in certain areas").
+	 * dark holes in it (seen under the Earthquake on NeoForge with FAR LAND: ALWAYS, 2026-12-13).
 	 * The far land now stays in front of what the game drew farther than it along the eye's ray there, by the mask (`1 - mask`, as it fades).
 	 */
 	private static boolean under;
@@ -486,7 +486,7 @@ final class FarLandDraw {
 	/**
 	 * Smoothed slopes and skirts (GRID_VERT; the look of 2026-12-13 before blocky-far, for measuring: `-Dorbital.farland.smooth=on`, `mcctl farland
 	 * smooth on`). Off by default: every cell a flat top at a whole block's height and walls straight down to its lower neighbours, as the game's
-	 * own land is built (Kyle, 2026-12-13: "Badlands should look stepped, all terrain should look blocky, it's Minecraft"); the seam's skirt kept.
+	 * own land is built (2026-12-13: stepped, blocky); the seam's skirt kept.
 	 */
 	static volatile boolean smooth = "on".equals(System.getProperty("orbital.farland.smooth"));
 	/**
@@ -745,8 +745,7 @@ final class FarLandDraw {
 
 	/**
 	 * How the field's cells are drawn. Each cell is a top and four walls, from no vertex buffer (`gl_VertexID`: 4 levels x N x N cells x 5
-	 * faces x 6 corners). Blocky, the default since blocky-far (2026-12-13, Kyle: "Badlands should look stepped, all terrain should look
-	 * blocky, it's Minecraft"): a cell's top is flat at its height + 1, a whole number of blocks (the morph between two fields moves in
+	 * faces x 6 corners). Blocky, the default since blocky-far (2026-12-13): a cell's top is flat at its height + 1, a whole number of blocks (the morph between two fields moves in
 	 * whole blocks too: `hAt`), shaded as the game shades a block's top (1; its walls 0.6 east and west, 0.8 north and south, as its faces
 	 * are), its walls straight down to the lower neighbour's top and a quarter block past it; a coarse level's cell is the same block, wider,
 	 * so a hill is terraces whose risers are as high as the land drops between two cells, and a badlands slope the same in smaller steps.
@@ -762,7 +761,7 @@ final class FarLandDraw {
 	 * <li>each wall hangs from the top's own edge down past its neighbour's top by a skirt: half a cell (no slits where a slope meets a step
 	 * or one level meets the next; blocky, a quarter block, nothing slopes), and {@link #SEAM_SKIRT} blocks (both looks) where the neighbour is a chunk the game has drawn (the seam: the far land
 	 * at the real chunks' edge stood on its neighbour's height in the field, the canopy over a forest, and the sky showed under it between
-	 * the real trees: a white line round the real chunks, Kyle 2026-12-13).</li>
+	 * the real trees: a white line round the real chunks, the owner 2026-12-13).</li>
 	 * </ul>
 	 */
 	static final float SLOPE = 1.25f, SEAM_SKIRT = 48f;

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 8 (2026-12-06): the blade slide, variations on round 7's G3 Brush.
 
-Kyle on round 7 (ui_render7.py): "the brush is probably the best out of the three, but you cant discern when there
-multiple at all, maybe some variance in each blade that plays? iterate on bush, try be creative". So the brush stays
+After round 7 (ui_render7.py).
+So the brush stays
 (soft, swelling in, no strike, no hard seat, its level) and each blade becomes audibly its own:
 
   - stereo, following the blade round the wheel: blade j of n stands at -90 + 360 j / n degrees (UplinkState, the first
@@ -206,8 +206,8 @@ def build():
 def heard(x, n, rise_db=3.0, fall_db=3.0):
     """How many of the run's n blades stand out as their own hump: in the 2 ms level (smoothed over 6 ms), a peak within
     26 ms of the blade's start at least rise_db over the dip before it, and a fall of at least fall_db after it before
-    the next blade's own rise. Calibrated on round 7's brush (Kyle: "you cant discern when there multiple at all"),
-    which this rates 1/6 and 0/3 (a looser count rated it 6/6: a figure must tell apart what he did)."""
+    the next blade's own rise. Calibrated on round 7's brush (its blades could not be told apart),
+    which this rates 1/6 and 0/3 (a looser count rated it 6/6: a figure must tell apart what an ear does)."""
     mono = x.mean(axis=0)
     h = int(0.002 * SR)
     lv = np.array([np.sqrt(np.mean(mono[i:i + h] ** 2)) + 1e-9 for i in range(0, len(mono) - h, h)])

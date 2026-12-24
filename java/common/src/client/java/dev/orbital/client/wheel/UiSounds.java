@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 
 /**
- * The wheel's own interface sounds (2026-12-06, Kyle's picks on java/docs/round-2026-12-06-uisound/): the ordinary sounds are the
+ * The wheel's own interface sounds (2026-12-06, the owner's picks on java/docs/round-2026-12-06-uisound/): the ordinary sounds are the
  * "C Padded" set (small padded objects, physically modelled), each in several takes the game picks between at random
  * (sounds.json's {@code ui.*}), played with a little pitch and level jitter so the hundredth use is not the first; a blade's click as
  * it seats ("K1 Soft precise"), each opening's clicks tuned to a gentle harmony picked at random then (a different one every open),
@@ -133,7 +133,7 @@ public final class UiSounds {
 	// (a blade's click is due as it is halfway out, UplinkState.CLICK_AFTER: the wheel hands it over the frame it is due)
 
 	/**
-	 * How far left and right a blade's click goes at most (as a share of hard left or right): none, every click centred (Kyle
+	 * How far left and right a blade's click goes at most (as a share of hard left or right): none, every click centred (the owner
 	 * 2026-12-07: placed by the blade's bearing, some were heard in one ear only). Raise it to pan them by bearing again.
 	 */
 	static final float PAN = 0f;

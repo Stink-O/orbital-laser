@@ -7,7 +7,7 @@
 # game's log, its mixin audit line), then summary.py.
 #   LASER=worldeater  TIMES=4,12,24   which strike and moments
 #   STAMP=...                         add to an earlier run's results
-# Needs the card: never while Kyle's game is open (ctest.sh and the gate refuse and wait). One set at a time.
+# Needs the card: never while the owner's game is open (ctest.sh and the gate refuse and wait). One set at a time.
 set -u
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 root="${ORBITAL_COMPAT:-$PWD/build/compat}"

@@ -93,6 +93,14 @@ each loader has a thin layer that compiles common's sources into its own jar:
   ModDevGradle runs with `disableRecompilation` (the game patched as binaries: its decompiler took over 6 GB) and its NeoForm
   runtime on Java 25.
 
+**Before the window** (`dev.orbital.early`, in common's client sources): what has to run before any OpenGL context, on the client
+only. Fabric calls it from its `preLaunch` entry (`OrbitalPreLaunch`, then `FabricEarly`), NeoForge from a `GraphicsBootstrapper`
+(`neoforge/src/early`), before its loading window opens. NeoForge never reads a jar with such a service as a mod, so its jar is two
+in one, as Sodium's is: the early classes outside, the mod nested in `META-INF/jarjar` (`neoforge/build/nested/`). To look at the
+mod's own classes or assets, open the nested jar. The package is in the outer jar alone and the mod uses that one copy; NeoForge
+won't start if a package loaded this early is in the mod too. So nothing else may go in it, and it may use only the JDK, LWJGL and
+slf4j.
+
 The common code reaches its loader only through `dev.orbital.platform`: `Platform` (mods loaded, the game's folders, the mod's
 own paths, packets declared and sent; `Services.PLATFORM`) and `Events` (server tick, entity load and unload, a player leaving,
 commands, the server stopping), and on the client `dev.orbital.client.platform`: `ClientPlatform` (packets received and sent,
@@ -270,9 +278,20 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   pixel's direction must come from a far point (`RAY_DEPTH` in `tools/build_shader.py`: step 2 and `SKY_RAYS`), or what a pass draws over the sky sways
   with the hand; the script refuses a pass that makes one from the near point. The
   client mixin config is not required, so the mod still runs if a hook can't apply.
-  The world warp stays off while a pack is in use (`WorldWarp.underShaderPack`, told each frame by `StrikeShader.render`): Iris
-  looks the terrain's programs up by pipeline and has none for the warp's, so the land drew white. Giving Iris an override per
-  warp pipeline would be the proper fix.
+  **The world warp under a pack** (`warp/IrisWarp`, `warp/IrisWarpText`, `mixin/warp/Iris*`): Iris looks the terrain's
+  programs up by pipeline and has none for the warp's (the land drew white), so once a warping laser is picked IrisWarp asks
+  Iris for its own terrain programs again, the warp joined to the text Iris patched (`IrisTransformPatcherMixin` keeps it;
+  `IrisWarpText`: the warp's names prefixed `orbw_`, its move after `_vert_init();`, normals and tangents turned by finite
+  differences, the fragment's texture reads through `orbRead`), made by Iris' private `createShader`/`createShadowShader`
+  (reflection: an exception in Iris' own factory would close every program of the pack) and added to its `loadedShaders` so
+  Iris closes them, and swaps them in at `ShaderMap.getShader` while the warp is on (`IrisShaderMapMixin`). One program a frame,
+  ~20 s for six on Complementary (a few seconds once the driver has them); the strike's pass waits for them
+  (`StrikePasses.chosenBuilt`). Iris 1.11 (raw GL programs, its own uniform block at the last binding) and 1.12 (`ExtendedShader`,
+  blocks bound by name; `WorldRenderTargets.register` cancelled while ours is made: `IrisWorldTargetsMixin`) both work.
+  The Earthquake, the Fold and the World Eater; not the ORRERY (its islands are terrain copies, `CopyClient`, also off under a
+  pack, and its camera is carried) nor the far land (`WorldWarp.activeFar`). `-Dorbital.warp.iris=off`: the land stands still
+  under a pack, as before. The instanced debris is drawn late under a pack, in its own pass before the strike passes
+  (`DebrisRender.drawLate`): Iris has no program for its pipeline either.
 - **A pass's positions from the depth lie off by the walking bob's shift of the eye** (`dev.orbital.SteadyEye`, `StrikeDepth.eyeShift`: up
   to ~0.1 block, in step with each step), because the projection it is handed has the shift taken out so every ray's *direction*
   is right (a point the game drew at W comes back as W less the shift). Anything that reads the world's own coordinates (a block's
@@ -318,11 +337,11 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   `tools/ctest.sh ordh check=1` (the machine's pixels with the fade as the mod leaves it, as Distant Horizons has it and left out always, the camera
   in its fast state), `ordh diag=1` (one frame with one thing changed at a time), `ordh` (the sweep: eyes ground,high,far,edge at 15 moments),
   `ordh cloudmatrix=1`; `tools/sweep/orrery-dh-sheets.py` (docs/orrery-port/Q1-distant-horizons.md).
-- **The Fold's Option B is the default** (Kyle, 2026-12-05; `client/warp/FoldNative`): FoldNative's grid stands in for Distant
+- **The Fold's Option B is the default** (the owner, 2026-12-05; `client/warp/FoldNative`): FoldNative's grid stands in for Distant
   Horizons' land, and from the swell to a second before the reveal for Sodium's sections past 128 blocks too (near 128, K 48, grid
   window: docs/round-2026-12-05-prerelease/fold.md). `-Dorbital.fold.native=off` draws the Fold as before it; `FoldLite` stays off. Sodium's sections past the cut are left out in `mixin/warp/SodiumViewportMixin`
   (`FoldNative.pastCut`); the game's own renderer is not cut. `tools/sweep/foldopts-driver.sh` takes held frames of each option.
-  early mode (ON by default since 2026-12-06, Kyle; `-Dorbital.fold.native.early=off` as before; docs/round-2026-12-05-fold2/early.md) starts the grid and the cut at 5.5 s, the real land
+  early mode (ON by default since 2026-12-06, the owner; `-Dorbital.fold.native.early=off` as before; docs/round-2026-12-05-fold2/early.md) starts the grid and the cut at 5.5 s, the real land
   kept round the target till 16 s (`keep`, `keepto`; DH's ripple programs discard outside that zone by `orbKeep`, the grid inside it by
   `orbKeepG`). The field is read ahead at 3.6 s (`FoldNative.readAhead`: the ripples' program bound plain for one frame).
   Since Fold round 2's `auto` (2026-12-06; docs/round-2026-12-05-fold2/auto.md) early mode is FOLD SMOOTHING (`client/warp/FoldAuto`; the
@@ -351,7 +370,7 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   the band (96-152 by default: `band` 56, `bandout` 24) is crossfaded, eased, into Distant Horizons' own picture of the grid under it
   (`FoldBlend`, `DhColor`, the terrain warp's `OrbitalSeamColor`/`orbBlend`; Distant Horizons draws before `executeSolid`); without DH,
   columns as before. The grid leaves out only the sections in Sodium's render lists this frame (`SodiumDrawn`, `orbSodiumDraws`). The
-  field's 16-block cells without land (DH had none there yet: fresh land, Kyle's hole) are read back a frame later (`coverage`,
+  field's 16-block cells without land (DH had none there yet: fresh land, the owner's hole) are read back a frame later (`coverage`,
   `coveragePoll`): Sodium isn't cut there, the band keeps the real land, DH's own land is kept (`lacksLand`, `OrbitalFieldHas`, `keepWDh`).
   After the reveal the grid stands in for DH's land from fresh reads of it (48.8 s visible, then hidden reads with `orbPlain.w`), faded in
   and out. Switches: `-Dorbital.fold.native.blend=off`, `.band=W`, `.bandout=O`, `.sodiummask=off`, `.coverage=off`, `.aftergrid=off`,
@@ -518,7 +537,7 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   (`UplinkState.rows`). The wheel's shapes are anti-aliased by hand (`UplinkPaint`: a one-screen-pixel fringe along every edge);
   the GUI pipeline culls back faces, so every quad is turned the game's way round (`Mesh.quad`).
   The port's own parts of the main view, each behind a `Ctx` field the goldens leave off: FLY SPEED under SETTINGS
-  (`Ctx.flyOnWheel`, Kyle 2026-12-08: off the settings page; a press on its bar starts a drag, `UplinkState.drag`/`release`,
+  (`Ctx.flyOnWheel`, the owner 2026-12-08: off the settings page; a press on its bar starts a drag, `UplinkState.drag`/`release`,
   `WheelScreen.mouseDragged`; `mcctl press left down|up` holds the button) and the clouds note under TERRAIN DAMAGE
   (`Ctx.clouds`, `client/CloudNote`: the game's clouds or Distant Horizons' on, once a session, `cloudnote=off` kept by DON'T
   SHOW AGAIN; a toast at the first strike if the wheel has not said it).
@@ -537,7 +556,7 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   n/(f-n), m32 = f*n/(f-n); sky and the far plane are 0). The Distant Horizons merge was written for the old convention and handed
   the passes an all-sky depth whenever Distant Horizons was loaded: every effect drew over every block. `DepthShot` in the client
   test draws the depth the passes read: look at it before touching depth.
-- **The far land** (`client/farland`, `farland/`, the port's own, LOOK: **auto by default** (Kyle, 2026-12-05), kept by the client (`farland=`), the wheel's
+- **The far land** (`client/farland`, `farland/`, the port's own, LOOK: **auto by default** (the owner, 2026-12-05), kept by the client (`farland=`), the wheel's
   FAR LAND row (shown only without Distant Horizons or Voxy), `/orbital farland on|off|auto`, `-Dorbital.farland=` (wins), `mcctl farland
   on|off|auto|show|hide`; a loaded cell's height is the third highest of a 4x4 grid of its columns, `FarField.standsFor`; docs/round-2026-12-05-prerelease/farland.md): for players without Distant Horizons (`auto`), a coarse land out to
   3,072 blocks (192 cells a level since 2026-12-13, 4-block cells to 384; the fine levels' generator land laid on a lattice, `FarLandServer.LATTICE`) while a strike is drawn and 20 s after. The client asks as a strike begins (and ahead of one while the Orbital Override is
@@ -564,14 +583,13 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   with an empty field and the client leaves it 60 s. The Nether and the End (no sky) are never asked. A field is drawn only in the dimension it
   was made in. Under an Iris shader pack nothing is asked for or drawn (`FarLand.underShaderPack`). The card's memory for it is freed a minute
   after it was last shown. `tools/sweep/farland-always-driver.sh` plays it in a real client with no strike.
-  **The far land is cut only where the game has drawn its own land** (2026-12-12, `FarMask`, `FarMaskProbe`; Kyle saw sky between the
+  **The far land is cut only where the game has drawn its own land** (2026-12-12, `FarMask`, `FarMaskProbe`; the owner saw sky between the
   chunks and the far land while chunks loaded): a byte a chunk round the camera (the chunk held, in `ChunkTrackingView`'s circle, its
   surface sections meshed: the game's `RenderSection` not UNCOMPILED, or Sodium's `isSectionReady`), read by FarLandDraw's grid in both
   stages; no field leaves a hole any more (`FarFollow.hole` 0). And while it shows, `FarLand.fog` pushes the render distance's fog to 70%
-  of the far land's reach and stretches 26.3's atmospheric haze (0 to 1,024 blocks) to 640 to 6,144 (Kyle: the fog covered the Fold);
+  of the far land's reach and stretches 26.3's atmospheric haze (0 to 1,024 blocks) to 640 to 6,144 (the owner: the fog covered the Fold);
   passes that fog by the land's reach get the far land's (StrikeFrame). `tools/sweep/farland-holes-driver.sh` (CUT=cylinder for the old cut).
-  **How it is drawn** (blocky-far, 2026-12-13, docs/round-2026-12-13-blocky-far/; Kyle: "Badlands should look stepped, all terrain
-  should look blocky, it's Minecraft"): every cell a flat top at a whole block's height (the morph between fields in whole blocks too) and
+  **How it is drawn** (blocky-far, 2026-12-13, docs/round-2026-12-13-blocky-far/; blocky, as the game's own land): every cell a flat top at a whole block's height (the morph between fields in whole blocks too) and
   straight walls down to its lower neighbours, so hills are terraces and badlands small steps, a coarse level's cell the same block wider;
   shaded by its facing as the game shades faces, lit by the game's lightmap at full sky light; each wall hangs past its neighbour by a
   skirt, 48 blocks where the neighbour is a chunk the game drew (`SEAM_SKIRT`: the white line at the real chunks' edge was sky under far
@@ -660,14 +678,19 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   by default). The builder's log is `builder-N.log` beside the binaries (docs/round-2026-11-29-catchup/speed.md).
   **A binary is finished by the driver at its first draw in each process** (seconds for a big pass, the render thread stopped, and a
   second context on another thread stops it as long), unless the driver's disk cache held it finished **when the game started**: NVIDIA
-  reads that cache once a process, so what another process writes there later (the primer) is found only by the next start
-  (rc-fix 2026-12-08, client; the draw state is not in its key). Priming each baked program in the primer for the next start
-  (`-Dorbital.bake.prime=on`, `GlBuilder.primeAhead`) did not help when measured (the next start found only the game's own earlier
-  draws), so it is off. In the session a laser's pipelines are primed one a frame (`StrikePrime.SPREAD`, `-Dorbital.prime.spread=off`).
+  reads that cache once a process, and gives every process running at once a file of its own (found 2026-12-24), so what another process
+  finishes beside the game no later game reads by itself. So `early/DriverCache` gives the primer (`GlBuilder.Primer`, `ShaderProc prime`)
+  a cache folder of its own, which the next start takes over, and `BakeAhead` primes what the game used and then every baked program
+  while the game is idle (`PrimeQueue`; `-Dorbital.bake.prime=off`). The driver writes that file only as a process ends normally: a
+  program counts as primed only then. In the session a laser's pipelines are primed one a frame (`StrikePrime.SPREAD`, `-Dorbital.prime.spread=off`).
   **One heavy hand-over a frame** (`client/LoadBudget`, 2026-12-12): a binary taken (`glProgramBinary`), its link status asked, the game
   finishing a pipeline with it, a compile or link in the game, and a pass's first draw each take a frame of their own, counted by frames
   (ticks run before the frame is drawn and share its one), not ticks: after a long frame the game runs up to ten ticks in the next, and
-  one a tick took several programs in one frame (Kyle's 0.6.0 log: 187 + 144 ms). `-Dorbital.load.budget=tick` is the old way. A program
+  one a tick took several programs in one frame (the owner's 0.6.0 log: 187 + 144 ms). `-Dorbital.load.budget=tick` is the old way. The
+  world warps' first draws (`WarpRender`, `DhWarp`, `DhBlazeWarp`, `FoldFar`) take theirs from the same one. **While a world's loading
+  screen is up and there is no level yet** (`client/LoadScreen`; the game runs frames but no client ticks there) the chosen laser's
+  programs go on being taken and drawn once, so those stalls are behind the screen; once the world is ready the
+  screen stays up for the rest 5 s at most (`LevelLoadTrackerMixin`), and never for a program that has to be compiled. `-Dorbital.loadscreen=off` leaves it out. A program
   the builder hands back nothing for (its process ended under it) is sent to the builder again, twice, before it is compiled in the
   game; a bake that gives way to the game's own program (`GlBuilder.giveWay`) is no failure of the builder (two such used to turn the
   builder off for the session).
@@ -730,6 +753,7 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   as before; `-Dorbital.finish.check=on` checks every surface read against a fresh heightmap. The log's end line: `finishes
   batched: N asked, M made in F flushes (C carried to the next tick), R heightmaps put right early`.
 - **Distant Horizons is told of the chunks the block edits change** (`world/DhLod`, 2026-12-05): it takes a chunk's change only when the game saves the chunk (at most every 10 s, and a save that comes while the chunk waits in its queue is dropped: the Fold's crater stood as old land in its far land for 20-30 s, some chunks for good, with Distant Horizons generating). Each chunk `Resend.out` sends goes to `IDhApiTerrainDataRepo.overwriteChunkDataAsync` once it has settled (10 ticks). `-Dorbital.dh.push=off` leaves it to the saves.
+- **Voxy is told of the chunks the block edits change** (`world/VoxyLod`, 2026-12-20): Voxy builds its far land only from chunks the client holds (as one unloads, or a block in one changes), so a strike past the render distance left its old land standing there until the player went to it. In a game on this machine its instance is in the same process: each chunk `Resend.out` sends is handed to `VoxelIngestService.rawIngest` (by reflection, no Voxy class linked) as copies of its sections and their light, once settled (10 ticks), 32 chunks a tick. `-Dorbital.voxy.push=off` leaves it out. Voxygen (Voxy's seed generator, `voxy-worldgen` 3.0.0) logs a few hundred `chunk X,Z failed` warnings round the spawn as a world opens, before any strike: its own, not the port's.
 - **A land read keeps water and lava deeper than it reads** (`land/Land.FLUID_COLS`, also `PlLand`, `WeLandBase`; 2026-12-05), and the Rod's, Nuke's, Six Stars', Payload's and Carpet Bomb's craters dig a lava pool they cut into: the Rust left both alone and they stood as pillars in the craters. A deliberate difference from Horizon (PARITY.md); `-Dorbital.land.fluidcols=off` for the Rust's land.
 - **The server game test's tick numbers left out the wrong tick until 2026-12-05**: its three level saves a strike (at a quarter,
   half and three quarters) were counted as strike ticks and the tick before each dropped, so a "slowest tick" at a quarter of a strike

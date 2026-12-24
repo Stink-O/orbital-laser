@@ -52,6 +52,9 @@ final class DhWarpCull implements IDhApiCullingFrustum {
 
 	@Override
 	public boolean intersects(int lodBlockPosMinX, int lodBlockPosMinZ, int lodBlockWidth, int lodDetailLevel) {
+		if (FoldFar.standsIn()) {
+			return false; // (under a shader pack: the grid over the mod's own far land in place of all of this land)
+		}
 		// (FoldNative: every section while its land is read, none while the grid stands in for it)
 		Boolean nat = FoldNative.keeps(lodBlockPosMinX, lodBlockPosMinZ, lodBlockWidth);
 		if (nat != null) {

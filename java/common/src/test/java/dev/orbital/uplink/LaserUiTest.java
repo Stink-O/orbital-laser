@@ -39,7 +39,7 @@ class LaserUiTest {
 	@Test
 	void theTableGivesWhatTheListsGave() {
 		String want = """
-				plasma [] knocks=false sound=-1 ms=8.4 half=false bends=false
+				plasma [VERSION, STEER] knocks=false sound=-1 ms=8.4 half=true bends=false
 				godly [] knocks=false sound=-1 ms=8.3 half=false bends=false
 				blackhole [] knocks=false sound=-1 ms=14.0 half=false bends=false
 				meteor [] knocks=false sound=-1 ms=16.4 half=false bends=false

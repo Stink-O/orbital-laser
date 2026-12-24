@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * A column whose water or lava goes deeper than the read (no ground within BELOW of its surface) is kept, the read's bottom its
  * ground (`Land.FLUID_COLS`, the port's own): the Rust left it out, and the craters left it standing as a pillar of the old land
- * with water or lava on its top (Kyle, 2026-12-05). A column with nothing at all in its read (the void) is still left out.
+ * with water or lava on its top (the owner, 2026-12-05). A column with nothing at all in its read (the void) is still left out.
  */
 class LandFluidColsTest {
 	private static final int BELOW = 36, ABOVE = 1, PER = BELOW + ABOVE;

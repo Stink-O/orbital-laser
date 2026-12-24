@@ -7,8 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Where a blade's icon, name and the line under it (UNFIRED, HEAVY) sit: the port's own (Kyle, 2026-12-12: "sometimes it's
- * skewed and doesn't fit in the blade correctly and pulls away as low quality"). Horizon's {@link Geo#place} took the nearest
+ * Where a blade's icon, name and the line under it (UNFIRED, HEAVY) sit: the port's own (2026-12-12: square in the blade, never skewed or outside it). Horizon's {@link Geo#place} took the nearest
  * of a grid of offsets round the blade's mid-radius at which a group fitted, sideways as readily as along the blade, set the
  * icon beside the name where that fitted sooner, shrank the text a screen pixel a step until something fitted (down to one,
  * the ORBIT class's narrow blades), and drew the icon at whatever size the stage gave (4.36 screen pixels a texel at

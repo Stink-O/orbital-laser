@@ -26,6 +26,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	// the mixins' annotations (each loader brings Mixin itself)
 	compileOnly("net.fabricmc:sponge-mixin:${project.mixin_version}") { transitive = false }
+	// and MixinExtras' (Fabric Loader and NeoForge each bring it too)
+	compileOnly("io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}") { transitive = false }
 	// Distant Horizons' API and Sodium (compile only: the port works with or without them; the same classes on every loader)
 	compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"

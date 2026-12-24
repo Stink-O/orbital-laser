@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * The fork's warp goes in `terrain_vertex` and the fragments (gfx/warp.rs): `world_warp` moves every vertex and gives it a tint
  * (red under 0 leaves its faces out), `world_fragment` paints every pixel with where it really is, where it is drawn, its texture,
  * light and colour. Here that is: the vertex's camera-relative position goes through `world_warp`, the pre-warp position, the
- * drawn one, the light, the cut and the copy's number go to the fragment shader through varyings 5 to 9, and the fragment shader
+ * drawn one, the light, the cut and the copy's number go to the fragment shader through varyings 5 to 9 (firstVarying), and the fragment shader
  * runs `world_fragment` in place of its texture read. The copy's number is the block's `orbCopyNow.x`: 0 for the land, 1 for the
  * second draw of the land render.warp-on's copies ask for (WarpRender.copyPass).
  *
@@ -89,7 +89,27 @@ public final class WarpShaders {
 	/** The shader `source` of `kind` and stage with the warp in `warp` (the generated GLSL for that stage) joined to it. */
 	public static String patch(Kind kind, boolean fragment, String source, String warp) {
 		String s = source.replace("\r\n", "\n");
-		return fragment ? fragment(kind, s, warp) : vertex(kind, s, warp);
+		int base = firstVarying(s, fragment);
+		return fragment ? fragment(kind, s, warp, base) : vertex(kind, s, warp, base);
+	}
+
+	private static final Pattern LOCATION = Pattern.compile("^layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*(?:flat\\s+)?(in|out)\\b", Pattern.MULTILINE);
+
+	/**
+	 * The first of the five varyings the warp's two stages share: 5, or past the highest the shader uses. Another mod may have added its
+	 * own by the time the source gets here: Sodium Extra (its fog's shapes) takes 4 and 5 of Sodium's, in both stages alike. Only what
+	 * passes between the stages counts (the vertex stage's outputs, the fragment stage's inputs): the game's vertex stage takes its
+	 * vertices' attributes at inputs 0 to 5 and its fragment stage writes its colours at outputs from 0.
+	 */
+	static int firstVarying(String source, boolean fragment) {
+		int first = 5;
+		Matcher m = LOCATION.matcher(source);
+		while (m.find()) {
+			if (m.group(2).equals(fragment ? "in" : "out")) {
+				first = Math.max(first, Integer.parseInt(m.group(1)) + 1);
+			}
+		}
+		return first;
 	}
 
 	/**
@@ -146,17 +166,25 @@ public final class WarpShaders {
 				+ "out float orbCut;\n"
 				+ warp
 				+ "// ---- end of the world warp ----\n\n";
-		s = insertBeforeFirstFunction(s, early + (DEBUG ? "flat out uint orbMat;\n" : "") + "uniform vec3 orbSeal;\n");
+		early += (DEBUG ? "flat out uint orbMat;\n" : "") + "uniform vec3 orbSeal;\n";
+		// (from 3.5 it reads its vertices out of a texture, with functions it includes first, in an #if of its own: the warp goes after them)
+		boolean decoded = s.contains("DhVertex vertex = dh_decodeVertex(");
+		int own = decoded ? s.indexOf("layout(location = 0) out ") : 0;
+		if (own < 0) {
+			throw new IllegalStateException("Distant Horizons' terrain shader's outputs were not found");
+		}
+		s = s.substring(0, own) + insertBeforeFirstFunction(s.substring(own), early);
+		String material = decoded ? "vertex.material" : "irisData.x";
 		// (the seal, DhWarp.seal: each quad's corners pushed out further along Distant Horizons' own small offset, its water's by
 		// orbSeal.x and the rest by orbSeal.y blocks for every 1,000 blocks it lies from the player, before the warp: neighbours overlap,
 		// so the long edges of its merged quads, drawn straight between their warped ends, leave no gap where a shorter neighbour's corner
 		// lies on them (a T-junction) and the land is bent. 0 and 0: as Distant Horizons draws it)
 		s = replaceOnce(s, "    float mx = (mirco & 1u)!=0u ? uMircoOffset : 0.0;",
-				"    float orbMicro = uMircoOffset + min((irisData.x == 12u ? orbSeal.x : orbSeal.y) * length(vertexWorldPos.xz) * 0.001, orbSeal.z);\n"
+				"    float orbMicro = uMircoOffset + min((" + material + " == 12u ? orbSeal.x : orbSeal.y) * length(vertexWorldPos.xz) * 0.001, orbSeal.z);\n"
 				+ "    float mx = (mirco & 1u)!=0u ? orbMicro : 0.0;");
 		s = replaceOnce(s, "    float mz = (mirco & 16u)!=0u ? uMircoOffset : 0.0;", "    float mz = (mirco & 16u)!=0u ? orbMicro : 0.0;");
 		s = replaceOnce(s, "    gl_Position = uCombinedMatrix * vec4(vertexWorldPos, 1.0);",
-				(DEBUG ? "    orbMat = irisData.x;\n" : "")
+				(DEBUG ? "    orbMat = " + material + ";\n" : "")
 				+ "    vec3 orbPos = vertexWorldPos;\n"
 				+ "    warp_section = vec3(uModelOffset.x, mix(uModelOffset.y, orbPos.y, orbOwnY), uModelOffset.z);\n"
 				+ "    Warped orbW = Warped(orbPos, vec3(1.0));\n"
@@ -253,12 +281,14 @@ public final class WarpShaders {
 				+ "            }\n"
 				+ "        }\n"
 				+ "    }\n";
+		// (from 3.4 its blockFaceUv counts on from block to block, not from 0 to 1 in each)
+		String uv = s.contains("vec3 pos = fract(") ? "blockFaceUv()" : "fract(blockFaceUv())";
 		s = replaceOnce(s, "    float viewDist = length(vertexWorldPos);",
 				copyClip
 				+ clip
 				+ (earlyClip ? keep : "")
 				+ "    if (orbPlain.y < 0.5) {\n"
-				+ "        Painted orbP = world_fragment(Fragment(orbHome, orbAt, blockFaceUv(), 0u, fragColor, orbLight, orbCut, 0u, gl_FrontFacing));\n"
+				+ "        Painted orbP = world_fragment(Fragment(orbHome, orbAt, " + uv + ", 0u, fragColor, orbLight, orbCut, 0u, gl_FrontFacing));\n"
 				+ "        if (orbP.color.a < 0.0) {\n"
 				+ "            discard;\n"
 				+ "        }\n"
@@ -289,15 +319,15 @@ public final class WarpShaders {
 			+ "        if (orbDm == 7) { fragColor = orbDim ? (gl_FrontFacing ? vec4(1.0, 0.0, 1.0, 1.0) : vec4(1.0, 0.0, 0.0, 1.0)) : vec4(1.0); }\n"
 			+ "    }\n";
 
-	private static String vertex(Kind kind, String s, String warp) {
+	private static String vertex(Kind kind, String s, String warp, int base) {
 		String early = "\n// ---- Orbital Laser: the world warp ----\n"
 				+ "#define orbFog " + fogOf(kind) + "\n"
 				+ BLOCK
-				+ "layout(location = 5) out vec3 orbHome;\n"
-				+ "layout(location = 6) out vec3 orbAt;\n"
-				+ "layout(location = 7) out vec2 orbLight;\n"
-				+ "layout(location = 8) out float orbCut;\n"
-				+ "layout(location = 9) flat out uint orbCopy;\n"
+				+ "layout(location = " + base + ") out vec3 orbHome;\n"
+				+ "layout(location = " + (base + 1) + ") out vec3 orbAt;\n"
+				+ "layout(location = " + (base + 2) + ") out vec2 orbLight;\n"
+				+ "layout(location = " + (base + 3) + ") out float orbCut;\n"
+				+ "layout(location = " + (base + 4) + ") flat out uint orbCopy;\n"
 				+ warp
 				+ "// ---- end of the world warp ----\n\n";
 		s = insertBeforeFirstFunction(s, early);
@@ -344,7 +374,7 @@ public final class WarpShaders {
 		return s;
 	}
 
-	private static String fragment(Kind kind, String s, String warp) {
+	private static String fragment(Kind kind, String s, String warp, int base) {
 		boolean vanilla = kind == Kind.VANILLA;
 		String sampler = vanilla ? "Sampler0" : "u_BlockTex";
 		String atlas = vanilla ? "vec2(TextureSize)" : "(vec2(1.0) / u_TexelSize)";
@@ -360,11 +390,11 @@ public final class WarpShaders {
 				+ "uniform sampler2D OrbitalFieldHas;\n"
 				+ "float orbBlendK = 0.0;\n"
 				+ "vec4 orbBlend(vec4 c);\n"
-				+ "layout(location = 5) in vec3 orbHome;\n"
-				+ "layout(location = 6) in vec3 orbAt;\n"
-				+ "layout(location = 7) in vec2 orbLight;\n"
-				+ "layout(location = 8) in float orbCut;\n"
-				+ "layout(location = 9) flat in uint orbCopy;\n"
+				+ "layout(location = " + base + ") in vec3 orbHome;\n"
+				+ "layout(location = " + (base + 1) + ") in vec3 orbAt;\n"
+				+ "layout(location = " + (base + 2) + ") in vec2 orbLight;\n"
+				+ "layout(location = " + (base + 3) + ") in float orbCut;\n"
+				+ "layout(location = " + (base + 4) + ") flat in uint orbCopy;\n"
 				+ "vec4 orbRect = vec4(0.0, 0.0, 1.0, 1.0);\n"
 				+ "float orbFogTake = 1.0;\n"
 				+ "vec4 sprite(vec2 uv, uint layer);\n"
@@ -476,7 +506,8 @@ public final class WarpShaders {
 		} else {
 			s = replaceOnce(s, "vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);\n    color *= v_Color;",
 					"vec4 color = orbPaint(v_Color);");
-			s = replaceAll(s, "return (_linearFog\\(color, v_FragDistance[^;]*);",
+			// (its fog by whatever name: Sodium Extra puts a function of its own in between, sodium_extra_linear_fog)
+			s = replaceAll(s, "return (\\w*_?linear_?[Ff]og\\(color, v_FragDistance[^;]*);",
 					"fogColor.a *= orbFogTake;\n    return orbBlend($1);", 1);
 		}
 		return s;

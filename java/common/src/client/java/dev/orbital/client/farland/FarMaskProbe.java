@@ -141,10 +141,11 @@ final class FarMaskProbe implements FarMask.Probe {
 		if (c == null) {
 			return false;
 		}
-		int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+		int lo = Integer.MAX_VALUE, next = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
 		for (int[] s : SPOTS) {
 			int top = c.getHeight(Heightmap.Types.WORLD_SURFACE, s[0], s[1]); // (the top block's y (ChunkAccess's: first air less one); below the floor where there is none)
 			if (top >= minY) {
+				next = top < lo ? lo : Math.min(next, top);
 				lo = Math.min(lo, top);
 				hi = Math.max(hi, top);
 			}
@@ -152,7 +153,9 @@ final class FarMaskProbe implements FarMask.Probe {
 		if (hi == Integer.MIN_VALUE) {
 			return true; // (nothing in it)
 		}
-		lo = Math.max(minY, floor(c, cx, cz, lo));
+		// (one spot down a laser's shaft: its sections are never built while nothing sees into them, and the chunk was taken for one not drawn,
+		// the far land over the crater's middle; the others' lowest is asked then)
+		lo = next != Integer.MAX_VALUE && next - lo > 40 ? next : Math.max(minY, floor(c, cx, cz, lo));
 		int s0 = SectionPos.blockToSectionCoord(lo), s1 = SectionPos.blockToSectionCoord(hi);
 		int n = s1 - s0 + 1;
 		int step = n <= MAX_SECTIONS ? 1 : (n + MAX_SECTIONS - 2) / (MAX_SECTIONS - 1);

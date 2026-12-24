@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 3 (2026-12-06): round 2 smoothed and pulled back.
 
-Kyle on round 2 (ui_render.py): "too rought sounding, and not very subtle", "however not very slopp, steps in the right
-direction". So this keeps what round 2 got right (Surge XT voices through DawDreamer, real body and weight, clear
+After round 2 (ui_render.py).
+So this keeps what round 2 got right (Surge XT voices through DawDreamer, real body and weight, clear
 presence, no chimes or notes stepping a scale, polish from proper effects) and changes only the roughness and the
 loudness: no saturation, waveshapers, bitcrush, sample-rate drops, glitch grains or buzzers (the clean patches tap3,
 tick3, body3, low3 in ui_patches.json), soft but defined fronts, short (most 40-130 ms, open/close/load at most 300),

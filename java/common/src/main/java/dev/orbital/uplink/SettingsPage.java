@@ -42,7 +42,7 @@ final class SettingsPage {
 	}
 
 	static final String[] ON_OFF = {"ON", "OFF"}, LOCKED_RANDOM = {"LOCKED", "RANDOM"};
-	/** [auto] The port's page's section headings (Kyle's layout A), and what FAR LAND's row says under its name there. */
+	/** [auto] The port's page's section headings (the owner's layout A), and what FAR LAND's row says under its name there. */
 	static final String[] SECTIONS = {"STRIKES", "GRAPHICS", "THIS PC", "YOU"};
 	static final String FAR_UNDER = "ALWAYS: ALL THE TIME. NEEDS NO DISTANT HORIZONS";
 
@@ -58,7 +58,7 @@ final class SettingsPage {
 		}
 	}
 
-	/** The port's page's name for Horizon's SHOW LOADED LASER row (Kyle 2026-12-06: that wording didn't make sense). */
+	/** The port's page's name for Horizon's SHOW LOADED LASER row (the owner 2026-12-06: that wording didn't make sense). */
 	public static final String HUD_PANEL = "HUD PANEL";
 
 	/** [auto] The FOLD SMOOTHING row's choices (Ctx.foldEarly). */
@@ -109,7 +109,7 @@ final class SettingsPage {
 			}
 			ids = w;
 		}
-		// [auto] (the port's own page, with its own rows (c.foldEarly set): the same rows grouped under four headings, Kyle's layout A
+		// [auto] (the port's own page, with its own rows (c.foldEarly set): the same rows grouped under four headings, the owner's layout A
 		// (2026-12-06): STRIKES (TERRAIN DAMAGE, SEED), GRAPHICS (QUALITY, FOLD SMOOTHING, FAR LAND), THIS PC (its test, SLOW-PC WARNINGS),
 		// YOU (FLY SPEED, HUD PANEL); a heading only with a row under it. (Id 7 was the ORBITAL OVERRIDE row, gone 2026-12-06: the
 		// Override is always the spark gap.) A heading is -1 - its index in SECTIONS.)
@@ -139,7 +139,7 @@ final class SettingsPage {
 				nheads += k < 0 ? 1 : 0;
 			}
 		}
-		// (the port's own: FLY SPEED on the wheel's main view instead, Kyle 2026-12-08: c.flyOnWheel)
+		// (the port's own: FLY SPEED on the wheel's main view instead, the owner 2026-12-08: c.flyOnWheel)
 		if (c.flyOnWheel) {
 			ids = java.util.Arrays.stream(ids).filter(k -> k != 3).toArray();
 		}
@@ -173,7 +173,7 @@ final class SettingsPage {
 		}
 		float sh = m.l(22f) + headH + m.l(14f) + nrows * rowH + nheads * secH + m.l(14f);
 		// (Horizon's page hangs a fixed way over the wheel's middle; the port's sectioned page, taller, stands in the screen's middle:
-		// Kyle 2026-12-06, "settings menu isnt centered", it sat on the bottom edge at 1920x1006)
+		// since 2026-12-06; before, it sat on the bottom edge at 1920x1006)
 		float y0 = sections ? Math.min(Math.max((m.top() + m.bottom()) / 2f - sh / 2f, m.top() + m.l(8f)), m.bottom() - sh - m.l(8f))
 				: Math.min(Math.max(wy - m.l(204f), m.top() + m.l(8f)), m.bottom() - sh - m.l(8f));
 		float x0 = cx - sw / 2f;

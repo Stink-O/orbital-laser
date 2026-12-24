@@ -47,6 +47,10 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 	/** Drawn once ahead (prime). */
 	boolean primed;
 	long since;
+	/** The bytes a vertex of its buffers takes this frame, and whether the vertex array reads the last two attributes. */
+	private int stride = DhFormat.PLAIN;
+	private boolean vaoOffsets;
+	int uHasOffsetData;
 	int uCombinedMatrix, uModelOffset, uWorldYOffset, uMircoOffset, uEarthRadius, uFrameMod8, uViewWidth, uViewHeight, uLightMap, uBlockAtlas,
 			uClipDistance, uDitherDhRendering, uNoiseEnabled, uNoiseSteps, uNoiseIntensity, uNoiseDropoff, uIsWhiteWorld;
 	int orbWarp, orbSky, orbSun, orbViewProj, orbWarpData, orbCopyNow, orbFogU, orbOwnY, orbPlain, orbDebug, orbSeal;
@@ -76,7 +80,11 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 		try {
 			String frag = WarpShaders.dhFragment(DhWarp.read(DhWarp.FRAG), WarpRender.glsl(warp, true), DhWarp.clipFirst(warp));
 			if (grid) {
-				return new String[] {FoldNative.vertex(WarpRender.glsl(warp, false), WarpShaders.dhUniforms()), FoldNative.fragment(frag)};
+				String v = FoldNative.vertex(WarpRender.glsl(warp, false), WarpShaders.dhUniforms());
+				if (DhWarp.read(DhWarp.VERT).contains("uFrameMod8 >= 0")) {
+					v = v.replace("uFrameMod8 > 0.0", "uFrameMod8 >= 0.0"); // (3.4 jitters its first frame of eight too)
+				}
+				return new String[] {v, FoldNative.fragment(frag)};
 			}
 			return new String[] {WarpShaders.dhVertex(DhWarp.read(DhWarp.VERT), WarpRender.glsl(warp, false)), frag};
 		} catch (Throwable t) {
@@ -87,13 +95,13 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 		}
 	}
 
-	/** Its vertex format's three attributes, in its order. */
+	/** Its vertex format's attributes, in its order (the last two from 3.4, where its buffers have them: {@link DhFormat}). */
 	@Override
 	public String[] attribs() {
 		if (grid) {
 			return new String[] {"gIdx"};
 		}
-		return new String[] {"vPosition", "color", "irisData"};
+		return new String[] {"vPosition", "color", "irisData", "offsetData", "uvNormal"};
 	}
 
 	@Override
@@ -110,6 +118,7 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 		id = program;
 		uCombinedMatrix = loc("uCombinedMatrix");
 		uModelOffset = loc("uModelOffset");
+		uHasOffsetData = loc("uHasOffsetData");
 		uWorldYOffset = loc("uWorldYOffset");
 		uMircoOffset = loc("uMircoOffset");
 		uEarthRadius = loc("uEarthRadius");
@@ -201,10 +210,13 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 				ARBVertexAttribBinding.glVertexAttribIFormat(0, 4, GL11C.GL_UNSIGNED_SHORT, 0);
 				ARBVertexAttribBinding.glVertexAttribFormat(1, 4, GL11C.GL_UNSIGNED_BYTE, true, 8);
 				ARBVertexAttribBinding.glVertexAttribIFormat(2, 4, GL11C.GL_UNSIGNED_BYTE, 12);
-				for (int i = 0; i < 3; i++) {
+				ARBVertexAttribBinding.glVertexAttribIFormat(3, 4, GL11C.GL_UNSIGNED_BYTE, 16);
+				ARBVertexAttribBinding.glVertexAttribIFormat(4, 4, GL11C.GL_UNSIGNED_BYTE, 20);
+				for (int i = 0; i < 5; i++) {
 					ARBVertexAttribBinding.glVertexAttribBinding(i, 0);
 				}
 			}
+			vaoOffsets = false;
 		} else {
 			GL33C.glBindVertexArray(vao);
 		}
@@ -234,15 +246,30 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 	public void bindVertexBuffer(int vbo) {
 		DhWarp.buffers++;
 		if (FoldNative.recording()) {
-			FoldNative.record(vbo);
+			FoldNative.record(vbo, stride);
+		}
+		boolean offsets = stride >= DhFormat.OFFSETS;
+		if (offsets != vaoOffsets) {
+			vaoOffsets = offsets;
+			for (int i = 3; i < 5; i++) {
+				if (offsets) {
+					GL33C.glEnableVertexAttribArray(i);
+				} else {
+					GL33C.glDisableVertexAttribArray(i);
+				}
+			}
 		}
 		if (modern) {
-			ARBVertexAttribBinding.glBindVertexBuffer(0, vbo, 0L, 16);
+			ARBVertexAttribBinding.glBindVertexBuffer(0, vbo, 0L, stride);
 		} else {
 			// (Distant Horizons has bound it as the array buffer)
-			GL30C.glVertexAttribIPointer(0, 4, GL11C.GL_UNSIGNED_SHORT, 16, 0L);
-			GL20C.glVertexAttribPointer(1, 4, GL11C.GL_UNSIGNED_BYTE, true, 16, 8L);
-			GL30C.glVertexAttribIPointer(2, 4, GL11C.GL_UNSIGNED_BYTE, 16, 12L);
+			GL30C.glVertexAttribIPointer(0, 4, GL11C.GL_UNSIGNED_SHORT, stride, 0L);
+			GL20C.glVertexAttribPointer(1, 4, GL11C.GL_UNSIGNED_BYTE, true, stride, 8L);
+			GL30C.glVertexAttribIPointer(2, 4, GL11C.GL_UNSIGNED_BYTE, stride, 12L);
+			if (offsets) {
+				GL30C.glVertexAttribIPointer(3, 4, GL11C.GL_UNSIGNED_BYTE, stride, 16L);
+				GL30C.glVertexAttribIPointer(4, 4, GL11C.GL_UNSIGNED_BYTE, stride, 20L);
+			}
 		}
 	}
 
@@ -284,6 +311,8 @@ final class DhWarpProgram implements IDhApiShaderProgram, ShaderWarmup.Extra {
 			GL20C.glUniformMatrix4fv(uCombinedMatrix, false, combined.get(stack.mallocFloat(16)));
 
 			// ---- its own settings, as its own program was last drawn with ----
+			stride = DhFormat.stride(p);
+			GL20C.glUniform1i(uHasOffsetData, stride >= DhFormat.OFFSETS ? 1 : 0);
 			GL20C.glUniform1f(uMircoOffset, DhWarp.micro);
 			GL20C.glUniform1i(uLightMap, 0);
 			GL20C.glUniform1i(uBlockAtlas, 1);

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 /**
- * LoadBudget gives one heavy hand-over a frame, whatever the number of ticks in it: Kyle's 0.6.0 log had two programs taken in one
+ * LoadBudget gives one heavy hand-over a frame, whatever the number of ticks in it: the owner's 0.6.0 log had two programs taken in one
  * moment (187 + 144 ms), the catch-up ticks after a long frame each taking one under the old budget of one a tick.
  */
 class LoadBudgetTest {

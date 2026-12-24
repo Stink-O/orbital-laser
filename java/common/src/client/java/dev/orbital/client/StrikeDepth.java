@@ -125,7 +125,7 @@ final class StrikeDepth {
 		passProj = null;
 		passFar = cam.depthFar;
 		Object sp;
-		if (StrikeShader.DH_LOADED && ClientState.dhDepth && !strikes.isEmpty()) {
+		if (StrikeShader.DH_LOADED && ClientState.dhDepth && !strikes.isEmpty() && !dev.orbital.client.warp.FoldFar.standsIn()) { // (the Fold's grid in that land's place under a shader pack: mergeGround hands its depth over)
 			try {
 				GpuSpans.begin("merge"); // (for measuring: the card's time folding DH's depth in, mcctl spans)
 				sp = Prof.begin("merge.dh");

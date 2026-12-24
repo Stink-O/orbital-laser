@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """The Uplink's own interface sounds, round 12 (2026-12-06): a load of our own, and three new blade openings.
 
-Kyle on round 11 (ui_render11.py): "now make the load more unique, i also dont like theblade sounds. different enough
-where someone might notice the difference".
-
-LOAD: the sort of body stays (a dip, a rise, a landing, the low impact and sub swell he asked for), the identity
+After round 11 (ui_render11.py).
+LOAD: the sort of body stays (a dip, a rise, a landing, the low impact and sub swell), the identity
 markers change, so a player who knows the beacon hears it is not the beacon:
   - the contour: a two-stage charge (a first climb to a held step, a breath, a second faster climb) then a lock, shorter
   - the voice: not the beacon's glassy partials but a darker energy voice of our own (FM-coloured, or a formant voice
@@ -12,7 +10,7 @@ markers change, so a player who knows the beacon hears it is not the beacon:
   - the voicing: stacked fifths (a root, its fifth and the fifth above that) instead of the beacon's harmonic series
   - one small signature element per take: a sub lock-in pulse, a reversed swell into the lock, or a short energy
     release after it
-Kyle then: "the laser needs to sound intentionally different but subtle": the same level and calm, the identity changed
+Then, different but subtle: the same level and calm, the identity changed
 through those few details, not more layers; the impact and sub pulled back to felt, not booming.
   G1 related   the two-stage charge, an FM-coloured voice, the fifths, the sub lock-in pulse; the beacon's opening dip
   G2 between   the formant voice, the fifths, a reversed swell drawn into the lock
