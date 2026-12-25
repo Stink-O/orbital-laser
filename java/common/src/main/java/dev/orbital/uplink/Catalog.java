@@ -18,8 +18,14 @@ public final class Catalog {
 	public static final String[] CLASSES = {"BEAMS", "ORBIT", "BOMBS", "STORMS", "EARTH"};
 	public static final int BEAMS = 0, ORBIT = 1, BOMBS = 2, STORMS = 3, EARTH = 4;
 
-	/** The newest laser: its blade and its class's arrow say NEW until it has been fired once. Move it on with each new laser. */
-	public static final String NEWEST = "orrery";
+	/** The newest laser: its blade and its class's arrow say NEW until it has been fired once. Move it on with each new laser ("": none). */
+	public static final String NEWEST = "naughtylist";
+
+	/**
+	 * The laser remade last: its blade and its class's arrow say UPDATED until it has been fired once since ("": none). Firing it is
+	 * counted under UPDATED_KEY too, as most players had fired the old one: a new name there with each remake.
+	 */
+	public static final String UPDATED = "plasma", UPDATED_KEY = "plasma.remake";
 
 	/** The lasers the wheel lists, in the Rust's order: every laser this port plays. */
 	public static List<Laser> lasers() {
@@ -35,6 +41,22 @@ public final class Catalog {
 	static void listOnly(List<Laser> only) {
 		listed = only == null ? Laser.ALL : List.copyOf(only);
 		members = null;
+	}
+
+	private static volatile java.util.Set<String> hidden = java.util.Set.of();
+
+	/**
+	 * The lasers the wheel does not show now (dev.orbital.Season: out of season). They keep their place in {@link #lasers}, so no
+	 * index held anywhere moves; they are only in no class ({@link #members}). A wheel that is open is told (UplinkState.relist).
+	 */
+	public static void hide(java.util.Set<String> keys) {
+		hidden = java.util.Set.copyOf(keys);
+		members = null;
+	}
+
+	/** Whether the wheel does not show laser `key` now: nothing of it is built ahead of a pick either. */
+	public static boolean isHidden(String key) {
+		return hidden.contains(key);
 	}
 
 	public static int indexOf(String key) {
@@ -113,6 +135,7 @@ public final class Catalog {
 			// the port's own too, but Horizon's branch `orrery` has it (catalog.rs, not in Horizon 0.5.19's dump): the land within OR_R (84) torn up
 			// and flown, landing as a crown out to about 125 (the islands' rest); the player is moved by the island under them
 			case "orrery" -> new Entry(ORBIT, "a crown 250 wide", 125f, M);
+			case "naughtylist" -> new Entry(BOMBS, "200 wide, 40 deep", 230f, P, F); // NlClock.FLAT
 			default -> {
 				Laser l = Laser.byKey(key);
 				yield new Entry(EARTH, "?", l == null ? 0f : 2f * l.bowlR());
@@ -129,7 +152,7 @@ public final class Catalog {
 			for (int c = 0; c < CLASSES.length; c++) {
 				List<Integer> m = new ArrayList<>();
 				for (int i = 0; i < lasers().size(); i++) {
-					if (entry(lasers().get(i).key()).cls() == c) {
+					if (entry(lasers().get(i).key()).cls() == c && !hidden.contains(lasers().get(i).key())) {
 						m.add(i);
 					}
 				}
@@ -216,6 +239,7 @@ public final class Catalog {
 			case "colossi" -> 419f;
 			case "unloading" -> 193.7f; // the hole's furthest corner (catalog.rs's; footprints.txt's hole, the chunks of UlGeo.ulReal(7), reaches 193.66)
 			case "orrery" -> 125f; // catalog.rs's: the crown the islands land in
+			case "naughtylist" -> 300f; // NlClock.FELL
 			default -> entry(key).flattens();
 		};
 	}

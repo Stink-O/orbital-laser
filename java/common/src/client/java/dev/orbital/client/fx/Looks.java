@@ -220,6 +220,8 @@ public final class Looks {
 		// (the Orrery: the firer's place and the flags in params[3] as the smoke lasers; its pass paints the sky from the game's own colours (os_air);
 		// its table is the client's own each frame (OrClient.table, package D): the pass's words from OrGeo.passWords)
 		out.add(e(Laser.ORRERY).params(Params.STOOD).sky().writes(TableWriters::orrery));
+		// (the sleigh, the team and the big debris are boxes the client poses each frame: NlClient; what they fire and drop it writes in the table)
+		out.add(e(Laser.NAUGHTY_LIST).params(Params.STOOD).smoke().impact().writes(TableWriters::naughtyList));
 		return out;
 	}
 }

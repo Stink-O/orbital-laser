@@ -25,7 +25,6 @@ class UplinkShotTest {
 	static Ctx ctx() {
 		Ctx c = Kit.ctx(Kit.key("plasma"));
 		c.flyOnWheel = true;
-		c.clouds = 1;
 		int n = Catalog.lasers().size();
 		c.fired = new int[n];
 		// (some fired, some not: both kinds of blade on every class)

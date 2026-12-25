@@ -15,15 +15,15 @@ import dev.orbital.land.Land;
  * hides from it is left as it was. Read as it starts (PARTS queries, BELOW under each column's top), worked out in parts of its ring
  * after the blast's and put in as the wave reaches them, last of all.
  */
-final class NkBlastFlash {
-	static final int FLASH = NkWave.FLASH;
-	static final int READ = NkLand.READ;
-	static final int W = 2 * FLASH + 1;
-	static final int PARTS = 96;
-	static final int BELOW = 30;
+public final class NkBlastFlash {
+	public static final int FLASH = NkWave.FLASH;
+	public static final int READ = NkLand.READ;
+	public static final int W = 2 * FLASH + 1;
+	public static final int PARTS = 96;
+	public static final int BELOW = 30;
 	/** The line of sight worked out along RAYS rays out from the fireball, in SWEEPS parts; then the edits in parts of its ring. */
-	static final int RAYS = 3400;
-	static final int SWEEPS = 48;
+	public static final int RAYS = 3400;
+	public static final int SWEEPS = 48;
 
 	/**
 	 * What a column holds that the flash changes, a bit each: the leaves of each wood (0-8), the logs of each (9-17), a grass block on
@@ -70,11 +70,11 @@ final class NkBlastFlash {
 	 * Each column's top (Short.MIN_VALUE: not known), its ground, what it holds, and the lowest of it the fireball sees (Short.MAX_VALUE:
 	 * not worked out); over the square out to FLASH. How many of the reads are in.
 	 */
-	short[] top = new short[0], g = new short[0], seen = new short[0];
-	int[] mats = new int[0];
-	int parts;
+	public short[] top = new short[0], g = new short[0], seen = new short[0];
+	public int[] mats = new int[0];
+	public int parts;
 
-	static int idx(int bx, int bz, int x, int z) {
+	public static int idx(int bx, int bz, int x, int z) {
 		int i = x - bx + FLASH, k = z - bz + FLASH;
 		return i >= 0 && k >= 0 && i < W && k < W ? k * W + i : -1;
 	}
@@ -102,7 +102,7 @@ final class NkBlastFlash {
 	 * The ring's columns read in part `part` (a run of rows of it, past READ and within FLASH, about as many columns in each part:
 	 * some 15,000, half a query's worth at BELOW deep), x, z, x, z, ...
 	 */
-	static int[] columns(int bx, int bz, int part) {
+	public static int[] columns(int bx, int bz, int part) {
 		long total = 0;
 		for (int dz = -FLASH; dz <= FLASH; dz++) {
 			total += count(dz);
@@ -128,7 +128,7 @@ final class NkBlastFlash {
 	}
 
 	/** One answer of the flash's read taken in. */
-	void takeIn(Columns.Answer a, int bx, int bz) {
+	public void takeIn(Columns.Answer a, int bx, int bz) {
 		int pn = a.palette().size();
 		Land.KindOf[] kinds = new Land.KindOf[pn];
 		int[] bits = new int[pn];
@@ -181,7 +181,7 @@ final class NkBlastFlash {
 	 * rise towards the fireball so far, and so for each column past the blast's reach the lowest of it the fireball sees over them (the
 	 * land, the trees and the walls between). Waits for the land to be in.
 	 */
-	void sweep(NkLand land, NkLandShape s, int bx, int bz, int gy, int j0, int j1) {
+	public void sweep(NkLand land, NkLandShape s, int bx, int bz, int gy, int j0, int j1) {
 		double hb = (double) gy + NkLandShape.BURST;
 		if (top.length == 0) {
 			return;
@@ -233,7 +233,7 @@ final class NkBlastFlash {
 	 * The flash's scorching over a part of its ring: what lies over the lowest of each column the fireball sees changed, more surely the
 	 * nearer it is, as the wave reaches it.
 	 */
-	void part(Plan q, NkLandShape s, NkWave wave, Wave.Sector sec) {
+	public void part(Plan q, NkLandShape s, NkWave wave, Wave.Sector sec) {
 		int bx = q.bx, bz = q.bz;
 		Blocks b = new Blocks();
 		if (top.length == 0) {

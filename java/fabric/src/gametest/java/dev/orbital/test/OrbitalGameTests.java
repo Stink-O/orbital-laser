@@ -55,7 +55,10 @@ public class OrbitalGameTests {
 			// (the Orrery: order 25 (lasers.rs's index); the land within 84 of the target torn into 18 islands that fly and come down as real blocks
 			// in a crown of leaning slabs out to ~125 round a great crater (34 radius, 18 deep under the old pit's floor) and the pit's wreck; the
 			// land is not flattened (the islands bring their trees down with them, so no flatten radius is checked); mobs killed within 140)
-			new Spec(25, "orrery", -160, 160, -160, 160, -150, 34, 18, 0, 140, "the land within 84 of the target torn up and flown in 18 islands that come down as real blocks in a crown of leaning slabs out to about 125 round a great crater, the clockwork's wreck in the pit, the ground round it burnt, mobs killed within 140"));
+			new Spec(25, "orrery", -160, 160, -160, 160, -150, 34, 18, 0, 140, "the land within 84 of the target torn up and flown in 18 islands that come down as real blocks in a crown of leaning slabs out to about 125 round a great crater, the clockwork's wreck in the pit, the ground round it burnt, mobs killed within 140"),
+			// (the Naughty List: order 26 (lasers.rs has none: the port's own); three trenches along the deer's lines, nine small craters and a dud
+			// where the presents land, then the last present's crater, snow and ash round it, its wreckage lying out to ~300)
+			new Spec(26, "naughtylist", -340, 340, -340, 340, -150, 100, 40, 230, 300, "a crater about 200 across and 40 deep, the land flattened to ~230 and trees felled to ~300, three burnt trenches, small craters where the presents landed, presents, candy canes, fir trees and baubles lying round it, snow and ash over the land, mobs killed within 300"));
 
 	static int indexOf(String key) {
 		for (Spec s : SPECS) {
@@ -399,5 +402,10 @@ public class OrbitalGameTests {
 	@GameTest(maxTicks = MAX, setupTicks = 0)
 	public void orrery(GameTestHelper h) {
 		run(25, h);
+	}
+
+	@GameTest(maxTicks = MAX, setupTicks = 0)
+	public void naughtylist(GameTestHelper h) {
+		run(26, h);
 	}
 }

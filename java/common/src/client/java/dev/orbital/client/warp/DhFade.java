@@ -1,5 +1,6 @@
 package dev.orbital.client.warp;
 
+import dev.orbital.client.NlClient;
 import dev.orbital.client.OrClient;
 
 /**
@@ -23,6 +24,8 @@ import dev.orbital.client.OrClient;
  * for {@code -Dorbital.orrery.dhfade.tail} (30) seconds after, while its far land takes in the land the swap changed (under a crater it is the old land for a
  * while, and the fade would mix that in). Nothing else is touched; with another laser or none this is two tests a frame.
  *
+ * <p>The Naughty List's sleigh and presents are the same boxes, and went the same way (pale cut-outs before the land): {@code NlClient.holdsFadeOff}.
+ *
  * <p>{@code -Dorbital.orrery.dhfade=}: {@code auto} (the default), {@code keep} (Distant Horizons' own fade always, as before), {@code off} (always left out,
  * for the tests).
  */
@@ -37,7 +40,7 @@ public final class DhFade {
 	/** Whether Distant Horizons' fade is left out now (render thread, from its two fade hooks). */
 	public static boolean suppress() {
 		String m = mode;
-		boolean s = "off".equals(m) || !"keep".equals(m) && OrClient.holdsFadeOff();
+		boolean s = "off".equals(m) || !"keep".equals(m) && (OrClient.holdsFadeOff() || NlClient.holdsFadeOff());
 		if (s) {
 			left++;
 		}

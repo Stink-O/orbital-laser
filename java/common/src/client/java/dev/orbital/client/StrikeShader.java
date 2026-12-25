@@ -124,6 +124,9 @@ public final class StrikeShader {
 			ACTIVE.remove(old);
 		}
 		ACTIVE.add(a);
+		if (NlClient.is(payload)) {
+			NlClient.begin(payload);
+		}
 		switch (a.warp()) {
 			case FOLD -> FoldWarp.begin(payload.id());
 			case EARTHQUAKE -> EqClient.begin(payload);
@@ -149,6 +152,7 @@ public final class StrikeShader {
 		ACTIVE.clear();
 		BY_ID.clear();
 		pendingData = null;
+		NlClient.clear();
 		OrClient.clear(); // (the Orrery's boxes and rubble outlive its strike: leaving the world and /orbital stop end them)
 		say("every strike's picture ended");
 	}
@@ -229,10 +233,20 @@ public final class StrikeShader {
 			lastActiveNs = System.nanoTime();
 		}
 		dev.orbital.client.warp.SectionCatchUp.frame(); // (the land a strike changed, built again where the game would wait for it to be looked at)
+		StrikeClouds.frame(!ACTIVE.isEmpty());
 		if (ACTIVE.isEmpty()) {
 			return;
 		}
 		long now = System.nanoTime();
+		for (int i = 0; i < ACTIVE.size(); i++) {
+			LiveStrike a = ACTIVE.get(i);
+			if (NlClient.is(a.fx)) {
+				// (the Naughty List's sleigh and all that flies: drawn with the world, so posed before it)
+				a.frame(now, net.minecraft.client.Minecraft.getInstance().isPaused());
+				a.startedFrame = true;
+				NlClient.frame(a.fx, a.clock(), a.words());
+			}
+		}
 		boolean start = OrClient.startMode(now);
 		OrClock.mode(!start);
 		if (!start) {
@@ -335,7 +349,8 @@ public final class StrikeShader {
 			dev.orbital.client.farland.FarLand.frame(gameRenderer.mainRenderTarget(), cam,
 					StrikeDepth.haveLevelProjection ? new Matrix4f(StrikeDepth.levelProjectionGame) : null);
 		}
-		dev.orbital.client.debris.DebrisRender.drawLate(); // (before the passes: they go over it, as they do without a pack)
+		LateView.with(cam.viewRotationMatrix, dev.orbital.client.render.OrGpuRender::drawLate); // (and the boxes of blocks, the same)
+		LateView.with(cam.viewRotationMatrix, dev.orbital.client.debris.DebrisRender::drawLate); // (before the passes: they go over it, as they do without a pack)
 		run(gameRenderer.mainRenderTarget(), cam);
 	}
 

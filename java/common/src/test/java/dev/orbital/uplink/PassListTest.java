@@ -52,7 +52,7 @@ class PassListTest {
 			}
 		}
 		assertEquals(new TreeSet<>(Set.of("plasma", "payload", "nuke", "rod", "supercell", "hurricane", "skybreak", "carpetbomb", "convergence",
-				"supervolcano", "worldeater", "earthquake", "sixstars", "colossi", "orrery")), half);
+				"supervolcano", "worldeater", "earthquake", "sixstars", "colossi", "orrery", "naughtylist")), half);
 		assertEquals(new TreeSet<>(Set.of("fold", "worldeater", "earthquake", "orrery")), bends);
 	}
 

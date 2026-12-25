@@ -68,7 +68,9 @@ public record LaserUi(String key, int sound, Row own, boolean knocks, boolean fo
 			// (2026-12-11, with the world swap in and the pass made cheaper: the owner's set-up, 2560 x 1440, QUALITY FAST, fired from 336 blocks off, the worst
 			// 2 s window's mean frame at 35 s: docs/orrery-port/F1-pass-cost.md; no KNOCKBACK row, as Horizon has none: the plate says MOVES YOU, the island under the
 			// player carries them; /orbital skysound has no row on the wheel either)
-			ui("orrery", 12.9f));
+			ui("orrery", 12.9f),
+			// (a guess until it is measured in the game)
+			ui("naughtylist", 14f).knock());
 
 	private static final HashMap<String, LaserUi> BY_KEY = new HashMap<>();
 

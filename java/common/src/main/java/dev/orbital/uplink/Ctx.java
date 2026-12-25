@@ -26,12 +26,6 @@ public final class Ctx {
 	 * place for it, a row of the settings page (the golden frames).
 	 */
 	public boolean flyOnWheel;
-	/**
-	 * The port's own clouds note (the owner 2026-12-10): which clouds are on that can cover the strikes, CLOUDS_GAME and CLOUDS_DH; 0
-	 * shows no note (clouds off, the note put away for this session with OK or for good with DON'T SHOW AGAIN, or Horizon's wheel).
-	 */
-	public int clouds;
-	public static final int CLOUDS_GAME = 1, CLOUDS_DH = 2;
 	/** The seed held or the last strike's (-1: none). */
 	public int seed = -1;
 	public boolean locked;
@@ -53,6 +47,8 @@ public final class Ctx {
 	public int colour;
 	/** Each laser's strikes fired, by its place in the list (one missing: none). */
 	public int[] fired = new int[0];
+	/** The laser remade last (Catalog.UPDATED) has been fired since it was. */
+	public boolean updatedFired;
 	/**
 	 * The loaded laser's effects are being built: for how many seconds (negative: they are not). Its blade and the plate say
 	 * LOADING; the wheel stays usable, and loading another laser takes its place.
@@ -93,6 +89,8 @@ public final class Ctx {
 	 * settings page, as the golden frames have it). The settings page's FOLD SMOOTHING row.
 	 */
 	public int foldEarly = -1;
+	/** The port's own: SEASONAL EVENTS (dev.orbital.Season), 0 OFF, 1 ON; -1 not shown. The settings page's row under SEED. */
+	public int seasonal = -1;
 
 	public boolean isLoading() {
 		return loading >= 0f;
@@ -120,6 +118,21 @@ public final class Ctx {
 	public boolean isNew(int i) {
 		// (the port's own: Horizon's wheel, which the goldens hold this one to, has no such mark)
 		return !Uplink.HORIZON_BLADES && i >= 0 && unfired(i) && i == Catalog.indexOf(Catalog.NEWEST);
+	}
+
+	/** Laser `i` is the one remade last (Catalog.UPDATED) and has not been fired since: its blade says UPDATED. */
+	public boolean isUpdated(int i) {
+		return !Uplink.HORIZON_BLADES && !updatedFired && i >= 0 && i == Catalog.indexOf(Catalog.UPDATED);
+	}
+
+	/** Class `g` holds the laser remade last, not fired since. */
+	public boolean updatedIn(int g) {
+		for (int i : Catalog.members(g)) {
+			if (isUpdated(i)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Class `g` holds the newest laser, not fired yet. */

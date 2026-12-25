@@ -403,6 +403,9 @@ public final class LaserSpec {
 				// (and its shot waits for the land its early stages touch: the disc and its rim (94), the islands' landing places and the gears' (to ~118 and their
 				// surveys' 7 more), so no island is cut, read or shaded from land not there yet: OrPlanFirstTest holds the 128 to those)
 				.landFirst(128).terrainInArrival().pieces(dev.orbital.world.Leftovers.Policy.DIAGONAL).start(StrikeBeside::orrery).add();
+		b(Laser.NAUGHTY_LIST, 1360, s -> dev.orbital.naughtylist.NlPlan.plan(s.laser(), s.bx(), s.by(), s.bz(), s.terrain(), s.dim(), s.seed(), s.me()))
+				// (its crater is the Nuke's size: the water it cuts into; the presents' bows and the canes' hooks hold on by their edges)
+				.sim(108).pieces(dev.orbital.world.Leftovers.Policy.DIAGONAL).start(s -> s.leadClock(dev.orbital.naughtylist.NlClock.LEAD)).add();
 
 		List<LaserSpec> all = new ArrayList<>();
 		for (Laser l : Laser.ALL) {

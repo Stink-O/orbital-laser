@@ -312,7 +312,10 @@ public final class MixinAudit implements IMixinConfigPlugin {
 		for (String m : List.of("warp.IrisTransformPatcherMixin", "warp.IrisShaderMapMixin", "warp.IrisWorldTargetsMixin")) {
 			f.put(m, "the world warp under an Iris shader pack");
 		}
-		f.put("warp.DhFadeMixin", "Distant Horizons' fade of the game's picture into its far land left out while an Orrery is up");
+		f.put("warp.DhFadeMixin", "Distant Horizons' fade of the game's picture into its far land left out while an Orrery or the Naughty List is up");
+		f.put("warp.DhCloudShaderMixin", "Distant Horizons' clouds thinned while a laser strikes");
+		f.put("warp.DhCloudGroupMixin", "Distant Horizons' clouds thinned while a laser strikes");
+		f.put("SkyMoonMixin", "the game's own moon hidden while the Naughty List's is up");
 		String orEntities = "the Orrery's entities and block entities carried with their islands";
 		for (String m : List.of("warp.OrEntityDispatcherMixin", "warp.OrBlockEntityDispatcherMixin", "warp.OrEntityStateMixin", "warp.OrBlockEntityStateMixin",
 				"warp.OrRendererInvoker", "warp.OrNameTagMixin")) {
@@ -329,7 +332,6 @@ public final class MixinAudit implements IMixinConfigPlugin {
 		f.put("GlReadBufferMixin", "the picture read back after Distant Horizons reads its depth (the world black under a strike without it)");
 		f.put("DebrisSolidMixin", "the instanced debris");
 		f.put("OrRenderSolidMixin", "the Orrery's boxes and rubble");
-		f.put("OrRenderLateMixin", "the Orrery's boxes and rubble under an Iris shader pack");
 		f.put("GlReadBufferMixin", "the picture kept from going black under a strike beside Distant Horizons 3.4");
 		f.put("FarFogMixin", "the far land's fog (without Distant Horizons or Voxy by default)");
 		f.put("FarFoldEarlyMixin", "the Fold's seam blended into its grid over the far land (without Distant Horizons)");

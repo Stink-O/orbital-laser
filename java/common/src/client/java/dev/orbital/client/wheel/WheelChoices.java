@@ -69,7 +69,6 @@ public final class WheelChoices {
 		c.fly = ClientState.fly;
 		c.flyOk = ClientState.flyOk;
 		c.flyOnWheel = true; // (the port's own: FLY SPEED on the wheel's main view, not the settings page; the owner 2026-12-08)
-		c.clouds = dev.orbital.client.CloudNote.forWheel(); // (the port's own clouds note, while it is on this wheel)
 		c.seed = ClientState.seedLock >= 0 ? ClientState.seedLock : ClientState.lastSeed;
 		c.locked = ClientState.seedLock >= 0;
 		c.striking = ClientState.strikeOn();
@@ -85,6 +84,7 @@ public final class WheelChoices {
 		c.arrival = ClientState.arrival;
 		c.colour = ClientState.colour;
 		c.fired = Fired.byLaser();
+		c.updatedFired = Fired.updated();
 		c.loading = StatusPanel.loadingSeconds();
 		c.view = LodTip.view();
 		// (the port's own: how this PC plays each laser, the plate's notes, and whether a shader pack leaves the land still)
@@ -99,6 +99,7 @@ public final class WheelChoices {
 		// (STRIKES: under strikes only, the default; ALWAYS: all the time, following the player; OFF)
 		c.farLand = dev.orbital.client.farland.FarLand.farMod() ? -1 : dev.orbital.client.farland.FarLand.always() ? 1 : dev.orbital.client.farland.FarLand.wants() ? 0 : 2;
 		c.foldEarly = dev.orbital.client.warp.FoldAuto.mode.ordinal(); // [auto] the FOLD SMOOTHING row (AUTO, ON, OFF), always shown
+		c.seasonal = ClientState.seasonal ? 1 : 0; // SEASONAL EVENTS (OFF, ON)
 		return c;
 	}
 
@@ -274,11 +275,6 @@ public final class WheelChoices {
 				setFly(f.v());
 				UiSounds.play(UiSounds.Kind.SELECT, 0.5f, 1.2f + 0.4f * Geo.clamp((float) (Math.log(ClientState.fly) / Math.log(Wheel.BAR_MAX)), 0f, 1f));
 			}
-			case Act.CloudNote n -> {
-				// (the clouds note put away: for this session, or for good; the player's cloud settings are never touched)
-				dev.orbital.client.CloudNote.dismiss(n.forGood());
-				UiSounds.play(UiSounds.Kind.CONFIRM, 0.6f, n.forGood() ? 1.2f : 1.6f);
-			}
 			case Act.Field f -> UiSounds.play(UiSounds.Kind.SELECT, 0.5f, 1.4f);
 			case Act.SeedLock l -> {
 				if (!l.on()) {
@@ -313,6 +309,13 @@ public final class WheelChoices {
 				dev.orbital.client.warp.FoldAuto.mode = dev.orbital.client.warp.FoldAuto.Mode.values()[Math.max(0, Math.min(2, f.k()))];
 				ClientState.save();
 				UiSounds.play(UiSounds.Kind.SELECT, 0.6f, f.k() == 2 ? 1.6f : 1.2f);
+			}
+			case Act.Seasonal f -> {
+				// SEASONAL EVENTS: ON or OFF; kept. The server is told before a laser that goes is put down (Seasonal.refresh)
+				ClientState.seasonal = f.k() == 1;
+				ClientState.save();
+				dev.orbital.client.Seasonal.refresh();
+				UiSounds.toggle(ClientState.seasonal, 0.6f, on(ClientState.seasonal));
 			}
 			case Act.FarLand f -> {
 				// FAR LAND: STRIKES (auto: only under strikes, as no far-terrain mod is here), ALWAYS or OFF; kept

@@ -55,6 +55,8 @@ public class Land {
 		public int wtop;
 		public int g, top;
 		public int trunk, wood, leaves, ground;
+		/** Where its leaves hang: bit n, a block n over the one on its ground (what is higher isn't told). */
+		public long crown;
 	}
 
 	/** The square's reach round the target (columns), its width, how far under and over each column's top it is read, its rings. */
@@ -188,7 +190,8 @@ public class Land {
 			if (d > q1) {
 				continue;
 			}
-			// (the row's run within r1 less its run within r0: only the ring's own columns gone over)
+			// (the row's run within r1 less its run within r0: only the ring's own columns gone over; the one at r0 itself asked too,
+			// as the root rounds: eight columns on the Nuke's rings were read by neither)
 			int wo = (int) Math.floor(Math.sqrt(q1 - d));
 			int wi = q0 >= d ? (int) Math.floor(Math.sqrt(q0 - d)) : -1;
 			if (wi < 0) {
@@ -196,10 +199,10 @@ public class Land {
 					keep(out, bx, bz, dx, dz, d, q0, q1);
 				}
 			} else {
-				for (int dx = -wo; dx < -wi; dx++) {
+				for (int dx = -wo; dx <= -wi; dx++) {
 					keep(out, bx, bz, dx, dz, d, q0, q1);
 				}
-				for (int dx = wi + 1; dx <= wo; dx++) {
+				for (int dx = wi; dx <= wo; dx++) {
 					keep(out, bx, bz, dx, dz, d, q0, q1);
 				}
 			}
@@ -330,6 +333,14 @@ public class Land {
 					n++;
 				} else {
 					break;
+				}
+			}
+			if (c.leaves != NO_LEAVES) {
+				for (int j = gj + 1; j < per && j - gj - 1 < 64; j++) {
+					int pi = a.block(i, j) & 0xFFFF;
+					if (pi < pn && kinds[pi].kind() == Kind.LEAVES) {
+						c.crown |= 1L << j - gj - 1;
+					}
 				}
 			}
 			c.trunk = Math.min(n, 40);

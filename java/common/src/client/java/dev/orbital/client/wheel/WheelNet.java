@@ -36,6 +36,7 @@ public final class WheelNet {
 		option("carryview", ClientState.carryTurn ? 1 : 0);
 		option("worldeater", ClientState.weScripted ? 1 : 0);
 		option("skysound", ClientState.skySound ? 1 : 0);
+		option("seasonal", dev.orbital.client.Seasonal.option());
 		option("impactframes", ClientState.impact ? 1 + ClientState.impactStyle : 0);
 	}
 

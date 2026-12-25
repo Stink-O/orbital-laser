@@ -228,7 +228,9 @@ LOOPS = {"colossi_half", "crystalbloom", "crystalbloom_half",
          "orrery", "orrery_half", "orrery_join",
          # (the Nuke's QUALITY FAST stages and the Payload's join, 2-11% faster on their moments, the same pixels; the Payload's
          # half stage 1-38% slower so, the Nuke's FULL pass 0-2%: measured 2026-12-04 on Horizon preview inputs at 2560x1366)
-         "nuke_half", "nuke_join", "payload_join"}
+         "nuke_half", "nuke_join", "payload_join",
+         # (the Naughty List's, the Nuke's smoke marched the same way)
+         "naughtylist_half", "naughtylist_join"}
 # (5e) [regs] function arrays indexed as the pass runs held as a variable an element (tools/glsl_regs.py): NVIDIA's OpenGL compiler keeps
 # such an array in local memory. Only where measured faster: the Crystal Bloom's lights' places and colours (lp, lc: naga's names; its
 # march reads them at every step): on Horizon's preview's inputs

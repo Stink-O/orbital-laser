@@ -23,6 +23,7 @@ public final class OrbitalClient {
 
 	public static void init() {
 		ClientState.load(); // (the kept settings first: the key, the wheel and the packets below read them)
+		Seasonal.register(); // (the seasonal lasers on the wheel by the date, with the kept setting)
 		wheelKey = ClientPlatform.CLIENT.registerKey(new KeyMapping("key.orbitallaser.wheel", InputConstants.KEY_R,
 				KeyMapping.Category.register(OrbitalMod.id("orbital")))); // (Options > Controls: "Orbital Laser", key.category.orbitallaser.orbital)
 		ClientEvents.TICK_END.register(mc -> {
@@ -56,6 +57,7 @@ public final class OrbitalClient {
 		dev.orbital.client.render.OrGpuRender.init(); // [orrery render] the Orrery's boxes and rubble: the end-of-level fallback, and let go on leaving a world
 		if (StrikeShader.DH_LOADED) {
 			DhDepth.register(); // (the strike passes see Distant Horizons' far terrain)
+			FarCover.register(); // (and so do the boxes that stand on it)
 			dev.orbital.client.warp.DhWarp.register(); // (and its far land moves with a world warp)
 		}
 		// (for measuring: the client's tick as a span of a flight recording, Prof)

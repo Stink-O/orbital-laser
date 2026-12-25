@@ -128,7 +128,7 @@ public final class OrBoxSet {
 	 * Group {@code group}'s pose as the shader takes it, into {@code out[at..at+8)}: position from the anchor and the glow, then a unit
 	 * quaternion; all zeros (not drawn) past the end of {@code poses}, with a value that is not a number or a quaternion of all zeros.
 	 */
-	public static void pose(float[] poses, int group, float[] out, int at) {
+	public static void pose(float[] poses, int group, float[] out, int at, boolean sized) {
 		java.util.Arrays.fill(out, at, at + 8, 0f);
 		int o = group * 8;
 		if (o + 8 > poses.length) {
@@ -149,10 +149,16 @@ public final class OrBoxSet {
 		out[at + 1] = poses[o + 1];
 		out[at + 2] = poses[o + 2];
 		out[at + 3] = Math.max(poses[o + 7], 0f);
+		// (`sized`: 2 to 3 long, its size with it, which the vertex shader takes off)
+		length = sized && length > 1.5 ? 1 : length;
 		out[at + 4] = (float) (qx / length);
 		out[at + 5] = (float) (qy / length);
 		out[at + 6] = (float) (qz / length);
 		out[at + 7] = (float) (qw / length);
+	}
+
+	public static void pose(float[] poses, int group, float[] out, int at) {
+		pose(poses, group, out, at, false);
 	}
 
 	/**
@@ -160,10 +166,15 @@ public final class OrBoxSet {
 	 * them); true if any group is drawn at all.
 	 */
 	public static boolean poses(float[] poses, int groups, ByteBuffer out) {
+		return poses(poses, groups, out, false);
+	}
+
+	/** `sized`: a turn 2 to 3 long keeps its length (core/orblocks.vsh's `aloft`: clear of the distance fog, and as big as what is over 2). */
+	public static boolean poses(float[] poses, int groups, ByteBuffer out, boolean sized) {
 		float[] p = new float[8];
 		boolean any = false;
 		for (int g = 0; g < groups; g++) {
-			pose(poses, g, p, 0);
+			pose(poses, g, p, 0, sized);
 			any |= p[4] != 0f || p[5] != 0f || p[6] != 0f || p[7] != 0f;
 			for (float f : p) {
 				out.putFloat(f);

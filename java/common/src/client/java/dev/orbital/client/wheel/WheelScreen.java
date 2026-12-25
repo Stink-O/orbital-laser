@@ -55,7 +55,6 @@ public class WheelScreen extends Screen {
 		float lingers = wheel != null && wheel.hasLeft() ? wheel.veil() : 0f;
 		LodTip.read();
 		PcCheck.wheelOpened(); // (the first time, or on a new card: this PC tested, two or three seconds, offscreen)
-		dev.orbital.client.CloudNote.wheelOpened(); // (the clouds note on this wheel: once a session, while clouds are on)
 		pointed = null;
 		wheel = Uplink.open(WheelChoices.ctx(), UplinkPaint.map(), UplinkPaint.WIDTHS);
 		wheel.veilFrom(lingers);
@@ -186,7 +185,6 @@ public class WheelScreen extends Screen {
 				UiSounds.closed(); // (closed without a pick; a pick has its own sound)
 			}
 			mine.leave();
-			dev.orbital.client.CloudNote.wheelClosed();
 		}
 		super.removed();
 	}

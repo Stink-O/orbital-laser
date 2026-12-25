@@ -219,9 +219,6 @@ public abstract class UplinkState {
 
 		record Fly(float v) implements Act {}
 
-		/** The port's own clouds note put away: for this session (OK), or for good (DON'T SHOW AGAIN, kept). */
-		record CloudNote(boolean forGood) implements Act {}
-
 		/** A field took the keyboard (the speed's or the seed's). */
 		record Field() implements Act {}
 
@@ -252,6 +249,9 @@ public abstract class UplinkState {
 
 		/** [auto] The port's own: FOLD SMOOTHING, 0 AUTO, 1 ON, 2 OFF (client/warp/FoldAuto: the Fold's early grid). */
 		record FoldEarly(int k) implements Act {}
+
+		/** SEASONAL EVENTS: 0 OFF, 1 ON. */
+		record Seasonal(int k) implements Act {}
 
 		/** A laser's setting: the row, the choice, the laser. */
 		record Opt(Row row, int k, int i) implements Act {}
@@ -314,20 +314,19 @@ public abstract class UplinkState {
 		/** [auto] The port's own: the FOLD SMOOTHING row's AUTO (0), ON (1) and OFF (2). */
 		record SheetFoldEarly(int k) implements Hit {}
 
+		record SheetSeasonal(int k) implements Hit {}
+
 		/** The plate (a click on it does nothing). */
 		record Plate() implements Hit {}
 
-		/** The port's own clouds note: its OK (`forGood` false) and DON'T SHOW AGAIN (true). */
-		record Cloud(boolean forGood) implements Hit {}
-
-		/** The port's own panels on the wheel's main view (FLY SPEED's, the clouds note): a click on one outside its controls does nothing. */
+		/** The port's own panels on the wheel's main view (FLY SPEED's): a click on one outside its controls does nothing. */
 		record Panel() implements Hit {}
 	}
 
 	public static final Hit H_TERRAIN = new Hit.Terrain(), H_SETTINGS = new Hit.Settings(), H_STOP = new Hit.Stop(), H_BACK = new Hit.Back(),
 			H_SHEET = new Hit.Sheet(), H_FLYFIELD = new Hit.FlyField(), H_SEEDFIELD = new Hit.SeedField(), H_PLATE = new Hit.Plate(),
 			H_FLYBAR = new Hit.FlyBar(0f, 0f), H_WARN_LOAD = new Hit.WarnLoad(), H_ASK_AGAIN = new Hit.SheetAskAgain(), H_TEST = new Hit.SheetTest(),
-			H_CLOUD_OK = new Hit.Cloud(false), H_CLOUD_NEVER = new Hit.Cloud(true), H_PANEL = new Hit.Panel();
+			H_PANEL = new Hit.Panel();
 
 	/** A region a click can land on. */
 	public record HitAt(Back back, Hit hit) {}
@@ -674,6 +673,19 @@ public abstract class UplinkState {
 		}
 	}
 
+	/** The lasers the wheel shows changed (Catalog.hide) while it is open: the class's blades made again, folded away under the settings page or out. */
+	public void relist() {
+		focus = -1;
+		focusWas = -1;
+		if (isGoing()) {
+			return; // (only its leaving is left to draw)
+		}
+		build(group, 0f);
+		if (!sheet) {
+			openBlades();
+		}
+	}
+
 	private void openBlades() {
 		for (int j = 0; j < blades.size(); j++) {
 			blades.get(j).go(now + 0.04f + j * 0.026f, 0f, 1f, 1f);
@@ -941,9 +953,6 @@ public abstract class UplinkState {
 				dragging = b;
 				return new Act.Fly(Wheel.barSpeed((x - b.x0()) / b.w()));
 			}
-			case Hit.Cloud n -> {
-				return new Act.CloudNote(n.forGood());
-			}
 			case Hit.Panel n -> {
 				return NOTHING;
 			}
@@ -992,6 +1001,9 @@ public abstract class UplinkState {
 			}
 			case Hit.SheetFoldEarly f -> {
 				return new Act.FoldEarly(f.k()); // [auto]
+			}
+			case Hit.SheetSeasonal f -> {
+				return new Act.Seasonal(f.k());
 			}
 			case null -> {
 				if (sheet) {

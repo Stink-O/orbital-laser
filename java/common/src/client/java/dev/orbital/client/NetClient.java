@@ -77,7 +77,7 @@ public final class NetClient {
 			var mc = net.minecraft.client.Minecraft.getInstance();
 			var id = net.minecraft.resources.Identifier.tryParse(payload.event());
 			Object sp = Prof.begin("sound " + payload.event());
-			if (id != null) {
+			if (id != null && NlClient.hears(payload.event())) {
 				var sound = new net.minecraft.client.resources.sounds.SimpleSoundInstance(id,
 						net.minecraft.sounds.SoundSource.MASTER, payload.volume(), payload.pitch(), net.minecraft.util.RandomSource.create(),
 						false, 0, net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);

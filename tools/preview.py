@@ -27,9 +27,9 @@ from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHADERS = ROOT / "mod" / "shaders"
-LASERS = ["plasma", "godly", "blackhole", "meteor", "mothership", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading"]
+LASERS = ["plasma", "godly", "blackhole", "meteor", "mothership", "downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading", "naughtylist"]
 # the shader's laser number where it is not the list's place (lasers.rs's index)
-INDEX = {"supercell": 12, "hurricane": 13, "fold": 14, "supervolcano": 15, "tsunami": 16, "skybreak": 17, "carpetbomb": 18, "worldeater": 19, "convergence": 20, "earthquake": 21, "sixstars": 22, "colossi": 23, "unloading": 24}
+INDEX = {"supercell": 12, "hurricane": 13, "fold": 14, "supervolcano": 15, "tsunami": 16, "skybreak": 17, "carpetbomb": 18, "worldeater": 19, "convergence": 20, "earthquake": 21, "sixstars": 22, "colossi": 23, "unloading": 24, "naughtylist": 26}
 # the shader's file where it is not the laser's name
 SHADER = {"supervolcano": "volcano"}
 # Where the eye is (the target is at 0.5 65 0.5, the player 60 blocks south of it, so the ships lie away north)
@@ -615,6 +615,29 @@ VIEWS.update({
     "uldg10": "cx=54 cy=70 cz=46 lx=54 ly=300 lz=60 unl=1 trees=1 hills=14 flush=1 fov=100",
     "uldgside": "cx=44 cy=74 cz=120 lx=44 ly=100 lz=46 unl=1 trees=1 hills=14 flush=1 fov=80",
 })
+VIEWS.update({
+    # the naughty list (its words from java/tools/nlpass/words.sh; the player 260 blocks south): the player's view of the
+    # burst and up at the team, the moon they cross, from the side, from far off, from the air, straight down on the
+    # snowflake they cut, close by the burst, and the player's on hilly land
+    "nlplayer": "cx=0 cy=67 cz=260 lx=0.5 ly=150 lz=0.5 flat=1 trees=1 fov=80 reach=260",
+    "nllow": "cx=0 cy=67 cz=260 lx=0.5 ly=95 lz=0.5 flat=1 trees=1 fov=70 reach=260",
+    "nlmoon": "cx=0 cy=67 cz=260 lx=-196 ly=275 lz=-128 flat=1 trees=1 fov=70 reach=260",
+    "nlmoonclose": "cx=0 cy=67 cz=260 lx=-168 ly=265 lz=-144 flat=1 fov=22 reach=260",
+    "nlaway": "cx=0 cy=67 cz=260 lx=-84 ly=386 lz=1040 flat=1 trees=1 fov=70 reach=260",
+    "nlfilm": "cx=0 cy=88 cz=240 lx=0 ly=140 lz=0 flat=1 fov=70 reach=300",
+    "nlside": "cx=480 cy=130 cz=60 lx=0.5 ly=170 lz=0.5 flat=1 trees=1 fov=60 reach=260",
+    "nlfar": "cx=-300 cy=80 cz=900 lx=0.5 ly=190 lz=0.5 flat=1 trees=1 fov=50 reach=260",
+    "nlaerial": "cx=250 cy=300 cz=330 lx=0.5 ly=80 lz=0.5 flat=1 trees=1 fov=70 reach=260",
+    "nldown": "cx=0 cy=460 cz=120 lx=0.5 ly=65 lz=0 flat=1 trees=1 fov=70 reach=260",
+    "nlclose": "cx=120 cy=75 cz=120 lx=0.5 ly=110 lz=0.5 flat=1 trees=1 fov=80 reach=260",
+    "nlbeam": "cx=100 cy=105 cz=120 lx=0.5 ly=85 lz=0.5 flat=1 fov=70 reach=260",
+    "nlpop": "cx=-10 cy=85 cz=20 lx=-96 ly=90 lz=-70 flat=1 fov=60 reach=260",
+    # (standing 60 from the target, looking level at its foot, and up into the cloud)
+    "nlnear": "cx=0 cy=67 cz=60 lx=0.5 ly=80 lz=0.5 flat=1 fov=70 reach=60",
+    "nlnearup": "cx=0 cy=67 cz=60 lx=0.5 ly=125 lz=0.5 flat=1 fov=70 reach=60",
+    "nlgrass": "cx=0 cy=67 cz=260 lx=0.5 ly=95 lz=0.5 flat=1 fov=60 reach=260",
+    "nlhill": "cx=0 cy=88 cz=260 lx=0.5 ly=150 lz=0.5 trees=1 hills=26 fov=80 reach=260",
+})
 DEFAULT_VIEWS = {"downfall": "player,far,side", "mothership": "player,far", "planetkiller": "player,far,side",
                  "crystalbloom": "cbplayer,cbfar,spire", "sinkhole": "shplayer,shedge,shdown",
                  "payload": "plplayer,plsky,pltop", "nuke": "nkplayer,nkfar,nkclose",
@@ -631,7 +654,8 @@ DEFAULT_VIEWS = {"downfall": "player,far,side", "mothership": "player,far", "pla
                  "convergence": "cvplayer,cvup,cvfar,cvaerial",
                  "earthquake": "eqplayer,eqaerial,eqtop",
                  "sixstars": "ssplayer,ssup,ssaerial",
-                 "unloading": "ulplayer,ulair,ulaerial"}
+                 "unloading": "ulplayer,ulair,ulaerial",
+                 "naughtylist": "nlplayer,nlside,nlaerial"}
 
 
 def build_pass(laser: str, out: pathlib.Path, fast: bool = False, sets: tuple = ()) -> pathlib.Path:
@@ -640,7 +664,7 @@ def build_pass(laser: str, out: pathlib.Path, fast: bool = False, sets: tuple = 
     half-size stage (`[half stage]`) kept only for QUALITY FAST (`fast`)."""
     path = out / ("pass-fast.wgsl" if fast else "pass.wgsl")
     strike = (SHADERS / "strike.wgsl").read_text()
-    if laser in ("downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading"):
+    if laser in ("downfall", "planetkiller", "crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "fold", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading", "naughtylist"):
         own = (SHADERS / f"{SHADER.get(laser, laser)}.wgsl").read_text()
         if laser == "worldeater":
             # (its path (with the constants we_path.rs gives: `cargo test we_wgsl_in_step` keeps this copy right), its
@@ -724,6 +748,9 @@ def mod_data(laser: str, out: pathlib.Path, sets: list, pl_reach: str = "300") -
     for the strike's seed, as the mod does (the Sinkhole's waterfall, with SH_WATER=angle in the environment)."""
     if laser == "crystalbloom":
         return crystal_data(out, sets)
+    if laser == "naughtylist":
+        # (the table alone here; main() asks for each moment's live words with it)
+        return dict(os.environ, PREVIEW_DATA=str((out / "data.txt").resolve()))
     if laser == "convergence":
         seed = next((kv.split("=", 1)[1] for kv in sets if kv.startswith("seed=")), "37")
         path = (out / "data.txt").resolve()
@@ -927,7 +954,7 @@ def main() -> int:
         vox = ROOT / "dist" / "preview" / "fold_land.txt"
         if vox.exists():
             env_vox = str(vox)
-    if a.laser in ("payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "unloading"):
+    if a.laser in ("payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "unloading", "naughtylist"):
         # (where the player stood as it fired, in the params the pass reads it from: payload.wgsl's `me`)
         common += ["mode=0", "style=65", "reach=300"]
     if a.laser == "skybreak":
@@ -940,7 +967,7 @@ def main() -> int:
     # (the payload's player: 300 blocks south, or as far as the first view puts them)
     pl_reach = next((kv.split("=", 1)[1] for kv in VIEWS[views[0]].split() + a.set if kv.startswith("reach=")), "300")
     # (and on the first view's land: its hills, if any, in the payload's heightfield)
-    env = mod_data(a.laser, out, [kv for kv in VIEWS[views[0]].split() if kv.startswith("hills=") or kv == "vox=2"] + a.set, pl_reach) if a.laser in ("crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading") else None
+    env = mod_data(a.laser, out, [kv for kv in VIEWS[views[0]].split() if kv.startswith("hills=") or kv == "vox=2"] + a.set, pl_reach) if a.laser in ("crystalbloom", "sinkhole", "payload", "nuke", "rod", "supercell", "hurricane", "tsunami", "supervolcano", "skybreak", "carpetbomb", "worldeater", "convergence", "earthquake", "sixstars", "colossi", "unloading", "naughtylist") else None
     env = dict(env or os.environ)
     if a.laser == "fold" and (ROOT / "dist" / "preview" / "fold_land.txt").exists():
         env["PREVIEW_VOXELS"] = str(ROOT / "dist" / "preview" / "fold_land.txt")
@@ -960,6 +987,16 @@ def main() -> int:
                 (sd / f"{n:02}.txt").write_text((sd / "t" / f"{t:g}.txt").read_text())
                 n += 1
         env["PREVIEW_DATA_SHOTS"] = str(sd)
+    if a.laser == "naughtylist":
+        # (what the client writes each frame: the sleigh, the beams, what is in the air (NlClient.live), shot by shot)
+        def key(k, v):
+            return next((kv.split("=", 1)[1] for kv in [*a.set, *VIEWS[views[0]].split()] if kv.startswith(k + "=")), v)
+        (out / "shots").mkdir(exist_ok=True)
+        subprocess.run([str(ROOT / "java" / "tools" / "nlpass" / "words.sh"), str(out.resolve()), key("seed", "37"), pl_reach, key("hills", "0"),
+                        *sorted({f"{t:g}" for t in a.times})], check=True)
+        for n, t in enumerate(t for t in a.times for _ in views):
+            (out / "shots" / f"{n:02}.txt").write_text((out / "t" / f"{t:g}.txt").read_text())
+        env["PREVIEW_DATA_SHOTS"] = str((out / "shots").resolve())
     if ATLAS:
         env["PREVIEW_ATLAS"] = str(ATLAS / "atlas.raw")
     if a.whole:

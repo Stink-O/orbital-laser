@@ -60,11 +60,11 @@ class LaserSpecTest {
 			assertEquals(l == Laser.SUPERVOLCANO ? 0 : 2, s.landRadius(), l.key());
 		}
 		// (Strike.SIM_RADIUS as it was)
-		assertEquals(List.of(0, -1, -1, 135, -1, -1, 250, 92, 0, 40, 108, 66, -1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, -1),
+		assertEquals(List.of(0, -1, -1, 135, -1, -1, 250, 92, 0, 40, 108, 66, -1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, 0, -1, 108),
 				LaserSpec.ALL.stream().map(LaserSpec::simRadius).toList());
 		// (Strike.WEIGHT as it was)
 		assertEquals(List.of(961, 100, 100, 1130, 100, 900, 1930, 780, 330, 230, 1220, 900, 340, 470, 2970, 2210, 1370, 510, 900, 6280,
-				1500, 1110, 1010, 2610, 841, 361), LaserSpec.ALL.stream().map(LaserSpec::weight).toList());
+				1500, 1110, 1010, 2610, 841, 361, 1360), LaserSpec.ALL.stream().map(LaserSpec::weight).toList());
 	}
 
 	@Test

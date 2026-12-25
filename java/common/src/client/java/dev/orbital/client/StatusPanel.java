@@ -151,7 +151,6 @@ public final class StatusPanel {
 	/** The server says this player's strike fired (ClientState.apply's `lastseed`): the charge ring flies out, and the laser's count goes up. */
 	static void strikeFired() {
 		Fired.add(ClientState.laser);
-		CloudNote.strikeFired(); // (the clouds note, once, while clouds are on and the wheel has not said it this session)
 		if (awaiting >= 0) {
 			awaiting = -1;
 			overlay().fired();

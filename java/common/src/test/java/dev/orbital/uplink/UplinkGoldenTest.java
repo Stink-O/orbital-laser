@@ -103,8 +103,8 @@ class UplinkGoldenTest {
 			case Hit.WarnLoad t -> "WarnLoad";
 			case Hit.WarnAsk t -> "WarnAsk(" + t.on() + ")";
 			case Hit.SheetFarLand t -> "SheetFarLand(" + t.k() + ")"; // (the port's own; not in Horizon's frames)
+			case Hit.SheetSeasonal t -> "SheetSeasonal(" + t.k() + ")"; // (the port's own)
 			case Hit.SheetFoldEarly t -> "SheetFoldEarly(" + t.k() + ")"; // [auto] (the port's own; not in Horizon's frames)
-			case Hit.Cloud t -> "Cloud(" + t.forGood() + ")"; // (the port's own clouds note; not in Horizon's frames)
 			case Hit.Panel t -> "Panel"; // (the port's own panels on the main view; not in Horizon's frames)
 		};
 	}

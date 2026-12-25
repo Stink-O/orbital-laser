@@ -48,7 +48,7 @@ public final class SettingsNet {
 	/**
 	 * Client to server: the wheel set one of its choices, or the client tells a joined world what it kept: approach, arrival,
 	 * colour, foldpattern, impactframes (Settings.IMPACT) as an index; hud, messages, knockback, follow, carryview (1 turn),
-	 * worldeater (1 scripted), skysound (1 on) as 0 or 1; followdistance in tenths of a block; seed (the seed held, -1 for none).
+	 * worldeater (1 scripted), skysound (1 on) as 0 or 1; seasonal (Season.ON and Season.TODAY, added); followdistance in tenths of a block; seed (the seed held, -1 for none).
 	 */
 	public record SetOption(String key, int value) implements CustomPacketPayload {
 		public static final CustomPacketPayload.Type<SetOption> TYPE = new CustomPacketPayload.Type<>(OrbitalMod.id("set_option"));
@@ -176,6 +176,10 @@ public final class SettingsNet {
 				case "carryview" -> s.carryTurn = v != 0;
 				case "worldeater" -> s.weScripted = v != 0;
 				case "skysound" -> s.skySound = v != 0;
+				case "seasonal" -> {
+					s.seasonal = (v & Season.ON) != 0;
+					s.season = (v & Season.TODAY) != 0;
+				}
 				case "follow" -> s.follow = v != 0;
 				case "followdistance" -> s.followDistance = Math.max(Settings.FOLLOW_MIN, Math.min(Settings.FOLLOW_MAX, v / 10.0));
 				case "impactframes" -> s.impact = Settings.IMPACT[Math.max(0, Math.min(3, v))];

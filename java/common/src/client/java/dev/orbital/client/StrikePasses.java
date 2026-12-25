@@ -328,7 +328,7 @@ final class StrikePasses {
 			return;
 		}
 		String n = Looks.passOf(picked.index());
-		if ("orrery".equals(picked.key())) {
+		if (drawsBoxes(picked)) {
 			// (the Orrery's boxes and rubble have pipelines of their own, drawn in the game's solid pass: built with its passes, or its
 			// machine would wait for them for the first seconds of the strike. Small, and kept built: not let go with the laser's passes)
 			dev.orbital.client.render.OrGpuRender.want(now);
@@ -355,7 +355,7 @@ final class StrikePasses {
 			for (int turn = 0; turn < 2; turn++) {
 				for (dev.orbital.Laser l : wheel) {
 					boolean same = dev.orbital.uplink.Catalog.entry(l.key()).cls() == cls;
-					if (l == picked || (turn == 0) != same || (turn == 1 && !"all".equals(AHEAD))) {
+					if (l == picked || dev.orbital.uplink.Catalog.isHidden(l.key()) || (turn == 0) != same || (turn == 1 && !"all".equals(AHEAD))) {
 						continue;
 					}
 					String m = Looks.passOf(l.index());
@@ -414,7 +414,7 @@ final class StrikePasses {
 				return false;
 			}
 		}
-		if ("orrery".equals(picked.key()) && !dev.orbital.client.render.OrGpuRender.pipelinesReady()) {
+		if (drawsBoxes(picked) && !dev.orbital.client.render.OrGpuRender.pipelinesReady()) {
 			return false; // (the machine's and the rubble's pipelines: the strike is held until they are built)
 		}
 		return dev.orbital.client.warp.IrisWarp.settled(n) && ShaderWarmup.warpReady(n) && dev.orbital.client.warp.WarpRender.warpPrimed(n) && (!StrikeShader.DH_LOADED || dev.orbital.client.warp.DhWarp.primed(n))
@@ -541,5 +541,10 @@ final class StrikePasses {
 		}
 		k += dev.orbital.client.warp.FoldFar.release(n); // [nodh]
 		return k;
+	}
+
+	/** Lasers whose machines or characters are boxes drawn in the game's solid pass (OrGpuRender), with pipelines of their own. */
+	private static boolean drawsBoxes(dev.orbital.Laser l) {
+		return "orrery".equals(l.key()) || "naughtylist".equals(l.key());
 	}
 }

@@ -107,8 +107,6 @@ sounds keep their old names too. Your settings in `config/orbital.txt` were neve
 6. Strikes dig and flatten the land for good from the first one. For light and sound only, use `/orbital terrain off`, or the
    **TERRAIN DAMAGE** switch at the top left of the wheel; `/orbital terrain on` brings the damage back.
 7. **STOP STRIKE** on the wheel (or `/orbital stop`) ends the strike under way, its picture, sounds and smoke with it.
-8. Turn clouds off: they can cover the lasers' effects (*Options > Video Settings > Clouds*, and Distant Horizons' own cloud
-   setting if you have it installed). The wheel reminds you once a session while they are on, until you choose **DON'T SHOW AGAIN**.
 
 R can be rebound under *Options > Controls > Key Binds*, *Orbital Laser*. On NeoForge the mod's *Config* button in the
 Mods list opens the wheel while you're in a world. The [README](README.md) explains the wheel, its settings and every

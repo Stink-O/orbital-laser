@@ -141,6 +141,7 @@ final class LiveStrike implements Look.Table {
 	/** The strike is over (or replaced, or stopped): its picture goes, and the Fold's or the Earthquake's world warp with it. */
 	void drop() {
 		release();
+		NlClient.end(fx.id());
 		if (warp() == Look.Warp.FOLD) {
 			FoldWarp.end(fx.id());
 		}

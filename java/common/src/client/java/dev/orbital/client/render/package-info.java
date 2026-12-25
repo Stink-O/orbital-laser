@@ -8,7 +8,7 @@
  * occlusion and block light, gfx/boxes/shading.rs), {@code OrFlight} (a piece's flight and its rest, gfx/debris.rs), {@code OrFaces}
  * (the palette's blocks as the game's models draw them: the faces, their sprites' places in the block atlas, tints, holes, light);
  * shaders {@code core/orblocks.vsh} and {@code .fsh} (one pair, {@code ORBOX} and {@code ORPIECE}); the mixins {@code OrRenderSolidMixin}
- * and {@code OrRenderLateMixin} (in {@code client.mixin}).
+ * and, under a shader pack, {@code StrikeShader.renderLate}.
  *
  * <p>Checks: the client unit tests ({@code OrShadingTest}, {@code OrShadingGoldenTest}: bit for bit against the fork's code on the machine's real
  * boxes, {@code OrBoxSetTest}; {@code OrFlightTest}: the rubble's twenty words and flight against the fork's own functions, run on 2,444 real and

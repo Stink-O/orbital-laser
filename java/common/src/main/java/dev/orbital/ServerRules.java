@@ -101,7 +101,7 @@ public final class ServerRules {
 			# lasers.disabled: lasers that can't be loaded or fired, a comma list of their keys (empty: none). The keys:
 			#   plasma, godly, blackhole, meteor, mothership, downfall, planetkiller, crystalbloom, sinkhole, payload, nuke, rod,
 			#   supercell, hurricane, tsunami, fold, skybreak, carpetbomb, convergence, supervolcano, worldeater, earthquake,
-			#   sixstars, colossi, unloading, orrery
+			#   sixstars, colossi, unloading, orrery, naughtylist
 			lasers.disabled=
 			"""},
 		{"terrain.lasers", """

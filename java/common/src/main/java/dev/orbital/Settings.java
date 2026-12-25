@@ -67,6 +67,10 @@ public final class Settings {
 		 * moon's whooshes (orrery/OrSounds.skySound). On unless set; the plan adds it for strikes of players who have it on.
 		 */
 		public boolean skySound = true;
+		/** SEASONAL EVENTS (`/orbital seasonal on|off`): the seasonal lasers any day; off, only on their days (Season). */
+		public boolean seasonal = false;
+		/** Whether it is the season by this player's own clock, as their client says (Season.TODAY). */
+		public boolean season = false;
 		/** LOCK SEED: the seed every strike uses (-1: none, a fresh one each strike), and the last strike's (-1: none yet). */
 		public int seedLock = -1;
 		public int lastSeed = -1;

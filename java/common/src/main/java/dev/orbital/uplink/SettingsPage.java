@@ -64,6 +64,9 @@ final class SettingsPage {
 	/** [auto] The FOLD SMOOTHING row's choices (Ctx.foldEarly). */
 	static final String[] AUTO_ON_OFF = {"AUTO", "ON", "OFF"};
 
+	/** The port's own SEASONAL EVENTS row, ON or OFF (Ctx.seasonal). */
+	static final String SEASONAL = "SEASONAL EVENTS";
+
 	/** The port's own FAR LAND row's choices (Ctx.farLand): under strikes only (the default), all the time, none. */
 	static final String[] FAR_LAND = {"STRIKES", "ALWAYS", "OFF"};
 
@@ -120,6 +123,9 @@ final class SettingsPage {
 			e.add(-1);
 			e.add(0);
 			e.add(4);
+			if (c.seasonal >= 0) {
+				e.add(10);
+			}
 			e.add(-2);
 			e.add(1);
 			e.add(9);
@@ -143,10 +149,10 @@ final class SettingsPage {
 		if (c.flyOnWheel) {
 			ids = java.util.Arrays.stream(ids).filter(k -> k != 3).toArray();
 		}
-		String[] labels = {"TERRAIN DAMAGE", "QUALITY", sections ? HUD_PANEL : "SHOW LOADED LASER", "FLY SPEED", "SEED", sections ? "TEST" : "THIS PC", WARNINGS, "", "FAR LAND", "FOLD SMOOTHING"};
+		String[] labels = {"TERRAIN DAMAGE", "QUALITY", sections ? HUD_PANEL : "SHOW LOADED LASER", "FLY SPEED", "SEED", sections ? "TEST" : "THIS PC", WARNINGS, "", "FAR LAND", "FOLD SMOOTHING", SEASONAL};
 		float[] widths = {u.controls.segW(p, ON_OFF, s, padx), u.controls.segW(p, QUALITY, s, padx), u.controls.segW(p, ON_OFF, s, padx), barW + m.l(12f) + u.controls.boxW(p, flyText, s),
 				u.controls.boxW(p, seedText, s) + m.l(12f) + u.controls.segW(p, LOCKED_RANDOM, s, padx), pcRows ? pcRowW(p, s, padx) : 0f, p.width(ASK_AGAIN, s) + 2f * padx, 0f,
-				u.controls.segW(p, FAR_LAND, s, padx), u.controls.segW(p, AUTO_ON_OFF, s, padx)};
+				u.controls.segW(p, FAR_LAND, s, padx), u.controls.segW(p, AUTO_ON_OFF, s, padx), u.controls.segW(p, ON_OFF, s, padx)};
 		float need = 0f;
 		for (int k : ids) {
 			if (k >= 0) {
@@ -269,6 +275,7 @@ final class SettingsPage {
 				case 8 -> u.controls.seg(p, hits, x, by, bh, s, padx, pady, 107, FAR_LAND, Math.min(c.farLand, 2), k -> k == 2 ? OFF : ON, Hit.SheetFarLand::new, ao, hover, live);
 				case 9 -> u.controls.seg(p, hits, x, by, bh, s, padx, pady, 108, AUTO_ON_OFF, Math.min(c.foldEarly, 2), k -> k == 0 ? 0xE9ECF1 : tf.applyAsInt(k - 1),
 						Hit.SheetFoldEarly::new, ao, hover, live); // [auto]
+				case 10 -> u.controls.seg(p, hits, x, by, bh, s, padx, pady, 109, ON_OFF, c.seasonal > 0 ? 0 : 1, tf, k -> new Hit.SheetSeasonal(k == 0 ? 1 : 0), ao, hover, live);
 				default -> {
 					float fw = u.controls.boxW(p, seedText, s);
 					Rect b = rect(x, by, fw, bh);

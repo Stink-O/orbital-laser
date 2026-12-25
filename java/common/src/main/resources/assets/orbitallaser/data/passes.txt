@@ -43,3 +43,4 @@ unloading     unloading       table  -     -
 orrery        orrery          table  half  orrery
 blackhole     blackhole       table  -     -
 meteor        meteor          table  -     -
+naughtylist   naughtylist     table  half  -

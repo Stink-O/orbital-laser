@@ -221,6 +221,9 @@ loom {
 				vmArg "-XX:StartFlightRecording=filename=${project.property('ctest.out')}/recording.jfr,settings=profile,dumponexit=true"
 			}
 			vmArg "-Djava.awt.headless=true"
+			if (!project.hasProperty("orbital.season")) {
+				vmArg "-Dorbital.season=on" // (the seasonal lasers are tested on any day: dev.orbital.Season)
+			}
 			project.properties.each { k, v ->
 				if (k.startsWith("ctest.")) {
 					vmArg "-Dorbital.${k}=${v}"
@@ -249,10 +252,10 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 			}
 		}
 		if (mods.listFiles().any { it.name.startsWith("DistantHorizons") }) {
-			// (Distant Horizons offers its newer version on the title screen, where a test cannot click it away: its updater off)
+			// (Distant Horizons offers its newer version on the title screen, where a test cannot click it away: its updater off; its land out to 256 chunks)
 			def dhConfig = new File(clientTestRunDir, "config")
 			dhConfig.mkdirs()
-			new File(dhConfig, "DistantHorizons.toml").text = "_version = 5\n\n[client]\n\t[client.advanced]\n\t\t[client.advanced.autoUpdater]\n\t\t\tenableAutoUpdater = false\n"
+			new File(dhConfig, "DistantHorizons.toml").text = "_version = 5\n\n[client]\n\t[client.advanced]\n\t\t[client.advanced.autoUpdater]\n\t\t\tenableAutoUpdater = false\n\t\t[client.advanced.graphics]\n\t\t\t[client.advanced.graphics.quality]\n\t\t\t\tlodChunkRenderDistanceRadius = 256\n"
 		}
 		if (shaderPackFile != null) {
 			// (and switched on: Iris reads config/iris.properties as it starts)

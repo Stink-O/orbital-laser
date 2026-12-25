@@ -56,6 +56,11 @@ final class TableWriters {
 		}
 	}
 
+	/** The Naughty List's live words: where the sleigh, the beams, the presents in the air and the star are now. */
+	static void naughtyList(Table a, Net.StrikeFx s, float t, boolean prime) {
+		dev.orbital.client.NlClient.table(a, s, t, prime);
+	}
+
 	/** The Orrery's pass words, from the islands as the client rebuilt them (OrClient, package D; OrGeo.passWords), and what its loops may skip (OrActive; step 3o): once a frame. */
 	static void orrery(Table a, Net.StrikeFx s, float t, boolean prime) {
 		dev.orbital.client.OrClient.table(a, s, t, prime);

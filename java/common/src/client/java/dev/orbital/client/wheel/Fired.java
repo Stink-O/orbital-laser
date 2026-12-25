@@ -54,6 +54,11 @@ public final class Fired {
 		return out;
 	}
 
+	/** Whether the laser remade last (Catalog.UPDATED) has been fired since it was. */
+	public static synchronized boolean updated() {
+		return counts().getOrDefault(Catalog.UPDATED_KEY, 0) > 0;
+	}
+
 	/** A strike fired with laser `key`: counted and kept. */
 	public static synchronized void add(String key) {
 		if (key == null || Catalog.indexOf(key) < 0) {
@@ -61,6 +66,9 @@ public final class Fired {
 		}
 		Map<String, Integer> c = counts();
 		c.merge(key, 1, (a, b) -> a == Integer.MAX_VALUE ? a : a + b);
+		if (key.equals(Catalog.UPDATED)) {
+			c.put(Catalog.UPDATED_KEY, 1);
+		}
 		List<String> lines = new ArrayList<>();
 		for (Map.Entry<String, Integer> e : c.entrySet()) {
 			if (e.getValue() > 0) {

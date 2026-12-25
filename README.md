@@ -2,6 +2,8 @@
   <img alt="Orbital Laser" width="640" src="java/docs/media/orbital-laser-logo.webp">
 </p>
 
+<p align="center"><b>Merry Christmas! The Christmas update is out.</b></p>
+
 # Orbital Laser for Minecraft Java (Fabric and NeoForge)
 
 <p align="center">
@@ -11,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.2-java"><b>Download from GitHub</b></a>
+  <a href="https://github.com/Stink-O/orbital-laser/releases/tag/v0.6.3-java"><b>Download from GitHub</b></a>
   &nbsp;·&nbsp;
   <a href="HORIZON.md"><b>Horizon version</b></a>
 </p>
@@ -58,8 +60,6 @@ optional mod adds and how to install it with each launcher.
 5. Terrain damage is on from the start, so strikes dig and flatten the land for good. `/orbital terrain off` makes them
    light and sound only.
 6. `/orbital stop` ends the strike under way, with its picture, sounds and smoke.
-7. Turn clouds off for the best look: clouds can cover the lasers' effects (*Options > Video Settings > Clouds*, and Distant
-   Horizons' own cloud setting if you have it). The wheel reminds you once while they are on (**DON'T SHOW AGAIN** puts it away).
 
 You can aim at land far past what is loaded (land drawn by Distant Horizons or Voxy): the strike loads what it needs, and
 its sound arrives late from its direction. Several strikes can run at once.
@@ -102,8 +102,6 @@ as blades round a hub: **BEAMS**, **ORBIT**, **BOMBS**, **STORMS** and **EARTH**
 - **FLY SPEED**, under SETTINGS at the top right: click along the bar, or hold the button and drag, for 1x to 40x creative
   flight, or type any speed up to 1000x in the box beside it and press Enter. On a server it is for ops (as
   `/orbital flyspeed`), and greyed out for everyone else.
-- **CLOUDS ARE ON**, a note under TERRAIN DAMAGE the first time you open the wheel in a session while clouds are on: they can
-  cover the lasers' effects. **OK** hides it until next time, **DON'T SHOW AGAIN** for good. It never changes your settings.
 - **SETTINGS**, at the top right, opens a page out of the hub; **BACK**, or a click outside the page, goes back.
   - **TERRAIN DAMAGE**: the same switch.
   - **QUALITY**: **FAST** (the default) draws the big lasers' smoke, dust and weather at half the width and height;
@@ -142,23 +140,36 @@ If you have Distant Horizons 3.3.4, it uses that instead, which looks a lot bett
 
 ## The lasers
 
+### The Naughty List
+
+Santa flies in with his reindeer, burns the land and drops something much worse than coal. On the wheel from 24 to 26
+December, or all year with SEASONAL EVENTS on.
+
 <p align="center">
-  <img alt="The Plasma" width="850" src="java/docs/media/plasma.webp">
+  <img alt="The Naughty List" width="850" src="java/docs/media/naughtylist.webp">
 </p>
 
-26 strikes in five classes, the same five as the wheel.
+### Every strike
+
+27 strikes in five classes, the same five as the wheel.
 
 | Beams | Orbit | Bombs | Storms | Earth |
 |---|---|---|---|---|
 | Plasma | Meteor Storm | Payload | Supercell | Earthquake |
 | Godly | Mothership | Nuke | Hurricane | Sinkhole |
 | Black Hole | Downfall | Carpet Bomb | Tsunami | World Eater |
-| Convergence | Rod from God |  |  | Supervolcano |
+| Convergence | Rod from God | The Naughty List |  | Supervolcano |
 | Crystal Bloom | The Sky Breaks |  |  | Colossi |
 | Planet Killer | Six Stars |  |  | The Fold |
 |  | ORRERY |  |  | The Unloading |
 
 Hover a strike on the wheel to see its footprint to scale.
+
+### Plasma
+
+<p align="center">
+  <img alt="The Plasma" width="850" src="java/docs/media/plasma.webp">
+</p>
 
 ### Payload
 
@@ -178,7 +189,7 @@ Hover a strike on the wheel to see its footprint to scale.
 |---|---|
 | `/orbital give` | the Orbital Override |
 | `/orbital wheel` | opens the wheel |
-| `/orbital LASER` | loads a laser: `plasma`, `godly`, `blackhole`, `meteor`, `mothership`, `payload`, `nuke`, `rod`, `supercell`, `hurricane`, `tsunami`, `fold`, `skybreak`, `carpetbomb`, `convergence`, `supervolcano`, `worldeater`, `earthquake`, `sixstars`, `colossi`, `unloading`, `downfall`, `planetkiller`, `crystalbloom`, `sinkhole` |
+| `/orbital LASER` | loads a laser: `plasma`, `godly`, `blackhole`, `meteor`, `mothership`, `payload`, `nuke`, `rod`, `supercell`, `hurricane`, `tsunami`, `fold`, `skybreak`, `carpetbomb`, `convergence`, `supervolcano`, `worldeater`, `earthquake`, `sixstars`, `colossi`, `unloading`, `downfall`, `planetkiller`, `crystalbloom`, `sinkhole`, `naughtylist` |
 | `/orbital fire` | fires the loaded laser where you look |
 | `/orbital stop` | ends the strike under way |
 | `/orbital terrain on\|off` | terrain damage (on to start with) |
@@ -286,8 +297,8 @@ You need a JDK 25. From the repository's `java/` folder:
 ./gradlew build          # Windows: gradlew.bat build
 ```
 
-The Fabric jar is `java/build/libs/orbital-laser-fabric-0.6.2+mc26.3.jar` and the NeoForge one
-`java/neoforge/build/libs/orbital-laser-neoforge-0.6.2+mc26.3.jar`. Gradle downloads Minecraft's build files, Fabric Loader,
+The Fabric jar is `java/build/libs/orbital-laser-fabric-0.6.3+mc26.3.jar` and the NeoForge one
+`java/neoforge/build/libs/orbital-laser-neoforge-0.6.3+mc26.3.jar`. Gradle downloads Minecraft's build files, Fabric Loader,
 Fabric API and NeoForge itself; none of them is in this repository. Contributors: read [AGENTS.md](java/AGENTS.md) and [docs/](java/docs/README.md)
 first, and run every build and test through `tools/capped.sh` ([docs/TESTING.md](java/docs/TESTING.md), "Running anything
 heavy"). Java work stays inside `java/`.
@@ -303,5 +314,5 @@ from Minecraft is included.
 ## AI
 
 This mod was heavily assisted by AI code. I extensively test every new feature by hand, and always respond to issues and
-feedback myself. The textures are human-made. Some of the
-Plasma's sounds were made with AI sound tools and then edited; NOTICE lists them.
+feedback myself. The textures are human-made.
+The Naughty List's sounds and some of the Plasma's were made with AI sound tools and then edited; NOTICE lists them.

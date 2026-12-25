@@ -8,6 +8,7 @@ import com.mojang.renderpearl.backend.opengl.GlTexture;
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.interfaces.render.IDhApiBlazeTextureWrapper;
 import com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderProxy;
+import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeGenericObjectRenderEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeRenderEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiCancelableEventParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
@@ -47,6 +48,15 @@ final class DhDepth {
 				@Override
 				public void beforeRender(DhApiCancelableEventParam<DhApiRenderParam> e) {
 					capture(e.value);
+				}
+			});
+			// (its own clouds not drawn once a strike has thinned them all away: StrikeClouds)
+			DhApi.events.bind(DhApiBeforeGenericObjectRenderEvent.class, new DhApiBeforeGenericObjectRenderEvent() {
+				@Override
+				public void beforeRender(DhApiCancelableEventParam<DhApiBeforeGenericObjectRenderEvent.EventParam> e) {
+					if (StrikeClouds.clear() && "Clouds".equalsIgnoreCase(e.value.resourceLocationPath)) {
+						e.cancelEvent();
+					}
 				}
 			});
 			OrbitalMod.LOGGER.info("orbital: Distant Horizons found: the strike passes will see its far terrain");

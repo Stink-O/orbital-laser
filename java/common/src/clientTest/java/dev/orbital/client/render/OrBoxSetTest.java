@@ -123,6 +123,9 @@ class OrBoxSetTest {
 		// a glow under 0 is none
 		OrBoxSet.pose(new float[] {0f, 0f, 0f, 1f, 0f, 0f, 0f, -4f}, 0, p, 0);
 		assertEquals(0f, p[3]);
+		// (asked to, it keeps the size a turn 2 to 3 long carries)
+		OrBoxSet.pose(new float[] {0f, 0f, 0f, 0f, 0f, 0f, 2.25f, 0f}, 0, p, 0, true);
+		assertEquals(2.25f, p[7]);
 		// a quaternion however long or short is its turn
 		for (float scale : new float[] {1.0e-30f, 3.0e38f}) {
 			OrBoxSet.pose(new float[] {0f, 0f, 0f, 0f, scale, 0f, 0f, 0f}, 0, p, 0);

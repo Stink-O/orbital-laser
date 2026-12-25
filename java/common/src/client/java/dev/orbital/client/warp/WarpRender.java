@@ -776,7 +776,7 @@ public final class WarpRender {
 	}
 
 	/** The sun's angle the warp is told (the post pass's own). */
-	static float sunAngle() {
+	public static float sunAngle() {
 		Minecraft mc = Minecraft.getInstance();
 		float day = 0.25f;
 		if (mc.level != null) {

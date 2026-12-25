@@ -49,7 +49,7 @@ public final class Uplink extends UplinkState {
 	/** What a blade says of a laser never fired. */
 	public static final String UNFIRED = "UNFIRED";
 	/** The port's own: the sticker on the newest laser's icon, in UNFIRED's place, and what its class's arrow says in the count's. */
-	public static final String NEW = "NEW", NEW_LASER = "NEW LASER";
+	public static final String NEW = "NEW", NEW_LASER = "NEW LASER", UPDATED = "UPDATED";
 	/**
 	 * Blades laid out as Horizon 0.5.19 laid them (Geo.place), for the goldens made from its frames: the port lays them out its
 	 * own way (BladeLayout, the owner 2026-12-12) unless this is set.
@@ -286,15 +286,16 @@ public final class Uplink extends UplinkState {
 					float[] sp = at(pl.nx(), pl.subY(), ur0, ur1, grow, k, ca, sa, cx, cy);
 					label(p, m, sub, sp[0], sp[1], pl.subS(), subC, wedge);
 				}
-				if (c.isNew(b.i)) {
+				String sticker = c.isNew(b.i) ? NEW : c.isUpdated(b.i) ? UPDATED : null;
+				if (sticker != null) {
 					// (a sticker over the icon's top right corner, at LOADED's size whatever the blade leaves its name: the owner's pick of
 					// four, 2026-12-15)
-					float ns = m.size(Font.LOADED) * k, nw = p.width(NEW, ns), nh = LINE * ns;
+					float ns = m.size(Font.LOADED) * k, nw = p.width(sticker, ns), nh = LINE * ns;
 					// (held by its lower left corner, so it hides as little of a small icon as of a large one)
 					float nx = ix + 0.68f * isz + nw / 2f + m.l(4f) * k, ny = iy + 0.3f * isz - nh / 2f - m.l(1f) * k;
 					Rect tag = rect(nx - nw / 2f - m.l(4f) * k, ny - nh / 2f - m.l(2f) * k, nw + m.l(8f) * k, nh + m.l(3f) * k);
 					p.rounded(tag, m.l(3f) * k, argb(o, ON), stroke(m.l(1.5f), argb(o, INK)));
-					label(p, m, NEW, nx, ny - nh / 2f, ns, argb(o, INK), box(tag));
+					label(p, m, sticker, nx, ny - nh / 2f, ns, argb(o, INK), box(tag));
 				}
 			}
 			if (lm > 0.005f) {
@@ -411,8 +412,8 @@ public final class Uplink extends UplinkState {
 				int g = Math.floorMod(group + dir, Catalog.CLASSES.length);
 				String name = Catalog.CLASSES[g];
 				int left = c.unfiredIn(g);
-				boolean fresh = c.newIn(g);
-				String count = fresh ? NEW_LASER : left > 0 ? left + " " + UNFIRED : null;
+				boolean isNew = c.newIn(g), fresh = isNew || c.updatedIn(g);
+				String count = isNew ? NEW_LASER : fresh ? UPDATED : left > 0 ? left + " " + UNFIRED : null;
 				float tw = Math.max(p.width(name, s), count == null ? 0f : p.width(count, us));
 				float bw = Math.max(m.l(78f), tw + m.l(16f));
 				float bh = Math.max(m.l(80f), m.l(12f + 11f + 8f) + LINE * s + m.l(10f) + extra);
@@ -470,18 +471,11 @@ public final class Uplink extends UplinkState {
 			if (open) {
 				hits.add(new HitAt(box(b), H_SETTINGS));
 			}
-			// (the port's own panels under the corner switches: FLY SPEED under SETTINGS, the clouds note under TERRAIN DAMAGE)
+			// (the port's own panel under the corner switches: FLY SPEED under SETTINGS)
 			float under = top + bh + m.l(10f);
 			if (c.flyOnWheel) {
 				flyPanel(p, c, hover, hits, open, under, s, padx, pady, bh, uiO);
 			}
-		}
-		cloudO = ease(cloudO, c.clouds != 0 ? 1f : 0f, 0.25f, dt);
-		if (c.clouds != 0) {
-			cloudBits = c.clouds;
-		}
-		if (cloudO > 0.01f && cloudBits != 0 && uiO > 0.01f) {
-			cloudNote(p, hover, hits, open && c.clouds != 0, top + bh + m.l(10f), uiO * cloudO);
 		}
 		float stopO = this.uiO;
 		if (c.striking && stopO > 0.01f) {
@@ -543,77 +537,6 @@ public final class Uplink extends UplinkState {
 		controls.flyBar(p, c, hits, b.x() + padx + lw + m.l(14f), b.y() + bh / 2f, barW, flyAo, hover, live);
 		Rect f = rect(b.x() + b.w() - inset - fw, b.y() + inset, fw, fh);
 		controls.field(p, f, H_FLYFIELD, flyText, typing != null && !seedTyping, SKY, s, (fh - LINE * s) / 2f, flyAo, hover, hits, live);
-	}
-
-	/** The clouds note's eased presence, and which clouds it spoke of last (kept while it fades out). */
-	private float cloudO;
-	private int cloudBits;
-
-	/** The clouds note's title and buttons. */
-	public static final String CLOUDS_ON = "CLOUDS ARE ON", CLOUD_OK = "OK", CLOUD_NEVER = "DON'T SHOW AGAIN";
-
-	/** What the clouds note says under its title, for the clouds that are on (Ctx.CLOUDS_GAME, CLOUDS_DH). */
-	public static String cloudWords(int bits) {
-		boolean game = (bits & Ctx.CLOUDS_GAME) != 0, dh = (bits & Ctx.CLOUDS_DH) != 0;
-		String where = game && dh ? "VIDEO SETTINGS > CLOUDS, AND DISTANT HORIZONS' CLOUDS"
-				: dh ? "DISTANT HORIZONS' CLOUD SETTING" : "VIDEO SETTINGS > CLOUDS";
-		return "CLOUDS CAN COVER THE LASERS' EFFECTS. THEY LOOK BEST WITH CLOUDS OFF: " + where;
-	}
-
-	/**
-	 * The port's own clouds note (the owner 2026-12-10), under TERRAIN DAMAGE at the top left while clouds that can cover the strikes are
-	 * on and the player has not put it away: a dark card as the corner switches, its title in amber as the slow-PC warning's head,
-	 * what to do, and OK (gone for this session) and DON'T SHOW AGAIN (gone for good). It never changes the player's settings, and
-	 * nothing waits on it.
-	 */
-	private void cloudNote(Pen p, Hit hover, List<HitAt> hits, boolean live, float y, float o) {
-		Map m = map;
-		float ts = m.size(Font.CORNER), ss = m.size(Font.ROW_BUTTON);
-		float pad = m.l(12f), padx = m.l(10f), pady = m.l(6f);
-		float w = Math.max(m.l(280f), p.width(CLOUDS_ON, ts) + 2f * pad);
-		float inner = w - 2f * pad;
-		List<String> lines = wrapAll(p, cloudWords(cloudBits), inner, ss);
-		float ls = LINE * ss + m.l(3f);
-		float bh = LINE * ss + 2f * pady;
-		float h = pad + LINE * ts + m.l(6f) + lines.size() * ls - m.l(3f) + m.l(10f) + bh + pad;
-		Rect b = rect(m.left() + m.l(40f), y, w, h);
-		Back bk = box(b);
-		p.rounded(b, m.l(4f), fade(argb(INK_A, INK), o), stroke(m.l(1f), argb(0.4f * o, WARN)));
-		p.solid(bk);
-		if (live) {
-			hits.add(new HitAt(bk, H_PANEL));
-		}
-		float lx = b.x() + pad, ty = b.y() + pad;
-		p.label(CLOUDS_ON, lx, ty, ts, argb(o, WARN), LEFT, bk);
-		ty += LINE * ts + m.l(6f);
-		for (String l : lines) {
-			p.label(l, lx, ty, ss, argb(o, 0xD5D9E0), LEFT, bk);
-			ty += ls;
-		}
-		float by = b.y() + h - pad - bh;
-		float nw = p.width(CLOUD_NEVER, ss) + 2f * padx, ow = p.width(CLOUD_OK, ss) + 2f * padx;
-		float rx = b.x() + w - pad;
-		controls.sheetButton(p, rect(rx - nw, by, nw, bh), CLOUD_NEVER, H_CLOUD_NEVER, o, ss, padx, pady, hover, hits, live, false);
-		controls.sheetButton(p, rect(rx - nw - m.l(8f) - ow, by, ow, bh), CLOUD_OK, H_CLOUD_OK, o, ss, padx, pady, hover, hits, live, true);
-	}
-
-	/** Text wrapped at its spaces onto as many lines as it takes at `w` (Geo.wrap stops at three). */
-	private static List<String> wrapAll(Pen p, String text, float w, float size) {
-		List<String> lines = new ArrayList<>();
-		String cur = "";
-		for (String word : text.split(" ")) {
-			String more = cur.isEmpty() ? word : cur + " " + word;
-			if (cur.isEmpty() || p.width(more, size) <= w) {
-				cur = more;
-			} else {
-				lines.add(cur);
-				cur = word;
-			}
-		}
-		if (!cur.isEmpty()) {
-			lines.add(cur);
-		}
-		return lines;
 	}
 
 	private static float flat(float a) {

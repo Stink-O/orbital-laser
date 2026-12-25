@@ -42,8 +42,7 @@ public final class WheelCtl {
 			String settings = " laser " + ClientState.laser + " terrain " + ClientState.terrain + " quality " + (ClientState.qualityFull ? "full" : ClientState.qualityLite ? "performance" : "fast")
 					+ " hud " + ClientState.hud + " fly " + ClientState.fly + " seed " + ClientState.seedLock + "/" + ClientState.lastSeed + " payloadsound "
 					+ (ClientState.payloadAlt ? "alt" : "main") + " knock " + ClientState.knock + " gui " + mc.getWindow().getGuiScale()
-					+ " cloudnote " + (ClientState.cloudNote ? "on" : "off") + " clouds " + dev.orbital.client.CloudNote.clouds() + " cloudcard "
-					+ dev.orbital.client.CloudNote.forWheel() + " dragging " + (wheel != null && wheel.dragging());
+					+ " dragging " + (wheel != null && wheel.dragging());
 			if (wheel == null) {
 				return "ok none screen " + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()) + settings;
 			}

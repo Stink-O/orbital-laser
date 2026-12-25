@@ -196,6 +196,10 @@ public class ClientStrikeTest implements FabricClientGameTest {
 		ctx.getInput().resizeWindow(w, h);
 		ctx.runOnClient(mc -> {
 			mc.options.renderDistance().set(Integer.parseInt(p("rd", "12")));
+			String sky = p("clouds", ""); // (the game's own clouds: fancy, fast or off; as they come if not given)
+			if (!sky.isEmpty()) {
+				mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.valueOf(sky.toUpperCase()));
+			}
 			mc.options.improvedTransparency().set(p("oit", "0").equals("1"));
 			// (silent: tools/ctest.sh also sends the sound to OpenAL's null device)
 			mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(Boolean.getBoolean("orbital.ctest.soundlog") ? 1.0 : 0.0); // (sounds at no volume are never started, so the log of where they are needs some: ctest.sh gives the game no output device)

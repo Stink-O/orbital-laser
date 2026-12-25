@@ -7,24 +7,24 @@ import static dev.orbital.util.RustMath.vnoise;
 import dev.orbital.land.Land;
 
 /** The crater's shape round the target, its edge wandering, and what the blast makes of each column (nuke.rs's `Shape` and its helpers). */
-final class NkLandShape {
-	static final double TAU = 2.0 * Math.PI;
+public final class NkLandShape {
+	public static final double TAU = 2.0 * Math.PI;
 	/**
 	 * The crater's mean radius and depth, how far its rim's heap reaches (in its radii), the land flattened and the trees felled
 	 * out to FLAT, the grass charred out to CHAR, the rubble strewn out to RUBBLE.
 	 */
-	static final double CRATER_R = 100.0, CRATER_D = 40.0, RIM = 1.4, FLAT = 230.0, CHAR = 290.0, RUBBLE = 280.0;
+	public static final double CRATER_R = 100.0, CRATER_D = 40.0, RIM = 1.4, FLAT = 230.0, CHAR = 290.0, RUBBLE = 280.0;
 	/** Past the flattened land, a band this wide where the blast only half did its work. */
-	static final double BAND = 70.0;
+	public static final double BAND = 70.0;
 	/** The burst's height over the ground, and the strike's moment (nuke.rs's NK_BURST, NK_HIT). */
-	static final double BURST = 12.0;
+	public static final double BURST = 12.0;
 	static final float HIT = 11.0f;
 
-	final double cx, cz;
+	public final double cx, cz;
 	final double[] ph;
-	final int seed;
+	public final int seed;
 
-	NkLandShape(double cx, double cz, double[] ph, int seed) {
+	public NkLandShape(double cx, double cz, double[] ph, int seed) {
 		this.cx = cx;
 		this.cz = cz;
 		this.ph = ph;
@@ -36,7 +36,7 @@ final class NkLandShape {
 	}
 
 	/** How far out column (x, z) is, its angle, and how far in the crater's radii (r, angle, u). */
-	double[] at(int x, int z) {
+	public double[] at(int x, int z) {
 		double dx = (double) x + 0.5 - cx, dz = (double) z + 0.5 - cz;
 		double r = Math.hypot(dx, dz);
 		double a = Math.atan2(dz, dx);
@@ -44,7 +44,7 @@ final class NkLandShape {
 		return new double[] {r, a, r / rc};
 	}
 
-	double flat(double a) {
+	public double flat(double a) {
 		return FLAT * (1.0 + 0.08 * Math.sin(2.0 * a + ph[2]) + 0.05 * Math.sin(7.0 * a + ph[0]));
 	}
 
@@ -53,7 +53,7 @@ final class NkLandShape {
 	}
 
 	/** How deep the crater is at u (its radii out): a bowl, its walls stepped in terraces five deep, the steps rounded off. */
-	static double bowl(double u) {
+	public static double bowl(double u) {
 		if (u >= 1.0) {
 			return 0.0;
 		}
@@ -68,7 +68,7 @@ final class NkLandShape {
 	}
 
 	/** The rim's heap past the edge (u in crater radii), ragged (`n`, 0 to 1, breaks it up). */
-	static double heap(double u, double n) {
+	public static double heap(double u, double n) {
 		if (u < 1.0 || u > RIM) {
 			return 0.0;
 		}
@@ -120,7 +120,7 @@ final class NkLandShape {
 	}
 
 	/** The charred grass round it, in streaks running out from the middle that carry it further out along them (null: left). */
-	static String charred(int x, int z, double r, double a, int seed) {
+	public static String charred(int x, int z, double r, double a, int seed) {
 		double n = vnoise((double) x, (double) z, 6.0, seed ^ 0x71);
 		double m = vnoise((double) x, (double) z, 2.0, seed ^ 0x72);
 		double k = 11.0 + 0.004 * r;
@@ -134,7 +134,7 @@ final class NkLandShape {
 	}
 
 	/** How hard the blast still hits a column (`r`, `a` from `at`) in the band past the flattened land: 1 at its inner edge, to 0 at its outer (-1: outside it). */
-	double bandRa(double r, double a) {
+	public double bandRa(double r, double a) {
 		double e = r - flat(a);
 		return e >= 0.0 && e < BAND ? 1.0 - e / BAND : -1.0;
 	}
@@ -145,7 +145,7 @@ final class NkLandShape {
 	}
 
 	/** A tree in the band knocked flat (more of them near the flattened land). */
-	boolean knockedRa(Land.Column c, int x, int z, double r, double a) {
+	public boolean knockedRa(Land.Column c, int x, int z, double r, double a) {
 		if (c.trunk < 3 || c.fluid) {
 			return false;
 		}

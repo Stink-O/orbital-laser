@@ -15,6 +15,7 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.orbital.OrbitalMod;
+import dev.orbital.client.FarCover;
 import dev.orbital.client.GpuSpans;
 import dev.orbital.client.ShaderWarmup;
 import dev.orbital.client.platform.ClientEvents;
@@ -70,10 +71,12 @@ public final class OrGpuRender implements OrRender {
 			.withUniform("OrInstances", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_UINT)
 			.withUniform("OrPoses", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_UINT)
 			.withUniform("OrShading", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_UINT)
+			.withUniform("FarDepth", UniformType.COMBINED_IMAGE_SAMPLER)
 			.build();
 	private static final BindGroupLayout PIECE_LAYOUT = BindGroupLayout.builder()
 			.withUniform("OrFaces", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_UINT)
 			.withUniform("OrInstances", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_UINT)
+			.withUniform("FarDepth", UniformType.COMBINED_IMAGE_SAMPLER)
 			.build();
 
 	/** The boxes' pipeline ({@code core/orblocks} with {@code ORBOX}). */
@@ -212,7 +215,7 @@ public final class OrGpuRender implements OrRender {
 		}
 	}
 
-	/** With a shader pack on, at the start of {@code GameRenderer.render3dHud} (OrRenderLateMixin): in a pass of our own over the pack's picture. */
+	/** With a shader pack on, at the start of {@code GameRenderer.render3dHud} (StrikeShader.renderLate, before the strike passes): in a pass of our own over the pack's picture. */
 	public static void drawLate() {
 		if (!shaderPack()) {
 			return;
@@ -366,6 +369,35 @@ public final class OrGpuRender implements OrRender {
 		scene.setDebrisClock(seconds);
 	}
 
+	/** Whether its groups' turns carry their size (OrBoxSet.poses). */
+	public boolean sized;
+	private float debrisGlow;
+
+	/**
+	 * Lights of its own on the boxes, for what flies far over the land (core/orblocks.fsh, own_lights). `much`: how much of them, 0 to 1 (at 0 lit as
+	 * the world's blocks are). `day` 0 to 1; `key` the way to the moon or the sun, a unit; `fire` a place from the camera and its strength
+	 * (`size`: how big what it lights is drawn, a share of its size);
+	 * `burst` the strength of a light 12 over the anchor.
+	 */
+	public record Lights(float much, float day, Vector3f key, float size, Vector4f fire, float burst) {}
+
+	/** Rubble nearer the eye than this many blocks is drawn smaller, down to nothing (0: none is). */
+	public float clearOfEye;
+
+	/**
+	 * What it draws stands on the land, past the render distance too: there Distant Horizons' land hides what is behind it (`FarCover`), and a
+	 * pose's last number is `FarCover.pack`'s, its glow and the haze over it.
+	 */
+	public boolean overLand;
+
+	/** Null: lit as the world's blocks are. */
+	public Lights lights;
+
+	@Override
+	public void setDebrisGlow(float glow) {
+		debrisGlow = glow;
+	}
+
 	@Override
 	public void clear() {
 		scene.clear();
@@ -454,7 +486,7 @@ public final class OrGpuRender implements OrRender {
 		boolean any;
 		try (GpuBufferSlice.MappedView view = poseRing.currentBuffer().map(false, true)) {
 			ByteBuffer b = view.data();
-			any = OrBoxSet.poses(scene.poses(), boxes.groups, b);
+			any = OrBoxSet.poses(scene.poses(), boxes.groups, b, sized);
 		}
 		boxAx = scene.poseAnchor()[0];
 		boxAy = scene.poseAnchor()[1];
@@ -500,19 +532,20 @@ public final class OrGpuRender implements OrRender {
 			CardinalLighting cl = mc.level == null ? CardinalLighting.DEFAULT : mc.level.cardinalLighting();
 			long t0 = System.nanoTime();
 			RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+			FarCover.Depth far = overLand || clearOfEye > 0 ? FarCover.depth() : null;
 			GpuSpans.begin("orrery");
 			if (drawBoxes && !noBoxes && boxes != null && ready(BOX_PIPELINE)) {
-				GpuBufferSlice transforms = transforms(boxAx - cam.x, boxAy - cam.y, boxAz - cam.z, 0f, cl);
+				GpuBufferSlice transforms = transforms(boxAx - cam.x, boxAy - cam.y, boxAz - cam.z, overLand ? FarCover.hazeColour() + 1f : 0f, 0f, cl, lights, 0f, overLand ? far : null);
 				pass.setPipeline(RenderSystem.getCompiledPipeline(BOX_PIPELINE));
-				common(pass, atlas, transforms, boxes.faces, boxes.instances, indices);
+				common(pass, atlas, transforms, boxes.faces, boxes.instances, indices, overLand ? far : null);
 				pass.setUniform("OrPoses", poseRing.currentBuffer());
 				pass.setUniform("OrShading", boxes.shading);
 				pass.drawIndexed(OrBoxSet.INDICES, boxes.count, 0, 0, 0);
 			}
 			if (drawPieces && !noPieces && pieces != null && ready(PIECE_PIPELINE)) {
-				GpuBufferSlice transforms = transforms(pieceAx - cam.x, pieceAy - cam.y, pieceAz - cam.z, clock, cl);
+				GpuBufferSlice transforms = transforms(pieceAx - cam.x, pieceAy - cam.y, pieceAz - cam.z, clock, debrisGlow, cl, null, clearOfEye, far);
 				pass.setPipeline(RenderSystem.getCompiledPipeline(PIECE_PIPELINE));
-				common(pass, atlas, transforms, pieces.faces, pieces.pieces, indices);
+				common(pass, atlas, transforms, pieces.faces, pieces.pieces, indices, far);
 				pass.drawIndexed(OrPieceSet.INDICES, pieces.count, 0, 0, 0);
 			}
 			GpuSpans.end("orrery");
@@ -527,12 +560,14 @@ public final class OrGpuRender implements OrRender {
 	}
 
 	private void common(RenderPass pass, AbstractTexture atlas, GpuBufferSlice transforms, GpuBuffer faces, GpuBuffer instances,
-			RenderSystem.AutoStorageIndexBuffer indices) {
+			RenderSystem.AutoStorageIndexBuffer indices, FarCover.Depth far) {
 		Minecraft mc = Minecraft.getInstance();
 		pass.setUniform("DynamicTransforms", transforms);
 		pass.setUniform("Sampler0", atlas.getTextureView(), RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
 				FilterMode.LINEAR, FilterMode.NEAREST, true));
 		pass.setUniform("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+		// (no far land: any picture in its place, never read)
+		pass.setUniform("FarDepth", far == null ? mc.gameRenderer.lightmap() : far.view(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		pass.setUniform("OrFaces", faces);
 		pass.setUniform("OrInstances", instances);
 		pass.setIndexBuffer(indices.getBuffer(), indices.type());
@@ -540,12 +575,20 @@ public final class OrGpuRender implements OrRender {
 	}
 
 	/**
-	 * The frame's transforms: {@code ModelOffset} the anchor's place from the camera, {@code TextureMat[0].x} the clock and
-	 * {@code TextureMat[1]} the level's side shades (down, up, north and south, west and east).
+	 * The frame's transforms: {@code ModelOffset} the anchor's place from the camera, {@code TextureMat[0]} the clock and the pieces' glow, and
+	 * {@code TextureMat[1]} the level's side shades (down, up, north and south, west and east); the rest, and {@code ColorModulator.x}, the {@link Lights}
+	 * ({@code ColorModulator.x} less than 0, -1 less it: under a shader pack, whose fog is not the game's).
+	 * The rest of {@code ColorModulator} is the far land's depth ({@code FarCover}): its a and b, and from how far off it counts (0: not at all;
+	 * less than 0: its depth is a -1..1 one). For boxes the clock's place holds the haze's colour, and 1 (0: none).
 	 */
-	private static GpuBufferSlice transforms(double ox, double oy, double oz, float clock, CardinalLighting cl) {
-		Matrix4f tex = new Matrix4f().m00(clock).m10(cl.down()).m11(cl.up()).m12(cl.north()).m13(cl.west());
-		return RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1f, 1f, 1f, 1f),
+	private static GpuBufferSlice transforms(double ox, double oy, double oz, float clock, float glow, CardinalLighting cl, Lights l, float near, FarCover.Depth far) {
+		Matrix4f tex = new Matrix4f().m00(clock).m01(glow).m10(cl.down()).m11(cl.up()).m12(cl.north()).m13(cl.west()).m02(near);
+		if (l != null) {
+			tex.m02(l.day).m03(l.much).m20(l.key.x).m21(l.key.y).m22(l.key.z).m23(l.size).m30(l.fire.x).m31(l.fire.y).m32(l.fire.z).m33(l.fire.w);
+		}
+		float burst = l == null ? 1f : l.burst;
+		return RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), 
+				new Vector4f(shaderPack() ? -1f - burst : burst, far == null ? 1f : far.a(), far == null ? 1f : far.b(), far == null ? 0f : far.wide() ? -FarCover.from() : FarCover.from()),
 				new Vector3f((float) ox, (float) oy, (float) oz), tex);
 	}
 

@@ -116,7 +116,7 @@ class CatalogTest {
 		}
 		assertEquals(List.of("plasma", "godly", "blackhole", "planetkiller", "crystalbloom", "convergence"), names(Catalog.BEAMS));
 		assertEquals(List.of("meteor", "mothership", "downfall", "rod", "skybreak", "sixstars", "orrery"), names(Catalog.ORBIT));
-		assertEquals(List.of("payload", "nuke", "carpetbomb"), names(Catalog.BOMBS));
+		assertEquals(List.of("payload", "nuke", "carpetbomb", "naughtylist"), names(Catalog.BOMBS));
 		assertEquals(List.of("supercell", "hurricane", "tsunami"), names(Catalog.STORMS));
 		// (a laser added later with no line of its own comes last in EARTH)
 		assertEquals(List.of("sinkhole", "fold", "supervolcano", "worldeater", "earthquake", "colossi"), names(Catalog.EARTH).subList(0, 6));

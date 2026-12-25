@@ -257,7 +257,7 @@ public final class BakeAhead {
 		for (int turn = 0; turn < 2; turn++) {
 			for (dev.orbital.Laser l : wheel) {
 				boolean same = dev.orbital.uplink.Catalog.entry(l.key()).cls() == cls;
-				if ((turn == 0) != same) {
+				if ((turn == 0) != same || dev.orbital.uplink.Catalog.isHidden(l.key())) {
 					continue;
 				}
 				String n = Looks.passOf(l.index());

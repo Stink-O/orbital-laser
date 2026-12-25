@@ -23,4 +23,12 @@ public abstract class DhBlazeShaderMixin {
 			cir.setReturnValue(DhBlazeWarp.shaderSource(id, type, (ShaderSource) (Object) this));
 		}
 	}
+
+	/** Distant Horizons' own boxes (its clouds are of them): given how much of them shows (StrikeClouds.shader). */
+	@Inject(method = "getShader", at = @At("RETURN"), cancellable = true)
+	private void orbital$dhClouds(Identifier id, ShaderType type, CallbackInfoReturnable<String> cir) {
+		if (id.getNamespace().startsWith("distanthorizons") && id.getPath().contains("generic/blaze/") && cir.getReturnValue() != null) {
+			cir.setReturnValue(dev.orbital.client.StrikeClouds.shader(cir.getReturnValue()));
+		}
+	}
 }

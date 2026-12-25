@@ -245,9 +245,9 @@ class UplinkLayoutTest {
 		// (the port's own settings rows, so its sectioned page (STRIKES, GRAPHICS, THIS PC, YOU) is laid out at every size: the owner's layout A)
 		c.foldEarly = 0;
 		c.farLand = 0;
-		// (FLY SPEED on the wheel's main view, and the clouds note at its widest, both kinds of clouds on: laid out at every size)
+		c.seasonal = 0;
+		// (FLY SPEED on the wheel's main view: laid out at every size)
 		c.flyOnWheel = true;
-		c.clouds = Ctx.CLOUDS_GAME | Ctx.CLOUDS_DH;
 	}
 
 	@Test
@@ -640,6 +640,8 @@ class UplinkLayoutTest {
 			assertTrue(says(u, SettingsPage.HUD_PANEL) && !says(u, "SHOW LOADED LASER"), tag + ": HUD PANEL");
 			assertTrue(!says(u, "ORBITAL OVERRIDE") && !says(u, "SPARK GAP") && !says(u, "REMOTE"), tag + ": no ORBITAL OVERRIDE row");
 			assertEquals(new Act.FoldEarly(1), Kit.clickOn(u, c, new Hit.SheetFoldEarly(1)), tag);
+			assertTrue(says(u, SettingsPage.SEASONAL), tag + ": SEASONAL EVENTS");
+			assertEquals(new Act.Seasonal(1), Kit.clickOn(u, c, new Hit.SheetSeasonal(1)), tag);
 			assertEquals(new Act.FarLand(1), Kit.clickOn(u, c, new Hit.SheetFarLand(1)), tag);
 			assertEquals(new Act.FarLand(2), Kit.clickOn(u, c, new Hit.SheetFarLand(2)), tag);
 			assertEquals(new Act.Apply(PcFit.PERFORMANCE), Kit.clickOn(u, c, new Hit.SheetApply(PcFit.PERFORMANCE)), tag);
@@ -872,21 +874,22 @@ class UplinkLayoutTest {
 	void aLitBladeIsOneAClickLoads() {
 		for (float[] s : new float[][] {Kit.SIZES[1], Kit.SIZES[5], Kit.SMALLEST}) {
 			Map m = Kit.gui(s);
-			int nuke = Kit.key("nuke");
-			Ctx c = Kit.ctx(nuke);
+			// (the top blade: with four in the class the second points straight at an arrow)
+			int top = Kit.key("payload");
+			Ctx c = Kit.ctx(top);
 			for (float out : new float[] {UplinkState.REACH - 4f, UplinkState.REACH + 4f}) {
 				boolean lit = out < UplinkState.REACH;
 				Uplink u = Uplink.open(c, m, Kit.FONT);
 				Kit.settle(u, c, m, Kit.background(m));
 				float[] w = u.wheel();
-				int j = u.mem.indexOf(nuke);
+				int j = u.mem.indexOf(top);
 				float a = Geo.rad(UplinkState.mid(j, u.mem.size()));
 				float r = u.h.x * u.coreS + w[2] * m.l(Geo.GAP + Geo.BW) + m.l(out);
 				float[] p = {w[0] + Geo.cos(a) * r, w[1] + Geo.sin(a) * r};
 				assertNull(u.hit(p[0], p[1]));
 				Kit.settle(u, c, m, p);
 				assertEquals(lit, u.focus >= 0, "lit " + out + " past the blades");
-				assertEquals(lit ? new Act.Load(nuke) : UplinkState.NOTHING, u.click(p[0], p[1], c), "a click " + out + " past the blades");
+				assertEquals(lit ? new Act.Load(top) : UplinkState.NOTHING, u.click(p[0], p[1], c), "a click " + out + " past the blades");
 			}
 		}
 	}
@@ -1083,46 +1086,6 @@ class UplinkLayoutTest {
 		}
 	}
 
-	/**
-	 * The port's own clouds note (the owner 2026-12-10): with clouds on it says so under TERRAIN DAMAGE, naming the settings for the
-	 * clouds that are on, and OK and DON'T SHOW AGAIN put it away; with none on there is no note; laid out clean at every size.
-	 */
-	@Test
-	void theCloudsNoteSaysWhereAndGoes() {
-		assertTrue(Uplink.cloudWords(Ctx.CLOUDS_GAME).endsWith("VIDEO SETTINGS > CLOUDS"));
-		assertTrue(Uplink.cloudWords(Ctx.CLOUDS_DH).contains("DISTANT HORIZONS") && !Uplink.cloudWords(Ctx.CLOUDS_DH).contains("VIDEO"));
-		assertTrue(Uplink.cloudWords(Ctx.CLOUDS_GAME | Ctx.CLOUDS_DH).contains("VIDEO SETTINGS > CLOUDS, AND DISTANT HORIZONS"));
-		List<String> out = new ArrayList<>();
-		for (float[] s : Kit.SIZES) {
-			String tag = s[0] + "x" + s[1] + "@" + s[2];
-			Map m = Kit.gui(s);
-			for (int bits : new int[] {Ctx.CLOUDS_GAME, Ctx.CLOUDS_DH, Ctx.CLOUDS_GAME | Ctx.CLOUDS_DH}) {
-				Ctx c = Kit.ctx(Kit.key("nuke"));
-				c.flyOnWheel = true;
-				c.clouds = bits;
-				c.striking = true;
-				Uplink u = Uplink.open(c, m, Kit.FONT);
-				Kit.settle(u, c, m, Kit.background(m));
-				audit(u, tag + " clouds " + bits, out);
-				assertTrue(says(u, Uplink.CLOUDS_ON) && says(u, Uplink.CLOUD_OK) && says(u, Uplink.CLOUD_NEVER), tag);
-				Rect note = Kit.hitRect(u, UplinkState.H_CLOUD_OK), terrain = Kit.hitRect(u, UplinkState.H_TERRAIN);
-				assertTrue(note.y() > terrain.y() + terrain.h(), tag + ": under TERRAIN DAMAGE");
-				assertEquals(new Act.CloudNote(false), Kit.clickOn(u, c, UplinkState.H_CLOUD_OK), tag);
-				assertEquals(new Act.CloudNote(true), Kit.clickOn(u, c, UplinkState.H_CLOUD_NEVER), tag);
-				// (put away: the client says no clouds to note, and it goes)
-				c.clouds = 0;
-				Kit.settle(u, c, m, Kit.background(m));
-				assertFalse(says(u, Uplink.CLOUDS_ON), tag + ": gone once put away");
-			}
-			Ctx c = Kit.ctx(Kit.key("nuke"));
-			c.flyOnWheel = true;
-			Uplink u = Uplink.open(c, m, Kit.FONT);
-			Kit.settle(u, c, m, Kit.background(m));
-			assertFalse(says(u, Uplink.CLOUDS_ON), tag + ": no note with clouds off");
-		}
-		clean(out);
-	}
-
 	private static boolean says(Uplink u, String text) {
 		return u.labs.stream().anyMatch(l -> l.text().equals(text));
 	}
@@ -1132,24 +1095,24 @@ class UplinkLayoutTest {
 	void theWheelSaysWhichLasersWereNeverFired() {
 		Map m = Kit.gui(new float[] {640f, 360f, 4f});
 		float[] bg = Kit.background(m);
-		Ctx c = Kit.ctx(Kit.key("nuke"));
+		Ctx c = Kit.ctx(Kit.key("rod"));
+		c.updatedFired = true; // else BEAMS' arrow says UPDATED in place of its count
 		Uplink u = Uplink.open(c, m, Kit.FONT);
 		Kit.settle(u, c, m, bg);
-		assertEquals(3, u.labs.stream().filter(l -> l.text().equals(Uplink.UNFIRED)).count(), "the three bombs");
-		assertTrue(says(u, Uplink.NEW_LASER) && says(u, "3 UNFIRED"), "ORBIT has the newest laser, STORMS three unfired, on the arrows");
-		assertEquals(7, c.unfiredIn(Catalog.ORBIT));
+		assertEquals(7, u.labs.stream().filter(l -> l.text().equals(Uplink.UNFIRED)).count(), "the seven of ORBIT");
+		assertTrue(says(u, Uplink.NEW_LASER) && says(u, "6 UNFIRED"), "BOMBS has the newest laser, BEAMS six unfired, on the arrows");
+		assertEquals(4, c.unfiredIn(Catalog.BOMBS));
 		c.fired = new int[Catalog.lasers().size()];
-		for (int i : Catalog.members(Catalog.BOMBS)) {
+		for (int i : Catalog.members(Catalog.ORBIT)) {
 			c.fired[i] = 1;
 		}
-		c.fired[Kit.key("rod")] = 2;
+		c.fired[Kit.key("godly")] = 2;
 		c.fired[Kit.key(Catalog.NEWEST)] = 1;
 		Kit.settle(u, c, m, bg);
-		assertFalse(says(u, Uplink.NEW_LASER), "fired once: no longer marked new");
 		assertFalse(says(u, Uplink.UNFIRED));
-		assertTrue(says(u, "5 UNFIRED"));
-		assertEquals(5, c.unfiredIn(Catalog.ORBIT));
-		assertEquals(0, c.unfiredIn(Catalog.BOMBS));
+		assertTrue(says(u, "5 UNFIRED") && says(u, "3 UNFIRED"));
+		assertEquals(3, c.unfiredIn(Catalog.BOMBS));
+		assertEquals(0, c.unfiredIn(Catalog.ORBIT));
 	}
 
 	/** The newest laser's blade says NEW until it has been fired once; the rest of its class say UNFIRED as ever. */
@@ -1162,11 +1125,30 @@ class UplinkLayoutTest {
 		Uplink u = Uplink.open(c, m, Kit.FONT);
 		Kit.settle(u, c, m, bg);
 		assertEquals(1, u.labs.stream().filter(l -> l.text().equals(Uplink.NEW)).count());
-		assertEquals(6, u.labs.stream().filter(l -> l.text().equals(Uplink.UNFIRED)).count());
+		assertEquals(Catalog.members(Catalog.entry(Catalog.NEWEST).cls()).size() - 1, u.labs.stream().filter(l -> l.text().equals(Uplink.UNFIRED)).count());
 		c.fired = new int[Catalog.lasers().size()];
 		c.fired[Kit.key(Catalog.NEWEST)] = 1;
 		Kit.settle(u, c, m, bg);
 		assertFalse(says(u, Uplink.NEW));
+	}
+
+	/** The laser remade last says UPDATED on its blade, and on its class's arrow, until it has been fired once since, however often before. */
+	@Test
+	void theLaserRemadeLastSaysUpdated() {
+		Map m = Kit.gui(new float[] {640f, 360f, 4f});
+		float[] bg = Kit.background(m);
+		int plasma = Kit.key(Catalog.UPDATED);
+		Ctx c = Kit.ctx(plasma);
+		c.fired = new int[Catalog.lasers().size()];
+		c.fired[plasma] = 12;
+		Uplink u = Uplink.open(c, m, Kit.FONT);
+		Kit.settle(u, c, m, bg);
+		assertEquals(1, u.labs.stream().filter(l -> l.text().equals(Uplink.UPDATED)).count());
+		assertFalse(says(u, Uplink.NEW), "no laser of BEAMS is marked new");
+		assertTrue(c.updatedIn(Catalog.BEAMS) && !c.updatedIn(Catalog.ORBIT));
+		c.updatedFired = true;
+		Kit.settle(u, c, m, bg);
+		assertFalse(says(u, Uplink.UPDATED));
 	}
 
 	/** A laser loaded by a click on one of its settings: the wheel stays, and the loaded marks cross over to its blade. */

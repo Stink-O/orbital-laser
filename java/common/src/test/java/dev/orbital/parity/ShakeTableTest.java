@@ -118,9 +118,9 @@ class ShakeTableTest {
 						+ "\n      Horizon: " + (i < b.lines.size() ? b.lines.get(i) : "(none)") + "\n      Java:    " + (i < got.size() ? got.get(i) : "(none)"));
 			}
 		}
-		// every laser but the Orrery (tools/parity/compare.py orrery: Horizon's own dumps, its branch) is in the table, and every one of them jolts
+		// every laser but the Naughty List (the port's own: Horizon has none) and the Orrery (tools/parity/compare.py orrery: Horizon's own dumps, its branch) is in the table, and every one of them jolts
 		for (Laser l : Laser.ALL) {
-			if (!l.key().equals("orrery") && l != Laser.PLASMA) { // (the Plasma: remade for Java alone)
+			if (!l.key().equals("orrery") && !l.key().equals("naughtylist") && l != Laser.PLASMA) { // (the Naughty List and the remade Plasma: Java alone)
 				Assertions.assertTrue(lasers.contains(l.key()), l.key() + " is in the table");
 			}
 		}

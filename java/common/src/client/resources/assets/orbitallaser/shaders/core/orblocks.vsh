@@ -13,8 +13,9 @@
 // ORPIECE: one instance a piece, five texels (OrFlight.pack), 12 vertices: a quad for each of its axes, the side the eye is in front of.
 //   Its flight is worked out here from the clock (DynamicTransforms' TextureMat[0].x) alone.
 //
-// DynamicTransforms: ModelOffset is where the anchor is from the camera, TextureMat[0].x the clock, TextureMat[1] the level's side
-// shades (down, up, north and south, west and east: its CardinalLighting). The eye is at the origin: everything is from the camera.
+// DynamicTransforms: ModelOffset is where the anchor is from the camera, TextureMat[0] the clock and the pieces' glow, TextureMat[1] the level's side
+// shades (down, up, north and south, west and east: its CardinalLighting). Boxes may be lit by lights of their own too (OrGpuRender.Lights:
+// the rest of TextureMat and ColorModulator, read by the fragment shader). The eye is at the origin: everything is from the camera.
 
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>
@@ -36,6 +37,10 @@ layout(location = 5) out float sphericalVertexDistance;
 layout(location = 6) out float cylindricalVertexDistance;
 layout(location = 7) flat out float shade;
 layout(location = 8) flat out uint word;
+#ifdef ORBOX
+layout(location = 9) out vec3 place;
+layout(location = 10) flat out vec3 facing;
+#endif
 
 // The world's face shade by the way a face faces (n, a unit vector), between the sides for a turned one.
 float face_shade(vec3 n) {
@@ -58,6 +63,10 @@ void hide() {
     cylindricalVertexDistance = 0.0;
     shade = 0.0;
     word = 0u;
+#ifdef ORBOX
+    place = vec3(0.0);
+    facing = vec3(0.0, 1.0, 0.0);
+#endif
     // (every corner at one point, off the screen: nothing drawn)
     gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
 }
@@ -81,6 +90,18 @@ void main() {
     int group = int(i0.w);
     vec4 pose = uintBitsToFloat(texelFetch(OrPoses, group * 2));
     vec4 q = uintBitsToFloat(texelFetch(OrPoses, group * 2 + 1));
+
+    // (a turn 2 to 3 long, NlClient's: the group is up in the sky, clear of the fog at the render distance's end, and as big as what its
+    // length has over 2)
+    float len = length(q);
+    bool aloft = len > 1.5;
+    float size = 1.0;
+    if (aloft) {
+        size = len - 2.0;
+        q /= len;
+        centre *= size;
+        hs *= size;
+    }
 
     int direction = gl_VertexIndex / 4;
     int k = gl_VertexIndex - direction * 4;
@@ -109,18 +130,20 @@ void main() {
     vec3 n = turned_by(q, normal);
     // whether the eye (the origin) is in front of the side's plane (asked at its middle: all four corners get the one answer)
     bool front = dot(n, -(middle + n * dot(abs(normal), hs))) > 0.0;
-    if (dot(q, q) == 0.0 || !(front || block >= 0x80000000u)) {
+    if (dot(q, q) == 0.0 || size <= 0.0 || !(front || block >= 0x80000000u)) {
         hide();
         return;
     }
     // (a side seen from inside, a hair in: it does not fight the side of a box laid against it)
     vec3 pos = middle + turned_by(q, local * hs - normal * (front ? 0.0 : 1.0 / 512.0));
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
-    at = corner * ext;
-    extent = ext;
+    at = corner * ext / max(size, 1.0e-4);
+    extent = ext / max(size, 1.0e-4);
     face = int(((block & 0x7fffffffu) * 6u + uint(direction)) * 2u);
     // (seen from inside, it is lit as the way it is seen to face, and takes nothing from the boxes outside it)
-    shade = face_shade(front ? n : -n);
+    facing = front ? n : -n;
+    place = pos;
+    shade = face_shade(facing);
     light = sample_lightmap(Sampler2, ivec2(0, 240)).rgb * shade;
     uvec3 words = direction >= 3 ? uvec3(i2.w, i3.x, i3.y) : uvec3(i2.x, i2.y, i2.z);
     int which = direction % 3;
@@ -128,7 +151,7 @@ void main() {
     word = front ? w : 0u;
     glow = pose.w;
     sphericalVertexDistance = fog_spherical_distance(pos);
-    cylindricalVertexDistance = fog_cylindrical_distance(pos);
+    cylindricalVertexDistance = aloft ? 0.0 : fog_cylindrical_distance(pos);
 }
 
 #else
@@ -185,6 +208,11 @@ void main() {
     if (age >= stop) {
         centre.y -= 0.5 * size - hlf;
     }
+    // (one flying right by the eye is drawn smaller the nearer it comes, or it would fill the picture for a frame; OrGpuRender.clearOfEye)
+    if (TextureMat[0].z > 0.0) {
+        // (whole again as it comes to rest: what lies by them is as big as the rest)
+        hlf *= mix(1.0, smoothstep(1.2, TextureMat[0].z, length(centre)), clamp((stop - age) / 0.35, 0.0, 1.0));
+    }
     mat3 turned = rotation(spin_axis.xyz, spin_axis.w + shp.y * moving);
 
     int axis = gl_VertexIndex / 4;
@@ -224,7 +252,7 @@ void main() {
     face = int((uint(more.w) * 6u + uint(direction)) * 2u);
     shade = face_shade(along * side);
     light = sample_lightmap(Sampler2, ivec2(0, 240)).rgb * shade;
-    glow = 0.0;
+    glow = TextureMat[0].y;
     word = 0u;
     sphericalVertexDistance = fog_spherical_distance(pos);
     cylindricalVertexDistance = fog_cylindrical_distance(pos);

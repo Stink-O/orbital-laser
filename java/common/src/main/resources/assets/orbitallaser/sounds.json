@@ -9726,6 +9726,510 @@
     ],
     "subtitle": "subtitles.orbitallaser.ui.pick"
   },
+  "naughtylist.team1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/team1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.team"
+  },
+  "naughtylist.team2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/team2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.team"
+  },
+  "naughtylist.team3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/team3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.team"
+  },
+  "naughtylist.team4": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/team4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.team"
+  },
+  "naughtylist.night": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/night",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.night"
+  },
+  "naughtylist.over": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/over",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.over"
+  },
+  "naughtylist.bellow1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/bellow1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.deer"
+  },
+  "naughtylist.bellow2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/bellow2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.deer"
+  },
+  "naughtylist.bellow3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/bellow3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.deer"
+  },
+  "naughtylist.bellow4": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/bellow4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.deer"
+  },
+  "naughtylist.cut1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cut1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cut"
+  },
+  "naughtylist.cut2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cut2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cut"
+  },
+  "naughtylist.cut3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cut3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cut"
+  },
+  "naughtylist.throw1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/throw1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.throw"
+  },
+  "naughtylist.throw2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/throw2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.throw"
+  },
+  "naughtylist.incoming": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/incoming",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.incoming"
+  },
+  "naughtylist.boom1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom3": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom3",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom4": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom4",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom5": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom5",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom6": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom6",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom7": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom7",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom8": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom8",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.boom9": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boom9",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boom"
+  },
+  "naughtylist.dud": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/dud",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.dud"
+  },
+  "naughtylist.strain": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/strain",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.strain"
+  },
+  "naughtylist.release": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/release",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.release"
+  },
+  "naughtylist.laugh1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/laugh1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.laugh"
+  },
+  "naughtylist.laugh2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/laugh2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.laugh"
+  },
+  "naughtylist.fall": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/fall",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.fall"
+  },
+  "naughtylist.ground": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/ground",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.ground"
+  },
+  "naughtylist.blast": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/blast",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.blast"
+  },
+  "naughtylist.blast_roar": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/blast_roar",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.blast"
+  },
+  "naughtylist.blast_far": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/blast_far",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.blast"
+  },
+  "naughtylist.front": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/front",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.front"
+  },
+  "naughtylist.snow": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/snow",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.snow"
+  },
+  "naughtylist.cloud": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cloud",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cloud"
+  },
+  "naughtylist.sleet": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/sleet",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.sleet"
+  },
+  "naughtylist.cane1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cane1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cane"
+  },
+  "naughtylist.cane2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/cane2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.cane"
+  },
+  "naughtylist.crate1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/crate1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.crate"
+  },
+  "naughtylist.crate2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/crate2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.crate"
+  },
+  "naughtylist.fir1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/fir1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.fir"
+  },
+  "naughtylist.fir2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/fir2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.fir"
+  },
+  "naughtylist.bauble": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/bauble",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.bauble"
+  },
+  "naughtylist.after": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/after",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.after"
+  },
+  "naughtylist.home": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/home",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.home"
+  },
+  "naughtylist.boughs": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/boughs",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.boughs"
+  },
+  "naughtylist.away": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/away",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.away"
+  },
+  "naughtylist.music1": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/music1",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.music"
+  },
+  "naughtylist.music2": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/music2",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.music"
+  },
+  "naughtylist.star": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/star",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.star"
+  },
+  "naughtylist.twinkle": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/twinkle",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.twinkle"
+  },
+  "naughtylist.frost": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/frost",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.frost"
+  },
+  "naughtylist.blast_low": {
+    "sounds": [
+      {
+        "name": "orbitallaser:naughtylist/blast_low",
+        "attenuation_distance": 256
+      }
+    ],
+    "subtitle": "subtitles.orbitallaser.naughtylist.blast"
+  },
   "plasma.crack1": {
     "sounds": [
       {

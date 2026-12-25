@@ -21,7 +21,7 @@ record Spec(int order, String key, int x0, int x1, int z0, int z1, int playerDx,
 	 * on one a staircase of logs touching along their edges: the same in LaserSpec's `pieces(DIAGONAL)`).
 	 */
 	boolean diagonal() {
-		return key.equals("colossi") || key.equals("orrery");
+		return key.equals("colossi") || key.equals("orrery") || key.equals("naughtylist");
 	}
 
 	/** Pieces lying on lava are there by design (the Earthquake's crust rafts on its lava lake). */

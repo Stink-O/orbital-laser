@@ -95,7 +95,7 @@ else gameargs=("--args=--width $ww --height $wh --quickPlaySingleplayer \"$world
 drv=$!
 # (inside the gate no agent's game is up, so a Minecraft still running is the owner's own: nothing starts beside it)
 # (the mod's own program cache beside the driver's, so glcache=fresh empties both: a first start)
-JAVA_TOOL_OPTIONS="-Dorbital.ctl=$port -Dorbital.warmup.cache=$gl/orbital-programs $opts" __GL_SHADER_DISK_CACHE_PATH="$gl" __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 \
+JAVA_TOOL_OPTIONS="-Dorbital.ctl=$port -Dorbital.warmup.cache=$gl/orbital-programs -Dorbital.season=on $opts" __GL_SHADER_DISK_CACHE_PATH="$gl" __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 \
 GATE_OWN_GAME=1 GATE_WAIT="${GATE_WAIT:-1800}" GATE_TIMEOUT=$((tmo + 60)) \
   ${ORBITAL_SLOT:-} "${ORBITAL_GATE:-tools/nogate.sh}" "java-playtest-$name" -- bash -c '
     if pgrep -a -x java | grep -Eq "org\.prismlauncher\.EntryPoint|NewLaunch\.jar|bootstraplauncher|minecraft-[0-9.]+-client\.jar|launch\.knot\.KnotClient|net\.minecraft\.client\.main\.Main|net\.neoforged\.(devlaunch|fml\.startup)"; then echo "Blocked: a Minecraft game is open: not starting beside it"; exit 3; fi

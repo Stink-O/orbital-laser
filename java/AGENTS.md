@@ -292,6 +292,10 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   pack, and its camera is carried) nor the far land (`WorldWarp.activeFar`). `-Dorbital.warp.iris=off`: the land stands still
   under a pack, as before. The instanced debris is drawn late under a pack, in its own pass before the strike passes
   (`DebrisRender.drawLate`): Iris has no program for its pipeline either.
+- **The game's own drawing there needs `LateView`**: LevelRenderer.render has taken the camera's turn off the model view stack by then
+  (the projection stays), so blocks drawn late without it ignore which way the player looks. They go before the strike passes, as in the solid pass, or they stand over the flash
+  and the clouds. And the game's fog colour isn't the
+  pack's: `orblocks.fsh`'s `fogged` lets far boxes go into the pack's picture instead of painting them.
 - **A pass's positions from the depth lie off by the walking bob's shift of the eye** (`dev.orbital.SteadyEye`, `StrikeDepth.eyeShift`: up
   to ~0.1 block, in step with each step), because the projection it is handed has the shift taken out so every ray's *direction*
   is right (a point the game drew at W comes back as W less the shift). Anything that reads the world's own coordinates (a block's
@@ -536,11 +540,20 @@ The tests named fail until their step is done. Port the Rust file to file; no ne
   in `assets/orbitallaser/uplink/footprints.txt`), a picture (`textures/gui/uplink/KEY.png`, 384 x 216) and its rows
   (`UplinkState.rows`). The wheel's shapes are anti-aliased by hand (`UplinkPaint`: a one-screen-pixel fringe along every edge);
   the GUI pipeline culls back faces, so every quad is turned the game's way round (`Mesh.quad`).
-  The port's own parts of the main view, each behind a `Ctx` field the goldens leave off: FLY SPEED under SETTINGS
+  The port's own part of the main view, behind a `Ctx` field the goldens leave off: FLY SPEED under SETTINGS
   (`Ctx.flyOnWheel`, the owner 2026-12-08: off the settings page; a press on its bar starts a drag, `UplinkState.drag`/`release`,
-  `WheelScreen.mouseDragged`; `mcctl press left down|up` holds the button) and the clouds note under TERRAIN DAMAGE
-  (`Ctx.clouds`, `client/CloudNote`: the game's clouds or Distant Horizons' on, once a session, `cloudnote=off` kept by DON'T
-  SHOW AGAIN; a toast at the first strike if the wheel has not said it).
+  `WheelScreen.mouseDragged`; `mcctl press left down|up` holds the button).
+- **Clouds fade for every laser** (`client/StrikeClouds`, from `StrikeShader.frameStart`): gone 1.1 s after any strike begins, back over 5 s after
+  the last, on the wall clock. The game's by their colour's alpha; Distant Horizons' by leaving out pixels in its generic box shaders
+  (`DhBlazeShaderMixin`, `DhCloudShaderMixin`, `DhCloudGroupMixin`). Under an Iris shader pack Distant Horizons' go at once.
+- **The Naughty List is seasonal** (`Season`, `client/Seasonal`): on the wheel, loaded and fired only on the days the game's own chests are
+  presents (`SpecialDates.isExtendedChristmas`: 24 to 26 December), or any day with SEASONAL EVENTS ON (`/orbital seasonal
+  on|off`, kept). Out of season it keeps its place in `Catalog.lasers()` and is only in no class (`Catalog.hide`), so no index moves,
+  and nothing of it is built ahead. `-Dorbital.season=on|off` stands in for the date; the client test and `playtest.sh` run with it on.
+- **The Naughty List's pass reads what is the same for every pixel from the table** (`naughtylist/NlNear`, written once a frame by
+  `client/NlClient.table`, past the server's words): the sleigh's trail, and balls round the small debris and the burning pieces, which
+  the pass tests before it reads any of them. A ball must hold all that is drawn in it (`NlNearTest`): change a piece's flight, size or
+  smoke in `naughtylist.wgsl` and change `NlNear` with it, or parts of it go missing on screen.
 - **Settings are kept by the player's client** (`client/ClientState`, `config/orbital.txt`), as Horizon keeps them per game.
   The server's `Settings` are per player and in memory: a joined world is sent every kept choice (`OrbitalClient`'s JOIN,
   `wheel/WheelNet.options`), and a command that changes one tells the client (`SettingsNet.apply`), which saves it. A new

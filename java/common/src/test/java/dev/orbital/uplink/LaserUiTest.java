@@ -65,6 +65,7 @@ class LaserUiTest {
 				colossi [FLASH] knocks=false sound=-1 ms=35.4 half=true bends=false
 				unloading [KNOCK] knocks=true sound=-1 ms=16.8 half=false bends=false
 				orrery [] knocks=false sound=-1 ms=12.9 half=true bends=true
+				naughtylist [KNOCK] knocks=true sound=-1 ms=14.0 half=true bends=false
 				""";
 		StringBuilder got = new StringBuilder();
 		for (int i = 0; i < Catalog.lasers().size(); i++) {

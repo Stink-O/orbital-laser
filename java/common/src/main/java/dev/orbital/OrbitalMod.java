@@ -70,6 +70,11 @@ public final class OrbitalMod {
 					SettingsNet.apply(player, "laser", Settings.of(player.getUUID()).laser);
 					return;
 				}
+				if (!Season.open(payload.key(), Settings.of(player.getUUID()))) {
+					DesignatorItem.refuse(player, Season.closed(Laser.byKey(payload.key())));
+					SettingsNet.apply(player, "laser", Settings.of(player.getUUID()).laser);
+					return;
+				}
 				Settings.of(player.getUUID()).laser = payload.key();
 				FireHold.loaded(player, payload.key());
 			}

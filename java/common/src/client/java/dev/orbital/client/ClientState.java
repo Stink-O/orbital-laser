@@ -98,11 +98,8 @@ public final class ClientState {
 	public static boolean weScripted = false;
 	/** The Orrery's sky sound (`/orbital skysound on|off`, kept): the sky's own sound under its strike. On unless set. */
 	public static boolean skySound = true;
-	/**
-	 * The clouds note (client/CloudNote, the wheel's card that clouds can cover the strikes): false once the player chose DON'T SHOW
-	 * AGAIN on it (kept, `cloudnote=off`). On unless set.
-	 */
-	public static boolean cloudNote = true;
+	/** SEASONAL EVENTS (`/orbital seasonal on|off`): the seasonal lasers on the wheel any day, not only on their days (Seasonal). Kept. */
+	public static boolean seasonal = false;
 	/**
 	 * The port's own: this PC as last tested (client/PcCheck, uplink/PcFit): the card's name it was tested on (a new card is
 	 * tested again), its time a pixel (ns; NaN: not measured) or, where the test could not run, its speed guessed from its
@@ -222,8 +219,8 @@ public final class ClientState {
 				case "plasmafollow" -> dev.orbital.plasma.PsTable.steer = !v.equals("off");
 				// (Horizon's earlier takes of the sky's sound, skysound=v1 to v4, are the sound: on; only an explicit off turns it off)
 				case "skysound" -> skySound = !v.equals("off");
-				case "cloudnote" -> cloudNote = !v.equals("off");
 				case "farfog" -> farFog = farFogMode(v);
+				case "seasonal" -> seasonal = v.equals("on");
 				case "foldearly" -> {
 					// [auto] FOLD SMOOTHING (-Dorbital.fold.native.early wins, for testing)
 					if (!dev.orbital.client.warp.FoldAuto.PROP) {
@@ -318,7 +315,7 @@ public final class ClientState {
 					"arrival=" + arrival, "colour=" + colour, "hud=" + (hud ? 1 : 0), "messages=" + (messages ? 1 : 0),
 					"knockback=" + (knock ? "on" : "off"), "follow=" + (follow ? "on" : "off"), "followdistance=" + followDistance,
 					"seed=" + (seedLock >= 0 ? String.valueOf(seedLock) : "random"), "foldpattern=" + foldPattern,
-					"carryview=" + (carryTurn ? "turn" : "still"), "worldeater=" + (weScripted ? "scripted" : "hunt"), "plasmaversion=" + dev.orbital.plasma.PsTable.VERSIONS.get(dev.orbital.plasma.PsTable.version), "plasmafollow=" + (dev.orbital.plasma.PsTable.steer ? "on" : "off"), "skysound=" + (skySound ? "on" : "off"), "cloudnote=" + (cloudNote ? "on" : "off"), "farfog=" + farFog,
+					"carryview=" + (carryTurn ? "turn" : "still"), "worldeater=" + (weScripted ? "scripted" : "hunt"), "plasmaversion=" + dev.orbital.plasma.PsTable.VERSIONS.get(dev.orbital.plasma.PsTable.version), "plasmafollow=" + (dev.orbital.plasma.PsTable.steer ? "on" : "off"), "skysound=" + (skySound ? "on" : "off"), "farfog=" + farFog, "seasonal=" + (seasonal ? "on" : "off"),
 					"farland=" + dev.orbital.client.farland.FarLand.key(dev.orbital.client.farland.FarLand.mode),
 					"foldearly=" + dev.orbital.client.warp.FoldAuto.mode.name().toLowerCase(java.util.Locale.ROOT), // [auto]
 					"debris=" + (debrisInstanced ? "instanced" : "entities"), "qualitytouched=" + (qualityTouched ? 1 : 0), "nowarn=" + String.join(",", noWarn), // [warn]
@@ -409,6 +406,10 @@ public final class ClientState {
 			case "plasmafollow" -> dev.orbital.plasma.PsTable.steer = value.equals("on");
 			case "skysound" -> skySound = value.equals("on");
 			case "farfog" -> farFog = farFogMode(value);
+			case "seasonal" -> {
+				seasonal = value.equals("on");
+				Seasonal.refresh();
+			}
 			case "farland" -> dev.orbital.client.farland.FarLand.mode = dev.orbital.client.farland.FarLand.parse(value);
 			case "foldearly" -> dev.orbital.client.warp.FoldAuto.mode = dev.orbital.client.warp.FoldAuto.parse(value); // [auto]
 			default -> {

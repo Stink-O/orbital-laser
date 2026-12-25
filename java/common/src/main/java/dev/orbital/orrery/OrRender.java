@@ -215,6 +215,9 @@ public interface OrRender {
 	/** {@code render.set-debris-clock}: the seconds the pieces are at (each frame); 0 until set and after {@link #clear}. */
 	void setDebrisClock(float seconds);
 
+	/** Light of the debris' own, as a group's glow (0, what it is until this is called: none). */
+	default void setDebrisGlow(float glow) {}
+
 	/** Everything the Orrery gave goes: the boxes, their poses, the debris, its clock (the fork's {@code clear-post}, for these). Safe to call at any time. */
 	void clear();
 }

@@ -92,6 +92,10 @@ public final class OrbitalCommands {
 					ctx.getSource().sendFailure(Component.literal(laser.title() + " is switched off here (config/orbital-server.properties)"));
 					return 0;
 				}
+				if (!Season.open(laser.key(), Settings.of(p.getUUID()))) {
+					ctx.getSource().sendFailure(Component.literal(Season.closed(laser)));
+					return 0;
+				}
 				Settings.of(p.getUUID()).laser = laser.key();
 				SettingsNet.apply(p, "laser", laser.key());
 				FireHold.loaded(p, laser.key());
@@ -174,6 +178,8 @@ public final class OrbitalCommands {
 			.then(skySound())
 			// [debris] the blocks this player's strikes throw: falling block entities (as ever) or instanced (dev.orbital.debris)
 			.then(choice("debris", new String[] {"entities", "instanced"}, (s, i) -> s.debrisInstanced = i == 1))
+			// SEASONAL EVENTS: the Naughty List any day; off, only on the game's own Christmas (Season)
+			.then(choice("seasonal", new String[] {"on", "off"}, (s, i) -> s.seasonal = i == 0))
 			.then(follow())
 			.then(seed())
 			.then(foldPattern())

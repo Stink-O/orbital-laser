@@ -121,6 +121,7 @@ public class DesignatorItem extends Item {
 			case "colossi" -> "WAKING THE GIANTS";
 			case "unloading" -> "SAVING CHUNKS";
 			case "worldeater" -> "STIRRING THE DEEP";
+			case "naughtylist" -> "CHECKING IT TWICE";
 			default -> "ACQUIRING TARGET";
 		};
 	}
@@ -156,6 +157,9 @@ public class DesignatorItem extends Item {
 		}
 		if (ServerRules.laserDisabled(laser)) {
 			return title(laser) + " is switched off here";
+		}
+		if (!Season.open(laser, Settings.of(player.getUUID()))) {
+			return Season.closed(Laser.byKey(laser));
 		}
 		return ServerRules.capRefusal(player);
 	}

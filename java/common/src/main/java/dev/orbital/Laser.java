@@ -241,8 +241,18 @@ public record Laser(String key, int index, String title, String color, int rgb, 
 			"particle minecraft:large_smoke {x} {y} {z} {r} 2 {r} 0.02 20 force", "particle minecraft:ash {x} {y} {z} {r} 2 {r} 0.05 8 force");
 
 	/** Every laser, in the Rust's order (lasers.rs's LASERS). */
+	/**
+	 * The Naughty List (dev.orbital.naughtylist; the pass naughtylist.fsh). No beam from orbit: a black sleigh and nine reindeer come over,
+	 * burn a snowflake into the land in twenty-seven colours, bomb it with presents and let the last one go: a nuke.
+	 */
+	public static final Laser NAUGHTY_LIST = new Laser("naughtylist", 26, "NAUGHTY LIST", "red", 0xE03A3A,
+			"A black sleigh, nine reindeer with lasers and a sack of bombs. The last present is a nuke.", 52f, 1000f,
+			new Scorch[] {}, 100, 40, 0.1, 0, 0, 0.0,
+			new Lining[] {l("blackstone", 1.0f)}, new Floor(M + "coal_block", 0.0, M + "blackstone"), new Bottom[] {},
+			"particle minecraft:large_smoke {x} {y} {z} {r} 2 {r} 0.02 20 force", "particle minecraft:snowflake {x} {y} {z} {r} 2 {r} 0.05 20 force");
+
 	public static final List<Laser> ALL = List.of(PLASMA, GODLY, BLACK_HOLE, METEOR, MOTHERSHIP, DOWNFALL, PLANET_KILLER,
-			CRYSTAL_BLOOM, SINKHOLE, PAYLOAD, NUKE, ROD, SUPERCELL, HURRICANE, TSUNAMI, FOLD, SKYBREAK, CARPET_BOMB, CONVERGENCE, SUPERVOLCANO, WORLD_EATER, EARTHQUAKE, SIX_STARS, COLOSSI, UNLOADING, ORRERY);
+			CRYSTAL_BLOOM, SINKHOLE, PAYLOAD, NUKE, ROD, SUPERCELL, HURRICANE, TSUNAMI, FOLD, SKYBREAK, CARPET_BOMB, CONVERGENCE, SUPERVOLCANO, WORLD_EATER, EARTHQUAKE, SIX_STARS, COLOSSI, UNLOADING, ORRERY, NAUGHTY_LIST);
 
 	private static final java.util.Map<String, Laser> BY_KEY = java.util.Map.copyOf(
 			ALL.stream().collect(java.util.stream.Collectors.toMap(Laser::key, l -> l)));
